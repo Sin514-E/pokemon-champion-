@@ -530,6 +530,13 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .frcodebox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .frcodebox summary{cursor:pointer;font-weight:850;min-height:36px}
 .fraddrow{display:flex;gap:8px;align-items:end;margin-top:10px}.fraddrow label{flex:1;min-width:0}.fraddrow button{flex:none;min-height:42px}
+/* one compact record line in the battle top card; transfer stays collapsed
+   inside the friends tab so the setup page does not get long again */
+.recordline{flex:1 1 100%;display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;min-width:0;font-variant-numeric:tabular-nums}
+.recordline .dim{font-size:12px}
+.trbox textarea{min-height:80px;margin-top:6px;word-break:break-all}
+.trbox .row{margin-top:8px}.trbox label.f{display:block;margin-top:10px}
+.trconfirm{border:1px solid var(--gold);border-radius:12px;padding:4px 12px 12px;margin-top:10px;overflow-wrap:anywhere}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -1031,6 +1038,41 @@ const I18N={
 "呢位朋友未見到在線，可能收唔到邀請。":["This friend is not seen online, so they may not receive the invite.", "この人はオンライン未確認なので、招待が届かないことがあります。"],
 "邀請 2 分鐘後過期；朋友要開住遊戲，過咗可以再撳邀請。":["Invites expire after 2 minutes; your friend needs the game open, and you can invite again afterwards.", "招待は2分で期限切れです。相手がゲームを開いている必要があり、その後もう一度招待できます。"],
 "已經開緊房或者打緊，唔會再開多間。":["A room or battle is already open, so no second room was made.", "部屋か対戦がすでにあるので、2つ目は作っていません。"],
+"戰績":["Record", "戦績"],
+"真人":["Players", "対人"],
+"未打過":["no battles yet", "まだなし"],
+"{w}勝{l}負":["{w}W {l}L", "{w}勝{l}敗"],
+"{w}勝{l}負{d}和":["{w}W {l}L {d}D", "{w}勝{l}敗{d}引き分け"],
+"勝率 {p}%":["{p}% wins", "勝率{p}%"],
+"由而家開始計，之前打嘅冇記低。":["Counting starts now; earlier battles were not recorded.", "記録は今からです。以前の対戦は残っていません。"],
+"1對1 {x}":["1v1 {x}", "1対1 {x}"],
+"搬帳戶去另一部機":["Move your account to another device", "別の端末へアカウントを移す"],
+"喺舊機製作轉移碼，再喺新機貼上。會搬：朋友碼、玩家名、朋友名單、而家同儲存嘅隊伍、戰績、語言同設定。":["Make a transfer code on the old device, then paste it on the new one. It moves your friend code, player name, friend list, current and saved teams, record, language and settings.", "古い端末で移行コードを作り、新しい端末に貼り付けてください。フレンドコード、プレイヤー名、フレンドリスト、現在のチームと保存したチーム、戦績、言語と設定が移ります。"],
+"轉移碼就係你成個帳戶，邊個攞到都扮到你，唔好公開貼或者俾陌生人。":["The transfer code is your whole account: anyone who gets it can pretend to be you. Do not post it publicly or give it to strangers.", "移行コードはアカウントそのものです。手に入れた人はあなたになりすませるので、公開したり知らない人に渡したりしないでください。"],
+"製作轉移碼":["Make transfer code", "移行コードを作る"],
+"轉移碼":["Transfer code", "移行コード"],
+"複製轉移碼":["Copy transfer code", "移行コードをコピー"],
+"已複製轉移碼。":["Transfer code copied.", "移行コードをコピーしました。"],
+"已經選取轉移碼，請自己複製。":["The transfer code is selected; copy it yourself.", "移行コードを選択しました。自分でコピーしてください。"],
+"貼上轉移碼":["Paste a transfer code", "移行コードを貼り付け"],
+"檢查轉移碼":["Check transfer code", "移行コードを確認"],
+"確認覆寫呢部機？":["Overwrite this device?", "この端末を上書きしますか？"],
+"搬入嚟：{x}":["Coming in: {x}", "移行する内容：{x}"],
+"呢部機而家：{x}":["This device now: {x}", "この端末の現在：{x}"],
+"{name}・朋友 {f} 人・儲存隊伍 {t} 隊・而家隊伍 {m} 隻・{record}":["{name} · {f} friends · {t} saved teams · current team {m} Pokémon · {record}", "{name}・フレンド{f}人・保存チーム{t}件・現在のチーム{m}匹・{record}"],
+"（未改名）":["(no name)", "（名前なし）"],
+"呢部機而家嘅帳戶、隊伍同戰績會被覆寫，冇得還原。想留低就先喺呢部機製作轉移碼。":["This device's current account, teams and record will be overwritten, with no undo. To keep them, make a transfer code on this device first.", "この端末の現在のアカウント、チーム、戦績は上書きされ、元に戻せません。残したい場合は、先にこの端末で移行コードを作ってください。"],
+"確認覆寫並搬入嚟":["Overwrite and move it in", "上書きして移行する"],
+"搬完最好只用一部機：兩部機一齊用同一個帳戶，在線狀態同邀請可能會亂。":["After moving, use one device: if both use the same account at once, online status and invites may conflict.", "移行後は1台だけ使ってください。同じアカウントを同時に使うと、オンライン表示や招待が競合することがあります。"],
+"未貼轉移碼。":["No transfer code pasted yet.", "移行コードが貼り付けられていません。"],
+"呢段唔係完整嘅轉移碼，可能複製漏咗。請成段再複製一次。":["This is not a complete transfer code; part of it may be missing. Copy the whole thing again.", "完全な移行コードではありません。一部が欠けている可能性があります。全体をもう一度コピーしてください。"],
+"呢個轉移碼係新版嘅，請先更新呢部機嘅遊戲。":["This transfer code is from a newer version. Update the game on this device first.", "この移行コードは新しいバージョンのものです。先にこの端末のゲームを更新してください。"],
+"轉移碼有字錯咗或者唔完整，冇搬到任何嘢。請成段再複製一次。":["The transfer code has a wrong or missing character, so nothing was moved. Copy the whole thing again.", "移行コードに間違いか欠けがあるため、何も移行していません。全体をもう一度コピーしてください。"],
+"轉移碼入面嘅資料讀唔到，冇搬到任何嘢。":["The data inside the transfer code could not be read, so nothing was moved.", "移行コードの中のデータを読み取れないため、何も移行していません。"],
+"呢個轉移碼冇有效嘅朋友碼，冇搬到任何嘢。":["This transfer code has no valid friend code, so nothing was moved.", "この移行コードには有効なフレンドコードがないため、何も移行していません。"],
+"呢段文字太長，唔係轉移碼。":["This text is too long to be a transfer code.", "この文章は長すぎて移行コードではありません。"],
+"呢部機存唔到咁多資料，冇覆寫任何嘢。":["This device could not store that much data, so nothing was overwritten.", "この端末にそれだけのデータを保存できないため、何も上書きしていません。"],
+"已經搬好帳戶，朋友碼、隊伍同戰績都係搬入嚟嗰個。":["Account moved: the friend code, teams and record are now the ones you brought in.", "アカウントを移行しました。フレンドコード、チーム、戦績は移行した内容になっています。"],
 "對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
@@ -1203,7 +1245,53 @@ function sprite(id,cls,shiny){if(!id||!D.species[id])return '';const a=spriteNam
   all=[...trueForm,...form,...baseShiny,...baseTail]}
  all=[...new Set(all)];
  return `<span class="sprwrap${mega?' is-mega':''}${shiny?' is-shiny':''}"><img class="spr ${cls}${/\/(?:gen5|ani)(?:-shiny)?\/|\/pokemon\/(?:shiny\/)?\d+\.png/.test(all[0])?' spr-pixel':''}" src="${all[0]}" data-fb="${all.slice(1).join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${shiny?`<span class="shinybadge" role="img" aria-label="${esc(TT('異色'))}" title="${esc(TT('異色'))}">✦</span>`:''}${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),battleTab:S.battleTab}))}catch(e){}}
+/* ---------- win/loss record (local only, starting now) ----------
+   Only a battle the engine has actually ended counts: the winner is one
+   of the two fixed side names, or '' for an engine tie. A disconnect,
+   leaving mid-battle or a desync never ends the engine, so none of them
+   counts. The battle OBJECT is remembered in a WeakSet, so re-renders,
+   playback and rematch chatter can never count it twice, while a rematch
+   (a new Battle) counts as its own battle. Counting happens on the first
+   render after the engine decides, even if the final turn is still
+   playing back, so quitting during the animation cannot dodge a loss.
+   Computer and real players (1v1 + 2v1) are kept apart; head-to-head is
+   1v1 only, keyed by the peer's friend code (recorded even before they
+   are added as a friend), because in 2v1 a single "versus" person is
+   ambiguous. Win % is wins over all counted battles, draws included.
+   Past battles were never recorded anywhere, so this honestly starts
+   from the first battle played on this version. */
+const STAT_COUNTED=new WeakSet(),STAT_VS_MAX=200;
+function cleanWLD(o){const n=v=>{const x=Math.floor(Number(v));
+  return Number.isFinite(x)?Math.max(0,Math.min(999999,x)):0};
+ return{w:n(o&&o.w),l:n(o&&o.l),d:n(o&&o.d)}}
+function cleanStats(x,own){const vs={};
+ if(x&&typeof x==='object'&&x.vs&&typeof x.vs==='object'&&!Array.isArray(x.vs))
+  for(const[k,v]of Object.entries(x.vs)){const c=frCleanCode(k),r=cleanWLD(v);
+   if(!c||c===own||vs[c]||!(r.w+r.l+r.d))continue;vs[c]=r;
+   if(Object.keys(vs).length>=STAT_VS_MAX)break}
+ return{cpu:cleanWLD(x&&x.cpu),pvp:cleanWLD(x&&x.pvp),vs}}
+const statsOf=()=>S.stats=cleanStats(S.stats,frCleanCode(S.friendCode));
+function statsRecord(){const b=S.b;
+ if(!b||!b.ended||STAT_COUNTED.has(b))return false;
+ const r=b.winner===b[ME()].name?'w':b.winner===b[THEM()].name?'l':
+  b.winner===''?'d':null;
+ if(!r)return false;
+ STAT_COUNTED.add(b);const st=statsOf();st[S.mp?'pvp':'cpu'][r]++;
+ if(S.mp&&S.mp.kind!=='2v1'){
+  const c=frCleanCode(S.mp.peerFriend&&S.mp.peerFriend.code);
+  if(c&&c!==frCleanCode(S.friendCode)&&
+   (st.vs[c]||Object.keys(st.vs).length<STAT_VS_MAX))
+   (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++}
+ S.stats=st;save();return true}
+const wldText=x=>x.d?TT('{w}勝{l}負{d}和',x):TT('{w}勝{l}負',x);
+function statsPart(label,x){const n=x.w+x.l+x.d;
+ return label+' '+(n?wldText(x)+' · '+TT('勝率 {p}%',{p:Math.round(x.w*100/n)})
+  :TT('未打過'))}
+const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
+ statsPart(TT('真人'),st.pvp);
+function statsHTML(){const st=statsOf();
+ return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab}))}catch(e){}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 function cleanMember(m){if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
@@ -1223,6 +1311,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  if(['hk','off','en','ja'].includes(j.names))S.names=j.names;
  S.playerName=cleanPlayerName(j.playerName);
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
+ S.stats=cleanStats(j.stats,S.friendCode);
  if(['cpu','room','friends'].includes(j.battleTab))S.battleTab=j.battleTab;
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
  S.team=cleanTeam(j.team);
@@ -1303,7 +1392,7 @@ function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>
  <div class="dim">${esc(t.src)}<br>${ms.map(m=>esc(D.species[m.sp].zh)).join(listSep())}${t.desc?`<br>${esc(t.desc)}`:''}</div></div>`}).join('')}</div>`}
 
 /* ---------- views ---------- */
-function render(){
+function render(){statsRecord();
  const head=`<div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">REG M-D</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
  <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
  <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
@@ -1619,7 +1708,7 @@ function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></d
 function battleSetupView(){
  const tab=['cpu','room','friends'].includes(S.battleTab)?S.battleTab:'cpu',
   ms=members(),err=ms.length<6||teamErrors(ms).length;
- const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span></div>`;
+ const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>${statsHTML()}</div>`;
  const tabs=`<div class="btabs" role="tablist">${[['cpu','打電腦'],['room','朋友房'],['friends','朋友']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>`;
  if(tab==='room')return top+tabs+mpLobby();
  if(tab==='friends')return top+tabs+frView();
@@ -2826,10 +2915,11 @@ function frNewCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';
  while(o.length<16)for(const x of mpRandom(24))if(x<248&&o.length<16)o+=A[x%31];
  return o}
 const frFmtCode=c=>[0,4,8,12].map(i=>c.slice(i,i+4)).join('-');
-function frCleanFriends(list){const out=[],seen=new Set();
+function frCleanFriends(list,own){const out=[],seen=new Set(),
+  mine=frCleanCode(own===undefined?S.friendCode:own);
  for(const x of (Array.isArray(list)?list.slice(0,200):[])){
   const code=frCleanCode(x&&x.code);
-  if(!code||code===frCleanCode(S.friendCode)||seen.has(code))continue;
+  if(!code||code===mine||seen.has(code))continue;
   seen.add(code);out.push({code,name:cleanPlayerName(x.name)});
   if(out.length>=FR_MAX)break}
  return out}
@@ -2855,8 +2945,8 @@ function frAdd(code,name){code=frCleanCode(code);
 const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
 function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
  return!!t&&(now||Date.now())-t<=FR_ONLINE_MS}
-function frRow(f,button){const on=frOnline(f);
- return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span><span class="dim">${TT(on?'在線':'未見到在線')}</span>${button}</div>`}
+function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span><span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}</div>`}
 function frView(){
  return`<div class="card setuppanel" data-bpanel="friends"><h2>${TT('朋友名單')}</h2>
   <p class="dim">${esc(TT('邀請對打係 1 對 1（而家{mode}），自動用你嘅隊伍開房；2 對 1 請去朋友房。',{mode:TT(S.mode==='d'?'雙打':'單打')}))}</p>
@@ -2866,7 +2956,7 @@ function frView(){
   <div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
   <details class="frcodebox" id="frcodebox" ${S.frCodeOpen?'open':''}><summary>${TT('我嘅朋友碼')}</summary>
   <p><span class="row"><input id="friendcode" class="frcode" readonly value="${esc(frFmtCode(frOwnCode()))}" aria-label="${esc(TT('我嘅朋友碼'))}"><button data-a="frcopy">${TT('複製朋友碼')}</button></span></p>
-  <p class="dim">${TT('邊個有你嘅朋友碼都邀請到你，唔好公開貼。')}</p></details></div>`}
+  <p class="dim">${TT('邊個有你嘅朋友碼都邀請到你，唔好公開貼。')}</p></details>${trView()}</div>`}
 function frHostHTML(){const m=S.mp;
  if(!m||m.role!=='host'||m.phase!=='lobby')return'';
  const full=m.kind==='2v1'?Object.keys(m.guests||{}).length>=2||
@@ -2902,6 +2992,128 @@ function frAfterBattleHTML(){
  return`<div class="frafter"><p class="dim">${TT('打完可以加朋友')}</p>
  ${full?`<p class="dim">${esc(TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}))}</p>`:''}
  ${peers.map(x=>`<div class="row"><button data-a="fraddbattle" data-v="${x.code}" ${full?'disabled':''}>${esc(TT('加 {name} 做朋友',{name:frName(x)}))}</button></div>`).join('')}</div>`}
+/* ---------- account transfer (搬帳戶), no account server ----------
+   CHAMP-TRANSFER-1.<base64url UTF-8 JSON>.<mpHash checksum of the body>
+   The checksum catches a truncated or mistyped paste; it is NOT
+   encryption or a signature, and the code is a bearer credential for the
+   whole identity (the UI says so plainly). Included, all from the one
+   'champ1' localStorage record: friend code, player name, friend list,
+   current + saved teams, win/loss record, language (names), singles/
+   doubles mode, computer difficulty and team choice, weakness-analysis
+   foes and playback speed. Excluded: the remembered battle tab and every
+   transient thing (room codes, battles, picks, invites, presence, undo,
+   half-typed text), none of which is stored anyway.
+   Import validates and cleans the WHOLE payload (the same cleaners as a
+   stored save, but missing fields take fresh defaults instead of keeping
+   this device's) and shows what will replace what before anything is
+   touched; a bad code, a cancel or a failed localStorage write leaves
+   this device exactly as it was. The write itself is one setItem, then
+   memory is replaced too (so the click handler's own save() cannot write
+   the old identity back) and the page reloads, so presence topics,
+   invites and language all start clean under the moved identity. */
+const TR_PREFIX='CHAMP-TRANSFER-',TR_MAX=1500000,TR_SAVED_MAX=500,
+ TR_B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function trEncode(bytes){let o='';
+ for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1],c=bytes[i+2];
+  o+=TR_B64[a>>2]+TR_B64[((a&3)<<4)|((b||0)>>4)]+
+   (b===undefined?'':TR_B64[((b&15)<<2)|((c||0)>>6)])+
+   (c===undefined?'':TR_B64[c&63])}
+ return o}
+function trDecode(s){if(s.length%4===1)throw new Error('b64');const o=[];
+ for(let i=0;i<s.length;i+=4){
+  const v=[0,1,2,3].map(k=>s[i+k]===undefined?0:TR_B64.indexOf(s[i+k]));
+  if(v.some(x=>x<0))throw new Error('b64');
+  o.push((v[0]<<2)|(v[1]>>4));
+  if(s[i+2]!==undefined)o.push(((v[1]&15)<<4)|(v[2]>>2));
+  if(s[i+3]!==undefined)o.push(((v[2]&3)<<6)|v[3])}
+ return new Uint8Array(o)}
+function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null;
+ const code=frCleanCode(j.friendCode);if(!code)return null;
+ return{level:['hard','easy'].includes(j.level)?j.level:'hard',
+  foes:[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6),
+  foe:['rand','pro'].includes(j.foe)?j.foe:
+   /^\d+$/.test(String(j.foe))&&PRO[+j.foe]?String(j.foe):'rand',
+  mode:['s','d'].includes(j.mode)?j.mode:'d',
+  team:cleanTeam(j.team),
+  saved:(Array.isArray(j.saved)?j.saved.slice(0,TR_SAVED_MAX):[])
+   .filter(t=>t&&typeof t==='object')
+   .map(t=>({name:typeof t.name==='string'&&t.name?t.name.slice(0,200):TT('隊伍'),
+     team:cleanTeam(t.team)})),
+  speed:[1,2].includes(j.speed)?j.speed:1,
+  names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
+  playerName:cleanPlayerName(j.playerName),friendCode:code,
+  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code)}}
+function trExportData(){frOwnCode();
+ return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
+  team:S.team,saved:S.saved,speed:S.speed,names:S.names,
+  playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
+  stats:S.stats})}
+function trMakeCode(data){
+ const body=trEncode(MP_ENC.encode(JSON.stringify({v:1,app:'champions',data})));
+ return TR_PREFIX+'1.'+body+'.'+mpHash('champ-transfer-1|'+body)}
+const trExportCode=()=>trMakeCode(trExportData());
+function trParse(raw){const s=String(raw||'').replace(/\s+/g,'');
+ if(!s)return{err:'empty'};
+ if(s.length>TR_MAX)return{err:'toolarge'};
+ const vm=/^CHAMP-TRANSFER-(\d+)\./.exec(s);
+ if(vm&&+vm[1]!==1)return{err:+vm[1]>1?'version':'format'};
+ const m=/^CHAMP-TRANSFER-1\.([A-Za-z0-9_-]+)\.([0-9a-f]{32})$/.exec(s);
+ if(!m)return{err:'format'};
+ if(mpHash('champ-transfer-1|'+m[1])!==m[2])return{err:'checksum'};
+ let j;try{j=JSON.parse(new TextDecoder('utf-8',{fatal:true})
+   .decode(trDecode(m[1])))}catch(e){return{err:'data'}}
+ if(!j||typeof j!=='object'||Array.isArray(j)||j.v!==1||j.app!=='champions'||
+  !j.data||typeof j.data!=='object'||Array.isArray(j.data))return{err:'data'};
+ const data=trCleanData(j.data);
+ return data?{code:s,data}:{err:'identity'}}
+const TR_ERRORS={empty:'未貼轉移碼。',
+ format:'呢段唔係完整嘅轉移碼，可能複製漏咗。請成段再複製一次。',
+ version:'呢個轉移碼係新版嘅，請先更新呢部機嘅遊戲。',
+ checksum:'轉移碼有字錯咗或者唔完整，冇搬到任何嘢。請成段再複製一次。',
+ data:'轉移碼入面嘅資料讀唔到，冇搬到任何嘢。',
+ identity:'呢個轉移碼冇有效嘅朋友碼，冇搬到任何嘢。',
+ toolarge:'呢段文字太長，唔係轉移碼。'};
+const trErrorText=e=>TT(TR_ERRORS[e]||TR_ERRORS.data);
+function trCheck(){S.trOpen=true;const r=trParse(S.trInput);
+ S.trPending=r.err?null:r;S.trErr=r.err?trErrorText(r.err):'';return r}
+function trApply(){const p=S.trPending;if(!p)return false;
+ /* edited after the check: never apply what was not just confirmed */
+ if(String(S.trInput||'').replace(/\s+/g,'')!==p.code){trCheck();return false}
+ const d=p.data;
+ try{localStorage.setItem('champ1',JSON.stringify({...d,battleTab:'friends'}))}
+ catch(e){S.trErr=TT('呢部機存唔到咁多資料，冇覆寫任何嘢。');return false}
+ stopPlay();mpCleanup(false);
+ Object.assign(S,d,{battleTab:'friends',b:null,mp:null,opp:null,mine:null,
+  battleTeams:null,battleNames:null,monInfo:null,pick:[],cmd:[],pending:null,
+  panel:'',cur:0,tab:'battle',trCode:'',trInput:'',trPending:null,trErr:'',
+  frInput:'',io:'',q:'',msg:''});
+ UNDO=[];applyNames();frNetRefresh();
+ try{sessionStorage.setItem('champTransferDone','1')}catch(e){}
+ try{location.reload()}catch(e){}
+ return true}
+function trBootNotice(){try{
+  if(sessionStorage.getItem('champTransferDone')){
+   sessionStorage.removeItem('champTransferDone');
+   S.tab='battle';S.battleTab='friends';
+   S.msg=TT('已經搬好帳戶，朋友碼、隊伍同戰績都係搬入嚟嗰個。')}}catch(e){}}
+const trSummary=d=>TT('{name}・朋友 {f} 人・儲存隊伍 {t} 隊・而家隊伍 {m} 隻・{record}',
+ {name:d.playerName||TT('（未改名）'),f:d.friends.length,t:d.saved.length,
+  m:d.team.filter(Boolean).length,record:statsText(d.stats)});
+function trView(){const p=S.trPending;
+ return`<details class="frcodebox trbox" id="transferbox" ${S.trOpen?'open':''}><summary>${TT('搬帳戶去另一部機')}</summary>
+  <p class="dim">${TT('喺舊機製作轉移碼，再喺新機貼上。會搬：朋友碼、玩家名、朋友名單、而家同儲存嘅隊伍、戰績、語言同設定。')}</p>
+  <p class="bad">${TT('轉移碼就係你成個帳戶，邊個攞到都扮到你，唔好公開貼或者俾陌生人。')}</p>
+  <div class="row"><button data-a="trexport">${TT('製作轉移碼')}</button>${S.trCode?`<button data-a="trcopy">${TT('複製轉移碼')}</button>`:''}</div>
+  ${S.trCode?`<textarea id="transferout" readonly spellcheck="false" aria-label="${esc(TT('轉移碼'))}">${esc(S.trCode)}</textarea>`:''}
+  <label class="f">${TT('貼上轉移碼')}<textarea id="transferin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CHAMP-TRANSFER-1.…">${esc(S.trInput||'')}</textarea></label>
+  <div class="row"><button data-a="trcheck">${TT('檢查轉移碼')}</button></div>
+  ${S.trErr?`<p class="bad" role="alert">${esc(S.trErr)}</p>`:''}
+  ${p?`<section class="trconfirm" aria-label="${esc(TT('確認覆寫呢部機？'))}"><h3>${TT('確認覆寫呢部機？')}</h3>
+  <p><b>${esc(TT('搬入嚟：{x}',{x:trSummary(p.data)}))}</b></p>
+  <p class="dim">${esc(TT('呢部機而家：{x}',{x:trSummary(trExportData())}))}</p>
+  <p class="bad">${TT('呢部機而家嘅帳戶、隊伍同戰績會被覆寫，冇得還原。想留低就先喺呢部機製作轉移碼。')}</p>
+  <div class="row"><button class="go" data-a="trconfirm">${TT('確認覆寫並搬入嚟')}</button><button data-a="trcancel">${TT('取消')}</button></div></section>`:''}
+  <p class="dim">${TT('搬完最好只用一部機：兩部機一齊用同一個帳戶，在線狀態同邀請可能會亂。')}</p></details>`}
 /* ---- friend relays: same brokers / ntfy, own sockets, own topics ---- */
 const frPresenceTopic=c=>'champ2/fp/'+mpHash('friend-presence|'+c);
 const frInboxTopic=c=>'champ2/fi/'+mpHash('friend-invite|'+c);
@@ -3142,6 +3354,18 @@ const A={
   S.msg=r==='ok'?TT('已加 {name} 做朋友。',{name:frName(x)}):
    r==='full'?TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}):
    TT('呢位朋友已經喺名單入面。')},
+ trexport(){S.trOpen=true;S.trCode=trExportCode();S.trErr=''},
+ trcopy(){S.trOpen=true;const code=S.trCode||(S.trCode=trExportCode());
+  const fallback=()=>{S.msg=TT('已經選取轉移碼，請自己複製。');render();
+   setTimeout(()=>{try{const el=document.getElementById('transferout');
+     if(el&&el.select){el.focus&&el.focus();el.select();
+      if(document.execCommand&&document.execCommand('copy')){S.msg=TT('已複製轉移碼。');render()}}}catch(e){}},0)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製轉移碼。');render()},fallback);
+  else fallback()},
+ trcheck(){S.trInput=document.getElementById('transferin')?.value??S.trInput??'';trCheck()},
+ trcancel(){S.trPending=null;S.trErr=''},
+ trconfirm(){S.trInput=document.getElementById('transferin')?.value??S.trInput??'';trApply()},
  bring(v){v=+v;const k=S.pick.indexOf(v);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<need())S.pick.push(v)},
  preview(){const c='team '+S.pick.map(i=>i+1).join('');if(S.mp){S.cmd=[];mpSubmit(c);return}if(!S.b.choose('p1',c)){S.msg=TT('出戰失敗：')+S.b.p1.choice.error;return}S.cmd=[];const before={p1:[null,null],p2:[null,null]},from=logEvents().length;aiTurn();playFrom(before,from)},
  move(v){const b=S.b,req=b[ME()].activeRequest,idx=controlSlots(req)[S.cmd.length],m=req.active[idx].moves[+v];const mega=!!S.mega;
@@ -3156,7 +3380,7 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)re
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
  const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
  if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
-app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open},true);
+app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
 app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
@@ -3165,13 +3389,14 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='hostcode'){S.hostInput=t.value;return} /* survive a mode toggle re-render */
  if(t.id==='roomcode'){S.roomInput=t.value;return}
  if(t.id==='friendcodein'){S.frInput=t.value;return}
+ if(t.id==='transferin'){S.trInput=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
  if(t.id==='nick'){const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
  if(t.dataset.s===undefined)return;const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
  const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=TT('{n}/66（每項最多 32）',{n:others+v});save()});
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- prepareNames();load();frOwnCode();applyNames();render();frNetStart()}
+ prepareNames();load();frOwnCode();applyNames();trBootNotice();render();frNetStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-2e76e9a4cba1.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
