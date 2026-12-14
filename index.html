@@ -1143,7 +1143,7 @@ const I18N={
 "混亂隊伍 {t} 隊":["{t} chaos teams", "混沌チーム{t}件"],
 "正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。":["Normal and chaos teams are stored separately; switching mode never overwrites the other side.", "通常と混沌のチームは別々に保存され、切り替えても上書きされません。"],
 "← 返正常模式":["← Back to normal mode", "← 通常モードに戻る"],
-"呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に1種類だけ。"],
+"呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle. Holding a Mega Stone or Z-Crystal still lets you choose Dynamax or Terastallize instead; a Z-Move needs the Z-Crystal, and each Pokemon has one item slot.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に1種類だけ。メガストーンやZクリスタルを持っていても、代わりにダイマックスやテラスタルを選べます。ZワザにはZクリスタルが必要で、道具は1つだけです。"],
 "對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
@@ -1420,11 +1420,26 @@ const gimLabel=(kind,act)=>TT(kind==='mega'?'Mega':kind==='tera'?'太晶化':kin
 function gimPatch(b,fresh){
  /* the engine's own base canTerastallize logic, restored over the
     Champions mod's null; must run before setPlayer on a fresh battle,
-    because each Pokemon caches canTerastallize when it is created */
- b.actions.canTerastallize=function(e){return e.getItem().zMove||e.canMegaEvo||this.dex.gen!==9||
+    because each Pokemon caches canTerastallize when it is created.
+    Chaos choice (Xavier): holding a Mega Stone or a Z-Crystal does
+    NOT force that system -- the base engine hides Tera and Dynamax
+    from such holders, so only those two item exclusions are dropped
+    here. Real ineligibility stays: an actual Mega/Primal/Ultra forme,
+    a cannotDynamax species (or Illusion of one), a spent Dynamax, the
+    Terapagos clause. A Z-Move still needs the crystal in the one item
+    slot, so a Mega Stone holder can pick Mega/Tera/Dynamax, never Z.
+    The Dynamax move list itself is the engine's own forced request. */
+ b.actions.canTerastallize=function(e){return this.dex.gen!==9||
   e.baseSpecies.id==='terapagos'&&this.battle.ruleTable.has('terapagosterastallizationclause')?null:e.teraType};
  for(const s of (b.sides||[]).filter(Boolean)){if(fresh)s.dynamaxUsed=false;
-  s.canDynamaxNow=function(){return !this.dynamaxUsed}}
+  s.canDynamaxNow=function(){return !this.dynamaxUsed};
+  for(const p of s.pokemon){if(Object.prototype.hasOwnProperty.call(p,'getDynamaxRequest'))continue; /* a flag would serialise into clones, the function does not */
+   const orig=p.getDynamaxRequest.bind(p);
+   p.getDynamaxRequest=function(force){
+    if(!force&&(!this.side.canDynamaxNow()||this.species.isMega||this.species.isPrimal||
+     this.species.forme==='Ultra'||this.species.cannotDynamax||
+     (this.illusion&&this.illusion.species.cannotDynamax)))return;
+    return orig(true)}}}
  return b}
 function gimClone(b,gim){const j=JSON.parse(JSON.stringify(b.toJSON()));
  if(!gim)return PS.Battle.fromJSON(j);
@@ -1502,7 +1517,7 @@ function gimTransformed(kind,act,j,user){const base=act&&act.moves[j];if(!base)r
    banner, its own teams and a clear button back to normal. */
 function gimNavHTML(){
  if(!S.gim)return`<div class="gimnav"><button class="gimenter" data-a="gim" data-v="1">🌀 ${TT('混亂模式（全系統）')} ›</button></div>`;
- return`<section class="gimpage"><h2>🌀 ${TT('混亂模式（全系統）')}</h2><p>${TT('呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。')}</p><button data-a="gim" data-v="0">${TT('← 返正常模式')}</button></section>`}
+ return`<section class="gimpage"><h2>🌀 ${TT('混亂模式（全系統）')}</h2><p>${TT('呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。')}</p><button data-a="gim" data-v="0">${TT('← 返正常模式')}</button></section>`}
 const gimBannerHTML=()=>S.battleGim?`<p class="gimbanner">${TT('混亂模式（全系統）：每場每邊只可以揀一種（Mega／極巨化／太晶化／Z招式），用咗一種，其他三種即刻鎖。')}</p>`:'';
 /* ---------- win/loss record (local only, starting now) ----------
    Only a battle the engine has actually ended counts: the winner is one
