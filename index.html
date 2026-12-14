@@ -768,6 +768,10 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .teracrown{background:linear-gradient(60deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(145deg,#fff 0 14%,var(--fxc) 40%,#0b153c 135%)}
 .bfx-tera{background:radial-gradient(circle at 26% 24%,#fff 0 2px,transparent 5px),radial-gradient(circle at 74% 30%,#fff 0 1.8px,transparent 5px),radial-gradient(circle at 50% 58%,#fff 0 6%,var(--fxc) 19%,transparent 54%)}
 .bfx-zpower{background:radial-gradient(circle at 50% 60%,#fff 0 6%,rgba(255,216,77,.95) 19%,rgba(245,179,1,.38) 42%,rgba(146,64,14,.16) 60%,transparent 72%)}
+/* Layout wrappers for the landscape-phone grids below. Outside that
+   one media query they generate no box at all, so portrait, iPad and
+   desktop keep the exact flow, margins and order they always had. */
+.topbar,.buildtop,.buildside,.edmeta,.edmatch,.edstats,.statgrid,.prolist,.chkpage,.setuppage,.roomtop,.roomhost,.roomjoin,.frlist,.frside,.lobbyinfo,.lobbyinvites,.picknotes{display:contents}
 /* Phone landscape (Xavier: 打橫好怪, 技能一半隊伍一半). The old rule
    gave commands a fixed 330px whatever the phone, so at 740x360 the
    field was only ~53% of the screen and 251px tall (44px header +
@@ -824,24 +828,228 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
  .pad .moves:not(.list4) button{height:100%;max-height:96px;align-self:center;min-height:52px}
  .pad h2{font-size:14.5px;line-height:1.25}
  .pad .wait{flex:1 1 auto;min-height:46px;font-size:15px}
- /* preview / builder / setup: only the glaring height waste. Six pick
-    rows a side still scroll a little on a 360px-tall phone, but no
-    longer by half a screen of 68px rows under a full-size masthead. */
- .masthead{padding:8px 12px}.masthead h1{font-size:20px}
- .main-tabs{margin-top:6px;gap:6px}.main-tabs button{min-height:42px;font-size:15px}
- .gimnav{margin-top:6px}.gimnav .gimenter{min-height:42px}
- .gimpage{padding:7px 10px}
- .btabs button{min-height:44px}
- .pick{padding:8px!important}
- .pick h2{font-size:17px;margin-bottom:4px}
- .pick .sidehead{font-size:14.5px}
- .pick .versus{gap:8px}.pick .versus>div{gap:4px}
- .pick .versus button,.pick .versus .them{min-height:44px;padding:1px 6px}
+ /* ---- every non-battle page, redesigned for width (Xavier: 前面都要
+    系咁掃落去先搵到). Thinning the masthead was not enough: the front
+    pages were still a portrait column on a wide, short screen. Now one
+    sticky 48px bar carries language / format / tabs / chaos-or-back,
+    the builder puts slots beside readiness+actions and the editor in
+    3-4 columns, ready teams are 2-3 cards a row in their own scrolling
+    panel, weakness / setup / rooms / friends are two columns with the
+    long lists scrolling inside their panel, and team preview is sized
+    to the viewport so the confirm button is always on screen. The
+    wrappers these grids need are display:contents outside this query,
+    so portrait, iPad and desktop keep their exact old flow, and the
+    active battle grid above is untouched (only its info popup, which
+    is fixed-position, gets wider). Trade-offs, honestly: the chaos
+    description paragraph and the team-slot storage note are hidden in
+    this one query (the core chaos rule still shows in preview, the
+    full text is one rotation away), the title truncates and is dropped
+    in English / chaos where the bar needs the room, and long lists
+    scroll inside panels instead of the page. Geometry for 740x360 to
+    932x430 is modelled in tests/test_landscape_pages.js. */
+ #app{padding-block:6px 14px}
+ .topbar{position:sticky;top:calc(4px + env(safe-area-inset-top,0px));z-index:50;display:flex;gap:6px;align-items:center;height:48px;padding:1px 5px;border:1px solid #4f7df0;border-bottom:3px solid var(--gold);border-radius:14px;background:linear-gradient(115deg,#172c7d,#1d4ed8 58%,#312e81);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+ html.chaos .topbar{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e81);border-color:#c084fc}
+ .masthead{flex:0 1 auto;flex-wrap:nowrap;gap:5px;min-width:0;background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+ .masthead:after,.masthead .regpill,.masthead .sp{display:none}
+ .masthead h1{font-size:14px;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.lang-en .masthead h1,html.chaos .masthead h1{display:none}
+ .masthead .langsel{flex:0 0 84px;min-height:40px;padding:3px 5px;font-size:13px}
+ .masthead button.modebtn{min-height:40px;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:98px}
+ .main-tabs{flex:1 1 200px;min-width:0;margin-top:0;gap:5px}
+ .main-tabs button{min-height:42px;font-size:13.5px;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+ .gimnav{flex:0 1 176px;min-width:0;margin-top:0}
+ .gimnav .gimenter{min-height:42px;font-size:13.5px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+ .gimpage{flex:0 1 240px;min-width:0;flex-wrap:nowrap;gap:6px;margin-top:0;padding:2px 4px 2px 8px;border:0;background:none;box-shadow:none}
+ .gimpage h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .gimpage p{display:none}
+ .gimpage button{min-height:40px;padding:3px 10px;font-size:13px;white-space:nowrap}
+ .msgcard{margin-top:6px!important;padding:7px 10px;font-size:13.5px}
+ #app>p.dim{font-size:11px;line-height:1.4;margin:8px 2px 0}
+ label.f{font-size:11.5px;line-height:1.3}
+ label.f select{min-height:40px;padding:4px 7px;font-size:14.5px}
+ label.f input{min-height:40px;padding:4px 8px;font-size:16px}
+ details>summary{min-height:38px}
+ /* team slots strip: name, scrolling tabs and tools on one line */
+ .teamtabswrap{display:grid;grid-template-columns:auto minmax(0,1fr) 318px;gap:8px;align-items:center;margin-top:6px;padding:6px 9px}
+ .teamtabswrap h2{font-size:13px;margin:0;max-width:66px;line-height:1.3}
+ .teamtabswrap>p{display:none}
+ .teamtabs{padding:1px 1px 4px;min-width:0}
+ .teamtab{min-width:86px;padding:3px 7px}
+ .teamtab b{font-size:12px;line-height:16px}
+ .teamtab .minis{height:20px}.spr-teamtab{width:20px;height:20px}
+ .teamslottools{flex-wrap:nowrap;gap:5px;min-width:0}
+ .teamslottools input{flex:1 1 60px;min-height:40px;font-size:16px;padding:4px 8px}
+ .teamslottools button{min-height:40px;padding:4px 8px;font-size:12.5px;white-space:nowrap}
+ /* builder: six slots beside readiness + actions, editor in columns */
+ .buildtop{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:8px;margin-top:6px;align-items:start}
+ .slots{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px}
+ .slot{min-height:58px;padding:4px 6px;gap:6px;line-height:1.25;font-size:13.5px}
+ .spr-slot{width:42px;height:42px}
+ .slot .t{font-size:10.5px;line-height:15px;padding:0 5px}
+ .slot .itemicon{--is:19px}
+ .slot .itemline{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+ .slot .emptyplus{font-size:22px;padding:0 10px}
+ .buildside{min-width:0}
+ .buildside .ready{margin:0;padding:7px 9px;font-size:13px;line-height:1.35;max-height:118px;overflow:auto}
+ .buildactions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px!important}
+ .buildactions .sp{display:none}
+ .buildactions button{min-height:40px;padding:4px;font-size:12.5px}
+ .editorcard{margin-top:6px!important;padding:9px 11px}
+ .edhead{gap:8px;flex-wrap:nowrap}
+ .edhead .spr-big{width:50px;height:50px}
+ .edhead h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .edhead button{min-height:40px;flex:none}
+ .edmega{margin:3px 0 0;font-size:12px}
+ .edmeta{display:grid;grid-template-columns:212px 150px minmax(0,1fr);gap:10px;align-items:start;margin-top:6px}
+ .edmeta p{margin:0}
+ .ednick .namefield{max-width:none}
+ .edshiny{margin-top:17px!important}
+ .edshiny .shinytoggle{min-height:40px;padding:3px 9px 3px 7px;font-size:13px}
+ .edmatch{min-width:0}
+ .edmatch h2{font-size:13px;margin:0 0 2px!important}
+ .edmatch .match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 10px;font-size:11.5px;margin-top:0}
+ .edmatch .match>div{margin-top:0;line-height:1.45}
+ .edmatch .t{font-size:10.5px;padding:0 5px;margin-right:3px}
+ .edmatch .dim{font-size:11px;margin:2px 0 0}
+ .edfields{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 9px;margin-top:7px!important}
+ .itemfield{font-size:11.5px;line-height:1.3}
+ .itempick>summary{min-height:40px;font-size:14px;padding:3px 8px 3px 5px}
+ /* the item picker floats over the editor instead of pushing the
+    whole 4-column grid a screen taller; its list scrolls inside */
+ .itempanel{position:absolute;left:0;top:calc(100% + 4px);z-index:60;width:min(320px,80vw);margin-top:0;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+ .itemlist{max-height:min(230px,52dvh)}
+ .editorcard>p.row{margin:6px 0 0}
+ .sets{margin-top:6px}
+ .sets[open]{max-height:184px;overflow:auto}
+ .edstats h2{font-size:15px;margin:8px 0 3px!important}
+ .statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px}
+ .stat{grid-template-columns:40px 30px minmax(0,1fr) 50px 36px;gap:6px;font-size:13.5px}
+ html.lang-en .stat,html.lang-ja .stat{grid-template-columns:66px 26px minmax(0,1fr) 48px 34px}
+ .stat input[type=number]{min-height:34px;padding:2px;font-size:16px}
+ .stat input[type=range]{min-height:32px}
+ .edspecies{margin-top:6px!important}
+ .list{max-height:min(220px,54dvh);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ .list>p{grid-column:1/-1}
+ .list button{min-height:44px;padding:3px 8px;gap:7px;font-size:13.5px}
+ .spr-list{width:36px;height:36px}
+ /* ready teams: 2 cards a row on a small phone, 3 on a wide one,
+    scrolling in their own panel under always-visible filters */
+ .prosection{margin-top:6px!important;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+ .prosection h2{font-size:15px;margin:0}
+ .profilters{flex:1;gap:6px;min-width:0}
+ .profilters button{min-height:40px;font-size:13.5px;padding:4px 12px}
+ .prolist{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:7px;max-height:calc(100dvh - 122px);overflow:auto;padding:2px;scrollbar-width:thin;align-content:start}
+ .procard{margin-top:0;padding:6px 8px}
+ .prohead{padding-right:38px}
+ .proinfo>summary{width:36px;top:6px}
+ .iocard{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:6px 10px;margin-top:6px!important;padding:9px 11px}
+ .iocard p{grid-column:1/-1;margin:0;font-size:12px}
+ .iocard textarea{min-height:78px}
+ .iobtns{flex-direction:column;align-items:stretch;gap:6px}
+ .iobtns button{flex:1;min-height:40px}
+ textarea{min-height:90px;font-size:16px}
+ /* weakness: table left with its own scroll and a stuck header,
+    matchup planner and speed order stacked on the right */
+ .chkpage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"weak plan" "weak speed";gap:8px;margin-top:6px;align-items:start}
+ .plancard{grid-area:plan;max-height:calc(100dvh - 178px);overflow:auto}
+ .weakcard{grid-area:weak}.speedcard{grid-area:speed}
+ .chkpage .card{margin-top:0!important;padding:9px 11px}
+ .chkpage h2{font-size:15px;margin-bottom:4px}
+ .weakcard .dim{font-size:11.5px;margin:0 0 5px}
+ .weakcard .scroll{max-height:calc(100dvh - 158px);overflow:auto}
+ .weakcard table{font-size:12px}
+ .weakcard td,.weakcard th{padding:2px 4px}
+ .weakcard th{max-width:76px;overflow:hidden;text-overflow:ellipsis}
+ .weakcard tr:first-child th{position:sticky;top:0;background:#1c2a68;z-index:1}
+ .speedcard{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+ .speedcard h2{grid-column:1/-1}
+ .speedcard .row{flex-wrap:nowrap;gap:5px;font-size:13px;min-width:0}
+ .speedcard .row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* battle setup: summary on top, the three tabs as a left rail,
+    one panel beside them; each panel uses its own columns */
+ .setuppage{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-areas:"top top" "tabs panel";gap:7px 9px;margin-top:6px;align-items:start}
+ .setuptop{grid-area:top;margin-top:0;padding:6px 10px;gap:3px 14px;align-items:center}
+ .setuptop .namefield{flex:0 1 252px;flex-direction:row;align-items:center;gap:7px;white-space:nowrap}
+ .setuptop .namefield input{min-height:38px;flex:1;min-width:0}
+ .teamsum{padding-bottom:0;font-size:13.5px;flex:1}
+ .recordline{font-size:12.5px}
+ .btabs{grid-area:tabs;grid-template-columns:1fr;gap:6px;margin-top:0}
+ .btabs button{min-height:48px;font-size:15px}
+ .setuppage .setuppanel{grid-area:panel;margin-top:0;padding:10px 12px}
+ .setuppanel p{margin:5px 0}
+ .setuppanel[data-bpanel=cpu]{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:end}
+ .setuppanel[data-bpanel=cpu] p{margin:0}
+ .setuppanel[data-bpanel=cpu] .biggo,.setuppanel[data-bpanel=cpu] .dim{grid-column:1/-1}
+ .setuppanel .biggo{min-height:46px}
+ .setuppanel[data-bpanel=room]{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;align-items:start}
+ .roomtop{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;align-items:end}
+ .roomtop>p:first-child{grid-column:1/-1}
+ .roomtop .dim,.roomhost .dim,.roomjoin .dim{font-size:11.5px}
+ .roomhost,.roomjoin{min-width:0}
+ .setuppanel[data-bpanel=room] p{margin:3px 0}
+ .setuppanel[data-bpanel=friends]{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+ .frlist,.frside{max-height:calc(100dvh - 166px);overflow:auto;padding-right:2px;scrollbar-width:thin;min-width:0}
+ .frlist h2{font-size:15px;margin-bottom:3px}
+ .frlist .dim{font-size:12px}
+ .frrow{gap:6px;margin-top:5px;font-size:13.5px}
+ .frrow button{min-height:40px;padding:4px 9px;font-size:13px}
+ .fraddrow{margin-top:0}
+ .frcodebox{margin-top:8px;padding-top:5px}
+ .trbox textarea{min-height:64px}
+ .trconfirm{padding:2px 10px 10px}
+ /* an open room: code / seats / status left, friend invites right */
+ .lobbypage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"info invites" "cancel invites";gap:6px 16px;margin-top:6px;padding:10px 12px;align-items:start}
+ .lobbyinfo{grid-area:info;min-width:0}
+ .lobbyinfo h2{font-size:16px;margin-bottom:3px}
+ .lobbyinfo p{margin:4px 0}
+ .lobbyinvites{grid-area:invites;max-height:calc(100dvh - 92px);overflow:auto;min-width:0}
+ .lobbyinvites h3{margin:0 0 3px;font-size:14.5px}
+ .lobbycancel{grid-area:cancel;justify-self:start;min-height:40px}
+ .lobbypage:has(.lobbyinvites:empty){grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "cancel"}
+ .waitcard{max-width:560px;margin:14px auto 0!important;padding:13px 15px}
+ /* team preview sized to the viewport: each side is 2x3 cards, so
+    both teams and the confirm button are on screen together; the
+    2v1 notes become one short scrolling strip instead of three
+    paragraphs pushing the picks off the bottom */
+ .pick{padding:8px 10px!important;margin-top:0!important;display:flex;flex-direction:column;gap:5px;height:calc(100dvh - 20px)}
+ .gimbanner{margin:0;padding:4px 9px;font-size:12.5px}
+ .pick h2{font-size:17px;line-height:1.2;margin:0}
+ .pick .sidehead{font-size:14px;line-height:1.2;grid-column:1/-1}
+ .pick .versus{flex:1;min-height:0;gap:10px;overflow:auto}
+ .pick .versus>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:5px;min-height:0}
+ .pick .versus button,.pick .versus .them{min-height:44px;padding:2px 6px}
  .pick .spr-pick{width:38px;height:38px}
- .slots{grid-template-columns:repeat(3,minmax(0,1fr));margin-block:8px}
- .slot{min-height:72px}.spr-slot{width:56px;height:56px}
- .list{max-height:190px}.itemlist{max-height:210px}
- textarea{min-height:90px}
+ .pick .namewrap{flex:1 1 62px}
+ .pick .versus .nmline{font-size:13.5px}
+ .pick .versus .t{font-size:10px;padding:0 4px}
+ .pick .bar{margin-top:0!important;gap:8px}
+ .pick .bar button{min-height:44px}
+ .pick2{height:calc(100dvh - 74px);margin-top:6px!important;padding:5px 8px!important;gap:4px}
+ .pick2 h2{font-size:16px}
+ .picknotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:24px;overflow:auto;scrollbar-width:thin}
+ .picknotes p{margin:0;font-size:11px;line-height:1.35}
+ .pick>p.bad{margin:0;font-size:12.5px}
+ .pick2 .versus{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+ .pick2 .spr-pick{width:30px;height:30px}
+ .pick2 .itemicon{--is:17px}
+ .pick2 .order{width:20px;height:20px;font-size:12px}
+ .pick2 .versus .nmline{font-size:12px}
+ .pick2 .namewrap{flex:1 1 46px}
+ .pick2 .versus>div{gap:4px}
+ .pick2 .versus button,.pick2 .versus .them{gap:2px 4px;padding:1px 4px}
+ .pick2 .versus .t{font-size:9.5px;line-height:14px}
+ /* popups use the width too (the battle grid itself is untouched) */
+ .moninfo-wrap{padding:8px}
+ .moninfo{width:min(580px,94vw);max-height:calc(100dvh - 16px);padding:10px 13px}
+ .moninfo .infohead .sprwrap{width:64px;height:64px}
+ .moninfo .infohead img{width:64px;height:64px}
+ .moninfo h2{font-size:19px}
+ .moninfo .infoclose{width:40px;height:40px}
+ .moninfo dl{grid-template-columns:76px minmax(0,1fr) 76px minmax(0,1fr);gap:5px 9px;margin-top:8px;font-size:13.5px}
+ .frinvite-wrap{padding:8px}
+ .frinvite{width:min(520px,94vw);max-height:calc(100dvh - 16px);overflow:auto;padding:12px 14px}
+ .frinvite p{margin:5px 0}
 }
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
@@ -2115,18 +2323,18 @@ function oppTeam(){const o=S.foe||'rand';if(o==='rand')return{t:randomTeam(),n:'
 function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>f==='all'||(t.mode||'d')===f);
  const btn=(k,n)=>`<button data-a="pf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`;
  return`<div class="card prosection" style="margin-top:10px"><h2>${esc(TT('現成隊：比賽隊同熱門隊（{n} 隊）',{n:PRO.length}))}</h2>
- <div class="row">${btn('all',TT('全部'))}${btn('d',TT('雙打'))}${btn('s',TT('單打'))}<span class="sp"></span><button data-a="prand">${TT('🎲 隨機俾一隊')}</button></div>
- ${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="prohead"><b class="proname" title="${esc(t.name)}">${esc(t.name)}</b><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
+ <div class="row profilters">${btn('all',TT('全部'))}${btn('d',TT('雙打'))}${btn('s',TT('單打'))}<span class="sp"></span><button data-a="prand">${TT('🎲 隨機俾一隊')}</button></div>
+ <div class="prolist">${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="prohead"><b class="proname" title="${esc(t.name)}">${esc(t.name)}</b><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
   <div class="mons">${ms.map(m=>`<span class="promon" title="${esc(D.species[formID(m)].zh)}${m.item?' · '+esc(D.items[m.item].zh):''}">${sprite(formID(m),'spr-pro',shinyOf(m))}${itemIcon(m.item)}</span>`).join('')}</div>
-  <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(t.src)}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(t.desc)}`:''}</div></details></div>`}).join('')}</div>`}
+  <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(t.src)}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(t.desc)}`:''}</div></details></div>`}).join('')}</div></div>`}
 
 /* ---------- views ---------- */
 function render(){statsRecord();
- const head=`<div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
+ const head=`<div class="topbar"><div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
  <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
  <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
- ${gimNavHTML()}
- ${S.msg?`<p role="status" class="card" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
+ ${gimNavHTML()}</div>
+ ${S.msg?`<p role="status" class="card msgcard" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
  const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
  document.documentElement.classList.toggle('fight',!!fight);
  document.documentElement.classList.toggle('chaos',!!S.gim);
@@ -2144,13 +2352,13 @@ function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
  <p class="dim" style="margin:5px 0 0">${TT('正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。')}</p></div>`}
 function teamView(){
  const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim itemline">${itemIcon(m.item)}<span>${esc(D.items[m.item].zh)}</span></span>`:''}</span></button>`}).join('');
- return teamTabsHTML()+`<div class="slots">${slots}</div>${readiness()}
- <div class="row" style="margin-top:10px"><button data-a="fill">${TT('隨機填滿空位')}</button><button data-a="rand">${TT('成隊隨機')}</button><button data-a="clear">${TT('清空')}</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>${TT('↩ 還原上一步')}</button></div>
- <div class="card" style="margin-top:10px">${editor()}</div>
+ return teamTabsHTML()+`<div class="buildtop"><div class="slots">${slots}</div><div class="buildside">${readiness()}
+ <div class="row buildactions" style="margin-top:10px"><button data-a="fill">${TT('隨機填滿空位')}</button><button data-a="rand">${TT('成隊隨機')}</button><button data-a="clear">${TT('清空')}</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>${TT('↩ 還原上一步')}</button></div></div></div>
+ <div class="card editorcard" style="margin-top:10px">${editor()}</div>
  ${proView()}
- <div class="card" style="margin-top:10px">
+ <div class="card iocard" style="margin-top:10px">
  <p class="dim">${TT('隊伍只係儲喺呢部機嘅瀏覽器。想備份或者貼去 Showdown，用下面嘅文字。')}</p>
- <textarea id="io" aria-label="${esc(TT('隊伍文字'))}" placeholder="${esc(TT('Showdown 隊伍格式'))}">${esc(S.io)}</textarea><div class="row"><button data-a="export">${TT('匯出並複製')}</button><button data-a="import">${TT('由上面文字匯入')}</button></div></div>`;
+ <textarea id="io" aria-label="${esc(TT('隊伍文字'))}" placeholder="${esc(TT('Showdown 隊伍格式'))}">${esc(S.io)}</textarea><div class="row iobtns"><button data-a="export">${TT('匯出並複製')}</button><button data-a="import">${TT('由上面文字匯入')}</button></div></div>`;
 }
 function editor(){
  const m=S.team[S.cur];
@@ -2160,12 +2368,12 @@ function editor(){
  const moves=base.m.slice().sort((a,b)=>D.moves[a].t.localeCompare(D.moves[b].t)||D.moves[b].p-D.moves[a].p);
  const cat=k=>{const v=D.moves[k],c=moveCat(k);return`${v.zh}｜${typeName(v.t)}・${c==='Status'?TT('變化'):TT(c==='Physical'?'物理':'特殊')+' '+(v.p||TT('威力可變'))}${v.acc&&v.acc<100?'・'+TT('命中 {n}',{n:v.acc}):''}`};
  const nl=k=>{const n=D.natures[k];const z=natureName(k);return n.p?`${z}${uiLang()==='en'?' (':'（'}+${statName(STATS.indexOf(n.p))} −${statName(STATS.indexOf(n.m))}${uiLang()==='en'?')':'）'}`:TT('{name}（無加減）',{name:z})};
- return`<div class="row">${sprite(formID(m),'spr-big',shinyOf(m))}<h2 style="margin:0;min-width:0">${esc(monName(m,s.zh))} <span class="dim">${nickOf(m)&&nickOf(m)!==s.zh?esc(s.zh)+' · ':''}${uiLang()==='en'?'':esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">${TT('移除')}</button></div>
- ${mg?`<p class="dim">${esc(TT('帶咗進化石，對戰時可以 Mega 進化。下面顯示 Mega 後嘅能力，特性：{ability}',{ability:D.abilities[mg.a[0]].zh}))}</p>`:''}
- <p><label class="f namefield">${TT('暱稱（最多 12 個字，唔填就用原本名）')}<input id="nick" data-c="nick" value="${esc(nickOf(m))}" maxlength="24" autocomplete="off" placeholder="${esc(base.zh)}"></label></p>
- <p class="row"><label class="shinytoggle"><input type="checkbox" id="shiny" data-c="shiny" ${shinyOf(m)?'checked':''}><span>${TT('✦ 異色（只係外觀）')}</span></label>${m.sp==='floetteeternal'&&shinyOf(m)?`<span class="dim">${esc(TT('{name} 喺原作攞唔到異色，呢度只係模擬器外觀。',{name:base.zh}))}</span>`:''}</p>
- <h2 style="margin:10px 0 4px">${TT('用咩屬性打佢')}</h2>${matchHTML(s.t)}<p class="dim">${TT('只計屬性，未計特性同道具。')}</p>
- <div class="grid2" style="margin-top:8px">
+ return`<div class="row edhead">${sprite(formID(m),'spr-big',shinyOf(m))}<h2 style="margin:0;min-width:0">${esc(monName(m,s.zh))} <span class="dim">${nickOf(m)&&nickOf(m)!==s.zh?esc(s.zh)+' · ':''}${uiLang()==='en'?'':esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">${TT('移除')}</button></div>
+ ${mg?`<p class="dim edmega">${esc(TT('帶咗進化石，對戰時可以 Mega 進化。下面顯示 Mega 後嘅能力，特性：{ability}',{ability:D.abilities[mg.a[0]].zh}))}</p>`:''}
+ <div class="edmeta"><p class="ednick"><label class="f namefield">${TT('暱稱（最多 12 個字，唔填就用原本名）')}<input id="nick" data-c="nick" value="${esc(nickOf(m))}" maxlength="24" autocomplete="off" placeholder="${esc(base.zh)}"></label></p>
+ <p class="row edshiny"><label class="shinytoggle"><input type="checkbox" id="shiny" data-c="shiny" ${shinyOf(m)?'checked':''}><span>${TT('✦ 異色（只係外觀）')}</span></label>${m.sp==='floetteeternal'&&shinyOf(m)?`<span class="dim">${esc(TT('{name} 喺原作攞唔到異色，呢度只係模擬器外觀。',{name:base.zh}))}</span>`:''}</p>
+ <div class="edmatch"><h2 style="margin:10px 0 4px">${TT('用咩屬性打佢')}</h2>${matchHTML(s.t)}<p class="dim">${TT('只計屬性，未計特性同道具。')}</p></div></div>
+ <div class="grid2 edfields" style="margin-top:8px">
  <label class="f">${TT('特性')}<select id="ab" data-c="ab">${opts(base.a,m.ab,k=>D.abilities[k].zh)}</select></label>
  ${itemPickerHTML(m)}
  <label class="f">${TT('性格')}<select id="nat" data-c="nat">${opts(Object.keys(D.natures),m.nat,nl)}</select></label>${S.gim?`<label class="f">${TT('太晶屬性')}<select id="tera" data-c="tera">${opts(Object.keys(TC),gimTeraOf(m),k=>typeName(k))}</select></label>`:'<span></span>'}
@@ -2173,9 +2381,9 @@ function editor(){
  </div>
  ${S.gim&&gimCanGmax(m.sp)?`<p class="row"><label class="shinytoggle"><input type="checkbox" id="gmax" data-c="gmax" ${gimGmaxOf(m)?'checked':''}><span>${TT('超極巨化（極巨化嗰陣變超極巨形態）')}</span></label></p>`:''}${!S.gim&&D.items[m.item]&&D.items[m.item].z?`<p class="bad">${TT('帶住Z純晶要全系統模式先出得戰。')}</p>`:''}
  ${setsHTML(m,mg)}
- <h2 style="margin-top:14px">${TT('能力點數')} <span class="${total>66?'bad':'dim'}" id="tot">${esc(TT('{n}/66（每項最多 32）',{n:total}))}</span></h2>
- ${STATS.map((k,i)=>`<div class="stat"><span>${esc(statName(i))}</span><span class="dim">${s.s[i]}</span><input type="range" min="0" max="32" value="${m.pts[i]}" id="p${i}" data-s="${i}" aria-label="${esc(TT('{stat}點數',{stat:statName(i)}))}"><input type="number" min="0" max="32" step="1" value="${m.pts[i]}" id="pv${i}" data-n="${i}" aria-label="${esc(TT('{stat}點數數字',{stat:statName(i)}))}"><b id="sv${i}">${statVal(s,m,i)}</b></div>`).join('')}
- <details style="margin-top:12px"><summary>${TT('換另一隻小精靈')}</summary>${search}</details>`;
+ <div class="edstats"><h2 style="margin-top:14px">${TT('能力點數')} <span class="${total>66?'bad':'dim'}" id="tot">${esc(TT('{n}/66（每項最多 32）',{n:total}))}</span></h2>
+ <div class="statgrid">${STATS.map((k,i)=>`<div class="stat"><span>${esc(statName(i))}</span><span class="dim">${s.s[i]}</span><input type="range" min="0" max="32" value="${m.pts[i]}" id="p${i}" data-s="${i}" aria-label="${esc(TT('{stat}點數',{stat:statName(i)}))}"><input type="number" min="0" max="32" step="1" value="${m.pts[i]}" id="pv${i}" data-n="${i}" aria-label="${esc(TT('{stat}點數數字',{stat:statName(i)}))}"><b id="sv${i}">${statVal(s,m,i)}</b></div>`).join('')}</div></div>
+ <details class="edspecies" style="margin-top:12px"><summary>${TT('換另一隻小精靈')}</summary>${search}</details>`;
 }
 function setsHTML(m,mg){const id=mg?D.items[m.item].mega[m.sp]:m.sp,sets=(D.sets&&D.sets[id])||(D.sets&&D.sets[m.sp]);
  if(!sets||!sets.length)return'';
@@ -2229,7 +2437,7 @@ function planView(){const list=S.foes||[];
  const names=Object.keys(D.species).sort((a,b)=>D.species[a].num-D.species[b].num);
  const mine=members().map(m=>{const sp=megaOf(m)||D.species[m.sp];return{n:monName(m,sp.zh),types:sp.t,moves:m.moves.filter(Boolean)}});
  const foes=list.map(k=>({n:D.species[k].zh,types:D.species[k].t}));
- return`<div class="card" style="margin-top:12px"><h2>${TT('邊招打邊個絕佳有效？')}</h2>
+ return`<div class="card plancard" style="margin-top:12px"><h2>${TT('邊招打邊個絕佳有效？')}</h2>
  <label class="f">${TT('加一隻對手')}<select id="addfoe" data-c="addfoe">${opts(names,'',k=>D.species[k].zh+(uiLang()==='en'?'':' '+D.species[k].en),TT('揀小精靈…'))}</select></label>
  <div class="row" style="margin-top:8px">${list.map((k,i)=>`<button data-a="delfoe" data-v="${i}" aria-label="${esc(TT('移除 {name}',{name:D.species[k].zh}))}">${esc(D.species[k].zh)} ✕</button>`).join('')}</div>
  ${list.length?seLines(mine,foes):''}</div>`}
@@ -2240,8 +2448,8 @@ function checkView(){
   const hit=ms.some(m=>m.moves.some(v=>v&&damaging(v)&&eff(D.moves[v].t,[t])>1));
   return`<tr><th>${badge(t)}</th>${c}<td class="${weak>=3?'bad':''}">${weak}</td><td>${res}</td><td class="${hit?'good':'bad'}">${hit?'✓':'✗'}</td></tr>`}).join('');
  const spd=forms.map(({m,s})=>[statVal(s,m,5),monFull(m,s.zh)]).sort((a,b)=>b[0]-a[0]);
- return planView()+`<div class="card" style="margin-top:12px"><h2>${TT('屬性弱點')}</h2><p class="dim">${TT('表入面係每隻食到嘅傷害倍數，未計特性。最後一欄：隊入面有冇招式打到呢個屬性有剋制效果。')}</p><div class="scroll"><table><tr><th>${TT('屬性')}</th>${forms.map(f=>`<th>${esc(monName(f.m,f.s.zh))}</th>`).join('')}<th>${TT('弱')}</th><th>${TT('抗')}</th><th>${TT('打點')}</th></tr>${rows}</table></div></div>
- <div class="card" style="margin-top:10px"><h2>${TT('速度次序（Lv.50）')}</h2>${spd.map(([v,n])=>`<div class="row"><b style="width:40px">${v}</b><span>${esc(n)}</span></div>`).join('')}</div>`;
+ return`<div class="chkpage">`+planView()+`<div class="card weakcard" style="margin-top:12px"><h2>${TT('屬性弱點')}</h2><p class="dim">${TT('表入面係每隻食到嘅傷害倍數，未計特性。最後一欄：隊入面有冇招式打到呢個屬性有剋制效果。')}</p><div class="scroll"><table><tr><th>${TT('屬性')}</th>${forms.map(f=>`<th>${esc(monName(f.m,f.s.zh))}</th>`).join('')}<th>${TT('弱')}</th><th>${TT('抗')}</th><th>${TT('打點')}</th></tr>${rows}</table></div></div>
+ <div class="card speedcard" style="margin-top:10px"><h2>${TT('速度次序（Lv.50）')}</h2>${spd.map(([v,n])=>`<div class="row"><b style="width:40px">${v}</b><span>${esc(n)}</span></div>`).join('')}</div></div>`;
 }
 
 /* ---------- battle ---------- */
@@ -2452,13 +2660,13 @@ function battleSetupView(){
   ms=members(),err=ms.length<6||teamErrors(ms).length;
  const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>${statsHTML()}</div>`;
  const tabs=`<div class="btabs" role="tablist">${[['cpu','打電腦'],['room','朋友房'],['friends','朋友']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>`;
- if(tab==='room')return top+tabs+mpLobby();
- if(tab==='friends')return top+tabs+frView();
- return top+tabs+`<div class="card setuppanel" data-bpanel="cpu">
+ if(tab==='room')return`<div class="setuppage">${top}${tabs}${mpLobby()}</div>`;
+ if(tab==='friends')return`<div class="setuppage">${top}${tabs}${frView()}</div>`;
+ return`<div class="setuppage">${top}${tabs}`+`<div class="card setuppanel" data-bpanel="cpu">
   <p><label class="f">${TT('難度')}<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>TT(k==='hard'?'強（會諗下一步）':'普通'))}</select></label></p>
   <p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):PRO[+k].name)}</select></label></p>
   <button class="go biggo" data-a="start" ${ms.length<6?'disabled':''}>${TT('開始對戰')}</button>
-  ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div>`;
+  ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div></div>`;
 }
 function battleView(){
  const b=S.b;
@@ -2469,7 +2677,7 @@ function battleView(){
  const req=b[ME()].activeRequest;
  const n=S.mode==='d'?2:1;
  if(req&&req.teamPreview){
-  if(S.mp&&S.mp.waiting)return`<div class="card" style="margin-top:12px"><h2>${esc(TT('等 {name} 揀出戰小精靈…',{name:playerLabel(THEM())}))}</h2><p class="dim">${TT('你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。')}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
+  if(S.mp&&S.mp.waiting)return`<div class="card waitcard" style="margin-top:12px"><h2>${esc(TT('等 {name} 揀出戰小精靈…',{name:playerLabel(THEM())}))}</h2><p class="dim">${TT('你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。')}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
   return`<div class="card pick" style="margin-top:12px">${gimBannerHTML()}<h2>${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:need(),m:S.pick.length}))}</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(TT('{name}（按出場次序撳）',{name:playerLabel(ME())}))}</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick',shinyOf(m))}${itemIcon(m.item,'item-small')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
   <div class="side-${THEM()}"><div class="dim sidehead">${sideBadge(THEM())}<span class="nmline">${S.mp?esc(playerLabel(THEM())):esc(TT('電腦：{name}',{name:TT(S.oppName)}))}</span></div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}</span><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
   <div class="bar" style="margin-top:10px"><button data-a="quit">${TT('返去')}</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>${TT('出戰')}</button></div></div>`;
@@ -2877,21 +3085,21 @@ function mpLobby(){
  if(m&&m.phase==='lobby'&&m.kind==='2v1')return mp2LobbyView(m);
  if(m&&m.phase==='lobby'){const d=m.direct,
    f=d?S.friends.find(x=>x.code===d.code):null;
-  return`<div class="card setuppanel" data-active-room="1v1"><h2>${TT('真人對戰房間')}</h2>${m.gim?`<p class="gimbanner">${TT('混亂模式（全系統）')}</p>`:''}
+  return`<div class="card setuppanel lobbypage" data-active-room="1v1"><div class="lobbyinfo"><h2>${TT('真人對戰房間')}</h2>${m.gim?`<p class="gimbanner">${TT('混亂模式（全系統）')}</p>`:''}
   ${d?`<p><b>${esc(TT('邀請 {name}：1 對 1 {mode}',{name:frName(f||d),mode:TT((m.mode||S.mode)==='d'?'雙打':'單打')}))}</b></p>${d.offline?`<p class="dim">${TT('呢位朋友未見到在線，可能收唔到邀請。')}</p>`:''}`:''}
   ${m.code&&m.role==='host'?`<p>${TT('房間碼')}</p><p style="font-size:28px;font-weight:800;letter-spacing:.1em;margin:4px 0;overflow-wrap:anywhere">${esc(m.custom?m.code:mpFmtCode(m.code))}</p><p class="dim">${esc(TT('{mode}。開住呢個頁面等朋友入嚟。',{mode:TT((m.mode||S.mode)==='d'?'雙打':'單打')}))}</p><div class="row"><button data-a="copycode">${TT('複製房間碼')}</button></div>`:''}
-  <p role="status">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p>${frHostHTML()}<button data-a="mpcancel">${TT('取消')}</button></div>`}
+  <p role="status">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p></div><div class="lobbyinvites">${frHostHTML()}</div><button class="lobbycancel" data-a="mpcancel">${TT('取消')}</button></div>`}
  const kind=S.roomKind==='2v1'?'2v1':'1v1';
- return`<div class="card setuppanel" data-bpanel="room">
+ return`<div class="card setuppanel" data-bpanel="room"><div class="roomtop">
   <p class="dim">${TT('要上網同開住頁面；房間碼唔好俾陌生人。')}</p>
   <p><label class="f">${TT('房間類型')}<select id="roomkind">${opts(['1v1','2v1'],kind,k=>TT(k==='2v1'?'2 對 1 雙打（三個人）':'1 對 1'))}</select></label></p>
   ${kind==='2v1'?`<p class="dim">${TT('2 對 1 暫時只限正常規則；全系統模式請打電腦或者 1 對 1 朋友房。')}</p><p><label class="f">${TT('你坐邊個位（2 對 1）')}<select id="hostseat">${opts(['a','b','r'],S.hostSeat||'a',k=>mp2SeatLabel(k))}</select></label></p><p class="dim">${TT('藍 A/B 每人揀 2 隻，紅方揀 4 隻。')}</p>`:''}
-  <p><label class="f">${TT('自己打房間碼（唔填就隨機）')}<input id="hostcode" value="${esc(S.hostInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
+  </div><div class="roomhost"><p><label class="f">${TT('自己打房間碼（唔填就隨機）')}<input id="hostcode" value="${esc(S.hostInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
   <p class="dim">${TT('2 至 16 字；太常見可能會撞到人。')}</p>
   <button class="go biggo" data-a="host" ${members().length<6?'disabled':''}>${TT('開房')}</button>
-  <p><label class="f">${TT('朋友俾你嘅房間碼')}<input id="roomcode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
+  </div><div class="roomjoin"><p><label class="f">${TT('朋友俾你嘅房間碼')}<input id="roomcode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
   <button class="biggo" data-a="join" ${members().length<6?'disabled':''}>${TT('入房')}</button>
-  ${members().length<6?`<p class="dim">${TT('要有齊 6 隻先打得。')}</p>`:''}</div>`;
+  ${members().length<6?`<p class="dim">${TT('要有齊 6 隻先打得。')}</p>`:''}</div></div>`;
 }
 /* relay states are internal codes and stay as they are; only the display
    is translated, including the ones carrying a close/status code */
@@ -3348,14 +3556,14 @@ function mp2Lost(why){const m=S.mp;if(!m)return;
  m.lost=true;m.waiting=false;S.msg=why||TT('收到唔合規嘅 2 對 1 資料，呢場要停。');render()}
 function mp2LobbyView(m){const seats=m.seats||{a:null,b:null,r:null};
  const n=MP2_SEATS.filter(s=>seats[s]).length;
- return`<div class="card setuppanel" data-active-room="2v1"><h2>${TT('三個人對戰房間')}</h2>
+ return`<div class="card setuppanel lobbypage" data-active-room="2v1"><div class="lobbyinfo"><h2>${TT('三個人對戰房間')}</h2>
   ${m.code&&m.role==='host'?`<p>${TT('房間碼')}</p><p style="font-size:28px;font-weight:800;letter-spacing:.1em;margin:4px 0;overflow-wrap:anywhere">${esc(m.custom?m.code:mpFmtCode(m.code))}</p><p class="dim">${TT('開住呢個頁面，等另外兩個人入嚟揀位。')}</p><div class="row"><button data-a="copycode">${TT('複製房間碼')}</button></div>`:''}
   <h3>${TT(m.role==='guest'?'揀你嘅位':'等緊其他人入嚟…（{n}/3）',{n})}</h3>
   ${MP2_SEATS.map(s=>{const x=seats[s],me=x&&x.id===m.id;
    return`<div class="row side-${s==='r'?'p2':'p1'}" style="margin-top:6px">${sideBadge(s==='r'?'p2':'p1')}<b>${esc(mp2SeatLabel(s))}</b><span class="sp">${x?esc(cleanPlayerName(x.name)||mp2SeatLabel(s))+(me?' ('+TT('你')+')':'')+(x.id===m.hostId?' · '+TT('房主'):''):TT('空位')}</span>${!x&&m.role==='guest'&&m.lobbySeen?`<button class="go" data-a="claim2" data-v="${s}">${TT('坐呢個位')}</button>`:''}</div>`}).join('')}
   <p role="status">${esc(TT('等緊其他人入嚟…（{n}/3）',{n}))}</p>
-  <p class="dim">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p>${frHostHTML()}
-  <button data-a="mpcancel">${TT('取消')}</button></div>`}
+  <p class="dim">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p></div><div class="lobbyinvites">${frHostHTML()}</div>
+  <button class="lobbycancel" data-a="mpcancel">${TT('取消')}</button></div>`}
 function mp2LobbyState(m){const seats={};
  MP2_SEATS.forEach(s=>{const x=m.seats[s];seats[s]=x?{id:x.id,name:cleanPlayerName(x.name),friendCode:frCleanCode(x.friendCode)}:null});
  return{type:'lobby2',v:MP_VERSION,hostId:m.id,seats}}
@@ -3426,7 +3634,7 @@ function mp2BlueClash(pa,pb){const m=S.mp;
 function mp2OwnClash(picks){const m=S.mp;if(!mp2Mate(m.seat))return false;
  return m.seat==='a'?mp2BlueClash(picks,m.matePicks):mp2BlueClash(m.matePicks,picks)}
 function mp2PreviewView(){const m=S.mp;
- if(m.lost)return`<div class="card" style="margin-top:12px"><h2>${TT('連線斷咗')}</h2><p class="bad">${esc(S.msg||TT('有玩家離開咗，呢場冇得繼續。'))}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
+ if(m.lost)return`<div class="card waitcard" style="margin-top:12px"><h2>${TT('連線斷咗')}</h2><p class="bad">${esc(S.msg||TT('有玩家離開咗，呢場冇得繼續。'))}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
  const needN=mp2PickCount(m.seat),mine=m.pickNeeded.includes(m.seat),
   submitted=!!(m.pickCycle&&m.pickCycle.mine),clash=mp2OwnClash(S.pick);
  const col=s=>{const own=s===m.seat,mate=s===mp2Mate(m.seat);
@@ -3436,11 +3644,11 @@ function mp2PreviewView(){const m=S.mp;
     const inner=`${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(x.sp,'spr-pick',shinyOf(x))}${own?itemIcon(x.item,'item-small'):''}<span class="namewrap">${nameHTML(nickOf(x),sp.zh)}${k>=0&&k<(s==='r'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}${mk>=0?`<span class="leadtag">${TT('隊友已揀')} ${mk+1}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span>`;
     return own&&mine&&!submitted?`<button data-a="pick2" data-v="${i}" class="${k>=0?'on':''}">${inner}</button>`
      :`<div class="them">${inner}</div>`}).join('')}</div>`};
- return`<div class="card pick" style="margin-top:12px"><h2>${TT('2 對 1 雙打：揀出戰')}</h2>
+ return`<div class="card pick pick2" style="margin-top:12px"><h2>${TT('2 對 1 雙打：揀出戰')}</h2><div class="picknotes">
   <p class="dim">${esc(TT('你嘅位：{seat}',{seat:mp2SeatLabel(m.seat)}))} · ${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:needN,m:S.pick.length}))}</p>
   <p class="dim">${TT('藍方每人揀 2 隻（第一隻先發），紅方揀 4 隻（頭兩隻先發）。揀嘅內容會先鎖定，三個人齊先一齊開估；藍方隊友之間會即時睇到對方揀緊咩，紅方睇唔到。')}</p>
   <p class="dim">${TT('Mega 每邊只可以一次。藍方 A 同 B 同一回合都揀 Mega 嘅話，A 優先，B 照出招但唔 Mega。')}</p>
-  ${S.msg?`<p class="bad">${esc(S.msg)}</p>`:''}
+  </div>${S.msg?`<p class="bad pickmsg">${esc(S.msg)}</p>`:''}
   ${clash?`<p class="bad">${TT('同隊友重複咗小精靈或者道具，改一隻先出得戰。')}</p>`:''}
   <div class="versus" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${MP2_SEATS.map(col).join('')}</div>
   <div class="bar" style="margin-top:10px"><button data-a="quit">${TT('離開房間')}</button>
@@ -3766,15 +3974,15 @@ function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0
 function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
  return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span><span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}</div>`}
 function frView(){
- return`<div class="card setuppanel" data-bpanel="friends"><h2>${TT('朋友名單')}</h2>
+ return`<div class="card setuppanel" data-bpanel="friends"><div class="frlist"><h2>${TT('朋友名單')}</h2>
   <p class="dim">${esc(TT('邀請對打係 1 對 1（而家{mode}），自動用你嘅隊伍開房；2 對 1 請去朋友房。',{mode:TT(S.mode==='d'?'雙打':'單打')}))}</p>
   ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}">${TT('邀請對打')}</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
    `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`
    :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}
-  <div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
+  </div><div class="frside"><div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
   <details class="frcodebox" id="frcodebox" ${S.frCodeOpen?'open':''}><summary>${TT('我嘅朋友碼')}</summary>
   <p><span class="row"><input id="friendcode" class="frcode" readonly value="${esc(frFmtCode(frOwnCode()))}" aria-label="${esc(TT('我嘅朋友碼'))}"><button data-a="frcopy">${TT('複製朋友碼')}</button></span></p>
-  <p class="dim">${TT('邊個有你嘅朋友碼都邀請到你，唔好公開貼。')}</p></details>${trView()}</div>`}
+  <p class="dim">${TT('邊個有你嘅朋友碼都邀請到你，唔好公開貼。')}</p></details>${trView()}</div></div>`}
 function frHostHTML(){const m=S.mp;
  if(!m||m.role!=='host'||m.phase!=='lobby')return'';
  const full=m.kind==='2v1'?Object.keys(m.guests||{}).length>=2||
