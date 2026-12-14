@@ -194,8 +194,8 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 .turnno{background:linear-gradient(180deg,#2f6bff,#1e40af);color:#fff;border:1px solid #60a5fa;font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:1px 10px}
 .balls{color:var(--cyan);font-size:12px;white-space:nowrap}
 .scene{grid-area:scene;position:relative;overflow:hidden;min-height:0;display:grid;grid-template-rows:44fr 56fr;gap:2px;padding:5px 6px 6px;border:1px solid #4f7df0;border-radius:20px;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.35);background:radial-gradient(ellipse 92% 36% at 50% 92%,rgba(56,189,248,.42),transparent 70%),radial-gradient(ellipse 55% 22% at 50% 38%,rgba(249,115,22,.20),transparent 72%),linear-gradient(180deg,#070d2b 0 25%,#2a1c6e 25% 31%,#16236b 31% 44%,#1d3a9e 44% 60%,#0b1747 60% 100%)}
-.scene:before{content:"";position:absolute;inset:0 0 auto;height:27%;background:radial-gradient(circle at 12% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 68% 55%,#ffd84d 0 1px,transparent 2px),radial-gradient(circle at 86% 25%,#7dd3fc 0 1px,transparent 2px),radial-gradient(circle at 38% 72%,#f9a8d4 0 1px,transparent 2px),linear-gradient(180deg,rgba(124,58,237,.62),rgba(10,18,48,.18));background-size:26px 14px,34px 18px,30px 16px,42px 20px,100% 100%;opacity:.88;border-bottom:3px solid rgba(56,189,248,.8)}
-.scene:after{content:"";position:absolute;left:3%;right:3%;bottom:2%;height:52%;border:2px solid rgba(125,211,252,.72);border-radius:50%;box-shadow:0 0 26px rgba(56,189,248,.4),inset 0 0 46px rgba(37,99,235,.42);pointer-events:none}
+.scene:before{content:"";position:absolute;inset:0 0 auto;height:27%;background:radial-gradient(circle at 12% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 68% 55%,#ffd84d 0 1px,transparent 2px),radial-gradient(circle at 86% 25%,#7dd3fc 0 1px,transparent 2px),radial-gradient(circle at 38% 72%,#f9a8d4 0 1px,transparent 2px),linear-gradient(180deg,rgba(124,58,237,.62),rgba(10,18,48,.18));background-size:26px 14px,34px 18px,30px 16px,42px 20px,100% 100%;opacity:.88}
+.scene:after{content:"";position:absolute;left:3%;right:3%;bottom:2%;height:52%;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(37,99,235,.34),rgba(56,189,248,.10) 58%,transparent 74%);pointer-events:none}
 .scene .field{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;min-height:0;min-width:0}
 /* offset the rows so a player sprite never sits dead in front of an opponent */
 .scene .field.far{padding-left:7%}
@@ -208,12 +208,15 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 .fighter.mine .hud{grid-row:2}.fighter.mine .stage-mon{grid-row:1}
 .fighter.empty{visibility:hidden}
 .stage-mon{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;min-height:0;min-width:0}
-.stage-mon:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:13px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%);z-index:0}
+/* soft foot shadow only -- no border: a bordered 13px ellipse at the
+   row boundary read on Xavier's real device as a thin line through the
+   next row Pokemon's head (2026-12-14 G-Max Charizard photo) */
+.stage-mon:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%);z-index:0;pointer-events:none}
 .stage-mon .sprwrap{width:100%;height:100%;z-index:1}
 .stage-mon .spr-hud{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
 .stage-mon .is-mega .spr-hud{filter:drop-shadow(0 0 6px rgba(255,216,77,1)) drop-shadow(0 0 18px rgba(56,189,248,.8))}
 .stage-mon .megabadge{font-size:10px;line-height:17px;padding:0 7px;right:6%;bottom:3px}
-.fighter.turn .stage-mon:after{border:2px solid var(--gold2);box-shadow:0 0 18px rgba(245,179,1,.8)}
+.fighter.turn .stage-mon:after{background:radial-gradient(ellipse,rgba(245,179,1,.72),rgba(245,179,1,.18) 52%,transparent 74%);box-shadow:0 0 18px rgba(245,179,1,.55)}
 .hud{width:100%;max-width:196px;height:var(--plate-h);overflow:hidden;background:var(--plate);color:#fff;border:0;border-bottom:3px solid var(--cyan);border-radius:9px;padding:3px 8px 4px;box-shadow:0 4px 12px rgba(0,0,0,.45);font-size:12px;position:relative;z-index:3}
 .hud.foe{clip-path:polygon(0 0,100% 0,98% 100%,0 100%);border-bottom-color:var(--pink)}
 .hud.mine{clip-path:polygon(2% 0,100% 0,100% 100%,0 100%)}
@@ -264,11 +267,11 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 .fighter.act .spr{animation:sprlunge .38s}
 .fighter.foe.act .spr{animation-name:sprlungefoe}
 .fighter.megaflash .spr{animation:megaflash .72s}
-.fighter.megaflash .stage-mon:before{content:"";position:absolute;left:50%;bottom:4%;width:56%;aspect-ratio:1;transform:translateX(-50%);border:4px solid var(--gold2);border-radius:50%;box-shadow:0 0 30px var(--gold),inset 0 0 30px rgba(56,189,248,.8);animation:megaringx .72s ease-out;z-index:2;pointer-events:none}
+.fighter.megaflash .stage-mon:before{content:"";position:absolute;left:50%;bottom:4%;width:min(56cqw,56cqh);aspect-ratio:1;transform:translateX(-50%);border:4px solid var(--gold2);border-radius:50%;box-shadow:0 0 30px var(--gold),inset 0 0 30px rgba(56,189,248,.8);animation:megaringx .72s ease-out;z-index:2;pointer-events:none}
 @keyframes sprhit{20%{transform:translateX(-8px);filter:brightness(2) saturate(.3)}45%{transform:translateX(8px)}70%{transform:translateX(-4px)}}
 @keyframes sprlunge{50%{transform:translate(8px,-12px) scale(1.06)}}
 @keyframes sprlungefoe{50%{transform:translate(-8px,12px) scale(1.06)}}
-@keyframes megaflash{0%{filter:brightness(3) saturate(.2);transform:scale(.86)}45%{filter:brightness(2.2) drop-shadow(0 0 24px var(--gold));transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes megaflash{0%{filter:brightness(3) saturate(.2);transform:scale(.86)}45%{filter:brightness(2.2) drop-shadow(0 0 24px var(--gold));transform:scale(1.05)}100%{transform:scale(1)}}
 @keyframes megaringx{from{opacity:1;scale:.35}to{opacity:0;scale:1.35}}
 @media (prefers-reduced-motion:reduce){.arena *,.arena *:before,.arena *:after{animation:none!important;transition:none!important}}
 @media(max-width:560px){.spr-slot{width:62px;height:62px}.spr-big{width:92px;height:92px}.hud .types .t{font-size:10px;padding:0 4px}.masthead h1{font-size:21px}}
@@ -313,9 +316,9 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 .sidebadge.side-p2{background:linear-gradient(180deg,#e11d48,#9f1239);border:1px solid #fda4af}
 .hud.side-p1{border-bottom:3px solid #38bdf8;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 4px 0 0 #2563eb}
 .hud.side-p2{border-bottom:3px solid #fb7185;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 4px 0 0 #e11d48}
-.fighter.side-p1 .stage-mon:after{border:1px solid rgba(56,189,248,.75)}
-.fighter.side-p2 .stage-mon:after{border:1px solid rgba(251,113,133,.8)}
-.fighter.turn .stage-mon:after{border:2px solid var(--gold2)}
+.fighter.side-p1 .stage-mon:after{box-shadow:0 0 14px rgba(56,189,248,.45)}
+.fighter.side-p2 .stage-mon:after{box-shadow:0 0 14px rgba(251,113,133,.5)}
+.fighter.turn .stage-mon:after{box-shadow:0 0 18px rgba(245,179,1,.55)}
 .hud .nm{display:flex;gap:4px;align-items:baseline;overflow:hidden;flex:1 1 auto}
 .hud .nmtext{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud .spn{display:inline;flex:none;max-width:44%;font-size:10px;color:#b3bde0}
@@ -558,8 +561,15 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .pad .gimbar button.on{background:linear-gradient(180deg,#ffd84d,#f5b301);color:#2a1a00;border-color:#fff2b3;box-shadow:0 0 16px rgba(245,179,1,.9)}
 .pad .gimbar .gimlock{flex:1 1 auto;min-width:0;color:#ffd84d;font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pad .gimbar .gimfoe{flex:none;color:#b3bde0;font-weight:800;font-size:11.5px;white-space:nowrap}
-.fighter.dynamaxed .stage-mon .spr-hud{transform:scale(1.16);transform-origin:50% 100%;filter:drop-shadow(0 0 7px rgba(244,63,94,1)) drop-shadow(0 0 22px rgba(190,18,60,.9))}
-.fighter.dynamaxed .stage-mon:after{border:2px solid #fb7185;box-shadow:0 0 22px rgba(244,63,94,.9)}
+/* Contained growth, not a transform past the cell: chaos sprites sit at
+   86% of their own sprite row, Dynamax takes 96% and G-Max 100%, so the
+   big Pokemon is plainly bigger yet can never cover the other row, its
+   plate or its label. Normal mode keeps full-size sprites. */
+.arena.gim .stage-mon .sprwrap{width:86%;height:86%}
+.arena.gim .fighter.dynamaxed .stage-mon .sprwrap{width:96%;height:96%}
+.arena.gim .fighter.gmaxed .stage-mon .sprwrap{width:100%;height:100%}
+.fighter.dynamaxed .stage-mon .spr-hud{filter:drop-shadow(0 0 6px rgba(244,63,94,.95)) drop-shadow(0 0 18px rgba(190,18,60,.8))}
+.fighter.dynamaxed .stage-mon:after{background:radial-gradient(ellipse,rgba(190,18,60,.66),rgba(244,63,94,.16) 54%,transparent 76%);box-shadow:0 0 20px rgba(244,63,94,.6)}
 .terabadge{position:absolute;left:4%;bottom:3px;z-index:3;padding:0 7px;border:2px solid #fff;border-radius:99px;color:#fff;font-size:10.5px;line-height:16px;font-weight:950;white-space:nowrap;text-shadow:0 1px 2px #000;box-shadow:0 0 12px rgba(255,255,255,.65);pointer-events:none}
 .dynbadge{position:absolute;right:4%;bottom:3px;z-index:3;padding:0 7px;border:2px solid #fecdd3;border-radius:99px;background:#9f1239;color:#fff;font-size:10.5px;line-height:16px;font-weight:950;white-space:nowrap;box-shadow:0 0 14px rgba(244,63,94,.9);pointer-events:none}
 .fighter.gimflash .spr{animation:megaflash .72s}
@@ -572,7 +582,7 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
    transparent clipped cell over a big coloured CSS shape read as just
    that shape. Mechanic effects are
    original CSS inspired by the mainline games, no official assets: Mega
-   rainbow light strands + flash, Dynamax red vortex clouds + growth
+   rainbow light strands + flash, Dynamax red cloud puffs + growth
    (stronger for G-Max), Tera type-coloured crystal burst + crown, Z golden
    aura gathering then a shockwave impact. Every transient span is
    pointer-events:none inside the sprite row, so plates and the fixed
@@ -616,11 +626,17 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .promon .itemicon{position:absolute;right:-2px;bottom:-2px;z-index:3}
 .savedmon{display:inline-flex;gap:4px;align-items:center;margin-right:7px;white-space:nowrap}
 /* persistent mechanic state: Tera crystal crown, Dynamax clouds */
-.teracrown{position:absolute;left:50%;top:0;z-index:3;width:34px;height:26px;transform:translateX(-50%);clip-path:polygon(50% 0,72% 34%,100% 18%,86% 78%,64% 100%,36% 100%,14% 78%,0 18%,28% 34%);background:linear-gradient(145deg,#fff 0 12%,var(--fxc) 38%,#0b153c 130%);filter:drop-shadow(0 0 7px var(--fxc)) drop-shadow(0 1px 1px rgba(255,255,255,.9));pointer-events:none}
-.dynclouds{position:absolute;left:4%;right:4%;top:0;height:24%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 30% 90% at 22% 55%,rgba(88,28,135,.92),transparent 70%),radial-gradient(ellipse 34% 100% at 52% 35%,rgba(159,18,57,.94),transparent 72%),radial-gradient(ellipse 30% 90% at 82% 58%,rgba(76,29,149,.92),transparent 70%);filter:drop-shadow(0 2px 6px rgba(244,63,94,.75))}
-.fighter.gmaxed .stage-mon .spr-hud{transform:scale(1.22)}
+.teracrown{position:absolute;left:50%;bottom:min(74cqw,74cqh);z-index:3;width:34px;height:26px;transform:translateX(-50%);clip-path:polygon(50% 0,72% 34%,100% 18%,86% 78%,64% 100%,36% 100%,14% 78%,0 18%,28% 34%);background:linear-gradient(145deg,#fff 0 12%,var(--fxc) 38%,#0b153c 130%);filter:drop-shadow(0 0 7px var(--fxc)) drop-shadow(0 1px 1px rgba(255,255,255,.9));pointer-events:none}
+/* small soft red puffs over the head: sized/placed from the smaller cell
+   dimension (the bottom-aligned square the sprite actually occupies),
+   so tall playback cells do not strand them at the cell top, and their
+   top (82% + 18% of that square) stays inside the cell. No rings. */
+.dynclouds{position:absolute;left:50%;transform:translateX(-50%);bottom:min(82cqw,82cqh);width:min(78cqw,78cqh);height:min(18cqw,18cqh);z-index:2;pointer-events:none;background:radial-gradient(ellipse 30% 92% at 20% 62%,rgba(88,28,135,.94),transparent 72%),radial-gradient(ellipse 34% 100% at 50% 42%,rgba(159,18,57,.96),transparent 74%),radial-gradient(ellipse 30% 92% at 80% 64%,rgba(76,29,149,.94),transparent 72%);filter:drop-shadow(0 2px 6px rgba(244,63,94,.7))}
 /* transient mechanic effects; --fxdur is set from the playback speed */
-.bfx-mega,.bfx-dynamax,.bfx-gmax,.bfx-tera,.bfx-zpower{inset:0 2%;z-index:4}
+/* one bottom-aligned square from the smaller cell dimension, like the
+   shield fix: strands/rays/shards keep sprite proportions in tall
+   playback cells instead of stretching across neighbouring rows */
+.bfx-mega,.bfx-dynamax,.bfx-gmax,.bfx-tera,.bfx-zpower,.bfx-impact.zhit{inset:auto 0 0;margin-inline:auto;width:min(100cqw,100cqh);height:min(100cqw,100cqh);z-index:4}
 .bfx-mega{background:radial-gradient(circle at 50% 58%,#fff 0 6%,rgba(255,216,77,.75) 16%,transparent 46%);animation:fxmech var(--fxdur,1s) ease-out}
 .bfx-mega i{left:50%;top:4%;width:7px;height:88%;border-radius:99px;transform-origin:50% 62%;background:linear-gradient(180deg,transparent,var(--c) 30%,#fff 58%,var(--c) 78%,transparent);filter:drop-shadow(0 0 7px var(--c));animation:fxstrand var(--fxdur,1s) ease-in-out}
 .bfx-mega i:nth-child(1){--c:#fb7185;transform:translateX(-50%) rotate(-52deg)}
@@ -632,43 +648,46 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .bfx-mega .fxglyph{background:conic-gradient(from 210deg,#fb7185,#ffd84d,#4ade80,#38bdf8,#c084fc,#fb7185);border:3px solid #fff;box-shadow:0 0 22px rgba(255,216,77,.95),inset 0 0 0 5px rgba(7,13,38,.78)}
 .fighter.fx-mega .spr{animation:fxmegaform var(--fxdur,1s) ease-out}
 .bfx-dynamax,.bfx-gmax{background:radial-gradient(ellipse 72% 26% at 50% 8%,rgba(88,28,135,.96),transparent 72%),radial-gradient(circle at 50% 92%,rgba(244,63,94,.8),transparent 52%);animation:fxmech var(--fxdur,1s) ease-out}
-.bfx-dynamax i,.bfx-gmax i{left:50%;top:0;border:4px solid transparent;border-top-color:#fb7185;border-right-color:rgba(192,132,252,.9);border-radius:50%;transform:translateX(-50%);animation:fxvortex var(--fxdur,1s) linear}
-.bfx-dynamax i:nth-child(1),.bfx-gmax i:nth-child(1){width:44%;aspect-ratio:2.6}
-.bfx-dynamax i:nth-child(2),.bfx-gmax i:nth-child(2){width:68%;aspect-ratio:2.6;top:5%;animation-direction:reverse}
-.bfx-dynamax i:nth-child(3),.bfx-gmax i:nth-child(3){width:92%;aspect-ratio:2.6;top:11%}
+/* gathering cloud puffs, not bordered ellipse rings: a wide ring
+   rotating in a tall cell sweeps a thin line across the Pokemon */
+.bfx-dynamax i,.bfx-gmax i{top:1%;width:38%;height:17%;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,rgba(159,18,57,.97),rgba(88,28,135,.82) 58%,transparent 76%);filter:drop-shadow(0 2px 7px rgba(244,63,94,.8));animation:fxvortex var(--fxdur,1s) ease-in-out}
+.bfx-dynamax i:nth-child(1),.bfx-gmax i:nth-child(1){left:4%}
+.bfx-dynamax i:nth-child(2),.bfx-gmax i:nth-child(2){left:31%;top:0;width:42%;height:20%;animation-direction:reverse}
+.bfx-dynamax i:nth-child(3),.bfx-gmax i:nth-child(3){right:4%}
 .bfx-gmax{filter:drop-shadow(0 0 16px rgba(244,63,94,.95))}
-.bfx-gmax i{border-width:6px}
+.bfx-gmax i{background:radial-gradient(ellipse at 50% 55%,rgba(190,18,60,1),rgba(76,29,149,.9) 56%,transparent 78%)}
 .fighter.fx-dynamax .spr,.fighter.fx-gmax .spr{animation:fxgrow var(--fxdur,1s) ease-out;transform-origin:50% 100%}
 .bfx-tera{background:radial-gradient(circle at 50% 58%,#fff 0 5%,var(--fxc) 18%,transparent 52%);animation:fxmech var(--fxdur,1s) ease-out}
 .bfx-tera i{left:50%;top:54%;width:17px;height:30px;clip-path:polygon(50% 0,100% 35%,72% 100%,28% 100%,0 35%);background:linear-gradient(145deg,#fff,var(--fxc) 45%,#0b153c 140%);filter:drop-shadow(0 0 8px var(--fxc));animation:fxshard var(--fxdur,1s) ease-out}
-.bfx-tera i:nth-child(1){--dx:-58px;--dy:-46px;--rot:-38deg}
-.bfx-tera i:nth-child(2){--dx:-24px;--dy:-72px;--rot:-14deg}
-.bfx-tera i:nth-child(3){--dx:16px;--dy:-76px;--rot:10deg}
-.bfx-tera i:nth-child(4){--dx:52px;--dy:-42px;--rot:36deg}
-.bfx-tera i:nth-child(5){--dx:44px;--dy:18px;--rot:64deg}
-.bfx-tera i:nth-child(6){--dx:-48px;--dy:20px;--rot:-64deg}
+.bfx-tera i:nth-child(1){--dx:calc(min(100cqw,100cqh)*-.32);--dy:calc(min(100cqw,100cqh)*-.26);--rot:-38deg}
+.bfx-tera i:nth-child(2){--dx:calc(min(100cqw,100cqh)*-.14);--dy:calc(min(100cqw,100cqh)*-.38);--rot:-14deg}
+.bfx-tera i:nth-child(3){--dx:calc(min(100cqw,100cqh)*.10);--dy:calc(min(100cqw,100cqh)*-.40);--rot:10deg}
+.bfx-tera i:nth-child(4){--dx:calc(min(100cqw,100cqh)*.30);--dy:calc(min(100cqw,100cqh)*-.24);--rot:36deg}
+.bfx-tera i:nth-child(5){--dx:calc(min(100cqw,100cqh)*.28);--dy:calc(min(100cqw,100cqh)*.10);--rot:64deg}
+.bfx-tera i:nth-child(6){--dx:calc(min(100cqw,100cqh)*-.30);--dy:calc(min(100cqw,100cqh)*.12);--rot:-64deg}
 .fighter.fx-tera .spr{animation:fxteraform var(--fxdur,1s) ease-out}
 .bfx-zpower{background:radial-gradient(circle at 50% 60%,#fff 0 5%,rgba(255,216,77,.9) 18%,rgba(245,179,1,.32) 42%,transparent 68%);animation:fxgather var(--fxdur,1s) ease-in}
-.bfx-zpower i{left:50%;top:60%;width:6px;height:46%;border-radius:99px;transform-origin:50% 0;background:linear-gradient(180deg,#fff,#ffd84d 45%,transparent);filter:drop-shadow(0 0 8px #f5b301);animation:fxray var(--fxdur,1s) ease-in}
+.bfx-zpower i{left:50%;top:58%;width:6px;height:38%;border-radius:99px;transform-origin:50% 0;background:linear-gradient(180deg,#fff,#ffd84d 45%,transparent);filter:drop-shadow(0 0 8px #f5b301);animation:fxray var(--fxdur,1s) ease-in}
 .bfx-zpower i:nth-child(1){transform:rotate(0deg)}.bfx-zpower i:nth-child(2){transform:rotate(60deg)}
 .bfx-zpower i:nth-child(3){transform:rotate(120deg)}.bfx-zpower i:nth-child(4){transform:rotate(180deg)}
 .bfx-zpower i:nth-child(5){transform:rotate(240deg)}.bfx-zpower i:nth-child(6){transform:rotate(300deg)}
 .bfx-zpower .fxglyph{font-size:19px;background:radial-gradient(circle at 35% 28%,#fff7cc,#f5b301 55%,#92400e);border:3px solid #fff2b3;box-shadow:0 0 24px rgba(245,179,1,1)}
 .fighter.fx-zpower .spr{animation:fxzform var(--fxdur,1s) ease-in}
-.bfx-impact.zhit{inset:-4% -2%;background:radial-gradient(circle,#fff 0 9%,#ffd84d 20%,var(--fxc) 38%,transparent 68%);box-shadow:0 0 0 4px rgba(255,216,77,.95),0 0 38px rgba(245,179,1,1),inset 0 0 34px rgba(255,255,255,.8);animation:fxshock var(--fxdur,.6s) ease-out}
+.bfx-impact.zhit{width:min(92cqw,92cqh);height:min(92cqw,92cqh);background:radial-gradient(circle,#fff 0 9%,#ffd84d 20%,var(--fxc) 38%,transparent 68%);box-shadow:0 0 0 4px rgba(255,216,77,.95),0 0 38px rgba(245,179,1,1),inset 0 0 34px rgba(255,255,255,.8);animation:fxshock var(--fxdur,.6s) ease-out}
 .bfx-impact.zhit i{height:11px}
 @keyframes fxmech{0%{opacity:0}22%{opacity:1}72%{opacity:1}100%{opacity:.35}}
 @keyframes fxstrand{0%{opacity:0;scale:1 .2}35%{opacity:1;scale:1 1.08}70%{opacity:1}100%{opacity:.25;scale:1 .72}}
 @keyframes fxglyph{0%{opacity:0;scale:.3}38%{opacity:1;scale:1.25}68%{scale:1}100%{opacity:.95}}
-@keyframes fxmegaform{0%{filter:brightness(3.4) saturate(.15);transform:scale(.82)}42%{filter:brightness(2.4) drop-shadow(0 0 26px #ffd84d);transform:scale(1.16)}100%{transform:scale(1)}}
-@keyframes fxvortex{0%{opacity:0;rotate:0deg;scale:.55}30%{opacity:1}100%{opacity:.55;rotate:300deg;scale:1.08}}
-@keyframes fxgrow{0%{transform:scale(.78);filter:brightness(2.2) drop-shadow(0 0 18px #f43f5e)}55%{transform:scale(1.3)}100%{transform:scale(1.16)}}
+@keyframes fxmegaform{0%{filter:brightness(3.4) saturate(.15);transform:scale(.82)}42%{filter:brightness(2.4) drop-shadow(0 0 26px #ffd84d);transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes fxvortex{0%{opacity:0;transform:translateY(-8px) scale(.55)}35%{opacity:1}70%{transform:translateY(3px) scale(1.08)}100%{opacity:.75;transform:none}}
+/* the box is already the big 96/100% one, so growth ends at 1 */
+@keyframes fxgrow{0%{transform:scale(.82);filter:brightness(2.2) drop-shadow(0 0 18px #f43f5e)}60%{transform:scale(1)}100%{transform:scale(1)}}
 @keyframes fxshard{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}34%{opacity:1}100%{opacity:.9;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}}
 @keyframes fxteraform{0%{filter:brightness(3) saturate(.2);transform:scale(.9)}45%{filter:brightness(1.9) drop-shadow(0 0 22px #fff);transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes fxgather{0%{opacity:0;transform:scale(1.35)}55%{opacity:1;transform:scale(.82)}100%{opacity:1;transform:scale(1.08)}}
 @keyframes fxray{0%{opacity:0;scale:1 1.25}55%{opacity:1;scale:1 .55}100%{opacity:.9;scale:1 1}}
 @keyframes fxzform{0%{filter:brightness(1)}60%{filter:brightness(2.2) drop-shadow(0 0 24px #f5b301);transform:scale(1.08)}100%{filter:brightness(1.5) drop-shadow(0 0 16px #f5b301)}}
-@keyframes fxshock{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.22)}100%{opacity:.3;transform:scale(1.05)}}
+@keyframes fxshock{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.06)}100%{opacity:.3;transform:scale(1)}}
 @media(max-width:560px){.teracrown{width:28px;height:22px}.bfx-mega .fxglyph,.bfx-zpower .fxglyph{width:32px;height:32px}.itemlist{max-height:264px}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
@@ -2228,7 +2247,7 @@ function battleView(){
  const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,fxFor(side,i),view.fx&&view.fx.slot===side+i?view.fx:null,i)).join('')}${guardHTML(side)}</div>`;
  const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
  const playerHead=(side,own)=>`<span class="playerhead side-${side}${own?' ownhead':''}">${sideBadge(side)}<span class="playername">${esc(playerLabel(side))}</span>${P?'':`<span class="balls" aria-label="${esc(TT('剩低 {n} 隻',{n:b[side].pokemonLeft}))}">${left(side)}</span>`}</span>`;
- return`<div class="arena"><div class="bar top battlehead">${playerHead(THEM(),false)}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button></span>${playerHead(ME(),true)}</div>
+ return`<div class="arena${S.battleGim?' gim':''}"><div class="bar top battlehead">${playerHead(THEM(),false)}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button></span>${playerHead(ME(),true)}</div>
  <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div><div class="condbar" aria-label="${esc(TT('效果剩返幾多回合'))}">${condChipsHTML(view)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
  <div class="pad">${P?`<button class="wait" data-a="skip">${TT('對戰中…　撳呢度快轉 ≫')}</button>`:commands()}</div>${monInfoHTML(view)}</div>`;
 }
