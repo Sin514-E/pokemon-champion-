@@ -565,6 +565,98 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .fighter.gimflash .spr{animation:megaflash .72s}
 .arena .log>div.gimlog,.arena .log>div.gimlog:last-child{color:#ffd84d;font-weight:950;opacity:1}
 @media(max-width:560px){.pad .gimbar button{font-size:12px}.gimpage p{font-size:12px}.gimnav .gimenter{font-size:16px}}
+/* Item icons + distinct mechanic effects (Xavier: 道具有圖，唔同機制
+   唔同特效). Icons are the one Pokémon Showdown itemicons sheet (24px
+   cells, 16 across), clipped per item by the spritenum in the bundled
+   engine dex -- one cached request for every item, lazy, with an original
+   CSS gem behind it if the sheet cannot load. Mechanic effects are
+   original CSS inspired by the mainline games, no official assets: Mega
+   rainbow light strands + flash, Dynamax red vortex clouds + growth
+   (stronger for G-Max), Tera type-coloured crystal burst + crown, Z golden
+   aura gathering then a shockwave impact. Every transient span is
+   pointer-events:none inside the sprite row, so plates and the fixed
+   portrait grid never move and shield labels stay in place; the reduced-motion rule
+   above kills the animations and leaves the static badges/crown/clouds. */
+.itemicon{--is:24px;position:relative;display:inline-flex;flex:none;width:var(--is);height:var(--is);overflow:hidden;border-radius:7px;border:1px solid rgba(255,242,179,.55);background:radial-gradient(circle at 35% 28%,#33468f,#0b153c 72%);vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)}
+.itemicon img{position:absolute;width:calc(var(--is)*16);max-width:none;height:auto;left:calc(var(--is)*var(--ic)*-1);top:calc(var(--is)*var(--ir)*-1);image-rendering:pixelated}
+.itemicon .itemgem{position:absolute;inset:18%;clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);background:conic-gradient(from 210deg,#7dd3fc,#a78bfa,#fb7185,#ffd84d,#7dd3fc)}
+.itemicon.is-z .itemgem{background:conic-gradient(from 210deg,#fff7cc,#f5b301,#b45309,#ffd84d,#fff7cc)}
+.itemicon.item-big{--is:32px}.itemicon.item-small{--is:20px;border-radius:6px}
+.itemfield{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:2px;min-width:0}
+.itempick{position:relative;min-width:0}
+.itempick>summary{display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:15px;font-weight:800;cursor:pointer;list-style:none}
+.itempick>summary::-webkit-details-marker{display:none}
+.itempick>summary .itemnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itempick[open]>summary{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,179,1,.35)}
+.itempanel{margin-top:6px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#0b153c}
+.itempanel>input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:44px;font-size:16px}
+.itemlist{max-height:304px;overflow:auto;scrollbar-width:thin}
+.itemlist button{display:flex;width:100%;gap:9px;align-items:center;min-height:44px;padding:4px 10px 4px 6px;border:0;border-bottom:1px solid rgba(64,83,156,.55);border-radius:0;background:transparent;text-align:left;font-weight:800}
+.itemlist button .itemnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itemlist button .itemkind{flex:none;font-size:10.5px;font-weight:950;padding:0 7px;border-radius:99px;border:1px solid #40539c;color:#b3bde0}
+.itemlist button .itemkind.k-mega{color:#2a1a00;background:linear-gradient(100deg,#ffd84d,#fb7185);border-color:#fff2b3}
+.itemlist button .itemkind.k-z{color:#451a03;background:linear-gradient(100deg,#fff2b3,#f5b301);border-color:#fff2b3}
+.itemlist button.on{background:rgba(245,179,1,.2);color:var(--ink);box-shadow:inset 4px 0 0 var(--gold)}
+.itemlist .itemnone{padding:10px;color:var(--dim)}
+.slot .itemline{display:inline-flex;gap:5px;align-items:center;min-width:0}
+.promon{position:relative;display:inline-flex}
+.promon .itemicon{position:absolute;right:-2px;bottom:-2px;z-index:3}
+.savedmon{display:inline-flex;gap:4px;align-items:center;margin-right:7px;white-space:nowrap}
+/* persistent mechanic state: Tera crystal crown, Dynamax clouds */
+.teracrown{position:absolute;left:50%;top:0;z-index:3;width:34px;height:26px;transform:translateX(-50%);clip-path:polygon(50% 0,72% 34%,100% 18%,86% 78%,64% 100%,36% 100%,14% 78%,0 18%,28% 34%);background:linear-gradient(145deg,#fff 0 12%,var(--fxc) 38%,#0b153c 130%);filter:drop-shadow(0 0 7px var(--fxc)) drop-shadow(0 1px 1px rgba(255,255,255,.9));pointer-events:none}
+.dynclouds{position:absolute;left:4%;right:4%;top:0;height:24%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 30% 90% at 22% 55%,rgba(88,28,135,.92),transparent 70%),radial-gradient(ellipse 34% 100% at 52% 35%,rgba(159,18,57,.94),transparent 72%),radial-gradient(ellipse 30% 90% at 82% 58%,rgba(76,29,149,.92),transparent 70%);filter:drop-shadow(0 2px 6px rgba(244,63,94,.75))}
+.fighter.gmaxed .stage-mon .spr-hud{transform:scale(1.22)}
+/* transient mechanic effects; --fxdur is set from the playback speed */
+.bfx-mega,.bfx-dynamax,.bfx-gmax,.bfx-tera,.bfx-zpower{inset:0 2%;z-index:4}
+.bfx-mega{background:radial-gradient(circle at 50% 58%,#fff 0 6%,rgba(255,216,77,.75) 16%,transparent 46%);animation:fxmech var(--fxdur,1s) ease-out}
+.bfx-mega i{left:50%;top:4%;width:7px;height:88%;border-radius:99px;transform-origin:50% 62%;background:linear-gradient(180deg,transparent,var(--c) 30%,#fff 58%,var(--c) 78%,transparent);filter:drop-shadow(0 0 7px var(--c));animation:fxstrand var(--fxdur,1s) ease-in-out}
+.bfx-mega i:nth-child(1){--c:#fb7185;transform:translateX(-50%) rotate(-52deg)}
+.bfx-mega i:nth-child(2){--c:#ffd84d;transform:translateX(-50%) rotate(-26deg)}
+.bfx-mega i:nth-child(3){--c:#4ade80;transform:translateX(-50%)}
+.bfx-mega i:nth-child(4){--c:#38bdf8;transform:translateX(-50%) rotate(26deg)}
+.bfx-mega i:nth-child(5){--c:#c084fc;transform:translateX(-50%) rotate(52deg)}
+.bfx-mega .fxglyph,.bfx-zpower .fxglyph{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;color:#fff;font-size:10px;font-weight:950;letter-spacing:.03em;text-shadow:0 1px 2px #000;animation:fxglyph var(--fxdur,1s) ease-out}
+.bfx-mega .fxglyph{background:conic-gradient(from 210deg,#fb7185,#ffd84d,#4ade80,#38bdf8,#c084fc,#fb7185);border:3px solid #fff;box-shadow:0 0 22px rgba(255,216,77,.95),inset 0 0 0 5px rgba(7,13,38,.78)}
+.fighter.fx-mega .spr{animation:fxmegaform var(--fxdur,1s) ease-out}
+.bfx-dynamax,.bfx-gmax{background:radial-gradient(ellipse 72% 26% at 50% 8%,rgba(88,28,135,.96),transparent 72%),radial-gradient(circle at 50% 92%,rgba(244,63,94,.8),transparent 52%);animation:fxmech var(--fxdur,1s) ease-out}
+.bfx-dynamax i,.bfx-gmax i{left:50%;top:0;border:4px solid transparent;border-top-color:#fb7185;border-right-color:rgba(192,132,252,.9);border-radius:50%;transform:translateX(-50%);animation:fxvortex var(--fxdur,1s) linear}
+.bfx-dynamax i:nth-child(1),.bfx-gmax i:nth-child(1){width:44%;aspect-ratio:2.6}
+.bfx-dynamax i:nth-child(2),.bfx-gmax i:nth-child(2){width:68%;aspect-ratio:2.6;top:5%;animation-direction:reverse}
+.bfx-dynamax i:nth-child(3),.bfx-gmax i:nth-child(3){width:92%;aspect-ratio:2.6;top:11%}
+.bfx-gmax{filter:drop-shadow(0 0 16px rgba(244,63,94,.95))}
+.bfx-gmax i{border-width:6px}
+.fighter.fx-dynamax .spr,.fighter.fx-gmax .spr{animation:fxgrow var(--fxdur,1s) ease-out;transform-origin:50% 100%}
+.bfx-tera{background:radial-gradient(circle at 50% 58%,#fff 0 5%,var(--fxc) 18%,transparent 52%);animation:fxmech var(--fxdur,1s) ease-out}
+.bfx-tera i{left:50%;top:54%;width:17px;height:30px;clip-path:polygon(50% 0,100% 35%,72% 100%,28% 100%,0 35%);background:linear-gradient(145deg,#fff,var(--fxc) 45%,#0b153c 140%);filter:drop-shadow(0 0 8px var(--fxc));animation:fxshard var(--fxdur,1s) ease-out}
+.bfx-tera i:nth-child(1){--dx:-58px;--dy:-46px;--rot:-38deg}
+.bfx-tera i:nth-child(2){--dx:-24px;--dy:-72px;--rot:-14deg}
+.bfx-tera i:nth-child(3){--dx:16px;--dy:-76px;--rot:10deg}
+.bfx-tera i:nth-child(4){--dx:52px;--dy:-42px;--rot:36deg}
+.bfx-tera i:nth-child(5){--dx:44px;--dy:18px;--rot:64deg}
+.bfx-tera i:nth-child(6){--dx:-48px;--dy:20px;--rot:-64deg}
+.fighter.fx-tera .spr{animation:fxteraform var(--fxdur,1s) ease-out}
+.bfx-zpower{background:radial-gradient(circle at 50% 60%,#fff 0 5%,rgba(255,216,77,.9) 18%,rgba(245,179,1,.32) 42%,transparent 68%);animation:fxgather var(--fxdur,1s) ease-in}
+.bfx-zpower i{left:50%;top:60%;width:6px;height:46%;border-radius:99px;transform-origin:50% 0;background:linear-gradient(180deg,#fff,#ffd84d 45%,transparent);filter:drop-shadow(0 0 8px #f5b301);animation:fxray var(--fxdur,1s) ease-in}
+.bfx-zpower i:nth-child(1){transform:rotate(0deg)}.bfx-zpower i:nth-child(2){transform:rotate(60deg)}
+.bfx-zpower i:nth-child(3){transform:rotate(120deg)}.bfx-zpower i:nth-child(4){transform:rotate(180deg)}
+.bfx-zpower i:nth-child(5){transform:rotate(240deg)}.bfx-zpower i:nth-child(6){transform:rotate(300deg)}
+.bfx-zpower .fxglyph{font-size:19px;background:radial-gradient(circle at 35% 28%,#fff7cc,#f5b301 55%,#92400e);border:3px solid #fff2b3;box-shadow:0 0 24px rgba(245,179,1,1)}
+.fighter.fx-zpower .spr{animation:fxzform var(--fxdur,1s) ease-in}
+.bfx-impact.zhit{inset:-4% -2%;background:radial-gradient(circle,#fff 0 9%,#ffd84d 20%,var(--fxc) 38%,transparent 68%);box-shadow:0 0 0 4px rgba(255,216,77,.95),0 0 38px rgba(245,179,1,1),inset 0 0 34px rgba(255,255,255,.8);animation:fxshock var(--fxdur,.6s) ease-out}
+.bfx-impact.zhit i{height:11px}
+@keyframes fxmech{0%{opacity:0}22%{opacity:1}72%{opacity:1}100%{opacity:.35}}
+@keyframes fxstrand{0%{opacity:0;scale:1 .2}35%{opacity:1;scale:1 1.08}70%{opacity:1}100%{opacity:.25;scale:1 .72}}
+@keyframes fxglyph{0%{opacity:0;scale:.3}38%{opacity:1;scale:1.25}68%{scale:1}100%{opacity:.95}}
+@keyframes fxmegaform{0%{filter:brightness(3.4) saturate(.15);transform:scale(.82)}42%{filter:brightness(2.4) drop-shadow(0 0 26px #ffd84d);transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes fxvortex{0%{opacity:0;rotate:0deg;scale:.55}30%{opacity:1}100%{opacity:.55;rotate:300deg;scale:1.08}}
+@keyframes fxgrow{0%{transform:scale(.78);filter:brightness(2.2) drop-shadow(0 0 18px #f43f5e)}55%{transform:scale(1.3)}100%{transform:scale(1.16)}}
+@keyframes fxshard{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}34%{opacity:1}100%{opacity:.9;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}}
+@keyframes fxteraform{0%{filter:brightness(3) saturate(.2);transform:scale(.9)}45%{filter:brightness(1.9) drop-shadow(0 0 22px #fff);transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes fxgather{0%{opacity:0;transform:scale(1.35)}55%{opacity:1;transform:scale(.82)}100%{opacity:1;transform:scale(1.08)}}
+@keyframes fxray{0%{opacity:0;scale:1 1.25}55%{opacity:1;scale:1 .55}100%{opacity:.9;scale:1 1}}
+@keyframes fxzform{0%{filter:brightness(1)}60%{filter:brightness(2.2) drop-shadow(0 0 24px #f5b301);transform:scale(1.08)}100%{filter:brightness(1.5) drop-shadow(0 0 16px #f5b301)}}
+@keyframes fxshock{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.22)}100%{opacity:.3;transform:scale(1.05)}}
+@media(max-width:560px){.teracrown{width:28px;height:22px}.bfx-mega .fxglyph,.bfx-zpower .fxglyph{width:32px;height:32px}.itemlist{max-height:264px}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -721,6 +813,10 @@ const I18N={
 "特性":["Ability", "特性"],
 "道具":["Item", "道具"],
 "唔帶道具":["No item", "道具なし"],
+"搵道具（中文、英文或者日文）":["Find an item (Chinese, English or Japanese)", "道具を探す（中国語・英語・日本語）"],
+"搵唔到道具。":["No item found.", "道具が見つかりません。"],
+"Mega石":["Mega Stone", "メガストーン"],
+"Z純晶":["Z-Crystal", "Zクリスタル"],
 "性格":["Nature", "性格"],
 "招式 {n}":["Move {n}", "技{n}"],
 "（未揀）":["(none)", "（未選択）"],
@@ -1323,6 +1419,37 @@ function sprite(id,cls,shiny,gmax){if(!id||!D.species[id])return '';
   all=[...trueForm,...form,...baseShiny,...baseTail]}
  all=[...new Set(all)];
  return `<span class="sprwrap${mega?' is-mega':''}${shiny?' is-shiny':''}"><img class="spr ${cls}${/\/(?:gen5|ani)(?:-shiny)?\/|\/pokemon\/(?:shiny\/)?\d+\.png/.test(all[0])?' spr-pixel':''}" src="${all[0]}" data-fb="${all.slice(1).join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${shiny?`<span class="shinybadge" role="img" aria-label="${esc(TT('異色'))}" title="${esc(TT('異色'))}">✦</span>`:''}${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
+/* Item icons: the Showdown itemicons sheet (24px cells, 16 across),
+   clipped by the spritenum in the bundled engine dex, so normal items,
+   every Mega Stone (new Champions / Z-A stones included) and every
+   Z-Crystal in the app share one lazy, cached request and the mapping can
+   never drift from the engine data. Audit: ../ITEM_ICONS_AUDIT.md. An
+   original CSS gem sits behind the sheet; if the sheet cannot load the
+   img removes itself and the gem (gold for Z) is what you see, never a
+   wrong species' stone. Icons are only ever rendered for your own team
+   (editor, slots, saved/ready teams, your preview and switch buttons):
+   an opponent's hidden item is never drawn, in preview, plate, popup
+   or log. */
+const ITEM_SHEET='https://play.pokemonshowdown.com/sprites/itemicons-sheet.png',ITEM_NUM={};
+function itemSpriteNum(id){if(!(id in ITEM_NUM)){let n=0;
+  try{const i=PS.Dex.items.get(id);n=i&&i.exists?i.spritenum||0:0}catch(e){}
+  ITEM_NUM[id]=n}return ITEM_NUM[id]}
+function itemIcon(id,cls){const v=D.items[id];if(!v)return'';
+ const n=itemSpriteNum(id);
+ return`<span class="itemicon${v.mega?' is-mega':''}${v.z?' is-z':''}${cls?' '+cls:''}" data-item="${esc(id)}" role="img" aria-label="${esc(v.zh)}" title="${esc(v.zh)}"><span class="itemgem" aria-hidden="true"></span>${n?`<img src="${ITEM_SHEET}" alt="" loading="lazy" decoding="async" style="--ic:${n%16};--ir:${Math.floor(n/16)}" onerror="this.remove()">`:''}</span>`}
+const itemChoices=m=>Object.keys(D.items).filter(k=>(!D.items[k].mega||D.items[k].mega[m.sp])&&(S.gim||!D.items[k].z||k===m.item)&&(!D.items[k].zUsers||D.items[k].zUsers.includes(m.sp)||k===m.item))
+ .sort((a,b)=>(!!D.items[b].mega-!!D.items[a].mega)||(!!D.items[b].z-!!D.items[a].z)||D.items[a].zh.localeCompare(D.items[b].zh,langTag()));
+function itemListHTML(m){if(!m)return'';
+ const q=String(S.itemQ||'').trim().toLowerCase(),fold=s=>kanaFold(String(s||'').toLowerCase());
+ const hit=k=>{if(!q)return true;const v=D.items[k];
+  return [k,v.zh,v.zhOff,v.zhHK,v.en,JA_NAMES.items[k]].some(x=>fold(x).includes(fold(q))||toID(x).includes(toID(q)))};
+ const list=itemChoices(m).filter(hit);
+ const none=!q||fold(TT('唔帶道具')).includes(fold(q))?`<button type="button" data-a="setitem" data-v="" class="${m.item?'':'on'}" aria-pressed="${!m.item}"><span class="itemicon item-big" aria-hidden="true"></span><span class="itemnm">${TT('唔帶道具')}</span></button>`:'';
+ return none+(list.length?list.map(k=>{const v=D.items[k];
+   return`<button type="button" data-a="setitem" data-v="${k}" class="${k===m.item?'on':''}" aria-pressed="${k===m.item}">${itemIcon(k,'item-big')}<span class="itemnm">${esc(v.zh)}</span>${v.mega?`<span class="itemkind k-mega">${TT('Mega石')}</span>`:v.z?`<span class="itemkind k-z">${TT('Z純晶')}</span>`:''}</button>`}).join('')
+  :none?'':`<div class="itemnone">${TT('搵唔到道具。')}</div>`)}
+function itemPickerHTML(m){const v=D.items[m.item];
+ return`<div class="f itemfield"><span>${TT('道具')}</span><details class="itempick" id="itempick"><summary aria-label="${esc(TT('道具'))}">${v?itemIcon(m.item,'item-big'):'<span class="itemicon item-big" aria-hidden="true"></span>'}<span class="itemnm">${esc(v?v.zh:TT('唔帶道具'))}</span><span aria-hidden="true">▾</span></summary><div class="itempanel"><input id="itemq" value="${esc(S.itemQ||'')}" autocomplete="off" placeholder="${esc(TT('搵道具（中文、英文或者日文）'))}" aria-label="${esc(TT('搵道具（中文、英文或者日文）'))}"><div class="itemlist" id="itemlist">${itemListHTML(m)}</div></div></details></div>`}
 /* ---------- all-systems mode (全系統模式) ----------
    A separate, clearly labelled mode; the normal Regulation formats, team
    legality and battle paths are untouched. Xavier's rule: each side may
@@ -1721,7 +1848,7 @@ function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>
  <div class="row">${btn('all',TT('全部'))}${btn('d',TT('雙打'))}${btn('s',TT('單打'))}<span class="sp"></span><button data-a="prand">${TT('🎲 隨機俾一隊')}</button></div>
  ${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="row"><b>${esc(t.name)}</b><span class="sp"></span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
  <div><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span>${t.style?`<span class="tag">${esc(TT(t.style))}</span>`:''}${t.diff?`<span class="tag">${esc(TT(t.diff))}</span>`:''}<span class="tag">${TT(t.est?'點數補齊':'點數照原文')}</span></div>
- <div class="mons">${ms.map(m=>sprite(formID(m),'spr-list',shinyOf(m))).join('')}</div>
+ <div class="mons">${ms.map(m=>`<span class="promon">${sprite(formID(m),'spr-list',shinyOf(m))}${itemIcon(m.item,'item-small')}</span>`).join('')}</div>
  <div class="dim">${esc(t.src)}<br>${ms.map(m=>esc(D.species[m.sp].zh)).join(listSep())}${t.desc?`<br>${esc(t.desc)}`:''}</div></div>`}).join('')}</div>`}
 
 /* ---------- views ---------- */
@@ -1741,13 +1868,13 @@ function render(){statsRecord();
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
 function teamView(){
- const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim">${esc(D.items[m.item].zh)}</span>`:''}</span></button>`}).join('');
+ const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim itemline">${itemIcon(m.item)}<span>${esc(D.items[m.item].zh)}</span></span>`:''}</span></button>`}).join('');
  return`<div class="slots">${slots}</div>${readiness()}
  <div class="row" style="margin-top:10px"><button data-a="fill">${TT('隨機填滿空位')}</button><button data-a="rand">${TT('成隊隨機')}</button><button data-a="clear">${TT('清空')}</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>${TT('↩ 還原上一步')}</button></div>
  <div class="card" style="margin-top:10px">${editor()}</div>
  ${proView()}
  <div class="card" style="margin-top:10px"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2><p class="dim">${TT('正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。')}</p><div class="row"><input id="tname" placeholder="${esc(TT('隊名'))}" aria-label="${esc(TT('隊名'))}"><button data-a="savet">${TT('儲存而家呢隊')}</button></div>
- ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>esc(monFull(m,D.species[m.sp]?.zh||''))).join(listSep())}</span></span><button data-a="loadt" data-v="${i}">${TT('載入')}</button><button data-a="delt" data-v="${i}">${TT('刪除')}</button></div>`).join('')}
+ ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>`<span class="savedmon">${itemIcon(m.item,'item-small')}${esc(monFull(m,D.species[m.sp]?.zh||''))}</span>`).join('')}</span></span><button data-a="loadt" data-v="${i}">${TT('載入')}</button><button data-a="delt" data-v="${i}">${TT('刪除')}</button></div>`).join('')}
  <p class="dim">${TT('隊伍只係儲喺呢部機嘅瀏覽器。想備份或者貼去 Showdown，用下面嘅文字。')}</p>
  <textarea id="io" aria-label="${esc(TT('隊伍文字'))}" placeholder="${esc(TT('Showdown 隊伍格式'))}">${esc(S.io)}</textarea><div class="row"><button data-a="export">${TT('匯出並複製')}</button><button data-a="import">${TT('由上面文字匯入')}</button></div></div>`;
 }
@@ -1766,7 +1893,7 @@ function editor(){
  <h2 style="margin:10px 0 4px">${TT('用咩屬性打佢')}</h2>${matchHTML(s.t)}<p class="dim">${TT('只計屬性，未計特性同道具。')}</p>
  <div class="grid2" style="margin-top:8px">
  <label class="f">${TT('特性')}<select id="ab" data-c="ab">${opts(base.a,m.ab,k=>D.abilities[k].zh)}</select></label>
- <label class="f">${TT('道具')}<select id="item" data-c="item">${opts(Object.keys(D.items).filter(k=>(!D.items[k].mega||D.items[k].mega[m.sp])&&(S.gim||!D.items[k].z||k===m.item)&&(!D.items[k].zUsers||D.items[k].zUsers.includes(m.sp)||k===m.item)).sort((a,b)=>(!!D.items[b].mega-!!D.items[a].mega)||(!!D.items[b].z-!!D.items[a].z)||D.items[a].zh.localeCompare(D.items[b].zh,langTag())),m.item,k=>D.items[k].zh,TT('唔帶道具'))}</select></label>
+ ${itemPickerHTML(m)}
  <label class="f">${TT('性格')}<select id="nat" data-c="nat">${opts(Object.keys(D.natures),m.nat,nl)}</select></label>${S.gim?`<label class="f">${TT('太晶屬性')}<select id="tera" data-c="tera">${opts(Object.keys(TC),gimTeraOf(m),k=>typeName(k))}</select></label>`:'<span></span>'}
  ${[0,1,2,3].map(i=>`<label class="f">${esc(TT('招式 {n}',{n:i+1}))}<select id="mv${i}" data-c="mv" data-v="${i}">${opts(moves.filter(k=>k===m.moves[i]||!m.moves.includes(k)),m.moves[i],cat,TT('（未揀）'))}</select></label>`).join('')}
  </div>
@@ -2004,11 +2131,17 @@ function condChipsHTML(view){const C=view.conds||{field:[],p1:[],p2:[]};
   ...(C.field||[]).map(x=>chip('cond-field','',condName(x.id),x)),
   ...sideChips(ME())].join('')}
 function battleFxHTML(f){if(!f)return'';
- const col=f.kind==='impact'?(TC[f.type]&&TC[f.type][1])||'#fff':f.kind==='status'?STATUS_FX[f.st]||'#fff':f.color||'#fff';
+ const col=['impact','tera'].includes(f.kind)?(TC[f.type]&&TC[f.type][1])||'#fff':f.kind==='status'?STATUS_FX[f.st]||'#fff':f.color||'#fff';
  const tag=f.kind==='impact'&&f.crit?TT('要害！'):f.kind==='status'?statusName(f.st):
   f.kind==='boost'||f.kind==='unboost'?statShort(f.stat)+' '+(f.kind==='boost'?'↑':'↓').repeat(Math.max(1,Math.min(3,f.n||1))):'';
- const stars=(f.kind==='switchin'&&f.shiny)||f.kind==='heal'?'<i>✦</i><i>✦</i><i>✦</i>':f.kind==='impact'?'<i></i><i></i><i></i>':'';
- return`<span class="battlefx bfx-${f.kind}${f.se?' se':''}${f.res?' res':''}${f.crit?' crit':''}${f.shiny?' shiny':''}" data-fx="${f.kind}"${f.type?` data-type="${esc(f.type)}"`:''} style="--fxc:${col}" aria-hidden="true">${stars}${tag?`<b class="fxtag">${esc(tag)}</b>`:''}</span>`}
+ const mech=['mega','dynamax','gmax','tera','zpower'].includes(f.kind);
+ const stars=(f.kind==='switchin'&&f.shiny)||f.kind==='heal'?'<i>✦</i><i>✦</i><i>✦</i>':
+  f.kind==='impact'||f.kind==='dynamax'||f.kind==='gmax'?'<i></i><i></i><i></i>':
+  f.kind==='mega'?'<i></i><i></i><i></i><i></i><i></i><b class="fxglyph">MEGA</b>':
+  f.kind==='tera'?'<i></i><i></i><i></i><i></i><i></i><i></i>':
+  f.kind==='zpower'?'<i></i><i></i><i></i><i></i><i></i><i></i><b class="fxglyph">Z</b>':'';
+ const dur=mech?((S.speed||1)===2?'.52s':'1.04s'):f.z?((S.speed||1)===2?'.34s':'.64s'):'';
+ return`<span class="battlefx bfx-${f.kind}${f.se?' se':''}${f.res?' res':''}${f.crit?' crit':''}${f.shiny?' shiny':''}${f.z?' zhit':''}" data-fx="${f.kind}"${f.type?` data-type="${esc(f.type)}"`:''} style="--fxc:${col}${dur?`;--fxdur:${dur}`:''}" aria-hidden="true">${stars}${tag?`<b class="fxtag">${esc(tag)}</b>`:''}</span>`}
 /* Battle-name fit: estimate display width (CJK/kana 1, Latin about .58),
    counting the smaller species text at .78. The plate name then gets the
    full plate width for up to two lines at a readable size; only a maximal
@@ -2035,7 +2168,7 @@ function monInfoHTML(view){const q=S.monInfo;if(!q||!view[q.side])return'';
   ...(u.timers||[]).map(x=>condName(x.id)+turns(x.n))].filter(Boolean);
  return`<div class="moninfo-wrap"><button class="moninfo-bg" data-a="monclose" aria-label="${esc(TT('關閉'))}"></button><section class="moninfo side-${q.side}" role="dialog" aria-modal="true" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"><button class="infoclose" data-a="monclose" aria-label="${esc(TT('關閉'))}">✕</button><div class="infohead">${sprite(u.id,'spr-info',!!u.shiny,!!u.gmax)}<div><div>${sideBadge(q.side)} <b>${esc(playerLabel(q.side))}</b></div><h2>${esc(u.n)}${u.shiny?' ✦':''}</h2>${u.spn?`<div class="infospecies">${esc(species)}</div>`:''}<div>${u.t.map(t=>badge(t)).join('')}</div></div></div><dl><dt>${TT('訓練家')}</dt><dd>${esc(sideLabel(q.side))} · ${esc(playerLabel(q.side))}</dd><dt>${TT('品種')}</dt><dd>${esc(species)} · ${esc(TT('等級 {n}',{n:50}))}</dd><dt>${TT('屬性')}</dt><dd>${u.t.map(t=>esc(typeName(t))).join(listSep())}</dd><dt>${TT('體力')}</dt><dd>${u.out?TT('倒下'):foe?pct+'%':`${u.hp}/${u.max} (${pct}%)`}</dd><dt>${TT('狀態')}</dt><dd>${esc(u.out?TT('倒下'):u.st?statusName(u.st):TT('冇異常狀態'))}</dd><dt>${TT('能力變化')}</dt><dd>${stages||TT('冇能力變化')}</dd><dt>${TT('公開效果')}</dt><dd>${esc(effects.length?effects.join(listSep()):TT('冇公開效果'))}</dd></dl></section></div>`}
 function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></div>';const pct=hpPct(u,foe),side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
- return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${u.dyn&&!u.out?'dynamaxed':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span></div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
+ return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${u.dyn&&!u.out?'dynamaxed':''}${u.dyn&&u.gmax&&!u.out?' gmaxed':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span></div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${u.dyn&&!u.out?'<span class="dynclouds" aria-hidden="true"></span>':''}${sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${u.tera&&!u.out?`<span class="teracrown" style="--fxc:${(TC[u.tera]||[])[1]||'#fff'}" aria-hidden="true"></span>`:''}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
 /* Battle setup, kept short for a portrait phone (Xavier: 好長): player
    name + team/format on top, then 打電腦 / 朋友房 / 朋友 with only one
    panel open, the last tab remembered in localStorage. Every control
@@ -2063,7 +2196,7 @@ function battleView(){
  const n=S.mode==='d'?2:1;
  if(req&&req.teamPreview){
   if(S.mp&&S.mp.waiting)return`<div class="card" style="margin-top:12px"><h2>${esc(TT('等 {name} 揀出戰小精靈…',{name:playerLabel(THEM())}))}</h2><p class="dim">${TT('你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。')}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
-  return`<div class="card pick" style="margin-top:12px">${gimBannerHTML()}<h2>${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:need(),m:S.pick.length}))}</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(TT('{name}（按出場次序撳）',{name:playerLabel(ME())}))}</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
+  return`<div class="card pick" style="margin-top:12px">${gimBannerHTML()}<h2>${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:need(),m:S.pick.length}))}</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(TT('{name}（按出場次序撳）',{name:playerLabel(ME())}))}</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick',shinyOf(m))}${itemIcon(m.item,'item-small')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
   <div class="side-${THEM()}"><div class="dim sidehead">${sideBadge(THEM())}<span class="nmline">${S.mp?esc(playerLabel(THEM())):esc(TT('電腦：{name}',{name:TT(S.oppName)}))}</span></div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}</span><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
   <div class="bar" style="margin-top:10px"><button data-a="quit">${TT('返去')}</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>${TT('出戰')}</button></div></div>`;
  }
@@ -2110,7 +2243,7 @@ function commands(){
  let idx=need_[k];if(idx===undefined)return leave;
  const me=req.side.pokemon[idx],name=battleMonFull(ME(),toID(me.details.split(',')[0]),zh(me.details.split(',')[0]));
  const taken=S.cmd.filter(c=>c.sw!==undefined).map(c=>c.sw);
- const sw=bench(req).filter(x=>mp2BenchOK(x.i)).filter(x=>!taken.includes(x.i)).map(({p,i})=>`<button data-a="sw" data-v="${i+1}">${sprite(toID(p.details.split(',')[0]),'spr-pick',battleShiny(ME(),toID(p.details.split(',')[0]),p.details))}${sideBadge(ME())} ${TT('換')} <span class="namewrap">${nameHTML(battleNick(ME(),toID(p.details.split(',')[0])),zh(p.details.split(',')[0]))}</span><span class="dim">${esc(condText(p.condition))}</span></button>`).join('');
+ const sw=bench(req).filter(x=>mp2BenchOK(x.i)).filter(x=>!taken.includes(x.i)).map(({p,i})=>`<button data-a="sw" data-v="${i+1}">${sprite(toID(p.details.split(',')[0]),'spr-pick',battleShiny(ME(),toID(p.details.split(',')[0]),p.details))}${itemIcon(p.item,'item-small')}${sideBadge(ME())} ${TT('換')} <span class="namewrap">${nameHTML(battleNick(ME(),toID(p.details.split(',')[0])),zh(p.details.split(',')[0]))}</span><span class="dim">${esc(condText(p.condition))}</span></button>`).join('');
  const back=k?`<button data-a="undo">${TT('上一步')}</button>`:'';
  if(req.forceSwitch)return`<h2>${sideBadge(ME())} ${esc(TT('{name}：揀邊隻上場？',{name}))}</h2><div class="moves">${sw||`<button data-a="pass">${TT('冇得換')}</button>`}</div><div class="bar">${back}${leave}</div>`;
  const act=req.active[idx];
@@ -2345,7 +2478,7 @@ function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'')
  view.hit='';view.act='';view.mega='';view.gim='';view.block='';view.shieldNew='';view.shieldFailNew='';view.shieldBreak='';view.guardNew='';view.guardBlock='';view.fx=null;
  const condChanged=applyCondEvent(view,a);
  const shieldChanged=applyShieldFx(view,trackShield(shieldStateFor(view),a))||condChanged;
- if(c===''||c==='upkeep'||c==='turn')view._mv=null;
+ if(c===''||c==='upkeep'||c==='turn'){view._mv=null;view._z=''}
  if(c==='-weather'||c==='-fieldstart'||c==='-fieldend'){view.field=view.field||{weather:'',terrain:'',trick:false};
   if(c==='-weather'){const id=toID(who);view.field.weather=id==='none'?'':id;return true}
   const id=toID(String(who||'').replace(/^move:\s*/,''));
@@ -2368,7 +2501,7 @@ function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'')
   const from=a.find(v=>String(v).startsWith('[from]')),pend=view._mv,flags=(pend&&pend.flags[slot])||{};
   if(pend)delete pend.flags[slot];
   view.fx=!from&&pend&&pend.dmg&&pend.slot!==slot?
-   {slot,kind:'impact',type:pend.type,se:!!flags.se,res:!!flags.res,crit:!!flags.crit}:
+   {slot,kind:'impact',type:pend.type,se:!!flags.se,res:!!flags.res,crit:!!flags.crit,z:!!pend.z}:
    {slot,kind:'residual',color:/psn|tox/.test(from||'')?'#c084fc':/brn/.test(from||'')?'#fb923c':/Recoil/.test(from||'')?'#fda4af':'#94a3b8'};
   return true}
  if(c==='-heal'){hp(u,x);if(!a.includes('[silent]'))view.fx={slot,kind:'heal'};return true}
@@ -2384,18 +2517,22 @@ function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'')
  if(c==='-clearboost'){u.boosts={};u.bo='';return true}
  if(c==='detailschange'||c==='-formechange'){const f=form(x,u.nick||'');
   if(u.shiny!==undefined)f.shiny=u.shiny;const kt=u.tera;Object.assign(u,f);if(kt){u.tera=kt;if(TC[kt])u.t=[kt]}return true}
- if(c==='-mega'){view.mega=slot;return true}
- if(c==='-start'&&x==='Dynamax'){u.dyn=true;u.gmax=y==='Gmax';view.gim=slot;return true}
+ if(c==='-mega'){view.mega=slot;view.fx={slot,kind:'mega'};return true}
+ if(c==='-start'&&x==='Dynamax'){u.dyn=true;u.gmax=y==='Gmax';view.gim=slot;view.fx={slot,kind:u.gmax?'gmax':'dynamax'};return true}
  if(c==='-end'&&x==='Dynamax'){u.dyn=false;u.gmax=false;return true}
- if(c==='-terastallize'){u.tera=x;if(TC[x])u.t=[x];view.gim=slot;return true}
- if(c==='-zpower'){view.gim=slot;return true}
- if(c==='cant'){view._mv=null;return shieldChanged}
+ if(c==='-terastallize'){u.tera=x;if(TC[x])u.t=[x];view.gim=slot;view.fx={slot,kind:'tera',type:x};return true}
+ if(c==='-zpower'){view.gim=slot;view._z=slot;view.fx={slot,kind:'zpower'};return true}
+ if(c==='cant'){view._mv=null;view._z='';return shieldChanged}
  if(c==='move'){view.act=slot;const id=toID(x);let type=D.moves[id]&&D.moves[id].t;
   if(!type)try{type=PS.Dex.moves.get(id).type}catch(e){}
   const fld=view.field||{};
   if(id==='weatherball')type={raindance:'Water',sunnyday:'Fire',sandstorm:'Rock',snowscape:'Ice',snow:'Ice'}[fld.weather]||type;
   if(id==='terrainpulse')type={electricterrain:'Electric',grassyterrain:'Grass',psychicterrain:'Psychic',mistyterrain:'Fairy'}[fld.terrain]||type;
-  view._mv={slot,id,type:type||'Normal',dmg:damaging(id),flags:{}};return true}
+  /* the real -zpower event just before this move marks it as a Z-Move
+     (type and category come from the engine dex, so a status Z-Move
+     never gets a damage shockwave) */
+  const z=view._z===slot;view._z='';
+  view._mv={slot,id,type:type||'Normal',dmg:damaging(id),flags:{},z};return true}
  return shieldChanged}
 function stopPlay(){if(S.play){clearTimeout(S.play.timer);S.play=null}}
 /* Shield up / blocked / failed must be readable, not a 650ms log line. */
@@ -3014,7 +3151,7 @@ function mp2PreviewView(){const m=S.mp;
   return`<div class="side-${s==='r'?'p2':'p1'}"><div class="dim sidehead">${sideBadge(s==='r'?'p2':'p1')}<span class="nmline">${esc(mp2SeatLabel(s))} · ${esc(mp2SeatName(s))}${own?' ('+TT('你')+')':''}</span></div>
   ${m.seats[s].team.map((x,i)=>{const sp=D.species[x.sp],k=own?S.pick.indexOf(i):-1,
      mk=mate?(m.matePicks||[]).indexOf(i):-1;
-    const inner=`${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(x.sp,'spr-pick',shinyOf(x))}<span class="namewrap">${nameHTML(nickOf(x),sp.zh)}${k>=0&&k<(s==='r'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}${mk>=0?`<span class="leadtag">${TT('隊友已揀')} ${mk+1}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span>`;
+    const inner=`${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(x.sp,'spr-pick',shinyOf(x))}${own?itemIcon(x.item,'item-small'):''}<span class="namewrap">${nameHTML(nickOf(x),sp.zh)}${k>=0&&k<(s==='r'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}${mk>=0?`<span class="leadtag">${TT('隊友已揀')} ${mk+1}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span>`;
     return own&&mine&&!submitted?`<button data-a="pick2" data-v="${i}" class="${k>=0?'on':''}">${inner}</button>`
      :`<div class="them">${inner}</div>`}).join('')}</div>`};
  return`<div class="card pick" style="margin-top:12px"><h2>${TT('2 對 1 雙打：揀出戰')}</h2>
@@ -3707,10 +3844,11 @@ const A={
  monclose(){S.monInfo=null},
  mode(v){if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.msg=''},tab(v){S.tab=v;S.msg=''},
- slot(v){S.cur=+v;S.q=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
+ slot(v){S.cur=+v;S.q='';S.itemQ=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
  speed(){S.speed=S.speed===2?1:2},
  names(v){S.names=['hk','off','en','ja'].includes(v)?v:S.names==='off'?'hk':S.names==='hk'?'off':'hk';applyNames()},
+ setitem(v){const m=S.team[S.cur];if(!m)return;if(v&&!itemChoices(m).includes(v))return;m.item=v||'';S.itemQ=''},
  setmove(v){const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg=TT('四招已經滿晒，先移除一招先。');return}m.moves[e]=v}},
  clear(){if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
  rand(){const t=randomTeam();if(t){remember();S.team=t}S.msg=t?'':TT('整唔到隊伍，請再撳一次。')},
@@ -3794,6 +3932,7 @@ function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pt
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
 app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
+ if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='io'){S.io=t.value;return}
  if(t.id==='hostcode'){S.hostInput=t.value;return} /* survive a mode toggle re-render */
  if(t.id==='roomcode'){S.roomInput=t.value;return}
