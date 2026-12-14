@@ -159,8 +159,24 @@ button.on{background:linear-gradient(180deg,#3b82f6,#1e40af);color:#fff}
 .sprwrap{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center}
 .megabadge{position:absolute;right:-3px;bottom:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;border:1px solid #fff2b3;border-radius:99px;padding:0 5px;font-size:9px;line-height:15px;font-weight:950;letter-spacing:.06em;box-shadow:0 0 10px rgba(245,179,1,.75);z-index:3}
 .sprwrap.is-mega .spr{filter:drop-shadow(0 0 5px rgba(255,216,77,.95)) drop-shadow(0 0 13px rgba(56,189,248,.65))}
-.procard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
-.procard .mons{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0}
+/* Ready teams, compact (Xavier: 淨係睇 pokemon 同佢哋嘅裝備, 短啲):
+   one-line name + format + load, six sprites in one row with the item
+   sprite attached, and everything else (source, style, difficulty,
+   points, description) behind the header ℹ. The summary is absolute
+   in the header and the closed details has no in-flow content, so the
+   toggle adds no card height. Six across even at 360px portrait
+   (~45px sprites, 22px items); capped at 64px on wide screens. */
+.prosection{padding:10px}
+.procard{position:relative;border:1px solid var(--line);border-radius:12px;padding:7px 8px;margin-top:6px}
+.prohead{display:flex;align-items:center;gap:6px;min-width:0;padding-right:32px}
+.proname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prohead .tag{flex:none;margin:0}
+.prohead button.go{flex:none;min-height:40px;padding:4px 12px}
+.procard .mons{display:grid;grid-template-columns:repeat(6,minmax(0,64px));gap:3px;margin-top:4px}
+.proinfo>summary{position:absolute;top:7px;right:5px;width:28px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;color:var(--dim);font-size:17px}
+.proinfo>summary::-webkit-details-marker{display:none}
+.proinfo .dim{margin-top:6px}
+.proinfo a{color:var(--cyan)}
 .tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-right:4px;white-space:nowrap}
 .spr-slot{width:76px;height:76px}.spr-big{width:118px;height:118px}.spr-list{width:44px;height:44px}.spr-pick{width:58px;height:58px}
 .slot{display:flex;align-items:center;gap:8px;min-height:92px;background:linear-gradient(160deg,#1c2a68,#101a48);border-radius:15px;position:relative}
@@ -623,8 +639,12 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .itemlist button.on{background:rgba(245,179,1,.2);color:var(--ink);box-shadow:inset 4px 0 0 var(--gold)}
 .itemlist .itemnone{padding:10px;color:var(--dim)}
 .slot .itemline{display:inline-flex;gap:5px;align-items:center;min-width:0}
-.promon{position:relative;display:inline-flex}
-.promon .itemicon{position:absolute;right:-2px;bottom:-2px;z-index:3}
+.promon{position:relative;display:block;aspect-ratio:1;min-width:0}
+.promon .sprwrap{width:100%;height:100%}
+.spr-pro{width:100%;height:100%}
+.promon .itemicon{--is:24px;position:absolute;right:-1px;bottom:-1px;z-index:3}
+.promon .megabadge{top:0;bottom:auto;left:0;right:auto;font-size:7px;line-height:12px;padding:0 3px}
+@media(max-width:560px){.promon .itemicon{--is:22px}}
 .savedmon{display:inline-flex;gap:4px;align-items:center;margin-right:7px;white-space:nowrap}
 /* persistent mechanic state: Tera crystal crown, Dynamax clouds */
 .teracrown{position:absolute;left:50%;bottom:min(74cqw,74cqh);z-index:3;width:34px;height:26px;transform:translateX(-50%);clip-path:polygon(50% 0,72% 34%,100% 18%,86% 78%,64% 100%,36% 100%,14% 78%,0 18%,28% 34%);background:linear-gradient(145deg,#fff 0 12%,var(--fxc) 38%,#0b153c 130%);filter:drop-shadow(0 0 7px var(--fxc)) drop-shadow(0 1px 1px rgba(255,255,255,.9));pointer-events:none}
@@ -833,6 +853,8 @@ const I18N={
 "🎲 隨機俾一隊":["🎲 Surprise me", "🎲 ランダムに選ぶ"],
 "點數補齊":["Points filled in", "ポイント補完"],
 "點數照原文":["Points as published", "ポイント原文どおり"],
+"隊伍資料":["Team details", "チームの詳細"],
+"來源":["Source", "出典"],
 "平衡":["Balance", "バランス"],
 "空間":["Trick Room", "トリックルーム"],
 "戲法空間":["Trick Room", "トリックルーム"],
@@ -1955,13 +1977,11 @@ function oppTeam(){const o=S.foe||'rand';if(o==='rand')return{t:randomTeam(),n:'
    by role and say so; sets themselves are as published. */
 function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>f==='all'||(t.mode||'d')===f);
  const btn=(k,n)=>`<button data-a="pf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`;
- return`<div class="card" style="margin-top:10px"><h2>${esc(TT('現成隊：比賽隊同熱門隊（{n} 隊）',{n:PRO.length}))}</h2>
- <p class="dim">${TT('上網搵返嚟嘅真隊：12 月 Reg M-D 比賽冠軍、9 至 11 月 Reg M-C 大賽上位隊，同日本單打天梯構築。撳「載入」即刻用得，唔啱可以撳「還原上一步」。比賽隊表多數冇公開能力點數，標「點數補齊」嘅係按定位補，招式道具照原隊；「點數照原文」就係原文有齊。')}</p>
+ return`<div class="card prosection" style="margin-top:10px"><h2>${esc(TT('現成隊：比賽隊同熱門隊（{n} 隊）',{n:PRO.length}))}</h2>
  <div class="row">${btn('all',TT('全部'))}${btn('d',TT('雙打'))}${btn('s',TT('單打'))}<span class="sp"></span><button data-a="prand">${TT('🎲 隨機俾一隊')}</button></div>
- ${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="row"><b>${esc(t.name)}</b><span class="sp"></span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
- <div><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span>${t.style?`<span class="tag">${esc(TT(t.style))}</span>`:''}${t.diff?`<span class="tag">${esc(TT(t.diff))}</span>`:''}<span class="tag">${TT(t.est?'點數補齊':'點數照原文')}</span></div>
- <div class="mons">${ms.map(m=>`<span class="promon">${sprite(formID(m),'spr-list',shinyOf(m))}${itemIcon(m.item,'item-small')}</span>`).join('')}</div>
- <div class="dim">${esc(t.src)}<br>${ms.map(m=>esc(D.species[m.sp].zh)).join(listSep())}${t.desc?`<br>${esc(t.desc)}`:''}</div></div>`}).join('')}</div>`}
+ ${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="prohead"><b class="proname" title="${esc(t.name)}">${esc(t.name)}</b><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
+  <div class="mons">${ms.map(m=>`<span class="promon" title="${esc(D.species[formID(m)].zh)}${m.item?' · '+esc(D.items[m.item].zh):''}">${sprite(formID(m),'spr-pro',shinyOf(m))}${itemIcon(m.item)}</span>`).join('')}</div>
+  <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(t.src)}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(t.desc)}`:''}</div></details></div>`}).join('')}</div>`}
 
 /* ---------- views ---------- */
 function render(){statsRecord();
