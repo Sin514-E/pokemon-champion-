@@ -414,7 +414,7 @@ function toSet(m,exportNick){const s=D.species[m.sp];return{name:exportNick?(nic
 function fromSet(x){let id=toID(x.species||x.name);let s=D.species[id];if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
  if(!D.species[id])return null;const m=blank(id);const nick=cleanNick(x.name);
  if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||'');if(D.items[it])m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(D.natures[n])m.nat=n;
- const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');m.pts=STATS.map(k=>Math.max(0,Math.min(32,(x.evs&&+x.evs[k])||0)));return m}
+ const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');const ev=STATS.map(k=>Math.max(0,(x.evs&&+x.evs[k])||0)),old=ev.some(v=>v>32);m.pts=ev.map(v=>Math.min(32,old?Math.round(v/8):v));return m}
 function validate(team){const f=PS.Dex.formats.get(FMT[S.mode]);const sets=team.map(toSet);const err=new PS.TeamValidator(f).validateTeam(sets);return err}
 const STATEN={HP:'HP',Attack:'攻擊',Defense:'防禦','Special Attack':'特攻','Special Defense':'特防',Speed:'速度'};
 const ERR=[
@@ -440,11 +440,12 @@ function readiness(){const ms=members();
  return`<div class="card ready ${err.length?'no':'ok'}" role="status"><b>${ms.length}/6 隻・${err.length?'未出得戰':'✓ 合規，可以出戰'}</b>
  ${err.length?`<ul>${err.map(e=>`<li>${esc(tr(e))}</li>`).join('')}</ul>`:''}
  ${warn.length?`<div class="dim" style="margin-top:4px">提提你：${warn.map(esc).join('；')}。</div>`:''}</div>`}
+function isPhysical(m){const c=m.moves.filter(Boolean).map(moveCat),p=c.filter(x=>x==='Physical').length,q=c.filter(x=>x==='Special').length,s=D.species[m.sp];return p!==q?p>q:s.s[1]>=s.s[3]}
 function randomTeam(){const gen=PS.Teams.getGenerator(S.mode==='d'?'gen9championsrandomdoublesbattle':'gen9championsrandombattle');
  const spare=['Sitrus Berry','Leftovers','Focus Sash','Choice Scarf','Life Orb','Lum Berry','White Herb','Mental Herb','Expert Belt','Shell Bell','Scope Lens','Chesto Berry'];
  for(let n=0;n<40;n++){const t=gen.getTeam();const used=new Set(),ms=[];for(const x of t){const m=fromSet(x);if(!m||m.moves.every(v=>!v))continue;
    if(!m.item||used.has(m.item)){const a=spare.map(toID).find(i=>D.items[i]&&!used.has(i));m.item=a||''}used.add(m.item);
-   const s=D.species[m.sp],phys=m.moves.filter(v=>v&&D.moves[v].c==='P').length>m.moves.filter(v=>v&&D.moves[v].c==='S').length;
+   const s=D.species[m.sp],phys=isPhysical(m);
    m.pts=[2,0,0,0,0,32];m.pts[phys?1:3]=32;m.nat=phys?(s.s[5]>=80?'jolly':'adamant'):(s.s[5]>=80?'timid':'modest');ms.push(m)}
   if(ms.length===6&&!validate(ms))return ms}
  return null}
@@ -598,7 +599,7 @@ function startBattle(){mpCleanup(false);S.me='p1';
 }
 const need=()=>S.mode==='d'?4:3;
 const isFnt=p=>p.condition.endsWith(' fnt');
-function mon(u,foe,turn,fx){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?Math.max(0,Math.min(100,Math.ceil(u.hp/u.max*100))):0,side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
+function mon(u,foe,turn,fx){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?u.hp<=0?0:Math.max(1,Math.min(100,(foe?Math.floor:Math.ceil)(u.hp/u.max*100))):0,side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
  return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}"><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top">${sideBadge(side)}<span class="nm"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span><span class="types">${u.t.map(badge).join('')}</span></div><div class="num"><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?'倒下':foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${STATUS[u.st]||''}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud')}</div></div>`}
 function battleView(){
  const b=S.b;
@@ -762,7 +763,7 @@ function parseHealth(str){const m=/^(\d+)(?:\/(\d+)[a-z]?)?(?:\s+(\w+))?/.exec(S
  if(!m)return{hp:0,max:1,st:'',pct:0};
  const hp=+m[1],max=m[2]?+m[2]:1;
  return{hp,max:max||1,st:m[3]&&m[3]!=='fnt'?m[3]:'',out:hp<=0||m[3]==='fnt',
-  pct:hp<=0?0:Math.min(100,Math.ceil(hp/(max||1)*100))}}
+  pct:hp<=0?0:Math.max(1,Math.min(100,Math.floor(hp/(max||1)*100)))}}
 function logEvents(){
  const out=[],L=S.b.log;
  const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');return m?(m[1]===THEM()?'對手嘅':'')+battleMonName(m[1],m[2],zh(m[2])):s||''};
@@ -1267,7 +1268,7 @@ const A={
  savet(){if(!members().length){S.msg='隊伍係空嘅。';return}const name=document.getElementById('tname').value.trim()||'隊伍 '+(S.saved.length+1);S.saved.push({name,team:JSON.parse(JSON.stringify(S.team))});S.msg='已儲存「'+name+'」。'},
  loadt(v){if(!S.saved[v])return;remember();S.team=cleanTeam(S.saved[v].team);S.cur=0;S.msg='已載入。'},delt(v){if(S.saved[v])remember();S.saved.splice(v,1);S.msg='已刪除，撳「還原上一步」可以攞返。'},
  export(){if(!members().length){S.msg='隊伍係空嘅，冇嘢好匯出。';return}S.io=PS.Teams.export(members().map(m=>toSet(m,true)));S.msg='隊伍文字喺最下面。';if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg='已複製隊伍文字。';render()},()=>{})},
- import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg='讀唔到隊伍，請貼 Showdown 格式。';return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length;S.msg=`匯入咗 ${ms.length} 隻。`+(skip?`有 ${skip} 隻認唔到，略過咗。`:'')+(extra?`多出嚟嘅 ${extra} 隻冇位放。`:'')+(over?`有 ${over} 隻能力點數超過 66 點，要自己減返（上面會提你）。`:'')+'唔合規嘅招式同道具會略過。'},
+ import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg='讀唔到隊伍，請貼 Showdown 格式。';return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=`匯入咗 ${ms.length} 隻。`+(skip?`有 ${skip} 隻認唔到，略過咗。`:'')+(extra?`多出嚟嘅 ${extra} 隻冇位放。`:'')+(over?`有 ${over} 隻能力點數超過 66 點，要自己減返（上面會提你）。`:'')+(old?`有 ${old} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。`:'')+'唔合規嘅招式同道具會略過。'},
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
  quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.cmd=[];S.pending=null},
  host(){mpHost()},join(){mpJoin()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg='已複製房間碼。';render()},()=>{})},rematch(){mpRematch()},
