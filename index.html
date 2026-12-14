@@ -52,6 +52,7 @@
 @keyframes blocktag{0%{opacity:0;transform:translate(-50%,50%) scale(.6)}35%{opacity:1;transform:translate(-50%,50%) scale(1.15)}100%{transform:translate(-50%,50%) scale(1)}}
 @media(max-width:560px){.shieldlabel{font-size:11.5px;line-height:17px;padding:0 6px}.sideguard .shieldlabel{font-size:11.5px}.blocktag{font-size:14px}}
 
+
 </style></head><body>
 <title>Champions 組隊室</title>
 <meta name="claude:search" content="Pokémon Champions Regulation M-D 組隊同試隊工具。揀小精靈、招式、道具同能力點數，睇屬性弱點，再同電腦打單打或雙打。繁體中文介面，team builder and battle simulator。">
@@ -689,6 +690,57 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 @keyframes fxzform{0%{filter:brightness(1)}60%{filter:brightness(2.2) drop-shadow(0 0 24px #f5b301);transform:scale(1.08)}100%{filter:brightness(1.5) drop-shadow(0 0 16px #f5b301)}}
 @keyframes fxshock{0%{opacity:0;transform:scale(.35)}28%{opacity:1;transform:scale(1.06)}100%{opacity:.3;transform:scale(1)}}
 @media(max-width:560px){.teracrown{width:28px;height:22px}.bfx-mega .fxglyph,.bfx-zpower .fxglyph{width:32px;height:32px}.itemlist{max-height:264px}}
+/* Mainline-style mechanic selection (Xavier: 撳 Mega 個列表變彩虹,
+   極巨化變紅色). Only the move list for the slot being commanded is
+   themed, and only while that system is selected (or while Dynamaxed,
+   whose Max moves stay red like SwSh); deselecting restores the plain
+   list. The move's own type stripe (--tc, inset 6px) and type pill are
+   never recoloured, text stays dark on a light wash (Mega/Tera/Z) or
+   white on deep red/purple (Dynamax), and nothing here changes a size,
+   padding or grid, so portrait 2x2 moves cannot grow. Original CSS,
+   no official logos or assets. The reduced-motion rule above already
+   kills the sheen (the pad is inside .arena). */
+.pad .moves.mv-mega .mv,.pad .moves.mv-dynamax .mv,.pad .moves.mv-tera .mv,.pad .moves.mv-zmove .mv{position:relative}
+.pad .moves.mv-mega .mv{background:linear-gradient(90deg,#fb7185,#f5b301,#4ade80,#38bdf8,#c084fc) top/100% 5px no-repeat,linear-gradient(100deg,rgba(251,113,133,.28),rgba(255,216,77,.28) 28%,rgba(74,222,128,.24) 52%,rgba(56,189,248,.26) 76%,rgba(192,132,252,.28)),linear-gradient(180deg,#fff,#eef2ff);color:#111827;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 6px 0 0 var(--tc),inset 0 0 0 2px rgba(192,132,252,.75),0 0 12px rgba(56,189,248,.45)}
+.pad .moves.mv-dynamax .mv{background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(244,63,94,.55),transparent 70%),linear-gradient(135deg,#9f1239,#581c87);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 6px 0 0 var(--tc),inset 0 0 0 2px rgba(254,205,211,.8),0 0 12px rgba(244,63,94,.55)}
+.pad .moves.mv-dynamax.mv-gmax .mv{box-shadow:0 3px 0 rgba(0,0,0,.55),inset 6px 0 0 var(--tc),inset 0 0 0 2px #fecdd3,0 0 18px rgba(244,63,94,.9)}
+.pad .moves.mv-dynamax .mv .meta,.pad .moves.mv-dynamax .mv .dim,.pad .moves.mv-dynamax .mv .pp{color:#fecdd3}
+.pad .moves.mv-dynamax .eff.good{color:#86efac}.pad .moves.mv-dynamax .eff.bad{color:#fda4af}.pad .moves.mv-dynamax .eff.dim{color:#fecdd3}
+.pad .moves.mv-tera .mv{background:repeating-linear-gradient(60deg,transparent 0 17px,rgba(255,255,255,.65) 17px 18.5px,transparent 18.5px 35px),repeating-linear-gradient(-60deg,transparent 0 23px,rgba(255,255,255,.45) 23px 24.5px,transparent 24.5px 47px),linear-gradient(115deg,rgba(255,255,255,.95),rgba(255,255,255,.72)),linear-gradient(115deg,var(--terac,#7dd3fc),#fff 55%,var(--terac,#7dd3fc));color:#111827;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 6px 0 0 var(--tc),inset 0 0 0 2px var(--terac,#7dd3fc),0 0 12px var(--terac,#7dd3fc)}
+.pad .moves.mv-zmove .mv{background:linear-gradient(90deg,#92400e,#ffd84d,#fff7cc,#f5b301,#92400e) top/100% 5px no-repeat,linear-gradient(135deg,#fff7cc,#fde68a 58%,#fcd34d);color:#451a03;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 6px 0 0 var(--tc),inset 0 0 0 2px #d9930d,0 0 14px rgba(245,179,1,.75)}
+.pad .moves.mv-zmove .mv .meta,.pad .moves.mv-zmove .mv .dim,.pad .moves.mv-zmove .mv .pp{color:#7c4a03}
+.pad .moves.mv-mega .mv:after,.pad .moves.mv-tera .mv:after,.pad .moves.mv-zmove .mv:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);background-size:260% 100%;animation:fxsheen 3s ease-in-out infinite;pointer-events:none}
+@keyframes fxsheen{0%,55%{background-position:125% 0}88%,100%{background-position:-25% 0}}
+.pad .moves.mv-mega .mv:disabled,.pad .moves.mv-dynamax .mv:disabled,.pad .moves.mv-tera .mv:disabled,.pad .moves.mv-zmove .mv:disabled{opacity:.4;filter:saturate(.3)}
+.pad .moves.mv-mega .mv:disabled:after,.pad .moves.mv-tera .mv:disabled:after,.pad .moves.mv-zmove .mv:disabled:after{display:none}
+/* mechanic buttons: each system its own colour + original glyph, loud
+   when selected, still plainly tappable when not */
+.pad .gimbar .gimico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:5px;border-radius:50%;vertical-align:-5px;font-size:10.5px;font-weight:950;color:#fff;text-shadow:0 1px 2px #000;border:2px solid rgba(255,255,255,.9)}
+.pad .gimbar button.gim-mega{border-color:#c084fc;background:linear-gradient(100deg,rgba(251,113,133,.4),rgba(255,216,77,.35) 30%,rgba(74,222,128,.3) 55%,rgba(56,189,248,.38) 80%,rgba(192,132,252,.42))}
+.pad .gimbar button.gim-mega .gimico{background:conic-gradient(from 210deg,#fb7185,#ffd84d,#4ade80,#38bdf8,#c084fc,#fb7185)}
+.pad .gimbar button.gim-dynamax{border-color:#fb7185;background:linear-gradient(135deg,rgba(159,18,57,.85),rgba(88,28,135,.85))}
+.pad .gimbar button.gim-dynamax .gimico{background:radial-gradient(circle at 38% 32%,#fda4af,#be123c 58%,#581c87)}
+.pad .gimbar button.gim-tera{border-color:var(--terac,#7dd3fc);background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 45%),linear-gradient(135deg,rgba(11,21,60,.55),rgba(11,21,60,.2))}
+.pad .gimbar button.gim-tera .gimico{border-radius:5px;transform:rotate(45deg);background:linear-gradient(145deg,#fff,var(--terac,#7dd3fc) 55%,#0b153c 140%)}
+.pad .gimbar button.gim-tera .gimico b{transform:rotate(-45deg);font-size:9px}
+.pad .gimbar button.gim-zmove{border-color:#f5b301;background:linear-gradient(135deg,rgba(146,64,14,.8),rgba(69,26,3,.85))}
+.pad .gimbar button.gim-zmove .gimico{background:radial-gradient(circle at 35% 28%,#fff7cc,#f5b301 55%,#92400e);color:#451a03;text-shadow:none}
+.pad .gimbar button.gim-mega.on{background:linear-gradient(100deg,#fda4af,#ffd84d 30%,#86efac 55%,#7dd3fc 80%,#d8b4fe);color:#111827;border-color:#fff;box-shadow:0 0 16px rgba(56,189,248,.9),0 0 26px rgba(255,216,77,.6)}
+.pad .gimbar button.gim-dynamax.on{background:linear-gradient(135deg,#be123c,#6d28d9);color:#fff;border-color:#fecdd3;box-shadow:0 0 18px rgba(244,63,94,.95)}
+.pad .gimbar button.gim-tera.on{background:linear-gradient(115deg,rgba(255,255,255,.92),rgba(255,255,255,.66)),var(--terac,#7dd3fc);color:#111827;border-color:var(--terac,#7dd3fc);box-shadow:0 0 16px var(--terac,#7dd3fc)}
+.pad .gimbar button.gim-zmove.on{background:linear-gradient(180deg,#fff7cc,#f5b301);color:#451a03;border-color:#fff2b3;box-shadow:0 0 18px rgba(245,179,1,.95)}
+.pad .ask .megatoggle{border-color:#c084fc;background:linear-gradient(100deg,rgba(251,113,133,.35),rgba(255,216,77,.3) 30%,rgba(74,222,128,.26) 55%,rgba(56,189,248,.34) 80%,rgba(192,132,252,.38))}
+.megaring{background:conic-gradient(from 210deg,#fb7185,#ffd84d,#4ade80,#38bdf8,#c084fc,#fb7185)}
+.pad .ask .megatoggle.on{background:linear-gradient(100deg,#fda4af,#ffd84d 30%,#86efac 55%,#7dd3fc 80%,#d8b4fe);color:#111827;border-color:#fff;box-shadow:0 0 16px rgba(56,189,248,.9),0 0 26px rgba(255,216,77,.6)}
+/* effects, a little prettier only (Xavier: 好睇小小): same contained
+   boxes and geometry as the line fix, richer light inside them */
+.bfx-mega{background:radial-gradient(circle at 22% 26%,#fff 0 2px,transparent 5px),radial-gradient(circle at 78% 20%,#fff 0 2px,transparent 5px),radial-gradient(circle at 68% 76%,#fff 0 1.6px,transparent 4px),radial-gradient(circle at 28% 82%,#fff 0 1.6px,transparent 4px),radial-gradient(circle at 50% 58%,#fff 0 7%,rgba(255,216,77,.8) 17%,rgba(192,132,252,.3) 34%,transparent 52%)}
+.bfx-mega i{box-shadow:0 0 9px var(--c)}
+.dynclouds{background:radial-gradient(ellipse 16% 62% at 35% 78%,rgba(244,63,94,.85),transparent 72%),radial-gradient(ellipse 16% 62% at 66% 80%,rgba(244,63,94,.8),transparent 72%),radial-gradient(ellipse 30% 92% at 20% 62%,rgba(88,28,135,.96),transparent 72%),radial-gradient(ellipse 34% 100% at 50% 42%,rgba(159,18,57,.98),transparent 74%),radial-gradient(ellipse 30% 92% at 80% 64%,rgba(76,29,149,.96),transparent 72%)}
+.fighter.terastallized .stage-mon .spr-hud{filter:brightness(1.1) saturate(1.18) drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 13px var(--terac,#7dd3fc))}
+.teracrown{background:linear-gradient(60deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(145deg,#fff 0 14%,var(--fxc) 40%,#0b153c 135%)}
+.bfx-tera{background:radial-gradient(circle at 26% 24%,#fff 0 2px,transparent 5px),radial-gradient(circle at 74% 30%,#fff 0 1.8px,transparent 5px),radial-gradient(circle at 50% 58%,#fff 0 6%,var(--fxc) 19%,transparent 54%)}
+.bfx-zpower{background:radial-gradient(circle at 50% 60%,#fff 0 6%,rgba(255,216,77,.95) 19%,rgba(245,179,1,.38) 42%,rgba(146,64,14,.16) 60%,transparent 72%)}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -1312,9 +1364,30 @@ const weatherName=k=>(uiLang()==='en'?WEATHER_EN:uiLang()==='ja'?WEATHER_JA:WEAT
 /* Struggle is not in data.json; a proper name, so JA_NAMES or English only */
 const struggleName=()=>uiLang()==='zh'?'掙扎':uiLang()==='ja'?(JA_NAMES.moves.struggle||'Struggle'):'Struggle';
 const condText=s=>String(s||'').replace(/\s+(brn|par|slp|frz|psn|tox|fnt)$/,(m,c)=>' '+(c==='fnt'?TT('倒下'):statusName(c)));
+/* First visit only: follow the phone/browser language (Xavier: 邊條友
+   識改個 language). Walk navigator.languages in order for the first
+   supported tag; a present-but-unsupported list falls back to English,
+   no list at all keeps the Hong Kong default. Region beats script, so
+   zh-Hant-HK is Hong Kong names and zh-TW / zh-Hant is official Chinese.
+   Migration: the old version auto-saved names:'hk' on the first click,
+   indistinguishably from a manual Hong Kong choice, so ANY valid saved
+   names value is treated as the player's choice and never re-detected --
+   Xavier and every existing manual chooser stay exactly where they are,
+   and only a device with no saved language is detected. Manual picks
+   and transfer imports also stamp langManual. */
+function detectLang(list){const tags=(Array.isArray(list)?list:list?[list]:[])
+  .map(x=>String(x||'').trim().toLowerCase().replace(/_/g,'-')).filter(Boolean);
+ for(const t of tags){const p=t.split('-');
+  if(p[0]==='ja')return 'ja';
+  if(p[0]==='yue')return 'hk';
+  if(p[0]==='zh')return p.includes('hk')||p.includes('mo')?'hk':'off';
+  if(p[0]==='en')return 'en'}
+ return tags.length?'en':'hk'}
 /* language before data loads, so the boot / error screen is localised too */
 try{const j=JSON.parse(localStorage.getItem('champ1'));
- if(j&&['hk','off','en','ja'].includes(j.names))S.names=j.names}catch(e){}
+ if(j&&['hk','off','en','ja'].includes(j.names)){S.names=j.names;S.langManual=j.langManual===1}
+ else S.names=detectLang((navigator.languages&&navigator.languages.length)?
+  navigator.languages:navigator.language)}catch(e){}
 applyLangAttrs();
 try{const b=document.getElementById('boot');if(b)b.textContent=TT('載入緊對戰引擎…');
  const t=document.querySelector&&document.querySelector('#app h1');if(t)t.textContent=TT('Champions 組隊室')}catch(e){}
@@ -1731,7 +1804,7 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim,gimPage:1}))}catch(e){}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim,gimPage:1}))}catch(e){}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 function cleanMember(m,gim){gim=gim===undefined?!!S.gim:!!gim;if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
@@ -1790,7 +1863,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  if(['hard','easy'].includes(j.level))S.level=j.level;
  if(j.foe==='rand'||j.foe==='pro'||(Number.isInteger(+j.foe)&&PRO[+j.foe]&&String(j.foe).trim()!==''))S.foe=String(j.foe);
  if([1,2].includes(j.speed))S.speed=j.speed;
- if(['hk','off','en','ja'].includes(j.names))S.names=j.names;
+ if(['hk','off','en','ja'].includes(j.names)){S.names=j.names;S.langManual=j.langManual===1}
  S.playerName=cleanPlayerName(j.playerName);
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
  S.stats=cleanStats(j.stats,S.friendCode);
@@ -2207,7 +2280,7 @@ function monInfoHTML(view){const q=S.monInfo;if(!q||!view[q.side])return'';
   ...(u.timers||[]).map(x=>condName(x.id)+turns(x.n))].filter(Boolean);
  return`<div class="moninfo-wrap"><button class="moninfo-bg" data-a="monclose" aria-label="${esc(TT('關閉'))}"></button><section class="moninfo side-${q.side}" role="dialog" aria-modal="true" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"><button class="infoclose" data-a="monclose" aria-label="${esc(TT('關閉'))}">✕</button><div class="infohead">${sprite(u.id,'spr-info',!!u.shiny,!!u.gmax)}<div><div>${sideBadge(q.side)} <b>${esc(playerLabel(q.side))}</b></div><h2>${esc(u.n)}${u.shiny?' ✦':''}</h2>${u.spn?`<div class="infospecies">${esc(species)}</div>`:''}<div>${u.t.map(t=>badge(t)).join('')}</div></div></div><dl><dt>${TT('訓練家')}</dt><dd>${esc(sideLabel(q.side))} · ${esc(playerLabel(q.side))}</dd><dt>${TT('品種')}</dt><dd>${esc(species)} · ${esc(TT('等級 {n}',{n:50}))}</dd><dt>${TT('屬性')}</dt><dd>${u.t.map(t=>esc(typeName(t))).join(listSep())}</dd><dt>${TT('體力')}</dt><dd>${u.out?TT('倒下'):foe?pct+'%':`${u.hp}/${u.max} (${pct}%)`}</dd><dt>${TT('狀態')}</dt><dd>${esc(u.out?TT('倒下'):u.st?statusName(u.st):TT('冇異常狀態'))}</dd><dt>${TT('能力變化')}</dt><dd>${stages||TT('冇能力變化')}</dd><dt>${TT('公開效果')}</dt><dd>${esc(effects.length?effects.join(listSep()):TT('冇公開效果'))}</dd></dl></section></div>`}
 function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></div>';const pct=hpPct(u,foe),side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
- return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${u.dyn&&!u.out?'dynamaxed':''}${u.dyn&&u.gmax&&!u.out?' gmaxed':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span></div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${u.dyn&&!u.out?'<span class="dynclouds" aria-hidden="true"></span>':''}${sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${u.tera&&!u.out?`<span class="teracrown" style="--fxc:${(TC[u.tera]||[])[1]||'#fff'}" aria-hidden="true"></span>`:''}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
+ return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${u.dyn&&!u.out?'dynamaxed':''}${u.dyn&&u.gmax&&!u.out?' gmaxed':''}${u.tera&&!u.out?' terastallized':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"${u.tera&&!u.out?` style="--terac:${(TC[u.tera]||[])[1]||'#7dd3fc'}"`:''}${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span></div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${u.dyn&&!u.out?'<span class="dynclouds" aria-hidden="true"></span>':''}${sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${u.tera&&!u.out?`<span class="teracrown" style="--fxc:${(TC[u.tera]||[])[1]||'#fff'}" aria-hidden="true"></span>`:''}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
 /* Battle setup, kept short for a portrait phone (Xavier: 好長): player
    name + team/format on top, then 打電腦 / 朋友房 / 朋友 with only one
    panel open, the last tab remembered in localStorage. Every control
@@ -2267,7 +2340,8 @@ function gimBarHTML(act,idx){if(!S.battleGim)return '';
  if(partner)return`<div class="gimbar"><span class="gimlock">${esc(TT('今回合已揀{x}',{x:gimLabel(partner)}))}</span>${foeChip}</div>`;
  const avail=gimAvail(S.b,ME(),act);if(!avail.length&&!foe)return '';
  const lab=k=>k==='mega'?TT('Mega 進化'):k==='tera'?TT('太晶化（{type}）',{type:typeName(act.canTerastallize)}):gimLabel(k,act);
- return`<div class="gimbar">${avail.map(k=>`<button type="button" class="${sel===k?'on':''}" data-a="gimsel" data-v="${k}" aria-pressed="${sel===k}">${esc(sel===k?TT('✓ {x} 已揀，揀招啦',{x:lab(k)}):lab(k))}</button>`).join('')}${foeChip}</div>`}
+ const ico=k=>`<span class="gimico" aria-hidden="true">${k==='tera'?'<b>◆</b>':({mega:'M',dynamax:'☁',zmove:'Z'})[k]||''}</span>`;
+ return`<div class="gimbar"${act.canTerastallize?` style="--terac:${(TC[act.canTerastallize]||[])[1]||'#7dd3fc'}"`:''}>${avail.map(k=>`<button type="button" class="gim-${k}${sel===k?' on':''}" data-a="gimsel" data-v="${k}" aria-pressed="${sel===k}">${ico(k)}${esc(sel===k?TT('✓ {x} 已揀，揀招啦',{x:lab(k)}):lab(k))}</button>`).join('')}${foeChip}</div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="quit">${TT('離開')}</button>`;
@@ -2293,6 +2367,13 @@ function commands(){
  const canMega=!S.battleGim&&act.canMegaEvo&&!S.cmd.some(c=>c.mega);
  const foes=b[THEM()].active.filter(p=>p&&!p.fainted);
  const user=b[ME()].active[idx],sel=gimSelFor(act,idx);
+ /* mainline list colour: chaos selection (gimSelFor also returns
+    'dynamax' while already Dynamaxed, so Max moves stay red), or the
+    normal-mode / 2v1 Mega toggle; nothing selected, no theme */
+ const theme=S.battleGim?sel:(canMega&&S.mega?'mega':''),
+  themeGmax=theme==='dynamax'&&!!((act.maxMoves&&act.maxMoves.gigantamax)||
+   (user&&user.volatiles.dynamax&&user.gigantamax&&user.canGigantamax)),
+  themeStyle=theme==='tera'?` style="--terac:${(TC[act.canTerastallize]||[])[1]||'#7dd3fc'}"`:'';
  const mv=act.moves.map((m,i)=>{const base=D.moves[m.id]||{zh:m.id==='struggle'?struggleName():m.move,t:'Normal',p:0};
   const trn=(sel==='dynamax'||sel==='zmove')?gimTransformed(sel,act,i,user):null;
   const now=D.moves[m.id]?moveNow(m.id,user,foes[0],S.mega):base;
@@ -2302,7 +2383,7 @@ function commands(){
   const effOf=f=>trn?eff(trn.t,f.getTypes()):effVs(m.id,f,user,S.mega);
   const hint=(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,zh((f.illusion||f).species.name)))} ${TT(x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差')}</span>`}).join(''):'';
   return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
- return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4">${mv}</div>
+ return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>
  <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?'disabled':''}>${TT('換人')}</button>${back}${leave}</div>`;
 }
 function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='';
@@ -3654,14 +3735,14 @@ function trApply(){const p=S.trPending;if(!p)return false;
  /* edited after the check: never apply what was not just confirmed */
  if(String(S.trInput||'').replace(/\s+/g,'')!==p.code){trCheck();return false}
  const d=p.data;
- try{localStorage.setItem('champ1',JSON.stringify({...d,battleTab:'friends'}))}
+ try{localStorage.setItem('champ1',JSON.stringify({...d,langManual:1,battleTab:'friends'}))}
  catch(e){S.trErr=TT('呢部機存唔到咁多資料，冇覆寫任何嘢。');return false}
  stopPlay();mpCleanup(false);
  Object.assign(S,d,{battleTab:'friends',b:null,mp:null,opp:null,mine:null,
   battleTeams:null,battleNames:null,monInfo:null,pick:[],cmd:[],pending:null,
   panel:'',cur:0,tab:'battle',trCode:'',trInput:'',trPending:null,trErr:'',
   frInput:'',io:'',q:'',msg:''});
- applyTeamSets(teamSetsFrom(d),d.gim===true);S.battleGim=false;S.gimSel='';UNDO=[];applyNames();frNetRefresh();
+ S.langManual=true;applyTeamSets(teamSetsFrom(d),d.gim===true);S.battleGim=false;S.gimSel='';UNDO=[];applyNames();frNetRefresh();
  try{sessionStorage.setItem('champTransferDone','1')}catch(e){}
  try{location.reload()}catch(e){}
  return true}
@@ -3886,7 +3967,7 @@ const A={
  slot(v){S.cur=+v;S.q='';S.itemQ=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
  speed(){S.speed=S.speed===2?1:2},
- names(v){S.names=['hk','off','en','ja'].includes(v)?v:S.names==='off'?'hk':S.names==='hk'?'off':'hk';applyNames()},
+ names(v){S.names=['hk','off','en','ja'].includes(v)?v:S.names==='off'?'hk':S.names==='hk'?'off':'hk';S.langManual=true;applyNames()},
  setitem(v){const m=S.team[S.cur];if(!m)return;if(v&&!itemChoices(m).includes(v))return;m.item=v||'';S.itemQ=''},
  setmove(v){const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg=TT('四招已經滿晒，先移除一招先。');return}m.moves[e]=v}},
  clear(){if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
