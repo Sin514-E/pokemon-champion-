@@ -243,6 +243,36 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 @media (min-width:1180px) and (min-height:561px){
  html.fight #app{max-width:1680px}.arena{grid-template-columns:minmax(0,1fr) 420px}
 }
+/* Nicknames, player names and fixed battle sides. p1 is always blue and
+   p2 always red (host/player vs guest/computer), so multiplayer clients
+   agree even though each puts their own side at the bottom. Text labels
+   ride along with the colours; long names truncate instead of widening
+   the fixed portrait grid. */
+.slot>span,.pick .versus button>span,.pick .versus .them>span,.namewrap{min-width:0}
+.nmline{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spn{display:block;font-size:11px;line-height:1.25;color:var(--dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.namefield{max-width:360px}
+.sidebadge{display:inline-flex;flex:none;align-items:center;border-radius:99px;padding:0 6px;font-size:10.5px;line-height:16px;font-weight:950;letter-spacing:.04em;color:#fff;white-space:nowrap;vertical-align:middle}
+.sidebadge.side-p1{background:linear-gradient(180deg,#2563eb,#1e40af);border:1px solid #7dd3fc}
+.sidebadge.side-p2{background:linear-gradient(180deg,#e11d48,#9f1239);border:1px solid #fda4af}
+.hud.side-p1{border-bottom:3px solid #38bdf8;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 4px 0 0 #2563eb}
+.hud.side-p2{border-bottom:3px solid #fb7185;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 4px 0 0 #e11d48}
+.fighter.side-p1 .stage-mon:after{border:1px solid rgba(56,189,248,.75)}
+.fighter.side-p2 .stage-mon:after{border:1px solid rgba(251,113,133,.8)}
+.fighter.turn .stage-mon:after{border:2px solid var(--gold2)}
+.hud .nm{display:flex;gap:4px;align-items:baseline;overflow:hidden;flex:1 1 auto}
+.hud .nmtext{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .spn{display:inline;flex:none;max-width:44%;font-size:10px;color:#b3bde0}
+.hud .sidebadge{padding:0 4px;font-size:9.5px;line-height:14px}
+.pick .sidehead{display:flex;gap:6px;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .versus .side-p1 button,.pick .versus .side-p1 .them{border-left:5px solid #38bdf8}
+.pick .versus .side-p2 button,.pick .versus .side-p2 .them{border-left:5px solid #fb7185;border-right:1px solid var(--line)}
+.arena .bar.top .balls{min-width:0;max-width:30%;overflow:hidden;text-overflow:ellipsis}
+.arena .bar.top .balls.side-p1{color:#7dd3fc}.arena .bar.top .balls.side-p2{color:#fda4af}
+.arena .bar.top .turnno{flex:1 1 auto;text-align:center}
+.pad .ask b,.pad h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad .moves button{min-width:0;overflow:hidden}
+@media(max-width:560px){.hud .spn{max-width:40%}.arena .bar.top .balls{max-width:27%;font-size:11px}.turnno{font-size:12px;padding:1px 6px}.hud .types .t{padding:0 3px}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -265,12 +295,44 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk'};
+let D,EN={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:''};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const badge=t=>TC[t]?`<span class="t" style="background:${TC[t][1]}">${TC[t][0]}</span>`:'';
 const zh=n=>EN[toID(n)]||n;
+/* Player/nickname text is display metadata, never engine identity: the
+   engine keeps fixed side names and species names, so duplicate nicknames
+   or two players with the same name cannot make a team illegal, make the
+   winner ambiguous, or desync seeded multiplayer (including an older peer
+   that ignores these fields). Every display site still escapes the text.
+   Nicknames are capped at 12 code points and Showdown's 18 UTF-16 units;
+   protocol/export delimiters and bidi/control characters are removed. */
+function cleanDisplayName(v,units,drop){if(typeof v!=='string')return'';
+ let s=v.normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(drop,'').replace(/\s+/g,' ').trim();
+ let o='',n=0;for(const c of s){if(n>=12||o.length+c.length>units)break;o+=c;n++}return o.trim()}
+const cleanNick=v=>cleanDisplayName(v,18,/[|()[\]@]/g);
+const cleanPlayerName=v=>cleanDisplayName(v,24,/\|/g);
+const nickOf=m=>cleanNick(m&&m.nick);
+const ownName=()=>cleanPlayerName(S.playerName);
+const monName=(m,species)=>nickOf(m)||species;
+const monFull=(m,species)=>{const n=nickOf(m);return n&&n!==species?`${n}（${species}）`:species};
+const nameHTML=(nick,species)=>`<b class="nmline">${esc(nick||species)}</b>${nick&&nick!==species?`<span class="spn">${esc(species)}</span>`:''}`;
+const sideLabel=side=>side==='p2'?'紅方':'藍方';
+const sideBadge=side=>`<span class="sidebadge side-${side==='p2'?'p2':'p1'}">${sideLabel(side)}</span>`;
+function battleTeam(side){return (S.battleTeams&&S.battleTeams[side])||(side===ME()?S.mine:S.opp)||[]}
+function battleMember(side,ref){const team=battleTeam(side).filter(Boolean);if(!team.length||!ref)return null;
+ const id=D.species[ref]?ref:toID(ref),exact=team.find(x=>x.sp===id);if(exact)return exact;
+ let num=D.species[id]?.num;
+ if(!num){try{const x=PS.Dex.species.get(ref);if(x&&x.exists)num=x.num}catch(e){}}
+ /* species clause makes dex number unique on a legal team; this also maps
+    Mega forms and engine-shortened names such as Indeedee-F -> Indeedee */
+ return num?team.find(x=>D.species[x.sp]?.num===num)||null:null}
+const battleNick=(side,ref)=>nickOf(battleMember(side,ref));
+const battleMonName=(side,ref,species)=>battleNick(side,ref)||species;
+const battleMonFull=(side,ref,species)=>{const n=battleNick(side,ref);return n&&n!==species?`${n}（${species}）`:species};
+function playerLabel(side){const n=cleanPlayerName(S.battleNames&&S.battleNames[side]);if(n)return n;
+ return side===ME()?(ownName()||'你'):(S.mp?'朋友':'電腦')}
 /* Hong Kong names: only dex numbers where 52Poke's Hong Kong distributor
    column differs from Nintendo Traditional Chinese (checked 2026-12-14;
    see ../HK_NAMES_AUDIT.md). Everything else keeps the current official
@@ -317,11 +379,11 @@ function sprite(id,cls){if(!id||!D.species[id])return '';const a=spriteName(id),
  const chain=[...new Set([...form.slice(1),SPRITE+b+'.png',G+b+'.png',
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+D.species[id].num+'.png'])];
  return `<span class="sprwrap${mega?' is-mega':''}"><img class="spr ${cls}" src="${form[0]}" data-fb="${chain.join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names}))}catch(e){}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names,playerName:ownName()}))}catch(e){}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 function cleanMember(m){if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
- const o=blank(id);
+ const o=blank(id);o.nick=cleanNick(m.nick);
  if(D.items[m.item]&&(!D.items[m.item].mega||D.items[m.item].mega[id]))o.item=m.item;
  if(sp.a.includes(m.ab))o.ab=m.ab;if(D.natures[m.nat])o.nat=m.nat;
  const mv=[...new Set(Array.isArray(m.moves)?m.moves:[])].filter(v=>sp.m.includes(v)).slice(0,4);
@@ -335,6 +397,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  if(j.foe==='rand'||j.foe==='pro'||(Number.isInteger(+j.foe)&&PRO[+j.foe]&&String(j.foe).trim()!==''))S.foe=String(j.foe);
  if([1,2].includes(j.speed))S.speed=j.speed;
  if(['hk','off'].includes(j.names))S.names=j.names;
+ S.playerName=cleanPlayerName(j.playerName);
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
  S.team=cleanTeam(j.team);
  S.saved=(Array.isArray(j.saved)?j.saved:[]).filter(t=>t&&typeof t==='object').map(t=>({name:String(t.name||'隊伍'),team:cleanTeam(t.team)}));
@@ -343,13 +406,14 @@ let UNDO=[];
 function remember(){UNDO.push(JSON.stringify({team:S.team,saved:S.saved,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
 
 /* ---------- team model ---------- */
-function blank(id){const s=D.species[id];return{sp:id,item:'',ab:s.a[0],nat:'serious',moves:['','','',''],pts:[0,0,0,0,0,0]}}
+function blank(id){const s=D.species[id];return{sp:id,nick:'',item:'',ab:s.a[0],nat:'serious',moves:['','','',''],pts:[0,0,0,0,0,0]}}
 function megaOf(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?D.species[it.mega[m.sp]]:null}
 function formID(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?it.mega[m.sp]:m.sp}
 function statVal(sp,m,i){const n=D.natures[m.nat];if(i===0)return sp.s[0]+75+m.pts[0];let v=sp.s[i]+20+m.pts[i];if(n.p===STATS[i])v=Math.floor(v*110/100);if(n.m===STATS[i])v=Math.floor(v*90/100);return v}
-function toSet(m){const s=D.species[m.sp];return{name:s.en,species:s.en,item:m.item?D.items[m.item].en:'',ability:D.abilities[m.ab].en,moves:m.moves.filter(Boolean).map(x=>D.moves[x].en),nature:D.natures[m.nat].en,evs:Object.fromEntries(STATS.map((k,i)=>[k,m.pts[i]])),ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50,gender:''}}
+function toSet(m,exportNick){const s=D.species[m.sp];return{name:exportNick?(nickOf(m)||s.en):s.en,species:s.en,item:m.item?D.items[m.item].en:'',ability:D.abilities[m.ab].en,moves:m.moves.filter(Boolean).map(x=>D.moves[x].en),nature:D.natures[m.nat].en,evs:Object.fromEntries(STATS.map((k,i)=>[k,m.pts[i]])),ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50,gender:''}}
 function fromSet(x){let id=toID(x.species||x.name);let s=D.species[id];if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
- if(!D.species[id])return null;const m=blank(id);const it=toID(x.item||'');if(D.items[it])m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(D.natures[n])m.nat=n;
+ if(!D.species[id])return null;const m=blank(id);const nick=cleanNick(x.name);
+ if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||'');if(D.items[it])m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(D.natures[n])m.nat=n;
  const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');m.pts=STATS.map(k=>Math.max(0,Math.min(32,(x.evs&&+x.evs[k])||0)));return m}
 function validate(team){const f=PS.Dex.formats.get(FMT[S.mode]);const sets=team.map(toSet);const err=new PS.TeamValidator(f).validateTeam(sets);return err}
 const STATEN={HP:'HP',Attack:'攻擊',Defense:'防禦','Special Attack':'特攻','Special Defense':'特防',Speed:'速度'};
@@ -371,7 +435,7 @@ function readiness(){const ms=members();
  const k=S.mode+JSON.stringify(ms);
  if(VCACHE.k!==k){let v;try{v=validate(ms)}catch(e){v=[e.message]}VCACHE={k,v}}
  const err=VCACHE.v||[],warn=[];
- for(const m of ms){const n=(megaOf(m)||D.species[m.sp]).zh,left=66-m.pts.reduce((a,b)=>a+b,0),mv=m.moves.filter(Boolean).length;
+ for(const m of ms){const n=monName(m,(megaOf(m)||D.species[m.sp]).zh),left=66-m.pts.reduce((a,b)=>a+b,0),mv=m.moves.filter(Boolean).length;
   if(left>0)warn.push(`${n} 仲有 ${left} 點未用`);if(mv&&mv<4)warn.push(`${n} 得 ${mv} 招`)}
  return`<div class="card ready ${err.length?'no':'ok'}" role="status"><b>${ms.length}/6 隻・${err.length?'未出得戰':'✓ 合規，可以出戰'}</b>
  ${err.length?`<ul>${err.map(e=>`<li>${esc(tr(e))}</li>`).join('')}</ul>`:''}
@@ -424,13 +488,13 @@ function render(){
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
 function teamView(){
- const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${i+1} 號位（空）</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot')}<span><b>${esc(s.zh)}</b><br>${s.t.map(badge).join('')}${m.item?`<br><span class="dim">${esc(D.items[m.item].zh)}</span>`:''}</span></button>`}).join('');
+ const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${i+1} 號位（空）</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot')}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim">${esc(D.items[m.item].zh)}</span>`:''}</span></button>`}).join('');
  return`<div class="slots">${slots}</div>${readiness()}
  <div class="row" style="margin-top:10px"><button data-a="fill">隨機填滿空位</button><button data-a="rand">成隊隨機</button><button data-a="clear">清空</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>↩ 還原上一步</button></div>
  <div class="card" style="margin-top:10px">${editor()}</div>
  ${proView()}
  <div class="card" style="margin-top:10px"><h2>我嘅隊伍</h2><div class="row"><input id="tname" placeholder="隊名" aria-label="隊名"><button data-a="savet">儲存而家呢隊</button></div>
- ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>esc(D.species[m.sp]?.zh||'')).join('、')}</span></span><button data-a="loadt" data-v="${i}">載入</button><button data-a="delt" data-v="${i}">刪除</button></div>`).join('')}
+ ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>esc(monFull(m,D.species[m.sp]?.zh||''))).join('、')}</span></span><button data-a="loadt" data-v="${i}">載入</button><button data-a="delt" data-v="${i}">刪除</button></div>`).join('')}
  <p class="dim">隊伍只係儲喺呢部機嘅瀏覽器。想備份或者貼去 Showdown，用下面嘅文字。</p>
  <textarea id="io" aria-label="隊伍文字" placeholder="Showdown 隊伍格式">${esc(S.io)}</textarea><div class="row"><button data-a="export">匯出並複製</button><button data-a="import">由上面文字匯入</button></div></div>`;
 }
@@ -442,8 +506,9 @@ function editor(){
  const moves=base.m.slice().sort((a,b)=>D.moves[a].t.localeCompare(D.moves[b].t)||D.moves[b].p-D.moves[a].p);
  const cat=k=>{const v=D.moves[k],c=moveCat(k);return`${v.zh}｜${TC[v.t]?.[0]||v.t}・${c==='Status'?'變化':(c==='Physical'?'物理 ':'特殊 ')+(v.p||'威力可變')}${v.acc&&v.acc<100?'・命中 '+v.acc:''}`};
  const nl=k=>{const n=D.natures[k];const z=NZ[k]||n.en;return n.p?`${z}（+${SN[STATS.indexOf(n.p)]} −${SN[STATS.indexOf(n.m)]}）`:`${z}（無加減）`};
- return`<div class="row">${sprite(formID(m),'spr-big')}<h2 style="margin:0">${esc(s.zh)} <span class="dim">${esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">移除</button></div>
+ return`<div class="row">${sprite(formID(m),'spr-big')}<h2 style="margin:0;min-width:0">${esc(monName(m,s.zh))} <span class="dim">${nickOf(m)&&nickOf(m)!==s.zh?esc(s.zh)+' · ':''}${esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">移除</button></div>
  ${mg?`<p class="dim">帶咗進化石，對戰時可以 Mega 進化。下面顯示 Mega 後嘅能力，特性：${esc(D.abilities[mg.a[0]].zh)}</p>`:''}
+ <p><label class="f namefield">暱稱（最多 12 個字，唔填就用原本名）<input id="nick" data-c="nick" value="${esc(nickOf(m))}" maxlength="24" autocomplete="off" placeholder="${esc(base.zh)}"></label></p>
  <h2 style="margin:10px 0 4px">用咩屬性打佢</h2>${matchHTML(s.t)}<p class="dim">只計屬性，未計特性同道具。</p>
  <div class="grid2" style="margin-top:8px">
  <label class="f">特性<select id="ab" data-c="ab">${opts(base.a,m.ab,k=>D.abilities[k].zh)}</select></label>
@@ -500,11 +565,11 @@ function seLines(attackers,targets){return attackers.map(a=>{const rows=a.moves.
    const hit=targets.filter(t=>eff(D.moves[k].t,t.types)>1);
    return hit.length?`<div>${badge(D.moves[k].t)}${esc(D.moves[k].zh)} → <b>${hit.map(t=>esc(t.n)+(eff(D.moves[k].t,t.types)>=4?'（無比絕佳）':'')).join('、')}</b></div>`:''}).join('');
   return rows?`<div style="margin-top:6px"><span class="dim">${esc(a.n)}</span>${rows}</div>`:''}).join('')||'<div class="dim">冇招式絕佳有效。</div>'}
-const liveMon=p=>({n:zh((p.illusion||p).species.name),types:(p.illusion||p).getTypes(),moves:p.moveSlots.map(m=>m.id)});
+const liveMon=p=>({n:battleMonName(p.side?.id||ME(),(p.illusion||p).species.id,zh((p.illusion||p).species.name)),types:(p.illusion||p).getTypes(),moves:p.moveSlots.map(m=>m.id)});
 const seBoth=(mine,foes)=>`<h2 style="margin-top:8px">你打佢：效果絕佳</h2>${seLines(mine,foes)}<h2 style="margin-top:10px">佢打你：效果絕佳</h2>${seLines(foes,mine)}`;
 function planView(){const list=S.foes||[];
  const names=Object.keys(D.species).sort((a,b)=>D.species[a].num-D.species[b].num);
- const mine=members().map(m=>{const sp=megaOf(m)||D.species[m.sp];return{n:sp.zh,types:sp.t,moves:m.moves.filter(Boolean)}});
+ const mine=members().map(m=>{const sp=megaOf(m)||D.species[m.sp];return{n:monName(m,sp.zh),types:sp.t,moves:m.moves.filter(Boolean)}});
  const foes=list.map(k=>({n:D.species[k].zh,types:D.species[k].t}));
  return`<div class="card" style="margin-top:12px"><h2>邊招打邊個絕佳有效？</h2>
  <label class="f">加一隻對手<select id="addfoe" data-c="addfoe">${opts(names,'',k=>D.species[k].zh+' '+D.species[k].en,'揀小精靈…')}</select></label>
@@ -516,8 +581,8 @@ function checkView(){
  const rows=Object.keys(TC).map(t=>{let weak=0,res=0;const c=forms.map(({s})=>{const x=eff(t,s.t);if(x>1)weak++;if(x<1)res++;return`<td class="${x>1?'bad':x<1?'good':'dim'}">${x===1?'·':x===.5?'½':x===.25?'¼':x+'×'}</td>`}).join('');
   const hit=ms.some(m=>m.moves.some(v=>v&&damaging(v)&&eff(D.moves[v].t,[t])>1));
   return`<tr><th>${badge(t)}</th>${c}<td class="${weak>=3?'bad':''}">${weak}</td><td>${res}</td><td class="${hit?'good':'bad'}">${hit?'✓':'✗'}</td></tr>`}).join('');
- const spd=forms.map(({m,s})=>[statVal(s,m,5),s.zh]).sort((a,b)=>b[0]-a[0]);
- return planView()+`<div class="card" style="margin-top:12px"><h2>屬性弱點</h2><p class="dim">表入面係每隻食到嘅傷害倍數，未計特性。最後一欄：隊入面有冇招式打到呢個屬性有剋制效果。</p><div class="scroll"><table><tr><th>屬性</th>${forms.map(f=>`<th>${esc(f.s.zh)}</th>`).join('')}<th>弱</th><th>抗</th><th>打點</th></tr>${rows}</table></div></div>
+ const spd=forms.map(({m,s})=>[statVal(s,m,5),monFull(m,s.zh)]).sort((a,b)=>b[0]-a[0]);
+ return planView()+`<div class="card" style="margin-top:12px"><h2>屬性弱點</h2><p class="dim">表入面係每隻食到嘅傷害倍數，未計特性。最後一欄：隊入面有冇招式打到呢個屬性有剋制效果。</p><div class="scroll"><table><tr><th>屬性</th>${forms.map(f=>`<th>${esc(monName(f.m,f.s.zh))}</th>`).join('')}<th>弱</th><th>抗</th><th>打點</th></tr>${rows}</table></div></div>
  <div class="card" style="margin-top:10px"><h2>速度次序（Lv.50）</h2>${spd.map(([v,n])=>`<div class="row"><b style="width:40px">${v}</b><span>${esc(n)}</span></div>`).join('')}</div>`;
 }
 
@@ -529,21 +594,21 @@ function startBattle(){mpCleanup(false);S.me='p1';
  const b=new PS.Battle({formatid:FMT[S.mode]});
  b.setPlayer('p1',{name:'你',team:PS.Teams.pack(ms.map(toSet))});
  b.setPlayer('p2',{name:'電腦',team:PS.Teams.pack(opp.map(toSet))});
- S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.pick=[];S.cmd=[];S.msg='';
+ S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.battleTeams={p1:ms,p2:opp};S.battleNames={p1:ownName(),p2:'電腦'};S.pick=[];S.cmd=[];S.msg='';
 }
 const need=()=>S.mode==='d'?4:3;
 const isFnt=p=>p.condition.endsWith(' fnt');
-function mon(u,foe,turn,fx){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?Math.max(0,Math.min(100,Math.ceil(u.hp/u.max*100))):0;
- return`<div class="fighter ${foe?'foe':'mine'} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}"><div class="hud ${foe?'foe':'mine'}"><div class="top"><span class="nm">${esc(u.n)}</span><span class="types">${u.t.map(badge).join('')}</span></div><div class="num"><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?'倒下':foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${STATUS[u.st]||''}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud')}</div></div>`}
+function mon(u,foe,turn,fx){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?Math.max(0,Math.min(100,Math.ceil(u.hp/u.max*100))):0,side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
+ return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}"><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top">${sideBadge(side)}<span class="nm"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span><span class="types">${u.t.map(badge).join('')}</span></div><div class="num"><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?'倒下':foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${STATUS[u.st]||''}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud')}</div></div>`}
 function battleView(){
  const b=S.b;
- if(!b)return`<div class="card" style="margin-top:12px"><h2>${S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'}</h2><p>對手係電腦。</p><p><label class="f">難度<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>k==='hard'?'強（會諗下一步）':'普通')}</select></label></p><p><label class="f">電腦用邊隊<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?'隨機隊':k==='pro'?'現成隊（隨機抽一套）':PRO[+k].name)}</select></label></p><button class="go" data-a="start" ${members().length<6?'disabled':''}>開始對戰</button>${members().length<6?'<p class="dim">要有齊 6 隻先開得波。</p>':''}</div>${mpLobby()}`;
+ if(!b)return`<div class="card" style="margin-top:12px"><h2>${S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'}</h2><p>對手係電腦。</p><p><label class="f namefield">你個玩家名（最多 12 個字，唔填就叫「你」）<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="例如 Xavier"></label></p><p class="dim">打電腦同朋友房都會用呢個名。你打電腦／做房主係藍方，電腦／入房朋友係紅方。</p><p><label class="f">難度<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>k==='hard'?'強（會諗下一步）':'普通')}</select></label></p><p><label class="f">電腦用邊隊<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?'隨機隊':k==='pro'?'現成隊（隨機抽一套）':PRO[+k].name)}</select></label></p><button class="go" data-a="start" ${members().length<6?'disabled':''}>開始對戰</button>${members().length<6?'<p class="dim">要有齊 6 隻先開得波。</p>':''}</div>${mpLobby()}`;
  const req=b[ME()].activeRequest;
  const n=S.mode==='d'?2:1;
  if(req&&req.teamPreview){
-  if(S.mp&&S.mp.waiting)return`<div class="card" style="margin-top:12px"><h2>等朋友揀出戰小精靈…</h2><p class="dim">你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。</p><button data-a="quit">離開房間</button></div>`;
-  return`<div class="card pick" style="margin-top:12px"><h2>揀 ${need()} 隻出戰（${S.pick.length}/${need()}）</h2><div class="versus"><div><div class="dim">你（按出場次序撳）</div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick')}<span><b>${esc(sp.zh)}</b>${k>=0&&k<(S.mode==='d'?2:1)?' <span class="leadtag">先發</span>':''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
-  <div><div class="dim">對手：${esc(S.oppName)}</div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick')}<b>${esc(sp.zh)}</b><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
+  if(S.mp&&S.mp.waiting)return`<div class="card" style="margin-top:12px"><h2>等 ${esc(playerLabel(THEM()))} 揀出戰小精靈…</h2><p class="dim">你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。</p><button data-a="quit">離開房間</button></div>`;
+  return`<div class="card pick" style="margin-top:12px"><h2>揀 ${need()} 隻出戰（${S.pick.length}/${need()}）</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(playerLabel(ME()))}（按出場次序撳）</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?'<span class="leadtag">先發</span>':''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
+  <div class="side-${THEM()}"><div class="dim sidehead">${sideBadge(THEM())}<span class="nmline">${S.mp?esc(playerLabel(THEM())):'電腦：'+esc(S.oppName)}</span></div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}</span><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
   <div class="bar" style="margin-top:10px"><button data-a="quit">返去</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>出戰</button></div></div>`;
  }
  const fw=[b.field.weather?WEATHER[b.dex.conditions.get(b.field.weather).name]||b.field.weather:'',
@@ -554,7 +619,7 @@ function battleView(){
  const turnIdx=!P&&!b.ended&&req&&!req.wait?slotsNeeding(req)[S.cmd.length]:-1;
  const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,view.mega===side+i?'megaflash':view.hit===side+i?'hit':view.act===side+i?'act':'')).join('')}</div>`;
  const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
- return`<div class="arena"><div class="bar top"><span class="balls">對手 ${P?'':left(THEM())}</span><span class="turnno">第 ${b.turn} 回合${fwText}</span><button class="mini" data-a="speed" aria-label="對戰播放速度">${S.speed||1}×</button><span class="balls">你 ${P?'':left(ME())}</span></div>
+ return`<div class="arena"><div class="bar top"><span class="balls side-${THEM()}">${sideLabel(THEM())} ${esc(playerLabel(THEM()))} ${P?'':left(THEM())}</span><span class="turnno">第 ${b.turn} 回合${fwText}</span><button class="mini" data-a="speed" aria-label="對戰播放速度">${S.speed||1}×</button><span class="balls side-${ME()}">${sideLabel(ME())} ${esc(playerLabel(ME()))} ${P?'':left(ME())}</span></div>
  <div class="scene">${row(THEM(),true)}${row(ME(),false)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
  <div class="pad">${P?'<button class="wait" data-a="skip">對戰中…　撳呢度快轉 ≫</button>':commands()}</div></div>`;
 }
@@ -565,31 +630,31 @@ function commands(){
  if(S.think)return'<button class="wait" disabled>電腦諗緊…</button>';
  const b=S.b;const leave='<button data-a="quit">離開</button>';
  if(b.ended){const won=S.mp?b.winner===b[ME()].name:b.winner==='你';
-  if(S.mp)return`<h2>${won?'你贏咗！':b.winner?'朋友贏咗。':'打和。'}</h2>${S.mp.lost?'<p class="bad">連線斷咗。</p>':''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場'}</button>${leave}</div>`;
-  return`<h2>${won?'你贏咗！':b.winner==='電腦'?'電腦贏咗。':'打和。'}</h2><div class="moves"><button class="go" data-a="start">同一隊再打</button>${leave}</div>`}
+  if(S.mp)return`<h2>${b.winner?sideBadge(won?ME():THEM())+' ':''}${won?esc(playerLabel(ME()))+' 贏咗！':b.winner?esc(playerLabel(THEM()))+' 贏咗。':'打和。'}</h2>${S.mp.lost?'<p class="bad">連線斷咗。</p>':''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場'}</button>${leave}</div>`;
+  return`<h2>${b.winner?sideBadge(won?'p1':'p2')+' ':''}${won?esc(playerLabel('p1'))+' 贏咗！':b.winner==='電腦'?'電腦贏咗。':'打和。'}</h2><div class="moves"><button class="go" data-a="start">同一隊再打</button>${leave}</div>`}
  if(S.mp&&S.mp.lost)return`<h2>連線斷咗</h2><p class="dim">朋友可能閂咗個頁面，或者網絡唔穩。呢場冇得繼續，開過間房再打啦。</p><div class="moves">${leave}</div>`;
- if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>你揀好啦，等朋友揀…</button><div class="bar">${leave}</div>`;
+ if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>你揀好啦，等 ${esc(playerLabel(THEM()))} 揀…</button><div class="bar">${leave}</div>`;
  const req=b[ME()].activeRequest;if(!req||req.wait)return`<button class="wait" disabled>等${S.mp?'朋友':'緊對手'}揀…</button><div class="bar">${leave}</div>`;
  const need_=slotsNeeding(req);const k=S.cmd.length;
  let idx=need_[k];if(idx===undefined)return leave;
- const me=req.side.pokemon[idx],name=zh(me.details.split(',')[0]);
+ const me=req.side.pokemon[idx],name=battleMonFull(ME(),toID(me.details.split(',')[0]),zh(me.details.split(',')[0]));
  const taken=S.cmd.filter(c=>c.sw!==undefined).map(c=>c.sw);
- const sw=bench(req).filter(x=>!taken.includes(x.i)).map(({p,i})=>`<button data-a="sw" data-v="${i+1}">${sprite(toID(p.details.split(',')[0]),'spr-pick')}換 ${esc(zh(p.details.split(',')[0]))}<br><span class="dim">${p.condition}</span></button>`).join('');
+ const sw=bench(req).filter(x=>!taken.includes(x.i)).map(({p,i})=>`<button data-a="sw" data-v="${i+1}">${sprite(toID(p.details.split(',')[0]),'spr-pick')}${sideBadge(ME())} 換 <span class="namewrap">${nameHTML(battleNick(ME(),toID(p.details.split(',')[0])),zh(p.details.split(',')[0]))}</span><span class="dim">${p.condition}</span></button>`).join('');
  const back=k?'<button data-a="undo">上一步</button>':'';
- if(req.forceSwitch)return`<h2>${esc(name)}：揀邊隻上場？</h2><div class="moves">${sw||'<button data-a="pass">冇得換</button>'}</div><div class="bar">${back}${leave}</div>`;
+ if(req.forceSwitch)return`<h2>${sideBadge(ME())} ${esc(name)}：揀邊隻上場？</h2><div class="moves">${sw||'<button data-a="pass">冇得換</button>'}</div><div class="bar">${back}${leave}</div>`;
  const act=req.active[idx];
  if(S.pending){const t=S.pending.target,mid=act.moves[S.pending.j-1].id;const foes=[0,1].map(i=>[i+1,b[THEM()].active[i]]);const ally=[[-(2-idx),b[ME()].active[1-idx]]];const self=[[-(idx+1),b[ME()].active[idx]]];
   const list=(t==='adjacentAlly'?ally:t==='adjacentAllyOrSelf'?ally.concat(self):t==='adjacentFoe'?foes:foes.concat(ally)).filter(([,p])=>p&&!p.fainted);
-  return`<h2>${esc(S.pending.zh)}：打邊個？</h2><div class="moves">${list.map(([v,p])=>`<button data-a="target" data-v="${v}">${sprite((p.illusion||p).species.id,'spr-pick')}${v>0?'對手 ':'自己人 '}${esc(zh((p.illusion||p).species.name))}${damaging(mid)?'<br>'+effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`).join('')}</div><div class="bar"><button data-a="cancel">返去揀招</button></div>`}
- if(S.panel==='switch')return`<h2>${esc(name)}：換邊隻？</h2><div class="moves">${sw||'<span class="dim">冇得換。</span>'}</div><div class="bar"><button data-a="panel" data-v="">返去揀招</button></div>`;
+  return`<h2>${esc(S.pending.zh)}：打邊個？</h2><div class="moves">${list.map(([v,p])=>`<button data-a="target" data-v="${v}">${sprite((p.illusion||p).species.id,'spr-pick')}${sideBadge(v>0?THEM():ME())} ${v>0?'對手':'自己人'} <span class="namewrap">${nameHTML(battleNick(v>0?THEM():ME(),(p.illusion||p).species.id),zh((p.illusion||p).species.name))}</span>${damaging(mid)?'<br>'+effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`).join('')}</div><div class="bar"><button data-a="cancel">返去揀招</button></div>`}
+ if(S.panel==='switch')return`<h2>${sideBadge(ME())} ${esc(name)}：換邊隻？</h2><div class="moves">${sw||'<span class="dim">冇得換。</span>'}</div><div class="bar"><button data-a="panel" data-v="">返去揀招</button></div>`;
  const canMega=act.canMegaEvo&&!S.cmd.some(c=>c.mega);
  const foes=b[THEM()].active.filter(p=>p&&!p.fainted);
  const user=b[ME()].active[idx];
  const mv=act.moves.map((m,i)=>{const base=D.moves[m.id]||{zh:m.id==='struggle'?'掙扎':m.move,t:'Normal',p:0};
   const now=D.moves[m.id]?moveNow(m.id,user,foes[0],S.mega):base;const d={...base,t:now.t,p:now.p};const changed=d.t!==base.t;
-  const hint=damaging(m.id)&&D.moves[m.id]?foes.map(f=>{const x=effVs(m.id,f,user,S.mega);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(zh((f.illusion||f).species.name))} ${x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差'}</span>`}).join(''):'';
+  const hint=damaging(m.id)&&D.moves[m.id]?foes.map(f=>{const x=effVs(m.id,f,user,S.mega);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,zh((f.illusion||f).species.name)))} ${x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差'}</span>`}).join(''):'';
   return`<button class="mv" data-a="move" data-v="${i}" ${m.disabled?'disabled':''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${TC[d.t]?.[0]||''}</span><b>${esc(d.zh)}</b></span><span class="meta">${d.p?'威力 '+d.p:damaging(m.id)?'威力可變':'變化'} · PP ${m.pp??'—'}${changed?' · 屬性已變':''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
- return`<div class="bar ask"><b>${esc(name)} 要做咩？</b>${canMega?`<label class="megatoggle"><input type="checkbox" id="mega" ${S.mega?'checked':''} data-c="mega"><span class="megaring">MEGA</span><span>Mega 進化</span></label>`:''}</div><div class="moves list4">${mv}</div>
+ return`<div class="bar ask">${sideBadge(ME())}<b>${esc(name)} 要做咩？</b>${canMega?`<label class="megatoggle"><input type="checkbox" id="mega" ${S.mega?'checked':''} data-c="mega"><span class="megaring">MEGA</span><span>Mega 進化</span></label>`:''}</div><div class="moves list4">${mv}</div>
  <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?'disabled':''}>換人</button>${back}${leave}</div>`;
 }
 function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;
@@ -700,7 +765,7 @@ function parseHealth(str){const m=/^(\d+)(?:\/(\d+)[a-z]?)?(?:\s+(\w+))?/.exec(S
   pct:hp<=0?0:Math.min(100,Math.ceil(hp/(max||1)*100))}}
 function logEvents(){
  const out=[],L=S.b.log;
- const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');return m?(m[1]===THEM()?'對手嘅':'')+zh(m[2]):s||''};
+ const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');return m?(m[1]===THEM()?'對手嘅':'')+battleMonName(m[1],m[2],zh(m[2])):s||''};
  const mv=n=>D.moves[toID(n)]?.zh||n, ab=n=>D.abilities[toID(n)]?.zh||n, it=n=>D.items[toID(n)]?.zh||n;
  const sn={atk:'攻擊',def:'防禦',spa:'特攻',spd:'特防',spe:'速度',accuracy:'命中率',evasion:'閃避率'};
  const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move): /,'');return`（${D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||STATUS[v]||WEATHER[v]||v}）`};
@@ -709,7 +774,7 @@ function logEvents(){
   switch(c){
   case'turn':t='第 '+x+' 回合';cls='turn';break;
   case'move':t=`${who(x)}使出「${mv(y)}」！`;break;
-  case'switch':case'drag':t=`${x.startsWith(THEM())?'對手':'你'}派出 ${zh(y.split(',')[0])}！`;break;
+  case'switch':case'drag':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=`${sideLabel(side)} ${playerLabel(side)}派出 ${battleMonFull(side,toID(y.split(',')[0]),zh(y.split(',')[0]))}！`}break;
   case'-damage':t=`　${who(x)}受傷，剩返 ${parseHealth(y).pct}%${from(a)}`;break;
   case'-sethp':t=`　${who(x)}嘅體力變成 ${parseHealth(y).pct}%${from(a)}`;break;
   case'-heal':t=`　${who(x)}回復咗體力${from(a)}`;break;
@@ -733,11 +798,11 @@ function logEvents(){
   case'-activate':{const v=String(y).replace(/^(move|ability|item): /,'');t=`　${who(x)}：${D.moves[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.items[toID(v)]?.zh||v}發動`;break}
   case'-fieldstart':t=`場地效果開始：${mv(x.replace('move: ',''))}`;break;
   case'-fieldend':t=`場地效果完結：${mv(x.replace('move: ',''))}`;break;
-  case'-sidestart':t=`${x.startsWith(THEM())?'對手':'你'}嗰邊：${mv(y.replace('move: ',''))}開始`;break;
-  case'-sideend':t=`${x.startsWith(THEM())?'對手':'你'}嗰邊：${mv(y.replace('move: ',''))}完結`;break;
+  case'-sidestart':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=`${sideLabel(side)} ${playerLabel(side)}嗰邊：${mv(y.replace('move: ',''))}開始`}break;
+  case'-sideend':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=`${sideLabel(side)} ${playerLabel(side)}嗰邊：${mv(y.replace('move: ',''))}完結`}break;
   case'cant':t=`${who(x)}郁唔到（${STATUS[y]||(y==='flinch'?'畏縮':mv(y.replace(/^(move|ability): /,'')))}）`;break;
   case'-start':t=y==='confusion'?`　${who(x)}混亂咗`:'';break;
-  case'win':t=S.mp?(x===S.b[ME()].name?'你贏咗！':'朋友贏咗。'):(x==='你'?'你贏咗！':'電腦贏咗。');cls='turn';break;
+  case'win':{const side=x===S.b.p1.name?'p1':x===S.b.p2.name?'p2':null;t=side?`${sideLabel(side)} ${playerLabel(side)}贏咗！`:'打和。'}cls='turn';break;
   }
   out.push({a,t,cls})}
  return out;
@@ -745,14 +810,15 @@ function logEvents(){
 const logHTML=end=>logEvents().slice(0,end).filter(e=>e.t).map(e=>`<div class="${e.cls}">${esc(e.t)}</div>`).join('');
 
 /* ---------- turn playback ---------- */
-function unit(p){if(!p)return null;const v=p.illusion||p,s=D.species[v.species.id]||D.species[toID(v.species.baseSpecies)];
- return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),n:s?s.zh:v.species.name,t:p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,
+function unit(p,side){if(!p)return null;side=side||p.side?.id||ME();const v=p.illusion||p,s=D.species[v.species.id]||D.species[toID(v.species.baseSpecies)],species=s?s.zh:v.species.name,nick=battleNick(side,v.species.id);
+ return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,
  bo:Object.entries(p.boosts).filter(([,n])=>n).map(([k,n])=>`${({atk:'攻',def:'防',spa:'特攻',spd:'特防',spe:'速',accuracy:'命中',evasion:'閃避'})[k]}${n>0?'+':''}${n}`).join(' ')}}
-const snapshot=()=>({p1:[0,1].map(i=>unit(S.b.p1.active[i])),p2:[0,1].map(i=>unit(S.b.p2.active[i]))});
+const snapshot=()=>({p1:[0,1].map(i=>unit(S.b.p1.active[i],'p1')),p2:[0,1].map(i=>unit(S.b.p2.active[i],'p2'))});
 function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'');view.hit='';view.act='';view.mega='';if(!m)return false;
  const side=m[1],i=m[2]==='a'?0:1,u=view[side][i];
  const hp=(u,str)=>{const r=parseHealth(str);u.hp=r.hp;u.max=r.max;u.st=r.st;u.out=!!r.out};
- const form=name=>{const id=toID(name.split(',')[0]),s=D.species[id];return s?{id,n:s.zh,t:s.t}:{id:'',n:name.split(',')[0],t:[]}};
+ const form=(name,keep)=>{const id=toID(name.split(',')[0]),s=D.species[id],species=s?s.zh:name.split(',')[0],nick=keep===undefined?battleNick(side,id):keep;
+  return{id:s?id:'',side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:s?s.t:[]}};
  if(c==='switch'||c==='drag'||c==='replace'){const n={...form(x),hp:1,max:1,st:'',out:false,bo:''};hp(n,y);view[side][i]=n;view.act=side+i;return true}
  if(!u)return false;
  if(c==='-damage'){hp(u,x);view.hit=side+i;return true}
@@ -760,7 +826,7 @@ function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'')
  if(c==='faint'){u.hp=0;u.out=true;return true}
  if(c==='-status'){u.st=x;return true}
  if(c==='-curestatus'){u.st='';return true}
- if(c==='detailschange'||c==='-formechange'){Object.assign(u,form(x));return true}
+ if(c==='detailschange'||c==='-formechange'){Object.assign(u,form(x,u.nick||''));return true}
  if(c==='-mega'){view.mega=side+i;return true}
  if(c==='move'){view.act=side+i;return true}
  return false}
@@ -1071,7 +1137,7 @@ function mpLost(why){const m=S.mp;if(!m)return;
  render()}
 function mpOwnTeam(check){const ms=members();if(ms.length<6){S.msg='要有齊 6 隻先打得。';return null}
  if(check!==false){const err=validate(ms);if(err){S.msg='呢隊未可以出戰：\n'+err.map(tr).join('\n');return null}}
- return JSON.parse(JSON.stringify(ms))}
+ return JSON.parse(JSON.stringify(ms)).map(m=>({...m,nick:cleanNick(m.nick)}))}
 function mpCleanIncoming(t){const ms=cleanTeam(t).filter(Boolean);
  if(ms.length!==6)return{err:'隊伍唔完整（要有 6 隻認得嘅小精靈）。'};
  const e=validate(ms);return e?{err:e.map(tr).join('\n')}:{team:ms}}
@@ -1083,7 +1149,7 @@ function mpHost(){
  if(custom)S.hostInput=code;
  const team=mpOwnTeam();if(!team){render();return}
  const m=S.mp={role:'host',phase:'lobby',code,custom,claimed:!custom,
-  status:'第 1/3 步：連緊中繼伺服器…',team,mode:S.mode,game:0,seq:0,waiting:false};
+  status:'第 1/3 步：連緊中繼伺服器…',team,playerName:ownName(),mode:S.mode,game:0,seq:0,waiting:false};
  render();mpInitNet(m)}
 function mpJoin(){
  const typed=document.getElementById('roomcode')?.value||'';
@@ -1092,9 +1158,9 @@ function mpJoin(){
  if(!mpCodeOK(code)){S.msg=MP_CODE_ERR;render();return}
  const team=mpOwnTeam(false);if(!team){render();return} /* host validates under the host's rules */
  const m=S.mp={role:'guest',phase:'lobby',code,status:'第 1/3 步：連緊中繼伺服器…',
-  team,game:0,seq:0,waiting:false};
+  team,playerName:ownName(),game:0,seq:0,waiting:false};
  render();mpInitNet(m)}
-function mpStartBattle(hostTeam,guestTeam,mode,seed,game){
+function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={}){
  const m=S.mp;m.phase='battle';m.game=game;m.seq=0;m.cycle=null;m.waiting=false;
  m.lost=false;m.rematchMine=false;m.rematchTheirs=false;m.hostTeam=hostTeam;m.guestTeam=guestTeam;
  S.mode=mode;S.me=m.role==='host'?'p1':'p2';
@@ -1102,13 +1168,15 @@ function mpStartBattle(hostTeam,guestTeam,mode,seed,game){
  b.setPlayer('p1',{name:'房主',team:PS.Teams.pack(hostTeam.map(toSet))});
  b.setPlayer('p2',{name:'朋友',team:PS.Teams.pack(guestTeam.map(toSet))});
  S.b=b;S.mine=m.role==='host'?hostTeam:guestTeam;S.opp=m.role==='host'?guestTeam:hostTeam;
- S.oppName='朋友';S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
+ S.battleTeams={p1:hostTeam,p2:guestTeam};S.battleNames={p1:cleanPlayerName(names.p1),p2:cleanPlayerName(names.p2)};
+ S.oppName=playerLabel(THEM());S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
 }
 function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
- mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam});
- mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game);render()}
+ m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
+ mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName});
+ mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game,{p1:m.hostName,p2:m.guestName});render()}
 function mpNeeded(){const b=S.b;if(!b||b.ended)return[];
  return['p1','p2'].filter(s=>{const r=b[s].activeRequest;return r&&!r.wait&&!b[s].isChoiceDone()})}
 function mpChoiceOK(side,choice){
@@ -1144,19 +1212,20 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
  if(d.type==='error'){if(m.phase==='lobby')mpLost(typeof d.msg==='string'?d.msg.slice(0,300):'入唔到房。［E-ROOM］');return}
  if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
-  mpSend({type:'hello',v:MP_VERSION,team:m.team});return}
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName())});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;const r=mpCleanIncoming(d.team);
   if(r.err){mpSend({type:'error',v:MP_VERSION,msg:'你隊伍喺房主嘅'+(S.mode==='d'?'雙打':'單打')+'規則下出唔到戰：\n'+r.err+'\n［E-TEAM］'});
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
-  m.guestTeam=r.team;m.hostTeam=m.team;mpHostStart();return}
+  m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
   if(!['s','d'].includes(d.mode)||typeof d.seed!=='string'||!/^\d{1,5}(,\d{1,5}){3}$/.test(d.seed)||!Number.isInteger(d.game)||d.game<1)return;
   if(m.phase==='battle'&&d.game<=m.game)return;
   const old=S.mode;S.mode=d.mode;
   const a=mpCleanIncoming(d.hostTeam),g=mpCleanIncoming(d.guestTeam);
   if(a.err||g.err){S.mode=old;mpLost('房主送嚟嘅隊伍有問題，開過間房再試。');return}
-  clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game);render();return}
+  clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
+   {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)});render();return}
  if(m.phase!=='battle'||d.game!==m.game)return;
  if(d.type==='rematch'){m.rematchTheirs=true;
   if(m.rematchMine&&m.role==='host')mpHostStart();else render();return}
@@ -1197,10 +1266,10 @@ const A={
  check(){const ms=members();if(!ms.length){S.msg='未揀任何小精靈。';return}const e=validate(ms);S.msg=e?e.map(tr).join('\n'):'合規，可以出戰。'},
  savet(){if(!members().length){S.msg='隊伍係空嘅。';return}const name=document.getElementById('tname').value.trim()||'隊伍 '+(S.saved.length+1);S.saved.push({name,team:JSON.parse(JSON.stringify(S.team))});S.msg='已儲存「'+name+'」。'},
  loadt(v){if(!S.saved[v])return;remember();S.team=cleanTeam(S.saved[v].team);S.cur=0;S.msg='已載入。'},delt(v){if(S.saved[v])remember();S.saved.splice(v,1);S.msg='已刪除，撳「還原上一步」可以攞返。'},
- export(){if(!members().length){S.msg='隊伍係空嘅，冇嘢好匯出。';return}S.io=PS.Teams.export(members().map(toSet));S.msg='隊伍文字喺最下面。';if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg='已複製隊伍文字。';render()},()=>{})},
+ export(){if(!members().length){S.msg='隊伍係空嘅，冇嘢好匯出。';return}S.io=PS.Teams.export(members().map(m=>toSet(m,true)));S.msg='隊伍文字喺最下面。';if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg='已複製隊伍文字。';render()},()=>{})},
  import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg='讀唔到隊伍，請貼 Showdown 格式。';return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length;S.msg=`匯入咗 ${ms.length} 隻。`+(skip?`有 ${skip} 隻認唔到，略過咗。`:'')+(extra?`多出嚟嘅 ${extra} 隻冇位放。`:'')+(over?`有 ${over} 隻能力點數超過 66 點，要自己減返（上面會提你）。`:'')+'唔合規嘅招式同道具會略過。'},
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
- quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.cmd=[];S.pending=null},
+ quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.cmd=[];S.pending=null},
  host(){mpHost()},join(){mpJoin()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg='已複製房間碼。';render()},()=>{})},rematch(){mpRematch()},
  bring(v){v=+v;const k=S.pick.indexOf(v);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<need())S.pick.push(v)},
  preview(){const c='team '+S.pick.map(i=>i+1).join('');if(S.mp){S.cmd=[];mpSubmit(c);return}if(!S.b.choose('p1',c)){S.msg='出戰失敗：'+S.b.p1.choice.error;return}S.cmd=[];const before={p1:[null,null],p2:[null,null]},from=logEvents().length;aiTurn();playFrom(before,from)},
@@ -1215,11 +1284,13 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)re
 app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
-app.addEventListener('change',e=>{if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='mega'){S.mega=e.target.checked;render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+app.addEventListener('change',e=>{if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='mega'){S.mega=e.target.checked;render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(!m)return;if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='io'){S.io=t.value;return}
  if(t.id==='hostcode'){S.hostInput=t.value;return} /* survive a mode toggle re-render */
  if(t.id==='roomcode'){S.roomInput=t.value;return}
+ if(t.id==='playername'){S.playerName=t.value;save();return}
+ if(t.id==='nick'){const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
  if(t.dataset.s===undefined)return;const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
  const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=`${others+v}/66（每項最多 32）`;save()});
 
