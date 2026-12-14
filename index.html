@@ -1,0 +1,1234 @@
+<!doctype html><html lang="zh-HK"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Champions 組隊室</title>
+<meta name="claude:search" content="Pokémon Champions Regulation M-D 組隊同試隊工具。揀小精靈、招式、道具同能力點數，睇屬性弱點，再同電腦打單打或雙打。繁體中文介面，team builder and battle simulator。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: top bar, tabs; team = 6-slot rail + editor; battle = two field rows, commands, log */
+:root{--bg:#eef1f7;--card:#fff;--ink:#17203a;--dim:#5d6784;--line:#cfd6e6;--accent:#3346c9;--on:#fff;--good:#177a48;--bad:#b9293c;--warm:#a86400}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1424;--card:#19203a;--ink:#e8ecf8;--dim:#9aa4c4;--line:#303a5e;--accent:#8e9cff;--on:#10152a;--good:#55d492;--bad:#ff7686;--warm:#f0b455;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1424;--card:#19203a;--ink:#e8ecf8;--dim:#9aa4c4;--line:#303a5e;--accent:#8e9cff;--on:#10152a;--good:#55d492;--bad:#ff7686;--warm:#f0b455;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"PingFang HK","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+#app{max-width:980px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button.on,button.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px}
+.slot{text-align:left;min-height:66px}.slot.on{background:var(--card);color:var(--ink);border:2px solid var(--accent)}
+.t{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;color:#fff;margin-right:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:2px;min-width:0}
+label.f select,label.f input{font-size:15px;width:100%}
+.dim{color:var(--dim);font-size:13px}.match{font-size:13px;margin-top:4px}.match>div{margin-top:2px}.match .t{margin-bottom:2px}.bad{color:var(--bad)}.good{color:var(--good)}
+.list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.stat{display:grid;grid-template-columns:44px 36px minmax(0,1fr) 30px 42px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.stat input{padding:0;width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border:1px solid var(--line);padding:3px 6px;text-align:center;white-space:nowrap}
+.field{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}.field.one{grid-template-columns:minmax(0,1fr)}
+.hp{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-block:4px}.hp i{display:block;height:100%;background:var(--good)}
+.log{max-height:300px;overflow:auto;font-size:14px}.log div{padding:1px 0}.log .turn{font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.moves button{text-align:left}
+textarea{width:100%;min-height:140px;font:12px ui-monospace,monospace}
+html.fight,html.fight body{height:100%}
+html.fight #app{height:100%;padding-block:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));max-width:560px}
+.arena{height:100%;display:flex;flex-direction:column;gap:6px;min-height:0}
+.arena .field{margin:0;gap:6px}
+.arena .log{flex:1;min-height:44px;max-height:none;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px}
+.hud{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;min-width:0;font-size:13px}
+.hud.turn{border:2px solid var(--accent)}.hud.out{opacity:.45}
+.hud .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hud .t{font-size:11px;padding:0 5px}
+.hud .hp{height:10px;margin-block:3px}.hud .num{font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:6px;align-items:center;justify-content:space-between}.pad .bar button{flex:1;padding:8px 4px}
+.pad{display:flex;flex-direction:column;gap:6px;max-height:58%;overflow:auto;flex:none}.pad h2{margin:0;font-size:15px}
+.pad .moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pad .mv{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:5px 8px;border-left-width:6px;line-height:1.35;min-height:64px;font-size:14px}
+.mv .dim,.eff{font-size:11.5px}.sheet{overflow:auto;max-height:240px;font-size:13px}.sheet h2{font-size:14px}
+html.fight body{background:linear-gradient(180deg,var(--sky) 0,var(--bg) 55%,var(--floor) 100%)}
+:root{--sky:#cfdcff;--floor:#e4e0f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#26346b;--floor:#211a3d}}
+:root[data-theme=dark]{--sky:#26346b;--floor:#211a3d}
+.arena .bar.top{font-size:13px;font-weight:700}.balls{letter-spacing:.05em}.turnno{background:var(--card);border-radius:99px;padding:1px 12px}
+.arena .field.far{padding-left:7%}.arena .field.near{padding-right:7%}.arena .field.one.far{padding-left:28%}.arena .field.one.near{padding-right:28%}
+.hud{box-shadow:0 2px 0 var(--line)}.hud.foe{border-radius:6px 16px 6px 16px;border-right:5px solid var(--bad)}.hud.mine{border-radius:16px 6px 16px 6px;border-left:5px solid var(--accent)}
+.hud .top{display:flex;gap:4px;justify-content:space-between;align-items:center;min-width:0}.hud .types{display:flex;flex:none}.hud .types .t{margin:0 0 0 2px}
+.hud .hp{border:1px solid var(--line)}.hud .hp i{transition:width .5s}.hud .num{display:flex;gap:6px;align-items:center}.hud .st{background:var(--bad);color:var(--card);border-radius:4px;padding:0 5px;font-size:11px}
+.arena .log{display:flex;flex-direction:column;gap:1px;background:transparent;border:0;text-align:center}.arena .log>div:first-child{margin-top:auto}.arena .log>div:last-child{background:var(--card);border-radius:10px;padding:5px 8px;font-size:15px;font-weight:700;box-shadow:0 2px 0 var(--line)}.arena .log>div{flex:none;opacity:.75}.arena .log>div:last-child{opacity:1}
+.pad .moves.list4{grid-template-columns:minmax(0,1fr);gap:4px}
+.pad .list4 .mv{min-height:44px;justify-content:center;border:2px solid var(--tc);border-left-width:2px;border-radius:999px 14px 14px 999px;padding:3px 10px 3px 4px;align-items:stretch}
+.mv .head{display:flex;gap:8px;align-items:center}.mv .ty{background:var(--tc);color:#fff;border-radius:99px;min-width:52px;text-align:center;padding:3px 6px;font-size:12px}.mv .head b{font-size:16px}.mv .pp{margin-left:auto;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.mv .var{font-size:11px;color:var(--warm);font-weight:700}.mv .effs{display:flex;gap:10px;flex-wrap:wrap;padding-left:60px}
+.pad .wait{padding:18px;font-weight:700}
+.pad{max-height:64%}
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.versus>div{display:flex;flex-direction:column;gap:6px;min-width:0}.versus button,.versus .them{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:52px;font-size:13px;padding:4px 8px}.versus .them{border:1px solid var(--line);border-radius:8px;border-right:5px solid var(--bad)}
+.pick{margin-top:0!important;padding:8px}.pick .versus button,.pick .versus .them{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center;column-gap:6px;min-height:46px;padding:2px 6px}.pick .versus .t{font-size:11px;padding:0 4px;margin-right:2px}
+.hud.hit{animation:hit .45s}.hud.act{animation:act .5s}
+@keyframes hit{20%{transform:translateX(-7px)}40%{transform:translateX(7px);background:var(--bad)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes act{50%{transform:scale(1.05);border-color:var(--warm)}}
+@media (prefers-reduced-motion:reduce){.hud.hit,.hud.act{animation:none}.hud .hp i{transition:none}}
+@media(max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.moves{grid-template-columns:minmax(0,1fr)}}
+.ready{margin-top:10px;padding:10px 14px}.ready.ok{border-left:5px solid var(--good)}.ready.no{border-left:5px solid var(--bad)}.ready ul{margin:4px 0 0;padding-left:18px}
+.chip{border-radius:99px;padding:4px 10px;margin:2px 2px 2px 0;font-size:13px}.sets{margin-top:12px}.sets summary{cursor:pointer;font-weight:700;min-height:36px}.mini{padding:2px 8px;min-height:32px}
+.stat{grid-template-columns:44px 34px minmax(0,1fr) 54px 40px}.stat input[type=number]{padding:4px 2px;text-align:center}
+button{min-height:40px}.pad button{min-height:44px}
+@media(max-width:560px){input,select,textarea{font-size:16px}label.f select,label.f input{font-size:16px}.stat{grid-template-columns:40px 30px minmax(0,1fr) 52px 36px;gap:6px}}
+
+/* ===== Champions-inspired stadium theme (original CSS only; no official
+   logos, UI assets, backgrounds or music) ===== */
+:root{color-scheme:dark;--bg:#0a1230;--card:#151f4d;--ink:#f2f5ff;--dim:#b3bde0;--line:#34447e;--accent:#2f6bff;--on:#fff;--good:#3ddc84;--bad:#ff7b8a;--warm:#ffc44d;--royal:#1d4ed8;--navy:#0a1230;--cyan:#38bdf8;--violet:#7c3aed;--pink:#ec4899;--gold:#f5b301;--gold2:#ffd84d;--flame:#f97316;--plate:rgba(7,13,38,.92)}
+body{background:radial-gradient(900px 420px at 50% -80px,rgba(56,189,248,.30),transparent 65%),linear-gradient(180deg,#101b52 0,#0a1230 340px,#070d28 100%);background-attachment:fixed;min-height:100dvh}
+#app{max-width:1040px}
+.card{background:linear-gradient(180deg,rgba(30,42,98,.96),rgba(18,27,72,.96));border:1px solid #3a4c92;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+button,select,input,textarea{background:#0e183f;border-color:#40539c;border-radius:10px}
+button:active{transform:translateY(1px)}
+button.go{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;border-color:#60a5fa;box-shadow:0 3px 0 var(--gold);font-weight:850;min-height:48px}
+button.on{background:linear-gradient(180deg,#3b82f6,#1e40af);color:#fff}
+.masthead{position:relative;overflow:hidden;background:linear-gradient(115deg,#172c7d,#1d4ed8 58%,#312e81);border:1px solid #4f7df0;border-bottom:4px solid var(--gold);border-radius:18px;padding:14px 16px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.masthead:after{content:"";position:absolute;right:-34px;top:-46px;width:170px;height:170px;border:2px solid rgba(125,211,252,.55);border-radius:50%;box-shadow:0 0 0 14px rgba(56,189,248,.08),0 0 34px rgba(56,189,248,.35);pointer-events:none}
+.masthead h1{font-size:25px;font-weight:900;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.regpill{background:var(--gold);color:#231600;font-size:11px;font-weight:900;letter-spacing:.13em;padding:3px 9px;border-radius:99px}
+.masthead .modebtn{position:relative;z-index:1;border-radius:99px;font-weight:800;background:rgba(7,13,38,.72)}
+.masthead .modebtn.on{background:#fff;color:#14215e;border-color:var(--gold2)}
+.main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.main-tabs button{min-height:50px;border:0;color:#fff;font-weight:900;font-size:16px;border-radius:13px;box-shadow:0 4px 0 rgba(0,0,0,.38);opacity:.72}
+.main-tabs .tab-team{background:linear-gradient(180deg,#2f6bff,#1e40af)}.main-tabs .tab-chk{background:linear-gradient(180deg,#8b5cf6,#5b21b6)}.main-tabs .tab-battle{background:linear-gradient(180deg,#fb923c,#c2410c)}
+.main-tabs button.on{opacity:1;outline:2px solid var(--gold2);outline-offset:1px}
+.spr{object-fit:contain;flex:none;image-rendering:auto}
+.spr-pixel{image-rendering:pixelated}
+.spr-slot,.spr-big,.spr-pick{filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.sprwrap{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center}
+.megabadge{position:absolute;right:-3px;bottom:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a00;border:1px solid #fff2b3;border-radius:99px;padding:0 5px;font-size:9px;line-height:15px;font-weight:950;letter-spacing:.06em;box-shadow:0 0 10px rgba(245,179,1,.75);z-index:3}
+.sprwrap.is-mega .spr{filter:drop-shadow(0 0 5px rgba(255,216,77,.95)) drop-shadow(0 0 13px rgba(56,189,248,.65))}
+.procard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.procard .mons{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-right:4px;white-space:nowrap}
+.spr-slot{width:76px;height:76px}.spr-big{width:118px;height:118px}.spr-list{width:44px;height:44px}.spr-pick{width:58px;height:58px}
+.slot{display:flex;align-items:center;gap:8px;min-height:92px;background:linear-gradient(160deg,#1c2a68,#101a48);border-radius:15px;position:relative}
+.slot.on{background:linear-gradient(160deg,#24409a,#14235e);border:2px solid var(--gold);color:var(--ink);box-shadow:0 0 0 2px rgba(56,189,248,.35),0 8px 20px rgba(0,0,0,.3)}
+.slot .emptyplus{font-size:30px;color:var(--cyan);font-weight:300;padding:0 18px}
+.list button{display:flex;align-items:center;gap:9px;background:transparent}
+.list{background:#0b153c}.chip{background:#0e183f}
+input[type=range]{accent-color:var(--gold)}
+.ready{border-radius:14px}.ready.ok{border-left:6px solid var(--good)}
+/* team preview / VS */
+.pick{background:radial-gradient(700px 260px at 50% -40px,rgba(56,189,248,.35),transparent 65%),linear-gradient(180deg,#182a6e,#0a1230 70%)!important;border:1px solid #4f7df0;border-radius:20px;padding:14px!important}
+.pick h2{text-align:center;font-size:20px;font-weight:900}
+.pick .versus{position:relative;gap:12px}
+.pick .versus>div:first-child button{border-left:5px solid var(--cyan)}
+.pick .versus .them{border-right:5px solid var(--pink);background:rgba(7,13,38,.72)}
+.pick .versus button,.pick .versus .them{min-height:68px;border-radius:13px;background:rgba(7,13,38,.72)}
+.pick .versus button.on{outline:2px solid var(--gold);background:linear-gradient(160deg,#27449f,#14235e)}
+.order{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:var(--gold);color:#2a1a00;font-weight:950;flex:none}
+.leadtag{font-size:10px;color:var(--gold2);font-weight:900;letter-spacing:.08em}
+/* battle arena */
+html.fight,html.fight body{height:100dvh;overflow:hidden}
+html.fight body{background:#070d28}
+html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:max(6px,env(safe-area-inset-bottom,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+/* Battle geometry (fixed after Xavier's real-phone screenshot):
+   NO absolute fighter rows. Scene is two non-overlapping grid bands
+   (44fr opponents / 56fr player); each fighter is plate-row + sprite-row,
+   sprites are object-fit:contain inside their own column, and the command
+   pad has a known fixed height. The scene simply gets whatever height the
+   browser chrome leaves, so nothing can sit on top of anything else. */
+.arena{--top-h:34px;--log-h:40px;--plate-h:42px;--ask-h:40px;--move-h:72px;--bar-h:40px;--gap:5px;height:100%;display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h) auto;grid-template-areas:"top" "scene" "log" "pad";gap:var(--gap);min-height:0}
+.arena .bar.top{grid-area:top;height:var(--top-h);min-height:0;overflow:hidden;background:rgba(7,13,38,.9);border:1px solid #34447e;border-radius:12px;padding:2px 8px}
+.turnno{background:linear-gradient(180deg,#2f6bff,#1e40af);color:#fff;border:1px solid #60a5fa;font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:1px 10px}
+.balls{color:var(--cyan);font-size:12px;white-space:nowrap}
+.scene{grid-area:scene;position:relative;overflow:hidden;min-height:0;display:grid;grid-template-rows:44fr 56fr;gap:2px;padding:5px 6px 6px;border:1px solid #4f7df0;border-radius:20px;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.35);background:radial-gradient(ellipse 92% 36% at 50% 92%,rgba(56,189,248,.42),transparent 70%),radial-gradient(ellipse 55% 22% at 50% 38%,rgba(249,115,22,.20),transparent 72%),linear-gradient(180deg,#070d2b 0 25%,#2a1c6e 25% 31%,#16236b 31% 44%,#1d3a9e 44% 60%,#0b1747 60% 100%)}
+.scene:before{content:"";position:absolute;inset:0 0 auto;height:27%;background:radial-gradient(circle at 12% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 68% 55%,#ffd84d 0 1px,transparent 2px),radial-gradient(circle at 86% 25%,#7dd3fc 0 1px,transparent 2px),radial-gradient(circle at 38% 72%,#f9a8d4 0 1px,transparent 2px),linear-gradient(180deg,rgba(124,58,237,.62),rgba(10,18,48,.18));background-size:26px 14px,34px 18px,30px 16px,42px 20px,100% 100%;opacity:.88;border-bottom:3px solid rgba(56,189,248,.8)}
+.scene:after{content:"";position:absolute;left:3%;right:3%;bottom:2%;height:52%;border:2px solid rgba(125,211,252,.72);border-radius:50%;box-shadow:0 0 26px rgba(56,189,248,.4),inset 0 0 46px rgba(37,99,235,.42);pointer-events:none}
+.scene .field{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;min-height:0;min-width:0}
+/* offset the rows so a player sprite never sits dead in front of an opponent */
+.scene .field.far{padding-left:7%}
+.scene .field.near{padding-right:7%}
+.scene .field.one{grid-template-columns:minmax(0,72%)}
+.scene .field.one.far{justify-content:end;padding-left:0;padding-right:3%}
+.scene .field.one.near{justify-content:start;padding-right:0;padding-left:3%}
+.fighter{display:grid;grid-template-rows:var(--plate-h) minmax(0,1fr);justify-items:center;min-width:0;min-height:0}
+.fighter.mine{grid-template-rows:minmax(0,1fr) var(--plate-h)}
+.fighter.mine .hud{grid-row:2}.fighter.mine .stage-mon{grid-row:1}
+.fighter.empty{visibility:hidden}
+.stage-mon{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;min-height:0;min-width:0}
+.stage-mon:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:13px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%);z-index:0}
+.stage-mon .sprwrap{width:100%;height:100%;z-index:1}
+.stage-mon .spr-hud{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
+.stage-mon .is-mega .spr-hud{filter:drop-shadow(0 0 6px rgba(255,216,77,1)) drop-shadow(0 0 18px rgba(56,189,248,.8))}
+.stage-mon .megabadge{font-size:10px;line-height:17px;padding:0 7px;right:6%;bottom:3px}
+.fighter.turn .stage-mon:after{border:2px solid var(--gold2);box-shadow:0 0 18px rgba(245,179,1,.8)}
+.hud{width:100%;max-width:196px;height:var(--plate-h);overflow:hidden;background:var(--plate);color:#fff;border:0;border-bottom:3px solid var(--cyan);border-radius:9px;padding:3px 8px 4px;box-shadow:0 4px 12px rgba(0,0,0,.45);font-size:12px;position:relative;z-index:3}
+.hud.foe{clip-path:polygon(0 0,100% 0,98% 100%,0 100%);border-bottom-color:var(--pink)}
+.hud.mine{clip-path:polygon(2% 0,100% 0,100% 100%,0 100%)}
+.fighter.turn .hud{border-bottom-color:var(--gold)}
+.hud .top{height:18px;line-height:18px}
+.hud .nm{font-size:13.5px;font-weight:900;min-width:0}
+.hud .types .t{font-size:10px;line-height:15px;padding:0 4px}
+.hud .num{height:15px;line-height:15px;display:flex;gap:5px;align-items:center;font-size:11.5px;white-space:nowrap}
+.hud .hp{flex:1 1 auto;min-width:24px;height:8px;margin:0;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);border-radius:99px}
+.hud .bo{color:#ffd84d;font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hud .st{background:#7c2d12;color:#fff;font-weight:900;font-size:10px;line-height:14px}
+.field.one .hud{max-width:238px}
+.fighter.out .spr{filter:grayscale(1);opacity:.32;transform:translateY(12px)}
+.fighter.out .hud{opacity:.62}
+.arena .log{grid-area:log;display:block;height:var(--log-h);min-height:0;max-height:none;overflow:auto;text-align:left;background:rgba(7,13,38,.96);border:1px solid #34447e;border-left:5px solid var(--gold);border-radius:11px;padding:4px 10px;color:#cbd5ff;font-size:12px;line-height:1.35;scrollbar-width:thin}
+.arena .log>div{opacity:.72}.arena .log>div:first-child{margin-top:0}
+.arena .log>div:last-child{background:transparent;box-shadow:none;border-radius:0;padding:0;color:#fff;font-size:14.5px;font-weight:850;opacity:1}
+.arena .log .bmsg{color:#ff9aa6;font-weight:850;white-space:pre-line}
+.pad{grid-area:pad;max-height:none;min-height:0;overflow:auto;gap:5px;padding-bottom:0}
+.pad .ask{background:rgba(7,13,38,.92);border:1px solid #34447e;border-radius:11px;padding:2px 6px 2px 11px;height:var(--ask-h);min-height:0;font-size:14.5px}
+.pad .bar button{height:var(--bar-h);min-height:0;padding:2px 8px}
+.arena .bar.top button{height:28px;min-height:0;padding:0 10px}
+.pad h2{font-size:15px;line-height:1.3}
+.pad .wait{min-height:46px;padding:8px}
+.pad .moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pad .moves.list4{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pad .mv{background:linear-gradient(180deg,#fff,#dfe8ff);color:#111827;border:0;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 6px 0 0 var(--tc)}
+.pad .list4 .mv{height:var(--move-h);min-height:0;border:0;border-radius:13px;padding:5px 7px 5px 11px;justify-content:flex-start;align-items:stretch;overflow:hidden;text-align:left}
+.pad .mv .head{display:flex;gap:5px;align-items:center;min-width:0;height:21px}
+.pad .mv .ty{min-width:0;flex:none;padding:1px 6px;font-size:11px;line-height:16px;border-radius:99px}
+.pad .mv .head b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pad .mv .meta{display:block;font-size:11px;line-height:15px;color:#52607f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .mv .effs{display:block;padding:0}
+.pad .mv .eff{display:block;font-size:10.5px;line-height:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .mv .dim,.pad .mv .pp{color:#52607f}.pad .eff.good{color:#087a3e}.pad .eff.bad{color:#b42335}.pad .eff.dim{color:#52607f}
+.pad .mv:disabled{opacity:.45}
+.pad .moves:not(.list4) button{min-height:54px;font-size:13px;padding:3px 7px}
+.pad .spr-pick{width:42px;height:42px}
+.megatoggle{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:950;color:#fff;padding:3px 8px 3px 3px;border-radius:99px}
+.megatoggle input{position:absolute;opacity:0;width:38px;height:38px;margin:0;cursor:pointer}
+.megaring{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff7cc,#f5b301 42%,#7c3aed 78%,#1e1b4b);border:3px solid #94a3c7;box-shadow:inset 0 0 0 4px rgba(7,13,38,.85),0 2px 8px rgba(0,0,0,.5);color:#fff;font-size:9px;font-weight:950;letter-spacing:.04em;text-shadow:0 1px 2px #000}
+.megatoggle:has(input:checked){background:rgba(245,179,1,.18);outline:2px solid var(--gold)}
+.megatoggle:has(input:checked) .megaring{border-color:var(--gold2);box-shadow:0 0 18px rgba(245,179,1,.95),0 0 34px rgba(56,189,248,.65),inset 0 0 0 4px rgba(7,13,38,.7)}
+.megatoggle:has(input:focus-visible){outline:3px solid var(--cyan)}
+.fighter.hit .spr{animation:sprhit .42s}
+.fighter.act .spr{animation:sprlunge .38s}
+.fighter.foe.act .spr{animation-name:sprlungefoe}
+.fighter.megaflash .spr{animation:megaflash .72s}
+.fighter.megaflash .stage-mon:before{content:"";position:absolute;left:50%;bottom:4%;width:56%;aspect-ratio:1;transform:translateX(-50%);border:4px solid var(--gold2);border-radius:50%;box-shadow:0 0 30px var(--gold),inset 0 0 30px rgba(56,189,248,.8);animation:megaringx .72s ease-out;z-index:2;pointer-events:none}
+@keyframes sprhit{20%{transform:translateX(-8px);filter:brightness(2) saturate(.3)}45%{transform:translateX(8px)}70%{transform:translateX(-4px)}}
+@keyframes sprlunge{50%{transform:translate(8px,-12px) scale(1.06)}}
+@keyframes sprlungefoe{50%{transform:translate(-8px,12px) scale(1.06)}}
+@keyframes megaflash{0%{filter:brightness(3) saturate(.2);transform:scale(.86)}45%{filter:brightness(2.2) drop-shadow(0 0 24px var(--gold));transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes megaringx{from{opacity:1;scale:.35}to{opacity:0;scale:1.35}}
+@media (prefers-reduced-motion:reduce){.arena *,.arena *:before,.arena *:after{animation:none!important;transition:none!important}}
+@media(max-width:560px){.spr-slot{width:62px;height:62px}.spr-big{width:92px;height:92px}.hud .types .t{font-size:10px;padding:0 4px}.masthead h1{font-size:21px}}
+/* phone landscape: scene left, commands right; short height is the budget */
+@media (orientation:landscape) and (max-height:560px){
+ html.fight #app{max-width:none}
+ .arena{--top-h:32px;--log-h:38px;--plate-h:38px;--ask-h:38px;--move-h:70px;--bar-h:38px;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h);grid-template-areas:"top top" "scene pad" "log pad";gap:5px}
+ .hud{max-width:184px;padding:2px 7px 3px}.hud .nm{font-size:13px}
+ .pad{overflow:auto;padding-right:2px}
+ .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* desktop / wide monitor */
+@media (min-width:900px) and (min-height:561px){
+ #app{max-width:1240px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html.fight #app{max-width:1500px}
+ .arena{--top-h:40px;--log-h:58px;--plate-h:48px;--ask-h:46px;--move-h:70px;--bar-h:44px;--gap:9px;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h);grid-template-areas:"top top" "scene pad" "log pad"}
+ .scene{padding:12px 16px 14px}
+ .hud{max-width:250px;font-size:13px}.hud .nm{font-size:16px}.hud .top{height:22px;line-height:22px}.hud .num{height:18px;line-height:18px}
+ .field.one .hud{max-width:292px}
+ .pad .moves.list4{grid-template-columns:minmax(0,1fr)}
+ .pad .mv .effs{display:flex;gap:14px}.pad .mv .head b{font-size:17px}
+ .arena .log{font-size:13px}.arena .log>div:last-child{font-size:16px}
+}
+@media (min-width:1180px){
+ #app{max-width:1320px}.slots{grid-template-columns:repeat(6,minmax(0,1fr))}.slot{flex-direction:column;text-align:center;min-height:150px}
+ .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1180px) and (min-height:561px){
+ html.fight #app{max-width:1680px}.arena{grid-template-columns:minmax(0,1fr) 420px}
+}
+</style>
+<div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
+<script>
+/* Battle engine, split only for hosting: fetch the text chunks,
+   join them back into the exact original engine.js and run it as
+   one classic script (setting textContent, so nothing in the code
+   can end the script element early). */
+window.__champEngineReady=Promise.all(["assets/engine-46e2811c1e2b.1.txt", "assets/engine-46e2811c1e2b.2.txt", "assets/engine-46e2811c1e2b.3.txt"].map(function(f){
+  return fetch(f).then(function(r){if(!r.ok)throw new Error(f+' HTTP '+r.status);return r.text()})}))
+ .then(function(parts){var s=document.createElement('script');s.textContent=parts.join('');
+  document.head.appendChild(s);s.remove();
+  if(typeof PS==='undefined'||!PS.Battle||!PS.Dex||!PS.Teams)throw new Error('對戰引擎載入唔完整')});
+</script>
+<script>
+"use strict";
+const app=document.getElementById('app');
+const TC={Normal:['一般','#7d7f73'],Fire:['火','#d9531e'],Water:['水','#2f7fd6'],Electric:['電','#b58900'],Grass:['草','#3d8f3a'],Ice:['冰','#2f9ba8'],Fighting:['格鬥','#b03a2e'],Poison:['毒','#8b3fa0'],Ground:['地面','#9c7a2e'],Flying:['飛行','#6a7fd0'],Psychic:['超能力','#d6436e'],Bug:['蟲','#7d8f14'],Rock:['岩石','#8a7a3a'],Ghost:['幽靈','#5b4a8a'],Dragon:['龍','#5a3fd0'],Dark:['惡','#55443c'],Steel:['鋼','#647d92'],Fairy:['妖精','#c4569b']};
+const STATS=['hp','atk','def','spa','spd','spe'],SN=['HP','攻擊','防禦','特攻','特防','速度'];
+const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naughty:'頑皮',bold:'大膽',docile:'坦率',relaxed:'悠閒',impish:'淘氣',lax:'樂天',timid:'膽小',hasty:'急躁',serious:'認真',jolly:'爽朗',naive:'天真',modest:'內斂',mild:'慢吞吞',quiet:'冷靜',bashful:'害羞',rash:'馬虎',calm:'溫和',gentle:'溫順',sassy:'自大',careful:'慎重',quirky:'浮躁'};
+const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
+const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
+const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
+let D,EN={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk'};
+const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const badge=t=>TC[t]?`<span class="t" style="background:${TC[t][1]}">${TC[t][0]}</span>`:'';
+const zh=n=>EN[toID(n)]||n;
+/* Hong Kong names: only dex numbers where 52Poke's Hong Kong distributor
+   column differs from Nintendo Traditional Chinese (checked 2026-12-14;
+   see ../HK_NAMES_AUDIT.md). Everything else keeps the current official
+   name. IDs and English Showdown names never change. */
+const HK_NAMES={3:['妙蛙花','奇異花'],25:['皮卡丘','比卡超'],26:['雷丘','雷超'],36:['皮可西','皮可斯'],40:['胖可丁','肥波球'],53:['貓老大','高竇貓'],59:['風速狗','奉神犬'],65:['胡地','富迪'],80:['呆殼獸','大呆獸'],83:['大蔥鴨','火蔥鴨'],122:['魔牆人偶','吸盤小丑'],127:['凱羅斯','鉗刀甲蟲'],128:['肯泰羅','大隻牛'],130:['暴鯉龍','鯉魚龍'],134:['水伊布','水伊貝'],135:['雷伊布','雷伊貝'],136:['火伊布','火伊貝'],142:['化石翼龍','化石飛龍'],149:['快龍','啟暴龍'],154:['大竺葵','大菊花'],157:['火爆獸','火暴獸'],184:['瑪力露麗','馬利露麗'],186:['蚊香蛙皇','牛蛙君'],196:['太陽伊布','太陽伊貝'],197:['月亮伊布','月伊貝'],199:['呆呆王','河馬王'],248:['班基拉斯','班吉拉'],351:['飄浮泡泡','漂浮泡泡'],373:['暴飛龍','暴蠑螈'],448:['路卡利歐','路卡利奧'],464:['超甲狂犀','超鐵暴龍'],470:['葉伊布','葉伊貝'],471:['冰伊布','冰伊貝'],474:['多邊獸Ｚ','立方獸Z'],534:['修建老匠','修繕老頭'],587:['電飛鼠','導電飛鼠'],635:['三首惡龍','三頭龍'],637:['火神蛾','火神蟲'],660:['掘地兔','攉地兔'],673:['坐騎山羊','指路羊'],700:['仙子伊布','仙子伊貝'],707:['鑰圈兒','鎖圈兒'],715:['音波龍','音波飛龍']};
+function hkText(t){let r=String(t);for(const[o,h]of Object.values(HK_NAMES).slice().sort((a,b)=>b[0].length-a[0].length))r=r.split(o).join(h);return r}
+function prepareNames(){
+ for(const v of Object.values(D.species)){v.zhOff=v.zh;const m=HK_NAMES[v.num];
+  v.zhHK=m&&v.zh.includes(m[0])?v.zh.split(m[0]).join(m[1]):v.zh}
+ for(const v of Object.values(D.items)){v.zhOff=v.zh;v.zhHK=hkText(v.zh)}
+ for(const t of PRO){t.nameOff=t.name;t.nameHK=hkText(t.name)}}
+function applyNames(){const hk=S.names!=='off';
+ for(const g of['species','items'])for(const v of Object.values(D[g]))v.zh=hk?v.zhHK:v.zhOff;
+ for(const t of PRO)t.name=hk?t.nameHK:t.nameOff;
+ EN={};for(const g of['species','moves','items','abilities'])for(const v of Object.values(D[g]))EN[toID(v.en)]=v.zh}
+/* Remote Showdown sprites. Audit 2026-12-14: of 83 Megas, dex has 67,
+   gen5 rescues 5 more, ani rescues the last 11 (Raichu X/Y, Staraptor,
+   Scolipede, Scrafty, Eelektross, Pyroar, Malamar, Barbaracle, Dragalge,
+   Falinks) -- the old dex->gen5->base chain silently showed the BASE form
+   for those 11, which is why Mega looked unchanged. Known ani/gen5-only
+   Megas start at the set that exists, so there is no 404 flash; every
+   form URL is still tried before any base sprite. */
+const SPRITE='https://play.pokemonshowdown.com/sprites/dex/';
+const MEGA_ANI=new Set(['raichumegax','raichumegay','staraptormega','scolipedemega','scraftymega','eelektrossmega','pyroarmega','malamarmega','barbaraclemega','dragalgemega','falinksmega']);
+const MEGA_GEN5=new Set(['absolmegaz','baxcaliburmega','garchompmegaz','golisopodmega','lucariomegaz']);
+/* HOME renders first (audit 2026-12-14, tests/image_audit_2026-12-14.json):
+   Showdown home/ has 332/371 forms; these 40 (39 new Megas it lacks, plus
+   Floette-Eternal whose Showdown file is abnormally small) try the PokéAPI
+   512px HOME render first, then the known Showdown form sprite. */
+const POKEAPI_HOME_ID={floetteeternal:10061,clefablemega:10278,victreebelmega:10279,starmiemega:10280,dragonitemega:10281,meganiummega:10282,feraligatrmega:10283,skarmorymega:10284,froslassmega:10285,emboarmega:10286,excadrillmega:10287,scolipedemega:10288,scraftymega:10289,eelektrossmega:10290,chandeluremega:10291,chesnaughtmega:10292,delphoxmega:10293,greninjamega:10294,pyroarmega:10295,floettemega:10296,malamarmega:10297,barbaraclemega:10298,dragalgemega:10299,hawluchamega:10300,drampamega:10302,falinksmega:10303,raichumegax:10304,raichumegay:10305,chimechomega:10306,absolmegaz:10307,staraptormega:10308,garchompmegaz:10309,lucariomegaz:10310,heatranmega:10311,golurkmega:10313,crabominablemega:10315,golisopodmega:10316,scovillainmega:10320,glimmoramega:10321,baxcaliburmega:10325};
+globalThis.__sprErr=el=>{const fb=((el.dataset&&el.dataset.fb)||'').split('|').filter(Boolean);
+ if(fb.length){el.dataset.fb=fb.slice(1).join('|');el.src=fb[0];
+  if(el.classList)el.classList.toggle('spr-pixel',/\/(gen5|ani)\//.test(fb[0]))}
+ else{el.onerror=null;el.style.display='none'}};
+function spriteName(id){try{const s=PS.Dex.species.get(id);if(s&&s.exists)return s.forme?toID(s.baseSpecies)+'-'+toID(s.forme):s.id}catch(e){}return id}
+function spriteBase(id){try{const s=PS.Dex.species.get(id);if(s&&s.exists)return toID(s.baseSpecies)}catch(e){}return id}
+function sprite(id,cls){if(!id||!D.species[id])return '';const a=spriteName(id),b=spriteBase(id),R='https://play.pokemonshowdown.com/sprites/',G=R+'gen5/',mega=!!D.species[id].mega;
+ let form=[SPRITE+a+'.png',G+a+'.png',...(mega?[R+'ani/'+a+'.gif',R+'home/'+a+'.png']:[])];
+ if(MEGA_ANI.has(id))form=[R+'ani/'+a+'.gif',...form.filter(x=>!x.includes('/ani/'))];
+ if(MEGA_GEN5.has(id))form=[G+a+'.png',...form.filter(x=>x!==G+a+'.png')];
+ const pid=POKEAPI_HOME_ID[id],home=R+'home/'+a+'.png';
+ form=[...new Set([pid?'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/'+pid+'.png':home,
+  ...form.filter(x=>x!==home)])];
+ const chain=[...new Set([...form.slice(1),SPRITE+b+'.png',G+b+'.png',
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+D.species[id].num+'.png'])];
+ return `<span class="sprwrap${mega?' is-mega':''}"><img class="spr ${cls}" src="${form[0]}" data-fb="${chain.join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names}))}catch(e){}}
+/* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
+function cleanMember(m){if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
+ if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
+ const o=blank(id);
+ if(D.items[m.item]&&(!D.items[m.item].mega||D.items[m.item].mega[id]))o.item=m.item;
+ if(sp.a.includes(m.ab))o.ab=m.ab;if(D.natures[m.nat])o.nat=m.nat;
+ const mv=[...new Set(Array.isArray(m.moves)?m.moves:[])].filter(v=>sp.m.includes(v)).slice(0,4);
+ o.moves=[0,1,2,3].map(i=>mv[i]||'');
+ o.pts=STATS.map((_,i)=>{const v=Math.floor(Number(Array.isArray(m.pts)?m.pts[i]:0));return Number.isFinite(v)?Math.max(0,Math.min(32,v)):0});
+ return o}
+const cleanTeam=t=>[0,1,2,3,4,5].map(i=>cleanMember(Array.isArray(t)?t[i]:null));
+function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||typeof j!=='object')return;
+ if(['s','d'].includes(j.mode))S.mode=j.mode;
+ if(['hard','easy'].includes(j.level))S.level=j.level;
+ if(j.foe==='rand'||j.foe==='pro'||(Number.isInteger(+j.foe)&&PRO[+j.foe]&&String(j.foe).trim()!==''))S.foe=String(j.foe);
+ if([1,2].includes(j.speed))S.speed=j.speed;
+ if(['hk','off'].includes(j.names))S.names=j.names;
+ S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
+ S.team=cleanTeam(j.team);
+ S.saved=(Array.isArray(j.saved)?j.saved:[]).filter(t=>t&&typeof t==='object').map(t=>({name:String(t.name||'隊伍'),team:cleanTeam(t.team)}));
+ }catch(e){}}
+let UNDO=[];
+function remember(){UNDO.push(JSON.stringify({team:S.team,saved:S.saved,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
+
+/* ---------- team model ---------- */
+function blank(id){const s=D.species[id];return{sp:id,item:'',ab:s.a[0],nat:'serious',moves:['','','',''],pts:[0,0,0,0,0,0]}}
+function megaOf(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?D.species[it.mega[m.sp]]:null}
+function formID(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?it.mega[m.sp]:m.sp}
+function statVal(sp,m,i){const n=D.natures[m.nat];if(i===0)return sp.s[0]+75+m.pts[0];let v=sp.s[i]+20+m.pts[i];if(n.p===STATS[i])v=Math.floor(v*110/100);if(n.m===STATS[i])v=Math.floor(v*90/100);return v}
+function toSet(m){const s=D.species[m.sp];return{name:s.en,species:s.en,item:m.item?D.items[m.item].en:'',ability:D.abilities[m.ab].en,moves:m.moves.filter(Boolean).map(x=>D.moves[x].en),nature:D.natures[m.nat].en,evs:Object.fromEntries(STATS.map((k,i)=>[k,m.pts[i]])),ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50,gender:''}}
+function fromSet(x){let id=toID(x.species||x.name);let s=D.species[id];if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
+ if(!D.species[id])return null;const m=blank(id);const it=toID(x.item||'');if(D.items[it])m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(D.natures[n])m.nat=n;
+ const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');m.pts=STATS.map(k=>Math.max(0,Math.min(32,(x.evs&&+x.evs[k])||0)));return m}
+function validate(team){const f=PS.Dex.formats.get(FMT[S.mode]);const sets=team.map(toSet);const err=new PS.TeamValidator(f).validateTeam(sets);return err}
+const STATEN={HP:'HP',Attack:'攻擊',Defense:'防禦','Special Attack':'特攻','Special Defense':'特防',Speed:'速度'};
+const ERR=[
+ [/You are limited to 1 of each item by Item Clause\./,()=>'每款道具只可以用一次。'],
+ [/You are limited to one of each Pokemon by Species Clause\./,()=>'同一種小精靈只可以有一隻。'],
+ [/You must bring at least (\d+) Pok[eé]mon \(your team has (\d+)\)/,m=>`要有齊 ${m[1]} 隻小精靈（而家 ${m[2]} 隻）。`],
+ [/You must bring at least (\d+) Pok[eé]mon.*/,m=>`最少要有 ${m[1]} 隻小精靈。`],
+ [/^(.+?) has no moves.*/,m=>`${zh(m[1])} 未揀招式。`],
+ [/^(.+?) has (\d+) total Stat Points, which is more than this format's limit of (\d+)\./,m=>`${zh(m[1])} 用咗 ${m[2]} 點，超過上限 ${m[3]} 點。`],
+ [/^(.+?) has more than 32 Stat Points in (.+)\./,m=>`${zh(m[1])} 嘅${STATEN[m[2]]||m[2]}超過 32 點。`],
+ [/^(.+?) has multiple copies of (.+)\./,m=>`${zh(m[1])} 重複咗「${zh(m[2])}」。`],
+ [/^(.+?) has exactly 0 Stat Points.*/,m=>`${zh(m[1])} 一點能力點數都未分配。`],
+ [/^\(You have more than (?:1|one) (.+)\)$/,m=>`（重複：${zh(m[1])}）`]];
+function tr(e){for(const[r,f]of ERR){const m=r.exec(e);if(m)return f(m)}return e}
+let VCACHE={k:'',v:null};
+function readiness(){const ms=members();
+ if(!ms.length)return`<div class="card ready no"><b>0/6 隻</b> <span class="dim">撳一個位開始揀，或者用隨機／比賽隊。</span></div>`;
+ const k=S.mode+JSON.stringify(ms);
+ if(VCACHE.k!==k){let v;try{v=validate(ms)}catch(e){v=[e.message]}VCACHE={k,v}}
+ const err=VCACHE.v||[],warn=[];
+ for(const m of ms){const n=(megaOf(m)||D.species[m.sp]).zh,left=66-m.pts.reduce((a,b)=>a+b,0),mv=m.moves.filter(Boolean).length;
+  if(left>0)warn.push(`${n} 仲有 ${left} 點未用`);if(mv&&mv<4)warn.push(`${n} 得 ${mv} 招`)}
+ return`<div class="card ready ${err.length?'no':'ok'}" role="status"><b>${ms.length}/6 隻・${err.length?'未出得戰':'✓ 合規，可以出戰'}</b>
+ ${err.length?`<ul>${err.map(e=>`<li>${esc(tr(e))}</li>`).join('')}</ul>`:''}
+ ${warn.length?`<div class="dim" style="margin-top:4px">提提你：${warn.map(esc).join('；')}。</div>`:''}</div>`}
+function randomTeam(){const gen=PS.Teams.getGenerator(S.mode==='d'?'gen9championsrandomdoublesbattle':'gen9championsrandombattle');
+ const spare=['Sitrus Berry','Leftovers','Focus Sash','Choice Scarf','Life Orb','Lum Berry','White Herb','Mental Herb','Expert Belt','Shell Bell','Scope Lens','Chesto Berry'];
+ for(let n=0;n<40;n++){const t=gen.getTeam();const used=new Set(),ms=[];for(const x of t){const m=fromSet(x);if(!m||m.moves.every(v=>!v))continue;
+   if(!m.item||used.has(m.item)){const a=spare.map(toID).find(i=>D.items[i]&&!used.has(i));m.item=a||''}used.add(m.item);
+   const s=D.species[m.sp],phys=m.moves.filter(v=>v&&D.moves[v].c==='P').length>m.moves.filter(v=>v&&D.moves[v].c==='S').length;
+   m.pts=[2,0,0,0,0,32];m.pts[phys?1:3]=32;m.nat=phys?(s.s[5]>=80?'jolly':'adamant'):(s.s[5]>=80?'timid':'modest');ms.push(m)}
+  if(ms.length===6&&!validate(ms))return ms}
+ return null}
+const members=()=>S.team.filter(Boolean);
+const MCAT={};
+function moveCat(id){if(!(id in MCAT)){try{MCAT[id]=PS.Dex.moves.get(id).category||''}catch(e){MCAT[id]=''}}return MCAT[id]}
+const damaging=id=>['Physical','Special'].includes(moveCat(id));
+/* published competition and sample teams */
+const PRO=[{"name":"HollowedHollowed 雷丘雪妖女","src":"Reg M-D Kickoff Cup，7勝0負","est":true,"mode":"d","style":"平衡","diff":"要諗吓","desc":"雷超Y擊掌開路，雪妖女暴風雪加極光幕，圍巾雷吉鐸拉戈同轟擂金剛猩補爆發。","url":"","note":"原本 app 已有嘅隊；標住點數估算嘅係原頁面冇公開能力點數。","team":[{"species":"Raichu","item":"Raichunite Y","ability":"Lightning Rod","nature":"timid","moves":["Fake Out","Zap Cannon","Focus Blast","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Froslass","item":"Froslassite","ability":"Cursed Body","nature":"timid","moves":["Blizzard","Shadow Ball","Aurora Veil","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Heatran","item":"Shuca Berry","ability":"Flash Fire","nature":"modest","moves":["Heat Wave","Flash Cannon","Earth Power","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}},{"species":"Primarina","item":"Leftovers","ability":"Liquid Voice","nature":"timid","moves":["Hyper Voice","Moonblast","Haze","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Regidrago","item":"Choice Scarf","ability":"Dragon's Maw","nature":"timid","moves":["Dragon Energy","Draco Meteor","Dragon Pulse","Earth Power"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Rillaboom","item":"Assault Vest","ability":"Grassy Surge","nature":"adamant","moves":["Fake Out","Grassy Glide","Wood Hammer","High Horsepower"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":0,"spe":2}}]},{"name":"Wolfey 席多藍恩隊","src":"Reg M-D Kickoff Cup，6勝1負","est":true,"mode":"d","style":"雪天平衡","diff":"要諗吓","desc":"九尾（阿羅拉）極光幕，席多藍恩同烈咬陸鯊Z二選一超進化，幽尾玄魚收尾。","url":"","note":"原本 app 已有嘅隊；標住點數估算嘅係原頁面冇公開能力點數。","team":[{"species":"Heatran","item":"Heatranite","ability":"Flash Fire","nature":"modest","moves":["Protect","Heat Wave","Earth Power","Magma Storm"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}},{"species":"Rillaboom","item":"Assault Vest","ability":"Grassy Surge","nature":"adamant","moves":["Fake Out","Wood Hammer","Grassy Glide","U-turn"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":0,"spe":2}},{"species":"Ninetales-Alola","item":"Light Clay","ability":"Snow Warning","nature":"timid","moves":["Protect","Blizzard","Aurora Veil","Encore"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Basculegion","item":"Choice Scarf","ability":"Adaptability","nature":"jolly","moves":["Wave Crash","Aqua Jet","Last Respects","Flip Turn"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Garchomp","item":"Garchompite Z","ability":"Rough Skin","nature":"modest","moves":["Protect","Earth Power","Draco Meteor","Power Gem"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}},{"species":"Regieleki","item":"Life Orb","ability":"Transistor","nature":"rash","moves":["Protect","Thunderbolt","Volt Switch","Wild Charge"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"LpZ 噴火龍巨金怪","src":"Friday Fight Night 85，12勝0負","est":true,"mode":"d","style":"晴天順風","diff":"易上手","desc":"風妖精順風，噴火龍Y晴天熱風；或者愛管侍掩護巨金怪。","url":"","note":"原本 app 已有嘅隊；標住點數估算嘅係原頁面冇公開能力點數。","team":[{"species":"Charizard","item":"Charizardite Y","ability":"Blaze","nature":"modest","moves":["Heat Wave","Weather Ball","Solar Beam","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}},{"species":"Metagross","item":"Metagrossite","ability":"Clear Body","nature":"jolly","moves":["Iron Head","Stomping Tantrum","Psychic Fangs","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Regidrago","item":"Life Orb","ability":"Dragon's Maw","nature":"timid","moves":["Dragon Energy","Earth Power","Draco Meteor","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Sneasler","item":"Psychic Seed","ability":"Unburden","nature":"adamant","moves":["Close Combat","Rock Tomb","Dire Claw","Protect"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":0,"spe":2}},{"species":"Indeedee-F","item":"Rocky Helmet","ability":"Psychic Surge","nature":"bold","moves":["Psychic","Helping Hand","Follow Me","Protect"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Whimsicott","item":"Focus Sash","ability":"Prankster","nature":"timid","moves":["Moonblast","Tailwind","Encore","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"DeGrymz 空間隊","src":"Friday Fight Night 85，9勝3負","est":true,"mode":"d","style":"空間","diff":"進階","desc":"奇麒麟開空間，席多藍恩同西獅海壬慢慢轟，姆克鷹順風係後備節奏。","url":"","note":"原本 app 已有嘅隊；標住點數估算嘅係原頁面冇公開能力點數。","team":[{"species":"Heatran","item":"Heatranite","ability":"Flash Fire","nature":"modest","moves":["Heat Wave","Flash Cannon","Protect","Earth Power"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}},{"species":"Farigiraf","item":"Sitrus Berry","ability":"Armor Tail","nature":"bold","moves":["Psychic","Roar","Trick Room","Helping Hand"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Staraptor","item":"Staraptite","ability":"Intimidate","nature":"jolly","moves":["Close Combat","Brave Bird","Protect","Tailwind"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Rillaboom","item":"Assault Vest","ability":"Grassy Surge","nature":"adamant","moves":["Fake Out","Wood Hammer","Grassy Glide","U-turn"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":0,"spe":2}},{"species":"Regidrago","item":"Choice Scarf","ability":"Dragon's Maw","nature":"timid","moves":["Dragon Energy","Draco Meteor","Earth Power","Ancient Power"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Primarina","item":"Life Orb","ability":"Liquid Voice","nature":"modest","moves":["Hyper Voice","Moonblast","Protect","Haze"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":0,"spe":2}}]},{"name":"範例 超級具甲武者雨天隊","src":"Smogon 範例隊（Louis Fontvieille）","est":false,"mode":"d","style":"雨天","diff":"要諗吓","desc":"大嘴鷗開雨，幽尾玄魚（雌性）同鋁鋼橋龍輸出，具甲武者超進化企場。","url":"","note":"原本 app 已有嘅 Smogon 範例隊，點數照來源。","team":[{"species":"Raichu","item":"Raichunite X","ability":"Lightning Rod","nature":"jolly","moves":["Volt Tackle","Volt Switch","Feint","Fake Out"],"evs":{"hp":32,"atk":0,"def":2,"spa":0,"spd":0,"spe":32}},{"species":"Golisopod","item":"Golisopite","ability":"Emergency Exit","nature":"adamant","moves":["Leech Life","Iron Head","Sucker Punch","Protect"],"evs":{"hp":32,"atk":32,"def":2,"spa":0,"spd":0,"spe":0}},{"species":"Archaludon","item":"Leftovers","ability":"Stamina","nature":"calm","moves":["Electro Shot","Dragon Pulse","Snarl","Protect"],"evs":{"hp":32,"atk":0,"def":6,"spa":0,"spd":25,"spe":3}},{"species":"Pelipper","item":"Damp Rock","ability":"Drizzle","nature":"bold","moves":["Weather Ball","Hurricane","Wide Guard","Helping Hand"],"evs":{"hp":31,"atk":0,"def":10,"spa":17,"spd":7,"spe":1}},{"species":"Basculegion-F","item":"Focus Sash","ability":"Swift Swim","nature":"modest","moves":["Muddy Water","Shadow Ball","Ice Beam","Protect"],"evs":{"hp":1,"atk":0,"def":0,"spa":32,"spd":1,"spe":32}},{"species":"Sneasler","item":"Electric Seed","ability":"Unburden","nature":"adamant","moves":["Poison Jab","Close Combat","Swords Dance","Protect"],"evs":{"hp":20,"atk":10,"def":5,"spa":0,"spd":1,"spe":30}}]},{"name":"範例 超級噴火駝空間隊","src":"Smogon 範例隊","est":false,"mode":"d","style":"空間","diff":"易上手","desc":"奇麒麟或者愛管侍開空間，噴火駝同布莉姆溫範圍轟，仆刀將軍收尾。","url":"","note":"原本 app 已有嘅 Smogon 範例隊，點數照來源。","team":[{"species":"Farigiraf","item":"Sitrus Berry","ability":"Armor Tail","nature":"quiet","moves":["Expanding Force","Thunderbolt","Trick Room","Protect"],"evs":{"hp":29,"atk":0,"def":16,"spa":0,"spd":21,"spe":0}},{"species":"Incineroar","item":"White Herb","ability":"Intimidate","nature":"brave","moves":["Flare Blitz","Throat Chop","Close Combat","Fake Out"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":0,"spe":2}},{"species":"Indeedee-F","item":"Psychic Seed","ability":"Psychic Surge","nature":"relaxed","moves":["Psychic","Healing Wish","Follow Me","Trick Room"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Hatterene","item":"Life Orb","ability":"Magic Bounce","nature":"quiet","moves":["Expanding Force","Dazzling Gleam","Trick Room","Protect"],"evs":{"hp":27,"atk":0,"def":5,"spa":32,"spd":2,"spe":0}},{"species":"Kingambit","item":"Black Glasses","ability":"Defiant","nature":"brave","moves":["Kowtow Cleave","Iron Head","Sucker Punch","Protect"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":2,"spe":0}},{"species":"Camerupt","item":"Cameruptite","ability":"Solid Rock","nature":"quiet","moves":["Heat Wave","Earth Power","Ancient Power","Protect"],"evs":{"hp":32,"atk":0,"def":2,"spa":32,"spd":0,"spe":0}}]},{"name":"範例 超級噴火龍Y順風隊","src":"Smogon 範例隊（Kyle Livinghouse）","est":false,"mode":"d","style":"順風快攻","diff":"易上手","desc":"風妖精先手順風，噴火龍Y同烈咬陸鯊快攻，雪妖女係另一種節奏。","url":"","note":"原本 app 已有嘅 Smogon 範例隊，點數照來源。","team":[{"species":"Sneasler","item":"White Herb","ability":"Unburden","nature":"adamant","moves":["Close Combat","Dire Claw","Rock Tomb","Protect"],"evs":{"hp":16,"atk":20,"def":0,"spa":0,"spd":0,"spe":30}},{"species":"Whimsicott","item":"Focus Sash","ability":"Prankster","nature":"timid","moves":["Protect","Encore","Moonblast","Tailwind"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Charizard","item":"Charizardite Y","ability":"Blaze","nature":"modest","moves":["Weather Ball","Protect","Heat Wave","Solar Beam"],"evs":{"hp":20,"atk":0,"def":32,"spa":1,"spd":0,"spe":13}},{"species":"Kingambit","item":"Chople Berry","ability":"Defiant","nature":"adamant","moves":["Sucker Punch","Iron Head","Kowtow Cleave","Low Kick"],"evs":{"hp":32,"atk":25,"def":8,"spa":0,"spd":1,"spe":0}},{"species":"Garchomp","item":"Life Orb","ability":"Rough Skin","nature":"jolly","moves":["Rock Slide","Earthquake","Dragon Claw","Protect"],"evs":{"hp":6,"atk":28,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Froslass","item":"Froslassite","ability":"Cursed Body","nature":"timid","moves":["Blizzard","Aurora Veil","Shadow Ball","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":2,"spd":0,"spe":32}}]},{"name":"AKImain 沙暴隊","src":"2026-12-13 Sheep Cup#16（74人）冠軍，11-0","est":true,"mode":"d","style":"沙暴","diff":"易上手","desc":"班吉拉開沙暴，龍頭地鼠即刻快攻壓場；唔啱打就轉姆克鷹順風，或者畀來悲粗茶掩護賽富豪強化。","url":"https://www.pokemonchamp.club/en/teams/5437/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。來源將姆克鷹進化石寫作 Staraptorite，app 資料名稱係 Staraptite，同一件道具。","team":[{"species":"Tyranitar","item":"Tyranitarite","ability":"Sand Stream","nature":"jolly","moves":["Rock Slide","Knock Off","Dragon Dance","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Excadrill","item":"Focus Sash","ability":"Sand Rush","nature":"adamant","moves":["High Horsepower","Iron Head","Rock Slide","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Gholdengo","item":"Life Orb","ability":"Good as Gold","nature":"modest","moves":["Shadow Ball","Make It Rain","Nasty Plot","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Milotic","item":"Sitrus Berry","ability":"Competitive","nature":"calm","moves":["Scald","Ice Beam","Icy Wind","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":16,"spd":18,"spe":0}},{"species":"Sinistcha","item":"Rocky Helmet","ability":"Hospitality","nature":"bold","moves":["Matcha Gotcha","Strength Sap","Rage Powder","Protect"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Staraptor","item":"Staraptite","ability":"Intimidate","nature":"jolly","moves":["Close Combat","Brave Bird","Tailwind","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}}]},{"name":"Twexxx 雨天隊","src":"2026-12-08 Beans VGC! #7 M-D（117人）冠軍，10-2","est":true,"mode":"d","style":"雨天","diff":"易上手","desc":"大嘴鷗開雨，幽尾玄魚游得快又打得痛，鋁鋼橋龍喺雨入面即出電光束；雷超仲可以自己補雨。","url":"https://ptcgphub.com/champions/players/twexxx/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Basculegion","item":"Choice Band","ability":"Swift Swim","nature":"jolly","moves":["Aqua Jet","Flip Turn","Wave Crash","Last Respects"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Pelipper","item":"Damp Rock","ability":"Drizzle","nature":"bold","moves":["Weather Ball","Hurricane","Wide Guard","Tailwind"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Archaludon","item":"Assault Vest","ability":"Stamina","nature":"calm","moves":["Electro Shot","Dragon Pulse","Snarl","Flash Cannon"],"evs":{"hp":32,"atk":0,"def":0,"spa":16,"spd":18,"spe":0}},{"species":"Golisopod","item":"Golisopite","ability":"Emergency Exit","nature":"adamant","moves":["Protect","Iron Head","Leech Life","Sucker Punch"],"evs":{"hp":32,"atk":32,"def":2,"spa":0,"spd":0,"spe":0}},{"species":"Raichu","item":"Raichunite X","ability":"Lightning Rod","nature":"jolly","moves":["Fake Out","Volt Switch","Volt Tackle","Rain Dance"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Sneasler","item":"Electric Seed","ability":"Unburden","nature":"adamant","moves":["Protect","Swords Dance","Close Combat","Dire Claw"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}}]},{"name":"AdityaKS 超能力場快攻","src":"2026-12-12 Maddo's Cup #14 Reg M-D（282人）冠軍，13-1","est":true,"mode":"d","style":"順風快攻","diff":"要諗吓","desc":"愛管侍開超能力場兼睇我嘛，護住沙奈朵同雷吉鐸拉戈範圍輸出；烈箭鷹順風係另一條快攻線。","url":"https://ptcgphub.com/champions/players/adityaks/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Regidrago","item":"Life Orb","ability":"Dragon's Maw","nature":"timid","moves":["Dragon Energy","Draco Meteor","Earth Power","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Indeedee-F","item":"Sitrus Berry","ability":"Psychic Surge","nature":"relaxed","moves":["Psychic","Helping Hand","Follow Me","Protect"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Gardevoir","item":"Gardevoirite","ability":"Synchronize","nature":"timid","moves":["Hyper Voice","Expanding Force","Calm Mind","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Talonflame","item":"Expert Belt","ability":"Gale Wings","nature":"jolly","moves":["Dual Wingbeat","Flare Blitz","Tailwind","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Terrakion","item":"Focus Sash","ability":"Justified","nature":"adamant","moves":["Close Combat","Rock Slide","High Horsepower","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Gengar","item":"Gengarite","ability":"Cursed Body","nature":"timid","moves":["Sludge Bomb","Shadow Ball","Focus Blast","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"drinsanity211 四神柱空間","src":"2026-12-11 Talon's FIGHT CLUB #113 Reg M-D（111人）冠軍，10-1","est":true,"mode":"d","style":"空間","diff":"進階","desc":"差不多娃娃開空間兼回血，四隻神柱慢慢磨；雷吉斯奇魯鐵壁加撲擊越打越硬，熾焰咆哮虎負責干擾。","url":"https://crob.at/z_ipoF","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Registeel","item":"Leftovers","ability":"Clear Body","nature":"impish","moves":["Iron Defense","Body Press","Heavy Slam","Protect"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Regice","item":"Assault Vest","ability":"Clear Body","nature":"modest","moves":["Icy Wind","Ice Beam","Thunderbolt","Mirror Coat"],"evs":{"hp":32,"atk":0,"def":2,"spa":32,"spd":0,"spe":0}},{"species":"Regidrago","item":"Dragon Fang","ability":"Dragon's Maw","nature":"modest","moves":["Dragon Energy","Draco Meteor","Earth Power","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":2,"spe":0}},{"species":"Regieleki","item":"Focus Sash","ability":"Transistor","nature":"modest","moves":["Protect","Thunderbolt","Volt Switch","Electroweb"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Audino","item":"Audinite","ability":"Regenerator","nature":"sassy","moves":["Life Dew","Trick Room","Yawn","Protect"],"evs":{"hp":32,"atk":0,"def":2,"spa":0,"spd":32,"spe":0}},{"species":"Incineroar","item":"Sitrus Berry","ability":"Intimidate","nature":"relaxed","moves":["Fake Out","Parting Shot","Flare Blitz","Snarl"],"evs":{"hp":32,"atk":8,"def":24,"spa":0,"spd":2,"spe":0}}]},{"name":"Magic_rana 雷吉洛克平衡","src":"2026-12-02 Alpensee Tour (Reg M-D) #86（116人）冠軍，10-2","est":true,"mode":"d","style":"平衡","diff":"要諗吓","desc":"轟擂金剛猩開青草場觸發種子，雷吉洛克鐵壁撲擊做牆；花葉蒂冥想收尾，雷超同幽尾玄魚補爆發。","url":"http://crob.at/SfFQ0U","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Regirock","item":"Grassy Seed","ability":"Clear Body","nature":"impish","moves":["Rock Slide","Body Press","Protect","Iron Defense"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":2,"spe":0}},{"species":"Rillaboom","item":"Assault Vest","ability":"Grassy Surge","nature":"adamant","moves":["Fake Out","U-turn","Grassy Glide","Wood Hammer"],"evs":{"hp":32,"atk":32,"def":2,"spa":0,"spd":0,"spe":0}},{"species":"Floette-Eternal","item":"Floettite","ability":"Flower Veil","nature":"modest","moves":["Moonblast","Draining Kiss","Calm Mind","Protect"],"evs":{"hp":22,"atk":0,"def":0,"spa":32,"spd":0,"spe":12}},{"species":"Incineroar","item":"Sitrus Berry","ability":"Intimidate","nature":"careful","moves":["Parting Shot","Fake Out","Throat Chop","Flare Blitz"],"evs":{"hp":32,"atk":8,"def":0,"spa":0,"spd":26,"spe":0}},{"species":"Basculegion","item":"Focus Sash","ability":"Adaptability","nature":"adamant","moves":["Last Respects","Liquidation","Aqua Jet","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Raichu","item":"Raichunite Y","ability":"Lightning Rod","nature":"timid","moves":["Zap Cannon","Fake Out","Focus Blast","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"aerxdri 花葉蒂雙柱","src":"2026-12-12 METAVGC ARENA #7 Reg M-D（107人）冠軍，10-1","est":true,"mode":"d","style":"順風快攻","diff":"要諗吓","desc":"姆克鷹開順風、雷吉艾勒奇電網減速，之後席多藍恩、花葉蒂同雷吉鐸拉戈輪住範圍轟。","url":"https://ptcgphub.com/champions/players/aerxdri/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Heatran","item":"Life Orb","ability":"Flash Fire","nature":"modest","moves":["Earth Power","Heat Wave","Flash Cannon","Protect"],"evs":{"hp":18,"atk":0,"def":0,"spa":32,"spd":0,"spe":16}},{"species":"Floette-Eternal","item":"Floettite","ability":"Flower Veil","nature":"timid","moves":["Dazzling Gleam","Protect","Light of Ruin","Moonblast"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Regieleki","item":"Magnet","ability":"Transistor","nature":"timid","moves":["Electroweb","Protect","Thunder Cage","Light Screen"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Staraptor","item":"Staraptite","ability":"Intimidate","nature":"jolly","moves":["Protect","Tailwind","Brave Bird","Close Combat"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Basculegion","item":"Focus Sash","ability":"Adaptability","nature":"jolly","moves":["Liquidation","Aqua Jet","Protect","Last Respects"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Regidrago","item":"Dragon Fang","ability":"Dragon's Maw","nature":"modest","moves":["Dragon Energy","Earth Power","Protect","Draco Meteor"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":2,"spe":0}}]},{"name":"Leon000 晴天順風","src":"2026-12-11 CROWN FIGHT Bo3 TOUR #94 Reg M-D（66人）冠軍，9-1","est":true,"mode":"d","style":"晴天順風","diff":"易上手","desc":"風妖精惡作劇之心先手順風，超級噴火龍Y晴天熱風壓場；烈咬陸鯊同花葉蒂跟住收頭。","url":"https://ptcgphub.com/champions/players/leon000/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Whimsicott","item":"Focus Sash","ability":"Prankster","nature":"timid","moves":["Protect","Tailwind","Moonblast","Encore"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Charizard","item":"Charizardite Y","ability":"Blaze","nature":"modest","moves":["Protect","Heat Wave","Solar Beam","Weather Ball"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Garchomp","item":"Life Orb","ability":"Rough Skin","nature":"jolly","moves":["Protect","Rock Slide","Dragon Claw","Stomping Tantrum"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Floette-Eternal","item":"Floettite","ability":"Flower Veil","nature":"modest","moves":["Protect","Moonblast","Dazzling Gleam","Light of Ruin"],"evs":{"hp":22,"atk":0,"def":0,"spa":32,"spd":0,"spe":12}},{"species":"Basculegion","item":"Choice Band","ability":"Adaptability","nature":"jolly","moves":["Last Respects","Wave Crash","Aqua Jet","Flip Turn"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Kingambit","item":"Assault Vest","ability":"Defiant","nature":"adamant","moves":["Kowtow Cleave","Sucker Punch","Iron Head","Low Kick"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":2,"spe":0}}]},{"name":"Gabeeel 雪天極光幕","src":"2026-12-05 METAVGC ARENA #6 Reg M-D（114人）冠軍，9-2","est":true,"mode":"d","style":"雪天","diff":"要諗吓","desc":"雪妖女超進化開雪同極光幕，席多藍恩企得穩慢慢輸出；圍巾幽尾玄魚同姆克鷹負責搶速度。","url":"https://ptcgphub.com/champions/players/gabeeel/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Froslass","item":"Froslassite","ability":"Cursed Body","nature":"timid","moves":["Blizzard","Shadow Ball","Aurora Veil","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Heatran","item":"Shuca Berry","ability":"Flash Fire","nature":"modest","moves":["Heat Wave","Flash Cannon","Earth Power","Protect"],"evs":{"hp":18,"atk":0,"def":0,"spa":32,"spd":0,"spe":16}},{"species":"Rillaboom","item":"Miracle Seed","ability":"Grassy Surge","nature":"adamant","moves":["Fake Out","Wood Hammer","Grassy Glide","High Horsepower"],"evs":{"hp":32,"atk":32,"def":2,"spa":0,"spd":0,"spe":0}},{"species":"Basculegion","item":"Choice Scarf","ability":"Adaptability","nature":"jolly","moves":["Wave Crash","Last Respects","Aqua Jet","Flip Turn"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Staraptor","item":"Staraptite","ability":"Intimidate","nature":"jolly","moves":["Close Combat","Brave Bird","Tailwind","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Kingambit","item":"Assault Vest","ability":"Defiant","nature":"adamant","moves":["Kowtow Cleave","Sucker Punch","Iron Head","Low Kick"],"evs":{"hp":32,"atk":32,"def":0,"spa":0,"spd":2,"spe":0}}]},{"name":"lorcylovesyou 暴蠑螈平衡","src":"2026-12-04 Covert Cloak Champions #1（151人）冠軍，12-0","est":true,"mode":"d","style":"平衡","diff":"進階","desc":"暴蠑螈順風加高音帶節奏，席多藍恩替身熔岩風暴困人；西獅海壬冥想後期收尾，雷超補爆發。","url":"https://ptcgphub.com/champions/players/lorcylovesyou/","note":"公開隊表冇能力點數，點數按性格同定位補齊（est）。","team":[{"species":"Sneasler","item":"White Herb","ability":"Unburden","nature":"adamant","moves":["Fake Out","Close Combat","Dire Claw","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Rillaboom","item":"Assault Vest","ability":"Grassy Surge","nature":"adamant","moves":["Wood Hammer","Grassy Glide","Fake Out","High Horsepower"],"evs":{"hp":32,"atk":32,"def":2,"spa":0,"spd":0,"spe":0}},{"species":"Salamence","item":"Salamencite","ability":"Intimidate","nature":"timid","moves":["Protect","Hyper Voice","Draco Meteor","Tailwind"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Heatran","item":"Shuca Berry","ability":"Flash Fire","nature":"modest","moves":["Magma Storm","Substitute","Earth Power","Protect"],"evs":{"hp":32,"atk":0,"def":0,"spa":32,"spd":2,"spe":0}},{"species":"Raichu","item":"Raichunite Y","ability":"Lightning Rod","nature":"timid","moves":["Protect","Zap Cannon","Focus Blast","Fake Out"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Primarina","item":"Leftovers","ability":"Liquid Voice","nature":"modest","moves":["Hyper Voice","Moonblast","Calm Mind","Protect"],"evs":{"hp":32,"atk":0,"def":2,"spa":32,"spd":0,"spe":0}}]},{"name":"雷超Y＋烈咬陸鯊Z順風","src":"Reg M-C｜2026年9月26–27日 Frankfurt Regional 第1名 Eric Rios","est":true,"mode":"d","style":"順風平衡","diff":"進階","desc":"火神蟲開順風同引火力，雷超Y、烈咬陸鯊Z同賽富豪輪流做主攻。","url":"https://standings.limitlessvgc.com/0039/player/1025/teamlist","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Gholdengo","item":"Life Orb","ability":"Good as Gold","nature":"modest","moves":["Protect","Shadow Ball","Nasty Plot","Make It Rain"],"evs":{"hp":18,"atk":0,"def":4,"spa":32,"spd":4,"spe":8}},{"species":"Volcarona","item":"Rocky Helmet","ability":"Flame Body","nature":"timid","moves":["Overheat","Struggle Bug","Rage Powder","Tailwind"],"evs":{"hp":24,"atk":0,"def":10,"spa":0,"spd":0,"spe":32}},{"species":"Garchomp","item":"Garchompite Z","ability":"Rough Skin","nature":"modest","moves":["Dragon Pulse","Earth Power","Power Gem","Protect"],"evs":{"hp":10,"atk":0,"def":4,"spa":32,"spd":4,"spe":16}},{"species":"Incineroar","item":"Sitrus Berry","ability":"Intimidate","nature":"impish","moves":["Parting Shot","Fake Out","Flare Blitz","Darkest Lariat"],"evs":{"hp":32,"atk":8,"def":14,"spa":0,"spd":12,"spe":0}},{"species":"Rillaboom","item":"Miracle Seed","ability":"Grassy Surge","nature":"adamant","moves":["Grassy Glide","Wood Hammer","Fake Out","U-turn"],"evs":{"hp":24,"atk":32,"def":4,"spa":0,"spd":6,"spe":0}},{"species":"Raichu","item":"Raichunite Y","ability":"Lightning Rod","nature":"timid","moves":["Zap Cannon","Focus Blast","Fake Out","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"煤炭龜戲法空間","src":"Reg M-C｜2026年9月26–27日 Frankfurt Regional 第2名 Sebastian Liu Li","est":true,"mode":"d","style":"戲法空間","diff":"要諗吓","desc":"奇麒麟開空間，煤炭龜晴天噴火，仙子伊貝同烈咬陸鯊Z補範圍火力。","url":"https://standings.limitlessvgc.com/0039/player/0519/teamlist","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Farigiraf","item":"Sitrus Berry","ability":"Armor Tail","nature":"sassy","moves":["Psychic","Trick Room","Helping Hand","Protect"],"evs":{"hp":32,"atk":0,"def":14,"spa":4,"spd":16,"spe":0}},{"species":"Garchomp","item":"Garchompite Z","ability":"Rough Skin","nature":"modest","moves":["Draco Meteor","Flamethrower","Power Gem","Protect"],"evs":{"hp":14,"atk":0,"def":6,"spa":32,"spd":6,"spe":8}},{"species":"Sneasler","item":"White Herb","ability":"Unburden","nature":"adamant","moves":["Close Combat","Gunk Shot","Fake Out","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Torkoal","item":"Charcoal","ability":"Drought","nature":"quiet","moves":["Eruption","Earth Power","Weather Ball","Protect"],"evs":{"hp":32,"atk":0,"def":2,"spa":32,"spd":0,"spe":0}},{"species":"Sylveon","item":"Fairy Feather","ability":"Pixilate","nature":"modest","moves":["Hyper Voice","Hyper Beam","Yawn","Detect"],"evs":{"hp":26,"atk":0,"def":4,"spa":32,"spd":4,"spe":0}},{"species":"Incineroar","item":"Chople Berry","ability":"Intimidate","nature":"adamant","moves":["Flare Blitz","Darkest Lariat","Parting Shot","Fake Out"],"evs":{"hp":24,"atk":24,"def":8,"spa":0,"spd":10,"spe":0}}]},{"name":"精神場地路卡利奧Z","src":"Reg M-C｜2026年10月9日 CROWN FIGHT Bo3 TOUR #89 第1名 CCManny","est":true,"mode":"d","style":"精神場地","diff":"進階","desc":"愛管侍開精神場地同跟我來，沙奈朵、紅蓮鎧騎廣域戰力，路卡利奧Z補刀。","url":"https://infovgc.com/tournaments/champions-reg-m-c-crown-fight-bo3-tour-89-6a99564fa4272c53be64592f","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Lucario","item":"Lucarionite Z","ability":"Inner Focus","nature":"timid","moves":["Flash Cannon","Aura Sphere","Dark Pulse","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Indeedee-F","item":"Colbur Berry","ability":"Psychic Surge","nature":"bold","moves":["Psychic","Helping Hand","Follow Me","Protect"],"evs":{"hp":32,"atk":0,"def":20,"spa":0,"spd":14,"spe":0}},{"species":"Annihilape","item":"Choice Scarf","ability":"Defiant","nature":"jolly","moves":["Shadow Claw","Ice Punch","Close Combat","Phantom Force"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Gardevoir","item":"Gardevoirite","ability":"Trace","nature":"modest","moves":["Hyper Voice","Expanding Force","Thunderbolt","Protect"],"evs":{"hp":14,"atk":0,"def":4,"spa":32,"spd":0,"spe":16}},{"species":"Sneasler","item":"White Herb","ability":"Unburden","nature":"adamant","moves":["Dire Claw","Close Combat","Rock Tomb","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Armarouge","item":"Focus Sash","ability":"Flash Fire","nature":"timid","moves":["Armor Cannon","Expanding Force","Wide Guard","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"噴火龍Y奇異花晴天","src":"Reg M-C｜2026年10月9–11日 Louisville Regional 第1名 Joseph Ugarte","est":true,"mode":"d","style":"晴天／空間","diff":"要諗吓","desc":"噴火龍Y開晴，奇異花葉綠素加速催眠；奇麒麟仲可以轉戲法空間打慢攻。","url":"https://metapulse.minim-labs.app/en/tournaments/louisville-regional-2027?view=top-cut","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Farigiraf","item":"Sitrus Berry","ability":"Armor Tail","nature":"quiet","moves":["Psychic","Thunderbolt","Helping Hand","Trick Room"],"evs":{"hp":32,"atk":0,"def":8,"spa":18,"spd":8,"spe":0}},{"species":"Incineroar","item":"Chople Berry","ability":"Intimidate","nature":"adamant","moves":["Flare Blitz","Darkest Lariat","Parting Shot","Fake Out"],"evs":{"hp":24,"atk":24,"def":8,"spa":0,"spd":10,"spe":0}},{"species":"Charizard","item":"Charizardite Y","ability":"Blaze","nature":"modest","moves":["Heat Wave","Weather Ball","Ancient Power","Protect"],"evs":{"hp":10,"atk":0,"def":4,"spa":32,"spd":4,"spe":16}},{"species":"Sylveon","item":"Fairy Feather","ability":"Pixilate","nature":"modest","moves":["Hyper Voice","Moonblast","Yawn","Protect"],"evs":{"hp":26,"atk":0,"def":4,"spa":32,"spd":4,"spe":0}},{"species":"Venusaur","item":"Focus Sash","ability":"Chlorophyll","nature":"modest","moves":["Leaf Storm","Sludge Bomb","Sleep Powder","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Garchomp","item":"Choice Scarf","ability":"Rough Skin","nature":"adamant","moves":["Rock Slide","Stomping Tantrum","Dragon Claw","Earthquake"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}}]},{"name":"花葉蒂暴蠑螈平衡","src":"Reg M-C｜2026年10月9–11日 Louisville Regional 第5名 Ryan Loseto","est":true,"mode":"d","style":"平衡強化","diff":"要諗吓","desc":"雙擊掌掩護花葉蒂冥想，暴蠑螈威嚇加順風，幽尾玄魚收尾。","url":"https://metapulse.minim-labs.app/en/tournaments/louisville-regional-2027?view=top-cut","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Rillaboom","item":"Miracle Seed","ability":"Grassy Surge","nature":"adamant","moves":["Wood Hammer","Grassy Glide","U-turn","Fake Out"],"evs":{"hp":24,"atk":32,"def":4,"spa":0,"spd":6,"spe":0}},{"species":"Kingambit","item":"Chople Berry","ability":"Defiant","nature":"adamant","moves":["Kowtow Cleave","Sucker Punch","Iron Head","Protect"],"evs":{"hp":26,"atk":32,"def":2,"spa":0,"spd":6,"spe":0}},{"species":"Sneasler","item":"Focus Sash","ability":"Poison Touch","nature":"jolly","moves":["Dire Claw","Close Combat","Fake Out","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Floette-Eternal","item":"Floettite","ability":"Flower Veil","nature":"bold","moves":["Moonblast","Dazzling Gleam","Calm Mind","Protect"],"evs":{"hp":32,"atk":0,"def":16,"spa":14,"spd":4,"spe":0}},{"species":"Salamence","item":"Salamencite","ability":"Intimidate","nature":"modest","moves":["Hyper Voice","Flamethrower","Tailwind","Protect"],"evs":{"hp":14,"atk":0,"def":6,"spa":28,"spd":2,"spe":16}},{"species":"Basculegion","item":"Life Orb","ability":"Adaptability","nature":"jolly","moves":["Wave Crash","Last Respects","Aqua Jet","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}}]},{"name":"雷超X雨天具甲武者","src":"Reg M-C｜2026年10月17–18日 Nice Regional 第1名 Louis Fontvieille","est":true,"mode":"d","style":"雨天","diff":"進階","desc":"大嘴鷗開雨，雌性幽尾玄魚同鋁鋼橋龍食雨天紅利，雷超X同具甲武者二選一超進化。","url":"https://standings.limitlessvgc.com/0042/player/0300/teamlist","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Raichu","item":"Raichunite X","ability":"Lightning Rod","nature":"jolly","moves":["Volt Tackle","Volt Switch","Feint","Fake Out"],"evs":{"hp":10,"atk":24,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Golisopod","item":"Golisopite","ability":"Emergency Exit","nature":"adamant","moves":["Leech Life","Iron Head","Sucker Punch","Protect"],"evs":{"hp":26,"atk":32,"def":2,"spa":0,"spd":6,"spe":0}},{"species":"Archaludon","item":"Leftovers","ability":"Stamina","nature":"calm","moves":["Electro Shot","Dragon Pulse","Snarl","Protect"],"evs":{"hp":32,"atk":0,"def":8,"spa":10,"spd":16,"spe":0}},{"species":"Pelipper","item":"Damp Rock","ability":"Drizzle","nature":"bold","moves":["Weather Ball","Hurricane","Wide Guard","Helping Hand"],"evs":{"hp":32,"atk":0,"def":18,"spa":4,"spd":12,"spe":0}},{"species":"Basculegion-F","item":"Focus Sash","ability":"Swift Swim","nature":"modest","moves":["Muddy Water","Shadow Ball","Ice Beam","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Sneasler","item":"Electric Seed","ability":"Unburden","nature":"adamant","moves":["Poison Jab","Close Combat","Swords Dance","Protect"],"evs":{"hp":10,"atk":32,"def":4,"spa":0,"spd":4,"spe":16}}]},{"name":"雪妖女極光幕雙天氣","src":"Reg M-C｜2026年10月24–25日 Puebla Regional 第1名 Kyle Livinghouse","est":true,"mode":"d","style":"順風／極光幕","diff":"要諗吓","desc":"風妖精順風之後按對手揀噴火龍Y晴天定雪妖女暴風雪加極光幕。","url":"https://standings.limitlessvgc.com/0043/player/0319/teamlist","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Sneasler","item":"White Herb","ability":"Unburden","nature":"adamant","moves":["Close Combat","Dire Claw","Rock Tomb","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Whimsicott","item":"Focus Sash","ability":"Prankster","nature":"timid","moves":["Protect","Encore","Moonblast","Tailwind"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Charizard","item":"Charizardite Y","ability":"Blaze","nature":"modest","moves":["Weather Ball","Protect","Heat Wave","Solar Beam"],"evs":{"hp":10,"atk":0,"def":4,"spa":32,"spd":4,"spe":16}},{"species":"Kingambit","item":"Chople Berry","ability":"Defiant","nature":"adamant","moves":["Sucker Punch","Iron Head","Kowtow Cleave","Low Kick"],"evs":{"hp":26,"atk":32,"def":2,"spa":0,"spd":6,"spe":0}},{"species":"Garchomp","item":"Life Orb","ability":"Rough Skin","nature":"jolly","moves":["Rock Slide","Earthquake","Dragon Claw","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Froslass","item":"Froslassite","ability":"Cursed Body","nature":"timid","moves":["Blizzard","Aurora Veil","Shadow Ball","Protect"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}}]},{"name":"班吉拉姆克鷹沙暴","src":"Reg M-C｜2026年10月31日–11月1日 Gdańsk Regional 第1名 Javier Varela","est":true,"mode":"d","style":"沙暴","diff":"進階","desc":"班吉拉開沙畀龍頭地鼠加速，唔啱打就轉姆克鷹順風，來悲粗茶引火力。","url":"https://agentrotom.com/editorial-frame/1031bd831d/en","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Gholdengo","item":"Life Orb","ability":"Good as Gold","nature":"modest","moves":["Shadow Ball","Make It Rain","Nasty Plot","Protect"],"evs":{"hp":18,"atk":0,"def":4,"spa":32,"spd":4,"spe":8}},{"species":"Excadrill","item":"Focus Sash","ability":"Sand Rush","nature":"adamant","moves":["High Horsepower","Iron Head","Rock Slide","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Tyranitar","item":"Tyranitarite","ability":"Sand Stream","nature":"jolly","moves":["Rock Slide","Knock Off","Dragon Dance","Protect"],"evs":{"hp":10,"atk":24,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Staraptor","item":"Staraptite","ability":"Intimidate","nature":"jolly","moves":["Brave Bird","Close Combat","Tailwind","Protect"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Sinistcha","item":"Rocky Helmet","ability":"Hospitality","nature":"bold","moves":["Matcha Gotcha","Strength Sap","Rage Powder","Protect"],"evs":{"hp":32,"atk":0,"def":20,"spa":0,"spd":14,"spe":0}},{"species":"Milotic","item":"Sitrus Berry","ability":"Competitive","nature":"calm","moves":["Scald","Ice Beam","Icy Wind","Protect"],"evs":{"hp":32,"atk":0,"def":10,"spa":8,"spd":16,"spe":0}}]},{"name":"耿鬼巨沼怪雨天滅歌","src":"Reg M-C｜2026年11月20–22日 Latin America International（São Paulo）第1名 Masahiro Taoka","est":true,"mode":"d","style":"雨天／滅歌","diff":"進階","desc":"牛蛙君開雨推巨沼怪，另一條路係超級耿鬼踩影滅亡之歌。","url":"https://agentrotom.com/editorial-frame/cff6d340d2/en","note":"公開隊表冇列能力點數；點數按性格同定位補齊（每隻66點、單項最多32），其餘照來源。","team":[{"species":"Swampert","item":"Swampertite","ability":"Torrent","nature":"adamant","moves":["Wave Crash","High Horsepower","Ice Punch","Protect"],"evs":{"hp":10,"atk":32,"def":0,"spa":0,"spd":0,"spe":24}},{"species":"Archaludon","item":"Leftovers","ability":"Stamina","nature":"calm","moves":["Draco Meteor","Electro Shot","Snarl","Protect"],"evs":{"hp":32,"atk":0,"def":8,"spa":10,"spd":16,"spe":0}},{"species":"Politoed","item":"Sitrus Berry","ability":"Drizzle","nature":"bold","moves":["Weather Ball","Perish Song","Hypnosis","Protect"],"evs":{"hp":32,"atk":0,"def":18,"spa":4,"spd":12,"spe":0}},{"species":"Incineroar","item":"Chople Berry","ability":"Intimidate","nature":"relaxed","moves":["Flare Blitz","Parting Shot","Fake Out","Protect"],"evs":{"hp":32,"atk":8,"def":14,"spa":0,"spd":12,"spe":0}},{"species":"Rillaboom","item":"Occa Berry","ability":"Grassy Surge","nature":"relaxed","moves":["Grassy Glide","U-turn","Fake Out","Protect"],"evs":{"hp":32,"atk":14,"def":10,"spa":0,"spd":10,"spe":0}},{"species":"Gengar","item":"Gengarite","ability":"Cursed Body","nature":"modest","moves":["Shadow Ball","Sludge Bomb","Perish Song","Protect"],"evs":{"hp":10,"atk":0,"def":4,"spa":32,"spd":0,"spe":20}}]},{"name":"サックー 路卡利奧Z＋烈咬陸鯊Z","src":"Reg M-C｜單打天梯 Season M-7 最終第1名 サックー（TN Claire），2026年11月4日公開構築文","est":true,"mode":"s","style":"對面平衡","diff":"進階","desc":"耐久路卡利奧Z企場用鐵蹄光線壓人，轟擂金剛猩同鋁鋼橋龍拆輪換；通常揀路卡利奧＋轟擂金剛猩＋鋁鋼橋龍。","url":"https://sakku-poke.hatenablog.com/entry/2026/11/04/233627","note":"原文只列路卡利奧（30/0/11/16/0/9）同烈咬陸鯊（2/32/0/0/0/32）嘅點數，其餘四隻只有文字調整意圖，點數按意圖補齊（est=true）；招式/道具/特性/性格照原文。","team":[{"species":"Lucario","item":"Lucarionite Z","ability":"Inner Focus","nature":"modest","moves":["Aura Sphere","Steel Beam","Dark Pulse","Vacuum Wave"],"evs":{"hp":30,"atk":0,"def":11,"spa":16,"spd":0,"spe":9}},{"species":"Primarina","item":"Sitrus Berry","ability":"Torrent","nature":"modest","moves":["Sparkling Aria","Moonblast","Encore","Substitute"],"evs":{"hp":32,"atk":0,"def":0,"spa":12,"spd":14,"spe":8}},{"species":"Rillaboom","item":"Life Orb","ability":"Grassy Surge","nature":"adamant","moves":["Drum Beating","Superpower","Grassy Glide","Swords Dance"],"evs":{"hp":24,"atk":32,"def":0,"spa":0,"spd":4,"spe":6}},{"species":"Archaludon","item":"Expert Belt","ability":"Stamina","nature":"modest","moves":["Draco Meteor","Flash Cannon","Thunderbolt","Dark Pulse"],"evs":{"hp":26,"atk":0,"def":0,"spa":32,"spd":0,"spe":8}},{"species":"Garchomp","item":"Garchompite Z","ability":"Rough Skin","nature":"jolly","moves":["Scale Shot","Earthquake","Swords Dance","Substitute"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Slowking-Galar","item":"Shuca Berry","ability":"Regenerator","nature":"modest","moves":["Psychic Noise","Sludge Bomb","Flamethrower","Ice Beam"],"evs":{"hp":32,"atk":0,"def":2,"spa":32,"spd":0,"spe":0}}]},{"name":"モーガン 河馬獸路卡利奧","src":"Reg M-C｜單打天梯 Season M-7 最終第8名 モーガン（レート2487），2026年11月5日公開構築文","est":false,"mode":"s","style":"平衡","diff":"要諗吓","desc":"河馬獸哈欠拖節奏，路卡利奧Z或者耐久烈咬陸鯊Z收頭；通常揀路卡利奧＋河馬獸＋魔幻假面喵／幽尾玄魚。","url":"https://note.com/pokemons2/n/nd9d1982a8614","note":"全部配置同能力點數照原文（每隻66點）。","team":[{"species":"Lucario","item":"Lucarionite Z","ability":"Inner Focus","nature":"modest","moves":["Aura Sphere","Steel Beam","Dark Pulse","Vacuum Wave"],"evs":{"hp":1,"atk":0,"def":0,"spa":32,"spd":1,"spe":32}},{"species":"Garchomp","item":"Garchompite Z","ability":"Rough Skin","nature":"adamant","moves":["Earthquake","Scale Shot","Fire Blast","Swords Dance"],"evs":{"hp":24,"atk":20,"def":0,"spa":0,"spd":17,"spe":5}},{"species":"Hippowdon","item":"Leftovers","ability":"Sand Stream","nature":"impish","moves":["Earthquake","Protect","Yawn","Slack Off"],"evs":{"hp":32,"atk":0,"def":12,"spa":0,"spd":22,"spe":0}},{"species":"Archaludon","item":"Sitrus Berry","ability":"Stamina","nature":"bold","moves":["Draco Meteor","Dragon Tail","Thunderbolt","Stealth Rock"],"evs":{"hp":32,"atk":0,"def":5,"spa":5,"spd":22,"spe":2}},{"species":"Meowscarada","item":"Life Orb","ability":"Protean","nature":"adamant","moves":["Foul Play","Sucker Punch","Triple Axel","Thunder Punch"],"evs":{"hp":0,"atk":32,"def":1,"spa":0,"spd":1,"spe":32}},{"species":"Basculegion","item":"Mystic Water","ability":"Adaptability","nature":"adamant","moves":["Wave Crash","Flip Turn","Aqua Jet","Last Respects"],"evs":{"hp":9,"atk":31,"def":7,"spa":0,"spd":19,"spe":0}}]},{"name":"momo 暴蠑螈對面隊","src":"Reg M-C｜單打天梯 Season M-7 最終第63名 momo（TN badboy proud，レート2365.798），2026年11月7日公開構築文","est":false,"mode":"s","style":"對面快攻","diff":"進階","desc":"力量寶石魔幻假面喵同圍巾烈咬陸鯊專捉對手預判，仙子伊貝哈欠幫暴蠑螈龍舞；通常揀魔幻假面喵＋烈咬陸鯊＋暴蠑螈，遇雨隊轉耿鬼。","url":"https://note.com/mi_mori_hawksfan/n/n61d115ad5f94","note":"全部配置同能力點數照原文（每隻66點）；原文冇固定基本選出，desc 嘅三隻係按原文核心畀嘅建議。","team":[{"species":"Rotom-Heat","item":"Leftovers","ability":"Levitate","nature":"modest","moves":["Thunderbolt","Overheat","Nasty Plot","Protect"],"evs":{"hp":32,"atk":0,"def":7,"spa":13,"spd":7,"spe":7}},{"species":"Meowscarada","item":"Life Orb","ability":"Protean","nature":"modest","moves":["Power Gem","Aura Sphere","Leaf Storm","Foul Play"],"evs":{"hp":4,"atk":0,"def":0,"spa":32,"spd":0,"spe":30}},{"species":"Garchomp","item":"Choice Scarf","ability":"Rough Skin","nature":"jolly","moves":["Earthquake","Outrage","Rock Tomb","Poison Jab"],"evs":{"hp":0,"atk":32,"def":2,"spa":0,"spd":0,"spe":32}},{"species":"Gengar","item":"Gengarite","ability":"Cursed Body","nature":"calm","moves":["Shadow Ball","Energy Ball","Pain Split","Sunny Day"],"evs":{"hp":24,"atk":0,"def":0,"spa":3,"spd":32,"spe":7}},{"species":"Sylveon","item":"Sitrus Berry","ability":"Pixilate","nature":"modest","moves":["Hyper Voice","Yawn","Mystical Fire","Quick Attack"],"evs":{"hp":1,"atk":0,"def":32,"spa":20,"spd":0,"spe":13}},{"species":"Salamence","item":"Salamencite","ability":"Intimidate","nature":"adamant","moves":["Thrash","Earthquake","Dragon Dance","Roost"],"evs":{"hp":3,"atk":17,"def":0,"spa":0,"spd":24,"spe":22}}]},{"name":"トレジャー 破殼龜足巨鎧","src":"Reg M-C｜單打天梯 Season M-7 最終第73名 TNトレジャー，2026年11月4日 yakkun 公開構築（附租借碼）","est":true,"mode":"s","style":"起點展開","diff":"要諗吓","desc":"巨鍛匠撒隱形岩，墓揚犬哈欠加臨別禮物開路，龜足巨鎧破殼全推；通常就係揀呢三隻，唔啱打轉路卡利奧Z或啟暴龍。","url":"https://yakkun.com/bbs/party/n9026","note":"招式/道具/性格/能力點數照原文（每隻66點）；原文只列超級進化後特性，龜足巨鎧用返同名嘅基本特性硬爪，路卡利奧基本特性冇列、補精神力，所以 est=true。","team":[{"species":"Barbaracle","item":"Barbaracite","ability":"Tough Claws","nature":"adamant","moves":["Close Combat","Rock Blast","Earthquake","Shell Smash"],"evs":{"hp":8,"atk":30,"def":0,"spa":0,"spd":7,"spe":21}},{"species":"Tinkaton","item":"Air Balloon","ability":"Mold Breaker","nature":"jolly","moves":["Gigaton Hammer","Rock Tomb","Encore","Stealth Rock"],"evs":{"hp":13,"atk":23,"def":0,"spa":0,"spd":2,"spe":28}},{"species":"Houndstone","item":"Leftovers","ability":"Fluffy","nature":"impish","moves":["Last Respects","Yawn","Protect","Memento"],"evs":{"hp":30,"atk":0,"def":30,"spa":0,"spd":1,"spe":5}},{"species":"Garchomp","item":"Sitrus Berry","ability":"Rough Skin","nature":"impish","moves":["Earthquake","Dragon Tail","Spikes","Stealth Rock"],"evs":{"hp":32,"atk":0,"def":17,"spa":0,"spd":14,"spe":3}},{"species":"Lucario","item":"Lucarionite Z","ability":"Inner Focus","nature":"timid","moves":["Vacuum Wave","Flash Cannon","Dark Pulse","Nasty Plot"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Dragonite","item":"Expert Belt","ability":"Multiscale","nature":"jolly","moves":["Scale Shot","Earthquake","Thunder Punch","Dragon Dance"],"evs":{"hp":1,"atk":32,"def":1,"spa":0,"spd":0,"spe":32}}]},{"name":"Kyonkyon 鋼鎧鴉大食花","src":"Reg M-C｜單打天梯 Season M-8 最終第614名 Kyonkyonぽけ（Rate 2152；Monthly Challenge 第455名），2026年12月2日公開構築文","est":false,"mode":"s","style":"輪換平衡","diff":"進階","desc":"鋼鎧鴉接物理手，大食花逼對手一換一，氣勢披帶戟脊龍搶傷害；通常揀鋼鎧鴉＋大食花＋戟脊龍，鋁鋼橋龍難處理就轉雷超Y。","url":"https://kyoto-kyonkyon.hatenablog.com/entry/2026/12/02/184111","note":"全部配置同能力點數照原文（每隻66點）。","team":[{"species":"Victreebel","item":"Victreebelite","ability":"Chlorophyll","nature":"adamant","moves":["Poison Jab","Knock Off","Strength Sap","Sucker Punch"],"evs":{"hp":32,"atk":31,"def":0,"spa":0,"spd":0,"spe":3}},{"species":"Corviknight","item":"Rocky Helmet","ability":"Pressure","nature":"bold","moves":["Body Press","U-turn","Iron Defense","Roost"],"evs":{"hp":32,"atk":0,"def":15,"spa":0,"spd":13,"spe":6}},{"species":"Baxcalibur","item":"Focus Sash","ability":"Thermal Exchange","nature":"adamant","moves":["Glaive Rush","Icicle Crash","Earthquake","Ice Shard"],"evs":{"hp":1,"atk":32,"def":1,"spa":0,"spd":0,"spe":32}},{"species":"Raichu","item":"Raichunite Y","ability":"Lightning Rod","nature":"timid","moves":["Zap Cannon","Focus Blast","Substitute","Fake Out"],"evs":{"hp":4,"atk":0,"def":4,"spa":32,"spd":0,"spe":26}},{"species":"Primarina","item":"Air Balloon","ability":"Torrent","nature":"modest","moves":["Sparkling Aria","Moonblast","Substitute","Aqua Jet"],"evs":{"hp":28,"atk":0,"def":9,"spa":14,"spd":0,"spe":15}},{"species":"Indeedee","item":"Choice Scarf","ability":"Psychic Surge","nature":"timid","moves":["Expanding Force","Mystical Fire","Psychic Noise","Healing Wish"],"evs":{"hp":8,"atk":0,"def":0,"spa":32,"spd":0,"spe":26}}]},{"name":"劍炎武者 具甲武者席多藍恩","src":"Reg M-D｜單打 バトネス杯（BattleNest 盃）四強隊，2026年12月9日 BattleNest 公開（網上分享，原文冇列玩家名）","est":false,"mode":"s","style":"平衡","diff":"要諗吓","desc":"頭帶大劍鬼（洗翠）開局斬人，席多藍恩撒岩，具甲武者輪換壓場；通常就係揀呢三隻。","url":"https://battlenest.jp/tools/partycard/s/zf1huyv","note":"全部配置同能力點數照原文（每隻66點）；原文列具甲武者超級後特性硬爪，佢基本特性只有躍躍欲退，用返基本特性。","team":[{"species":"Samurott-Hisui","item":"Choice Band","ability":"Sharpness","nature":"adamant","moves":["Ceaseless Edge","Sucker Punch","Sacred Sword","Razor Shell"],"evs":{"hp":22,"atk":32,"def":1,"spa":0,"spd":1,"spe":10}},{"species":"Heatran","item":"Air Balloon","ability":"Flash Fire","nature":"modest","moves":["Power Gem","Flash Cannon","Stealth Rock","Magma Storm"],"evs":{"hp":32,"atk":0,"def":30,"spa":4,"spd":0,"spe":0}},{"species":"Golisopod","item":"Golisopite","ability":"Emergency Exit","nature":"adamant","moves":["Iron Head","Sucker Punch","Close Combat","Leech Life"],"evs":{"hp":20,"atk":16,"def":0,"spa":0,"spd":0,"spe":30}},{"species":"Primarina","item":"Sitrus Berry","ability":"Torrent","nature":"modest","moves":["Moonblast","Sparkling Aria","Aqua Jet","Flip Turn"],"evs":{"hp":32,"atk":0,"def":22,"spa":4,"spd":8,"spe":0}},{"species":"Ceruledge","item":"Focus Sash","ability":"Weak Armor","nature":"adamant","moves":["Bitter Blade","Shadow Sneak","Poltergeist","Destiny Bond"],"evs":{"hp":2,"atk":32,"def":0,"spa":0,"spd":0,"spe":32}},{"species":"Latias","item":"Weakness Policy","ability":"Levitate","nature":"calm","moves":["Mist Ball","Thunderbolt","Recover","Draco Meteor"],"evs":{"hp":32,"atk":0,"def":0,"spa":2,"spd":32,"spe":0}}]},{"name":"M-9 大師 具甲武者拉帝歐斯","src":"Reg M-D｜單打 Season M-9 大師級到達隊，2026年12月4日 BattleNest 網上分享（原文冇列玩家名同名次）","est":false,"mode":"s","style":"平衡快攻","diff":"易上手","desc":"具甲武者開局壓場，烈咬陸鯊撒隱形岩，眼鏡拉帝歐斯後排清場；通常揀具甲武者＋烈咬陸鯊＋拉帝歐斯。","url":"https://battlenest.jp/tools/partycard/s/pfugzji","note":"全部配置同能力點數照原文（每隻66點）；原文列具甲武者超級後特性硬爪，佢基本特性只有躍躍欲退，用返基本特性。原文冇寫基本選出，desc 嘅三隻係按隊形畀嘅建議。","team":[{"species":"Golisopod","item":"Golisopite","ability":"Emergency Exit","nature":"adamant","moves":["Iron Head","Sucker Punch","Close Combat","Leech Life"],"evs":{"hp":32,"atk":20,"def":0,"spa":0,"spd":14,"spe":0}},{"species":"Heatran","item":"Leftovers","ability":"Flash Fire","nature":"calm","moves":["Flash Cannon","Power Gem","Lava Plume","Protect"],"evs":{"hp":26,"atk":0,"def":0,"spa":0,"spd":31,"spe":9}},{"species":"Latios","item":"Choice Specs","ability":"Levitate","nature":"timid","moves":["Luster Purge","Draco Meteor","Surf","Thunderbolt"],"evs":{"hp":2,"atk":0,"def":0,"spa":32,"spd":0,"spe":32}},{"species":"Samurott-Hisui","item":"Assault Vest","ability":"Sharpness","nature":"adamant","moves":["Ceaseless Edge","Sucker Punch","Sacred Sword","Aqua Cutter"],"evs":{"hp":2,"atk":29,"def":0,"spa":0,"spd":3,"spe":32}},{"species":"Garchomp","item":"Chesto Berry","ability":"Rough Skin","nature":"impish","moves":["Earthquake","Stealth Rock","Rest","Dragon Tail"],"evs":{"hp":32,"atk":0,"def":32,"spa":0,"spd":0,"spe":2}},{"species":"Rotom-Wash","item":"Sitrus Berry","ability":"Levitate","nature":"calm","moves":["Hydro Pump","Volt Switch","Thunder Wave","Pain Split"],"evs":{"hp":32,"atk":0,"def":21,"spa":0,"spd":13,"spe":0}}]}];
+const proTeam=i=>PRO[i].team.map(fromSet);
+function oppTeam(){const o=S.foe||'rand';if(o==='rand')return{t:randomTeam(),n:'隨機隊'};
+ const pool=PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode);
+ let i=o==='pro'||!pool.includes(+o)?pool[Math.floor(Math.random()*pool.length)]:+o;return{t:proTeam(i),n:PRO[i].name}}
+/* Real online teams (researched 2026-12-14, see ../TEAMS_SOURCES.md):
+   Dec Reg M-D and Sep-Nov Reg M-C tournament winners/top cut, Japanese
+   singles ladder/community teams, plus the original 7. Published team
+   sheets usually omit stat points, so `est` teams have points filled in
+   by role and say so; sets themselves are as published. */
+function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>f==='all'||(t.mode||'d')===f);
+ const btn=(k,n)=>`<button data-a="pf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`;
+ return`<div class="card" style="margin-top:10px"><h2>現成隊：比賽隊同熱門隊（${PRO.length} 隊）</h2>
+ <p class="dim">上網搵返嚟嘅真隊：12 月 Reg M-D 比賽冠軍、9 至 11 月 Reg M-C 大賽上位隊，同日本單打天梯構築。撳「載入」即刻用得，唔啱可以撳「還原上一步」。比賽隊表多數冇公開能力點數，標「點數補齊」嘅係按定位補，招式道具照原隊；「點數照原文」就係原文有齊。</p>
+ <div class="row">${btn('all','全部')}${btn('d','雙打')}${btn('s','單打')}<span class="sp"></span><button data-a="prand">🎲 隨機俾一隊</button></div>
+ ${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="row"><b>${esc(t.name)}</b><span class="sp"></span><button class="go" data-a="pro" data-v="${i}">載入</button></div>
+ <div><span class="tag">${(t.mode||'d')==='d'?'雙打':'單打'}</span>${t.style?`<span class="tag">${esc(t.style)}</span>`:''}${t.diff?`<span class="tag">${esc(t.diff)}</span>`:''}<span class="tag">${t.est?'點數補齊':'點數照原文'}</span></div>
+ <div class="mons">${ms.map(m=>sprite(formID(m),'spr-list')).join('')}</div>
+ <div class="dim">${esc(t.src)}<br>${ms.map(m=>esc(D.species[m.sp].zh)).join('、')}${t.desc?`<br>${esc(t.desc)}`:''}</div></div>`}).join('')}</div>`}
+
+/* ---------- views ---------- */
+function render(){
+ const head=`<div class="row masthead"><h1>Champions 組隊室</h1><span class="regpill">REG M-D</span><span class="sp"></span><button data-a="names" class="modebtn" title="切換香港叫法／官方中文">${S.names==='off'?'官方中文':'香港名'}</button>
+ <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">單打 3揀</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">雙打 4揀</button></div>
+ <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${n}</button>`).join('')}</div>
+ ${S.msg?`<p role="status" class="card" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
+ const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
+ document.documentElement.classList.toggle('fight',!!fight);
+ if(fight){app.innerHTML=battleView();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
+ if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView();return}
+ app.innerHTML=head+(S.tab==='team'?teamView():S.tab==='chk'?checkView():battleView())+`<p class="dim">對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。</p>`;
+ const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
+}
+const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
+function teamView(){
+ const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${i+1} 號位（空）</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot')}<span><b>${esc(s.zh)}</b><br>${s.t.map(badge).join('')}${m.item?`<br><span class="dim">${esc(D.items[m.item].zh)}</span>`:''}</span></button>`}).join('');
+ return`<div class="slots">${slots}</div>${readiness()}
+ <div class="row" style="margin-top:10px"><button data-a="fill">隨機填滿空位</button><button data-a="rand">成隊隨機</button><button data-a="clear">清空</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>↩ 還原上一步</button></div>
+ <div class="card" style="margin-top:10px">${editor()}</div>
+ ${proView()}
+ <div class="card" style="margin-top:10px"><h2>我嘅隊伍</h2><div class="row"><input id="tname" placeholder="隊名" aria-label="隊名"><button data-a="savet">儲存而家呢隊</button></div>
+ ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>esc(D.species[m.sp]?.zh||'')).join('、')}</span></span><button data-a="loadt" data-v="${i}">載入</button><button data-a="delt" data-v="${i}">刪除</button></div>`).join('')}
+ <p class="dim">隊伍只係儲喺呢部機嘅瀏覽器。想備份或者貼去 Showdown，用下面嘅文字。</p>
+ <textarea id="io" aria-label="隊伍文字" placeholder="Showdown 隊伍格式">${esc(S.io)}</textarea><div class="row"><button data-a="export">匯出並複製</button><button data-a="import">由上面文字匯入</button></div></div>`;
+}
+function editor(){
+ const m=S.team[S.cur];
+ const search=`<label class="f">搵小精靈（中文、英文、編號或者屬性，可打幾個詞）<input id="q" value="${esc(S.q)}" autocomplete="off" placeholder="例如：比卡超、烈咬陸鯊、garchomp、445、龍 地面"></label><div class="list" id="list">${listHTML()}</div>`;
+ if(!m)return`<h2>${S.cur+1} 號位</h2>${search}`;
+ const base=D.species[m.sp],mg=megaOf(m),s=mg||base,total=m.pts.reduce((a,b)=>a+b,0);
+ const moves=base.m.slice().sort((a,b)=>D.moves[a].t.localeCompare(D.moves[b].t)||D.moves[b].p-D.moves[a].p);
+ const cat=k=>{const v=D.moves[k],c=moveCat(k);return`${v.zh}｜${TC[v.t]?.[0]||v.t}・${c==='Status'?'變化':(c==='Physical'?'物理 ':'特殊 ')+(v.p||'威力可變')}${v.acc&&v.acc<100?'・命中 '+v.acc:''}`};
+ const nl=k=>{const n=D.natures[k];const z=NZ[k]||n.en;return n.p?`${z}（+${SN[STATS.indexOf(n.p)]} −${SN[STATS.indexOf(n.m)]}）`:`${z}（無加減）`};
+ return`<div class="row">${sprite(formID(m),'spr-big')}<h2 style="margin:0">${esc(s.zh)} <span class="dim">${esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">移除</button></div>
+ ${mg?`<p class="dim">帶咗進化石，對戰時可以 Mega 進化。下面顯示 Mega 後嘅能力，特性：${esc(D.abilities[mg.a[0]].zh)}</p>`:''}
+ <h2 style="margin:10px 0 4px">用咩屬性打佢</h2>${matchHTML(s.t)}<p class="dim">只計屬性，未計特性同道具。</p>
+ <div class="grid2" style="margin-top:8px">
+ <label class="f">特性<select id="ab" data-c="ab">${opts(base.a,m.ab,k=>D.abilities[k].zh)}</select></label>
+ <label class="f">道具<select id="item" data-c="item">${opts(Object.keys(D.items).filter(k=>!D.items[k].mega||D.items[k].mega[m.sp]).sort((a,b)=>(!!D.items[b].mega-!!D.items[a].mega)||D.items[a].zh.localeCompare(D.items[b].zh,'zh-HK')),m.item,k=>D.items[k].zh,'唔帶道具')}</select></label>
+ <label class="f">性格<select id="nat" data-c="nat">${opts(Object.keys(D.natures),m.nat,nl)}</select></label><span></span>
+ ${[0,1,2,3].map(i=>`<label class="f">招式 ${i+1}<select id="mv${i}" data-c="mv" data-v="${i}">${opts(moves.filter(k=>k===m.moves[i]||!m.moves.includes(k)),m.moves[i],cat,'（未揀）')}</select></label>`).join('')}
+ </div>
+ ${setsHTML(m,mg)}
+ <h2 style="margin-top:14px">能力點數 <span class="${total>66?'bad':'dim'}" id="tot">${total}/66（每項最多 32）</span></h2>
+ ${STATS.map((k,i)=>`<div class="stat"><span>${SN[i]}</span><span class="dim">${s.s[i]}</span><input type="range" min="0" max="32" value="${m.pts[i]}" id="p${i}" data-s="${i}" aria-label="${SN[i]}點數"><input type="number" min="0" max="32" step="1" value="${m.pts[i]}" id="pv${i}" data-n="${i}" aria-label="${SN[i]}點數數字"><b id="sv${i}">${statVal(s,m,i)}</b></div>`).join('')}
+ <details style="margin-top:12px"><summary>換另一隻小精靈</summary>${search}</details>`;
+}
+function setsHTML(m,mg){const id=mg?D.items[m.item].mega[m.sp]:m.sp,sets=(D.sets&&D.sets[id])||(D.sets&&D.sets[m.sp]);
+ if(!sets||!sets.length)return'';
+ return`<details class="sets"><summary>常用配置（撳招式加入／移除）</summary>
+ ${sets.map(x=>`<div style="margin-top:8px"><span class="dim">${esc(x.r)}${x.a&&x.a.length?'・常用特性：'+x.a.map(a=>esc(D.abilities[a]?.zh||a)).join('／'):''}</span><br>
+  ${x.m.map(k=>`<button class="chip ${m.moves.includes(k)?'on':''}" data-a="setmove" data-v="${k}" aria-pressed="${m.moves.includes(k)}">${badge(D.moves[k].t)}${esc(D.moves[k].zh)}</button>`).join('')}</div>`).join('')}
+ <p class="dim">呢啲係資料入面嘅常用招式池，唔係話一定要照跟；揀邊四招你話事。</p></details>`}
+function listHTML(){
+ const tokens=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const hit=(k,sp,t)=>{const n=norm(t);
+  return sp.zh.includes(t)||(sp.zhOff||'').includes(t)||(sp.zhHK||'').includes(t)||String(sp.num)===t||(n&&(norm(sp.en).includes(n)||k.includes(n)))||
+   sp.t.some(ty=>TC[ty][0].includes(t)||t.includes(TC[ty][0])||ty.toLowerCase().startsWith(t))};
+ const r=Object.entries(D.species).filter(([k,sp])=>!sp.mega&&tokens.every(t=>hit(k,sp,t))).sort((a,b)=>a[1].num-b[1].num);
+ if(!r.length)return'<p class="dim" style="padding:8px">搵唔到，試下打少啲字。</p>';
+ return`<p class="dim" style="padding:4px 8px;margin:0">${r.length} 隻</p>`+r.map(([k,sp])=>`<button data-a="pick" data-v="${k}">${sprite(k,'spr-list')}<span>${sp.t.map(badge).join('')}${esc(sp.zh)} <span class="dim">#${sp.num} ${esc(sp.en)}</span></span></button>`).join('');
+}
+function eff(atk,types){let x=1;for(const t of types){if(!D.chart[t])continue;const v=D.chart[t][atk];x*=v===1?2:v===2?.5:v===3?0:1}return x}
+/* which attack types work against these types */
+function matchHTML(types,short){const g={4:[],2:[],.5:[],.25:[],0:[]};for(const t of Object.keys(TC)){const x=eff(t,types);if(x!==1)g[x].push(t)}
+ const rows=short?[[4,'無比絕佳'],[2,'絕佳'],[0,'沒有效果']]:[[4,'效果無比絕佳'],[2,'效果絕佳'],[.5,'效果不好'],[.25,'效果相當不好'],[0,'沒有效果']];
+ return`<div class="match">${rows.filter(([x])=>g[x].length).map(([x,n])=>`<div><span class="${x>1?'bad':'good'}">${n}</span> ${g[x].map(badge).join('')}</div>`).join('')}</div>`}
+const effText=x=>x===0?'沒有效果':x>=4?'效果無比絕佳':x>1?'效果絕佳':x===1?'有效果':x>.25?'效果不好':'效果相當不好';
+/* a move's type and power as they would be right now (weather, terrain, abilities), asked of the engine */
+const WSET={drought:'sunnyday',drizzle:'raindance',sandstream:'sandstorm',snowwarning:'snowscape'};
+function moveNow(id,user,target,mega){const d=D.moves[id],b=S.b,out={t:d.t,p:d.p};if(!b||!user)return out;
+ const old={w:b.field.weather,ab:user.ability};
+ try{if(mega&&user.canMegaEvo){const ab=toID(b.dex.species.get(user.canMegaEvo).abilities[0]);user.ability=ab;if(WSET[ab])b.field.weather=WSET[ab]}
+  const mv=b.dex.getActiveMove(id);
+  b.singleEvent('ModifyType',mv,null,user,target,mv,mv);b.singleEvent('ModifyMove',mv,null,user,target,mv,mv);
+  b.runEvent('ModifyType',user,target,mv,mv);
+  out.t=mv.type;if(mv.basePower)out.p=mv.basePower;
+  if(typeof mv.basePowerCallback==='function'&&target){const v=mv.basePowerCallback.call(b,user,target,mv);if(v)out.p=v}
+ }catch(e){console.warn(e)}finally{b.field.weather=old.w;user.ability=old.ab}
+ return out}
+/* multiplier of a move against a Pokemon on the field, with ability immunities */
+function effVs(id,p,user,mega){const v=p.illusion||p,a=p.ability,t=moveNow(id,user,p,mega).t;
+ if((t==='Ground'&&(a==='levitate'||a==='eartheater'))||(t==='Fire'&&a==='flashfire')||(t==='Water'&&['waterabsorb','stormdrain','dryskin'].includes(a))||(t==='Electric'&&['voltabsorb','lightningrod','motordrive'].includes(a))||(t==='Grass'&&a==='sapsipper'))return 0;
+ return eff(t,v.getTypes())}
+const effTag=x=>`<span class="${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${effText(x)}</span>`;
+/* super effective only: which move hits whom */
+function seLines(attackers,targets){return attackers.map(a=>{const rows=a.moves.filter(k=>D.moves[k]&&damaging(k)).map(k=>{
+   const hit=targets.filter(t=>eff(D.moves[k].t,t.types)>1);
+   return hit.length?`<div>${badge(D.moves[k].t)}${esc(D.moves[k].zh)} → <b>${hit.map(t=>esc(t.n)+(eff(D.moves[k].t,t.types)>=4?'（無比絕佳）':'')).join('、')}</b></div>`:''}).join('');
+  return rows?`<div style="margin-top:6px"><span class="dim">${esc(a.n)}</span>${rows}</div>`:''}).join('')||'<div class="dim">冇招式絕佳有效。</div>'}
+const liveMon=p=>({n:zh((p.illusion||p).species.name),types:(p.illusion||p).getTypes(),moves:p.moveSlots.map(m=>m.id)});
+const seBoth=(mine,foes)=>`<h2 style="margin-top:8px">你打佢：效果絕佳</h2>${seLines(mine,foes)}<h2 style="margin-top:10px">佢打你：效果絕佳</h2>${seLines(foes,mine)}`;
+function planView(){const list=S.foes||[];
+ const names=Object.keys(D.species).sort((a,b)=>D.species[a].num-D.species[b].num);
+ const mine=members().map(m=>{const sp=megaOf(m)||D.species[m.sp];return{n:sp.zh,types:sp.t,moves:m.moves.filter(Boolean)}});
+ const foes=list.map(k=>({n:D.species[k].zh,types:D.species[k].t}));
+ return`<div class="card" style="margin-top:12px"><h2>邊招打邊個絕佳有效？</h2>
+ <label class="f">加一隻對手<select id="addfoe" data-c="addfoe">${opts(names,'',k=>D.species[k].zh+' '+D.species[k].en,'揀小精靈…')}</select></label>
+ <div class="row" style="margin-top:8px">${list.map((k,i)=>`<button data-a="delfoe" data-v="${i}" aria-label="移除 ${esc(D.species[k].zh)}">${esc(D.species[k].zh)} ✕</button>`).join('')}</div>
+ ${list.length?seLines(mine,foes):''}</div>`}
+function checkView(){
+ const ms=members();if(!ms.length)return'<p class="card">先去「組隊」揀幾隻小精靈。</p>';
+ const forms=ms.map(m=>({m,s:megaOf(m)||D.species[m.sp]}));
+ const rows=Object.keys(TC).map(t=>{let weak=0,res=0;const c=forms.map(({s})=>{const x=eff(t,s.t);if(x>1)weak++;if(x<1)res++;return`<td class="${x>1?'bad':x<1?'good':'dim'}">${x===1?'·':x===.5?'½':x===.25?'¼':x+'×'}</td>`}).join('');
+  const hit=ms.some(m=>m.moves.some(v=>v&&damaging(v)&&eff(D.moves[v].t,[t])>1));
+  return`<tr><th>${badge(t)}</th>${c}<td class="${weak>=3?'bad':''}">${weak}</td><td>${res}</td><td class="${hit?'good':'bad'}">${hit?'✓':'✗'}</td></tr>`}).join('');
+ const spd=forms.map(({m,s})=>[statVal(s,m,5),s.zh]).sort((a,b)=>b[0]-a[0]);
+ return planView()+`<div class="card" style="margin-top:12px"><h2>屬性弱點</h2><p class="dim">表入面係每隻食到嘅傷害倍數，未計特性。最後一欄：隊入面有冇招式打到呢個屬性有剋制效果。</p><div class="scroll"><table><tr><th>屬性</th>${forms.map(f=>`<th>${esc(f.s.zh)}</th>`).join('')}<th>弱</th><th>抗</th><th>打點</th></tr>${rows}</table></div></div>
+ <div class="card" style="margin-top:10px"><h2>速度次序（Lv.50）</h2>${spd.map(([v,n])=>`<div class="row"><b style="width:40px">${v}</b><span>${esc(n)}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- battle ---------- */
+function startBattle(){mpCleanup(false);S.me='p1';
+ const ms=members();const err=validate(ms);
+ if(err){S.msg='呢隊未可以出戰：\n'+err.map(tr).join('\n');return}
+ const o=oppTeam(),opp=o.t;if(!opp){S.msg='整唔到對手隊伍，請再撳一次。';return}
+ const b=new PS.Battle({formatid:FMT[S.mode]});
+ b.setPlayer('p1',{name:'你',team:PS.Teams.pack(ms.map(toSet))});
+ b.setPlayer('p2',{name:'電腦',team:PS.Teams.pack(opp.map(toSet))});
+ S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.pick=[];S.cmd=[];S.msg='';
+}
+const need=()=>S.mode==='d'?4:3;
+const isFnt=p=>p.condition.endsWith(' fnt');
+function mon(u,foe,turn,fx){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?Math.max(0,Math.min(100,Math.ceil(u.hp/u.max*100))):0;
+ return`<div class="fighter ${foe?'foe':'mine'} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}"><div class="hud ${foe?'foe':'mine'}"><div class="top"><span class="nm">${esc(u.n)}</span><span class="types">${u.t.map(badge).join('')}</span></div><div class="num"><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?'倒下':foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${STATUS[u.st]||''}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud')}</div></div>`}
+function battleView(){
+ const b=S.b;
+ if(!b)return`<div class="card" style="margin-top:12px"><h2>${S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'}</h2><p>對手係電腦。</p><p><label class="f">難度<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>k==='hard'?'強（會諗下一步）':'普通')}</select></label></p><p><label class="f">電腦用邊隊<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?'隨機隊':k==='pro'?'現成隊（隨機抽一套）':PRO[+k].name)}</select></label></p><button class="go" data-a="start" ${members().length<6?'disabled':''}>開始對戰</button>${members().length<6?'<p class="dim">要有齊 6 隻先開得波。</p>':''}</div>${mpLobby()}`;
+ const req=b[ME()].activeRequest;
+ const n=S.mode==='d'?2:1;
+ if(req&&req.teamPreview){
+  if(S.mp&&S.mp.waiting)return`<div class="card" style="margin-top:12px"><h2>等朋友揀出戰小精靈…</h2><p class="dim">你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。</p><button data-a="quit">離開房間</button></div>`;
+  return`<div class="card pick" style="margin-top:12px"><h2>揀 ${need()} 隻出戰（${S.pick.length}/${need()}）</h2><div class="versus"><div><div class="dim">你（按出場次序撳）</div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick')}<span><b>${esc(sp.zh)}</b>${k>=0&&k<(S.mode==='d'?2:1)?' <span class="leadtag">先發</span>':''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
+  <div><div class="dim">對手：${esc(S.oppName)}</div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick')}<b>${esc(sp.zh)}</b><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
+  <div class="bar" style="margin-top:10px"><button data-a="quit">返去</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>出戰</button></div></div>`;
+ }
+ const fw=[b.field.weather?WEATHER[b.dex.conditions.get(b.field.weather).name]||b.field.weather:'',
+  b.field.terrain?(D.moves[b.field.terrain]?.zh||b.field.terrain):'',
+  b.field.pseudoWeather&&b.field.pseudoWeather.trickroom?'戲法空間':''].filter(Boolean);
+ const fwText=fw.length?'・'+fw.join('・'):'';
+ const P=S.play,view=P?P.view:snapshot();
+ const turnIdx=!P&&!b.ended&&req&&!req.wait?slotsNeeding(req)[S.cmd.length]:-1;
+ const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,view.mega===side+i?'megaflash':view.hit===side+i?'hit':view.act===side+i?'act':'')).join('')}</div>`;
+ const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
+ return`<div class="arena"><div class="bar top"><span class="balls">對手 ${P?'':left(THEM())}</span><span class="turnno">第 ${b.turn} 回合${fwText}</span><button class="mini" data-a="speed" aria-label="對戰播放速度">${S.speed||1}×</button><span class="balls">你 ${P?'':left(ME())}</span></div>
+ <div class="scene">${row(THEM(),true)}${row(ME(),false)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
+ <div class="pad">${P?'<button class="wait" data-a="skip">對戰中…　撳呢度快轉 ≫</button>':commands()}</div></div>`;
+}
+function slotsNeeding(req){if(req.forceSwitch)return req.forceSwitch.map((f,i)=>f?i:-1).filter(i=>i>=0);
+ return(req.active||[]).map((a,i)=>{const p=req.side.pokemon[i];return isFnt(p)||p.commanding?-1:i}).filter(i=>i>=0)}
+function bench(req){const n=S.mode==='d'?2:1;return req.side.pokemon.map((p,i)=>({p,i})).filter(({p,i})=>i>=n&&(req.side.pokemon.some(x=>x.reviving)?isFnt(p):!isFnt(p)))}
+function commands(){
+ if(S.think)return'<button class="wait" disabled>電腦諗緊…</button>';
+ const b=S.b;const leave='<button data-a="quit">離開</button>';
+ if(b.ended){const won=S.mp?b.winner===b[ME()].name:b.winner==='你';
+  if(S.mp)return`<h2>${won?'你贏咗！':b.winner?'朋友贏咗。':'打和。'}</h2>${S.mp.lost?'<p class="bad">連線斷咗。</p>':''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場'}</button>${leave}</div>`;
+  return`<h2>${won?'你贏咗！':b.winner==='電腦'?'電腦贏咗。':'打和。'}</h2><div class="moves"><button class="go" data-a="start">同一隊再打</button>${leave}</div>`}
+ if(S.mp&&S.mp.lost)return`<h2>連線斷咗</h2><p class="dim">朋友可能閂咗個頁面，或者網絡唔穩。呢場冇得繼續，開過間房再打啦。</p><div class="moves">${leave}</div>`;
+ if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>你揀好啦，等朋友揀…</button><div class="bar">${leave}</div>`;
+ const req=b[ME()].activeRequest;if(!req||req.wait)return`<button class="wait" disabled>等${S.mp?'朋友':'緊對手'}揀…</button><div class="bar">${leave}</div>`;
+ const need_=slotsNeeding(req);const k=S.cmd.length;
+ let idx=need_[k];if(idx===undefined)return leave;
+ const me=req.side.pokemon[idx],name=zh(me.details.split(',')[0]);
+ const taken=S.cmd.filter(c=>c.sw!==undefined).map(c=>c.sw);
+ const sw=bench(req).filter(x=>!taken.includes(x.i)).map(({p,i})=>`<button data-a="sw" data-v="${i+1}">${sprite(toID(p.details.split(',')[0]),'spr-pick')}換 ${esc(zh(p.details.split(',')[0]))}<br><span class="dim">${p.condition}</span></button>`).join('');
+ const back=k?'<button data-a="undo">上一步</button>':'';
+ if(req.forceSwitch)return`<h2>${esc(name)}：揀邊隻上場？</h2><div class="moves">${sw||'<button data-a="pass">冇得換</button>'}</div><div class="bar">${back}${leave}</div>`;
+ const act=req.active[idx];
+ if(S.pending){const t=S.pending.target,mid=act.moves[S.pending.j-1].id;const foes=[0,1].map(i=>[i+1,b[THEM()].active[i]]);const ally=[[-(2-idx),b[ME()].active[1-idx]]];const self=[[-(idx+1),b[ME()].active[idx]]];
+  const list=(t==='adjacentAlly'?ally:t==='adjacentAllyOrSelf'?ally.concat(self):t==='adjacentFoe'?foes:foes.concat(ally)).filter(([,p])=>p&&!p.fainted);
+  return`<h2>${esc(S.pending.zh)}：打邊個？</h2><div class="moves">${list.map(([v,p])=>`<button data-a="target" data-v="${v}">${sprite((p.illusion||p).species.id,'spr-pick')}${v>0?'對手 ':'自己人 '}${esc(zh((p.illusion||p).species.name))}${damaging(mid)?'<br>'+effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`).join('')}</div><div class="bar"><button data-a="cancel">返去揀招</button></div>`}
+ if(S.panel==='switch')return`<h2>${esc(name)}：換邊隻？</h2><div class="moves">${sw||'<span class="dim">冇得換。</span>'}</div><div class="bar"><button data-a="panel" data-v="">返去揀招</button></div>`;
+ const canMega=act.canMegaEvo&&!S.cmd.some(c=>c.mega);
+ const foes=b[THEM()].active.filter(p=>p&&!p.fainted);
+ const user=b[ME()].active[idx];
+ const mv=act.moves.map((m,i)=>{const base=D.moves[m.id]||{zh:m.id==='struggle'?'掙扎':m.move,t:'Normal',p:0};
+  const now=D.moves[m.id]?moveNow(m.id,user,foes[0],S.mega):base;const d={...base,t:now.t,p:now.p};const changed=d.t!==base.t;
+  const hint=damaging(m.id)&&D.moves[m.id]?foes.map(f=>{const x=effVs(m.id,f,user,S.mega);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(zh((f.illusion||f).species.name))} ${x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差'}</span>`}).join(''):'';
+  return`<button class="mv" data-a="move" data-v="${i}" ${m.disabled?'disabled':''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${TC[d.t]?.[0]||''}</span><b>${esc(d.zh)}</b></span><span class="meta">${d.p?'威力 '+d.p:damaging(m.id)?'威力可變':'變化'} · PP ${m.pp??'—'}${changed?' · 屬性已變':''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
+ return`<div class="bar ask"><b>${esc(name)} 要做咩？</b>${canMega?`<label class="megatoggle"><input type="checkbox" id="mega" ${S.mega?'checked':''} data-c="mega"><span class="megaring">MEGA</span><span>Mega 進化</span></label>`:''}</div><div class="moves list4">${mv}</div>
+ <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?'disabled':''}>換人</button>${back}${leave}</div>`;
+}
+function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;
+ const b=S.b,req=b[ME()].activeRequest,need_=slotsNeeding(req);
+ if(S.cmd.length<need_.length){
+  if(req.forceSwitch&&!bench(req).some(x=>!S.cmd.some(c=>c.sw===x.i))){while(S.cmd.length<need_.length)S.cmd.push({s:'pass'})}else return}
+ const len=req.forceSwitch?req.forceSwitch.length:req.active.length;let j=0;const parts=[];
+ for(let i=0;i<len;i++)parts.push(need_.includes(i)?S.cmd[j++].s:'pass');
+ S.cmd=[];
+ if(S.mp){mpSubmit(parts.join(', '));return}
+ const run=()=>{S.think=false;if(S.b!==b)return;
+  const before=snapshot(),from=logEvents().length;
+  const reply=(S.level||'hard')==='hard'?smartChoice():aiChoice();
+  if(!b.choose('p1',parts.join(', '))){S.msg='呢個指令用唔到，請再揀。'+(b.p1.choice.error?'\n'+b.p1.choice.error:'');return}
+  if(reply&&!b.ended&&!b.p2.isChoiceDone()&&!b.choose('p2',reply))b.choose('p2','default');
+  S.msg='';aiTurn();playFrom(before,from)};
+ if(S.noAnim){run();return}
+ S.think=true;setTimeout(()=>{run();render()},60);
+}
+/* computer opponent */
+function score(att,d,def){if(d.id)d={...d,...moveNow(d.id,att,def)};if(!d.p)return 0;let x=eff(d.t,def.getTypes());const ab=def.ability;
+ if((d.t==='Ground'&&ab==='levitate')||(d.t==='Fire'&&ab==='flashfire')||(d.t==='Water'&&['waterabsorb','stormdrain','dryskin'].includes(ab))||(d.t==='Electric'&&['voltabsorb','lightningrod','motordrive'].includes(ab))||(d.t==='Grass'&&ab==='sapsipper')||(d.t==='Ground'&&ab==='eartheater'))x=0;
+ const a=att.getStat(d.c==='P'?'atk':'spa',false,true),df=def.getStat(d.c==='P'?'def':'spd',false,true);
+ const dmg=(22*d.p*a/df/50+2)*x*(att.getTypes().includes(d.t)?1.5:1)*((d.acc||100)/100);
+ return Math.min(dmg/def.hp,1.15)+(d.pri&&dmg>=def.hp?.3:0)}
+function matchup(p,foes){let v=0;for(const f of foes){v+=Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]?score(p,{...D.moves[m.id],id:m.id},f):0));v-=Math.max(...f.getTypes().map(t=>eff(t,p.getTypes())))*.4}return v}
+function aiChoice(me='p2'){
+ const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req=side.activeRequest;if(!req||req.wait)return null;
+ if(req.teamPreview){const foes=foe.pokemon;const rank=side.pokemon.map((p,i)=>[i+1,foes.reduce((s,f)=>s+Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]?score(p,{...D.moves[m.id],id:m.id},f):0)),0)+Math.random()]).sort((a,c)=>c[1]-a[1]);return'team '+rank.slice(0,need()).map(r=>r[0]).join('')}
+ const foes=foe.active.filter(p=>p&&!p.fainted),taken=new Set();
+ const best=()=>{const c=bench(req).filter(x=>!taken.has(x.i)).sort((x,y)=>matchup(side.pokemon[y.i],foes)-matchup(side.pokemon[x.i],foes))[0];if(c){taken.add(c.i);return'switch '+(c.i+1)}return'pass'};
+ if(req.forceSwitch)return req.forceSwitch.map(f=>f?best():'pass').join(', ');
+ let mega=false;
+ return req.active.map((act,i)=>{const sp=req.side.pokemon[i];if(isFnt(sp)||sp.commanding)return'pass';const p=side.active[i];
+  let top={v:-9,s:'default'};
+  act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:{p:50,t:'Normal',c:'P'};const needT=S.mode==='d'&&['normal','any','adjacentFoe'].includes(m.target);
+   const cand=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted);
+   if(!d.p){let v=.25+Math.random()*.25;if(['protect','detect'].includes(m.id))v=p.lastMove&&p.lastMove.id===m.id?0:.2+Math.random()*.2;
+     if(['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance'].includes(m.id)&&b.turn<=2&&!(p.lastMove&&p.lastMove.id===m.id))v+=.3;
+     let t='';if(needT&&cand.length)t=' '+(cand[0].k+1);if(m.target==='adjacentAlly')t=' -'+(2-i);if(v>top.v)top={v,s:`move ${j+1}${t}`};return}
+   if(needT||(S.mode==='s'))cand.forEach(({f,k})=>{const v=score(p,d,f)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}${needT?' '+(k+1):''}`}});
+   else{const v=cand.reduce((s,{f})=>s+score(p,d,f)*(cand.length>1?.75:1),0)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}`}}});
+  if(top.v<.15&&!act.trapped){const c=best();if(c!=='pass')return c}
+  if(act.canMegaEvo&&!mega&&top.s.startsWith('move')){mega=true;top.s+=' mega'}
+  return top.s}).join(', ');
+}
+/* strong level: try likely turns on copies of the battle and keep the best one */
+const SETUP=['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance','auroraveil','followme','ragepowder','helpinghand','fakeout','spore','thunderwave','willowisp','icywind','snarl','encore'];
+function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req=side.activeRequest,act=req.active[i],info=req.side.pokemon[i],p=side.active[i];
+ if(isFnt(info)||info.commanding)return[{s:'pass',v:0}];
+ const out=[],foes=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted),dbl=S.mode==='d';
+ act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:null;
+  const needT=dbl&&['normal','any','adjacentFoe'].includes(m.target),add=(t,v)=>{out.push({s:`move ${j+1}${t}`,v});if(act.canMegaEvo)out.push({s:`move ${j+1}${t} mega`,v:v+.05,mega:true})};
+  if(d&&d.p){if(needT||!dbl)foes.forEach(({f,k})=>{const x=score(p,d,f);add(needT?' '+(k+1):'',x+(x>=1?.5:0))});
+   else add('',foes.reduce((a,{f})=>a+score(p,d,f)*.75,0))}
+  else{let v=.3;if(['protect','detect','spikyshield','kingsshield','banefulbunker'].includes(m.id))v=p.lastMove&&p.lastMove.id===m.id?.05:.45;else if(SETUP.includes(m.id))v=.5;
+   let t='';if(dbl&&m.target==='adjacentAlly')t=' -'+(2-i);if(needT&&foes.length)foes.forEach(({k})=>add(' '+(k+1),v));else add(t,v)}});
+ const here=matchup(p,foes.map(x=>x.f));
+ if(!act.trapped)bench(req).forEach(x=>out.push({s:'switch '+(x.i+1),sw:x.i,v:.25+(matchup(side.pokemon[x.i],foes.map(y=>y.f))-here)*.25}));
+ out.sort((a,c)=>c.v-a.v);return out.length?out:[{s:'default',v:0}]}
+function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest;let list=[{s:[],v:0,used:new Set(),mega:false}];
+ req.active.forEach((_,i)=>{const all=slotOptions(me,i),top=all.slice(0,perSlot);
+  /* always consider protecting and switching once */
+  for(const extra of [all.find(o=>o.sw!==undefined),all.find(o=>o.v===.45)])if(extra&&!top.includes(extra))top.push(extra);
+  const next=[];for(const c of list)for(const o of top){if(o.sw!==undefined&&c.used.has(o.sw))continue;if(o.mega&&c.mega)continue;
+   const used=new Set(c.used);if(o.sw!==undefined)used.add(o.sw);next.push({s:[...c.s,o.s],v:c.v+o.v,used,mega:c.mega||!!o.mega})}
+  list=next});
+ return list.sort((a,c)=>c.v-a.v).slice(0,limit).map(c=>c.s.join(', '))}
+function worth(b,me){const you=me==='p2'?'p1':'p2';if(b.ended)return b.winner===b[me].name?50:b.winner===b[you].name?-50:0;
+ const val=id=>{const side=b[id];let v=0;for(const p of side.pokemon){if(p.fainted||p.hp<=0)continue;v+=.8+p.hp/p.maxhp;v-=({slp:.35,frz:.35,par:.2,brn:.2,psn:.1,tox:.15})[p.status]||0}
+  for(const p of side.active)if(p&&!p.fainted)for(const k of['atk','def','spa','spd','spe'])v+=p.boosts[k]*.07;
+  const c=side.sideConditions;if(c.tailwind)v+=.25;if(c.auroraveil)v+=.25;if(c.reflect||c.lightscreen)v+=.15;return v};
+ /* who is in a better position to hit next turn */
+ const press=(a,c)=>{let v=0;const t=b[c].active.filter(f=>f&&!f.fainted);for(const p of b[a].active){if(!p||p.fainted||!t.length)continue;
+   v+=Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]&&m.pp>0?Math.min(1,Math.max(...t.map(f=>score(p,{...D.moves[m.id],id:m.id},f)))):0))}return v};
+ return val(me)-val(you)+.3*(press(me,you)-press(you,me))}
+function smartChoice(){
+ const b=S.b,req=b.p2.activeRequest;if(!req||req.wait)return null;
+ if(req.teamPreview||req.forceSwitch||!req.active)return aiChoice();
+ try{
+  const mine=jointOptions('p2',S.mode==='d'?5:9,S.mode==='d'?30:10);
+  const likely=b.p1.activeRequest?.active?jointOptions('p1',3,S.mode==='d'?6:4):['default'];
+  const yours=likely.concat(likely.slice(0,3));/* likeliest replies get a second roll of the dice */
+  const saved=b.toJSON();saved.log=[];const start=Date.now();
+  const res=mine.map(c=>({c,v:[]}));
+  /* one player reply at a time, so every candidate is judged against the same replies */
+  for(let r=0;r<yours.length;r++){if(r>1&&Date.now()-start>2500)break;
+   const seed=[0,0,0,0].map(()=>Math.floor(Math.random()*65536)).join(',');
+   for(const o of res){const x=PS.Battle.fromJSON(JSON.parse(JSON.stringify(saved)));x.prng.setSeed(seed);/* fresh dice, so it cannot foresee rolls */
+    if(!x.choose('p2',o.c))continue;if(!x.p1.isChoiceDone()&&!x.choose('p1',yours[r]))x.choose('p1','default');o.v.push(worth(x,'p2'))}}
+  const rank=res.filter(o=>o.v.length).map(o=>({c:o.c,v:.75*o.v.reduce((a,c)=>a+c,0)/o.v.length+.25*Math.min(...o.v)+Math.random()*.02})).sort((a,c)=>c.v-a.v);
+  return rank.length?rank[0].c:aiChoice();
+ }catch(e){console.warn('smart choice failed',e);S.fallback=(S.fallback||0)+1;return aiChoice()}
+}
+function aiTurn(){
+ const b=S.b;
+ for(let n=0;n<10&&!b.ended;n++){const c=aiChoice();if(c&&!b.p2.isChoiceDone()){if(!b.choose('p2',c))b.choose('p2','default')}
+  const r=b.p1.activeRequest;if(r&&!r.wait&&!b.p1.isChoiceDone())break}
+}
+/* Showdown health strings: "61/157", "38/100", "0 fnt", "45/157 par" --
+   and in Champions the shared percentage carries a colour hint at exactly
+   20% / 50%: "20/100y", "20/100r", "50/100g". Number("100y") is NaN, which
+   is where "剩返 NaN%" came from; parse the digits, keep the real HP. */
+function parseHealth(str){const m=/^(\d+)(?:\/(\d+)[a-z]?)?(?:\s+(\w+))?/.exec(String(str||'').trim());
+ if(!m)return{hp:0,max:1,st:'',pct:0};
+ const hp=+m[1],max=m[2]?+m[2]:1;
+ return{hp,max:max||1,st:m[3]&&m[3]!=='fnt'?m[3]:'',out:hp<=0||m[3]==='fnt',
+  pct:hp<=0?0:Math.min(100,Math.ceil(hp/(max||1)*100))}}
+function logEvents(){
+ const out=[],L=S.b.log;
+ const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');return m?(m[1]===THEM()?'對手嘅':'')+zh(m[2]):s||''};
+ const mv=n=>D.moves[toID(n)]?.zh||n, ab=n=>D.abilities[toID(n)]?.zh||n, it=n=>D.items[toID(n)]?.zh||n;
+ const sn={atk:'攻擊',def:'防禦',spa:'特攻',spd:'特防',spe:'速度',accuracy:'命中率',evasion:'閃避率'};
+ const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move): /,'');return`（${D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||STATUS[v]||WEATHER[v]||v}）`};
+ for(let i=0;i<L.length;i++){let l=L[i];if(l.startsWith('|split|')){l=l.endsWith(ME())?L[i+1]:L[i+2];i+=2}
+  const a=l.split('|').slice(1),[c,x,y,z]=a;let t='',cls='';const hp=v=>String(v||'').split(' ')[0];
+  switch(c){
+  case'turn':t='第 '+x+' 回合';cls='turn';break;
+  case'move':t=`${who(x)}使出「${mv(y)}」！`;break;
+  case'switch':case'drag':t=`${x.startsWith(THEM())?'對手':'你'}派出 ${zh(y.split(',')[0])}！`;break;
+  case'-damage':t=`　${who(x)}受傷，剩返 ${parseHealth(y).pct}%${from(a)}`;break;
+  case'-sethp':t=`　${who(x)}嘅體力變成 ${parseHealth(y).pct}%${from(a)}`;break;
+  case'-heal':t=`　${who(x)}回復咗體力${from(a)}`;break;
+  case'faint':t=`${who(x)}倒下咗！`;break;
+  case'-supereffective':t='　效果絕佳！';break;
+  case'-resisted':t='　效果不好…';break;
+  case'-immune':t=`　對${who(x)}沒有效果${from(a)}`;break;
+  case'-crit':t='　擊中要害！';break;
+  case'-miss':t=`　${who(x)}嘅招式打唔中！`;break;
+  case'-fail':t='　但係失敗咗！';break;
+  case'-status':t=`　${who(x)}${STATUS[y]||y}咗！${from(a)}`;break;
+  case'-curestatus':t=`　${who(x)}嘅${STATUS[y]||y}好返喇`;break;
+  case'-boost':t=+z?`　${who(x)}嘅${sn[y]}提升 ${z} 級`:'';break;
+  case'-unboost':t=+z?`　${who(x)}嘅${sn[y]}下降 ${z} 級`:'';break;
+  case'-ability':t=`　${who(x)}嘅特性「${ab(y)}」發動`;break;
+  case'-enditem':t=`　${who(x)}失去咗「${it(y)}」`;break;
+  case'-item':t=`　${who(x)}嘅道具係「${it(y)}」`;break;
+  case'-mega':t=`${who(x)}Mega 進化！`;break;
+  case'-weather':t=x==='none'?'天氣回復正常':a.includes('[upkeep]')?'':`天氣變成${WEATHER[x]||x}`;break;
+  case'-singleturn':t=/Protect|Detect/.test(y)?`　${who(x)}守住咗自己`:'';break;
+  case'-activate':{const v=String(y).replace(/^(move|ability|item): /,'');t=`　${who(x)}：${D.moves[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.items[toID(v)]?.zh||v}發動`;break}
+  case'-fieldstart':t=`場地效果開始：${mv(x.replace('move: ',''))}`;break;
+  case'-fieldend':t=`場地效果完結：${mv(x.replace('move: ',''))}`;break;
+  case'-sidestart':t=`${x.startsWith(THEM())?'對手':'你'}嗰邊：${mv(y.replace('move: ',''))}開始`;break;
+  case'-sideend':t=`${x.startsWith(THEM())?'對手':'你'}嗰邊：${mv(y.replace('move: ',''))}完結`;break;
+  case'cant':t=`${who(x)}郁唔到（${STATUS[y]||(y==='flinch'?'畏縮':mv(y.replace(/^(move|ability): /,'')))}）`;break;
+  case'-start':t=y==='confusion'?`　${who(x)}混亂咗`:'';break;
+  case'win':t=S.mp?(x===S.b[ME()].name?'你贏咗！':'朋友贏咗。'):(x==='你'?'你贏咗！':'電腦贏咗。');cls='turn';break;
+  }
+  out.push({a,t,cls})}
+ return out;
+}
+const logHTML=end=>logEvents().slice(0,end).filter(e=>e.t).map(e=>`<div class="${e.cls}">${esc(e.t)}</div>`).join('');
+
+/* ---------- turn playback ---------- */
+function unit(p){if(!p)return null;const v=p.illusion||p,s=D.species[v.species.id]||D.species[toID(v.species.baseSpecies)];
+ return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),n:s?s.zh:v.species.name,t:p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,
+ bo:Object.entries(p.boosts).filter(([,n])=>n).map(([k,n])=>`${({atk:'攻',def:'防',spa:'特攻',spd:'特防',spe:'速',accuracy:'命中',evasion:'閃避'})[k]}${n>0?'+':''}${n}`).join(' ')}}
+const snapshot=()=>({p1:[0,1].map(i=>unit(S.b.p1.active[i])),p2:[0,1].map(i=>unit(S.b.p2.active[i]))});
+function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'');view.hit='';view.act='';view.mega='';if(!m)return false;
+ const side=m[1],i=m[2]==='a'?0:1,u=view[side][i];
+ const hp=(u,str)=>{const r=parseHealth(str);u.hp=r.hp;u.max=r.max;u.st=r.st;u.out=!!r.out};
+ const form=name=>{const id=toID(name.split(',')[0]),s=D.species[id];return s?{id,n:s.zh,t:s.t}:{id:'',n:name.split(',')[0],t:[]}};
+ if(c==='switch'||c==='drag'||c==='replace'){const n={...form(x),hp:1,max:1,st:'',out:false,bo:''};hp(n,y);view[side][i]=n;view.act=side+i;return true}
+ if(!u)return false;
+ if(c==='-damage'){hp(u,x);view.hit=side+i;return true}
+ if(c==='-heal'||c==='-sethp'){hp(u,x);return true}
+ if(c==='faint'){u.hp=0;u.out=true;return true}
+ if(c==='-status'){u.st=x;return true}
+ if(c==='-curestatus'){u.st='';return true}
+ if(c==='detailschange'||c==='-formechange'){Object.assign(u,form(x));return true}
+ if(c==='-mega'){view.mega=side+i;return true}
+ if(c==='move'){view.act=side+i;return true}
+ return false}
+function stopPlay(){if(S.play){clearTimeout(S.play.timer);S.play=null}}
+function step(){const P=S.play;if(!P)return;const ev=logEvents();
+ while(P.i<ev.length){const e=ev[P.i++],changed=applyEvent(P.view,e.a);
+  if(e.t||(changed&&e.a[0]==='-damage')){render();P.timer=setTimeout(step,(e.a[0]==='-mega'?1100:e.a[0]==='move'||e.cls?900:650)/(S.speed||1));return}}
+ S.play=null;render()}
+/* remember the board before choosing, then replay what happened */
+function playFrom(view,from){if(S.noAnim||logEvents().length<=from)return;stopPlay();S.play={view,i:from,timer:0};S.play.timer=setTimeout(step,0)}
+
+/* ---------- friend-room multiplayer (public MQTT relay, no WebRTC) ----------
+   Seeded lockstep: both phones run the SAME battle (host is always p1, guest
+   always p2, same teams, same seed) and only exchange choices. Choices for a
+   cycle are applied p1-then-p2 on both sides, so the engine RNG can never
+   diverge. When both sides must choose, a salted hash is committed first and
+   the choice is only revealed after both commits are in.
+
+   Transport, rewritten after a real friend could not join: the old version
+   used PeerJS WebRTC with STUN only and no TURN, which routinely fails
+   between two phones behind mobile-carrier CGNAT, and it also needed a CDN
+   script to load from a content:// page. Now there is no peer-to-peer leg
+   and no library at all: a tiny built-in MQTT 3.1.1 client opens outbound
+   secure WebSockets to three public brokers at once and publishes every
+   message to all of them, so either path alone is enough and NAT never has to
+   accept an incoming connection. Messages carry a random id and a
+   per-sender counter, are acknowledged, retransmitted until acknowledged,
+   deduplicated and delivered in order; sockets reconnect on their own.
+   The brokers are public test relays with no SLA and can see what passes
+   through them (teams and moves, no personal data); the topic is a hash of
+   the room code, never the code itself, and nothing is retained. The host
+   may type a short code of their own instead of the random 12 characters;
+   a custom code is probed for a few seconds before it is claimed, so a room
+   already active on that code is reported instead of two rooms sharing a
+   topic. Short codes are guessable by nature. Offline team building / vs
+   computer never touch the network. */
+const MP_VERSION=2,MP_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'],MP_BROKER_NAMES=['EMQX','Mosquitto','HiveMQ'],MP_CLAIM_MS=3000;
+function mpFmtCode(c){return [c.slice(0,4),c.slice(4,8),c.slice(8)].filter(Boolean).join('-')}
+/* One canonical form for typed codes, so both phones hash the same topic
+   however the code was typed: full-width folded, letters upper-cased, and
+   spaces / hyphens / underscores dropped (so a random code copied with its
+   display hyphens still works). Chinese is kept as typed. */
+function mpNormCode(raw){return String(raw==null?'':raw).normalize('NFKC').toUpperCase().replace(/[\s\-_\u2010-\u2015]+/g,'')}
+function mpCodeOK(c){const n=[...c].length;
+ return n>=2&&n<=16&&/^(?:[A-Z0-9]|\p{Script=Han})+$/u.test(c)}
+const MP_CODE_ERR='房間碼要 2 至 16 個字，只可以用英文、數字同中文，例如比卡超123；空格同 - 會自動唔計。［E-CODE］';
+function mpLobby(){
+ const m=S.mp;
+ if(m&&m.phase==='lobby')return`<div class="card" style="margin-top:12px"><h2>真人對戰房間</h2>
+  ${m.code&&m.role==='host'?`<p>房間碼</p><p style="font-size:28px;font-weight:800;letter-spacing:.1em;margin:4px 0;overflow-wrap:anywhere">${esc(m.custom?m.code:mpFmtCode(m.code))}</p><p class="dim">俾朋友呢個碼。佢要用<b>同一個新版檔案</b>，喺「對戰」入面入碼。打法係開房嗰陣揀嘅${(m.mode||S.mode)==='d'?'雙打':'單打'}，兩邊用自己嘅隊。你要開住呢個頁面，唔好閂咗佢。</p><div class="row"><button data-a="copycode">複製房間碼</button></div>`:''}
+  <p role="status">${esc(m.status||'')}</p><p class="dim">${esc(mpDiag(m))}</p><button data-a="mpcancel">取消</button></div>`;
+ return`<div class="card" style="margin-top:12px"><h2>同朋友真人對打</h2>
+ <p class="dim">一個開房、一個入房間碼就打得，唔使帳戶。要上網，兩部機都要用同一個新版檔案同開住個頁面。對戰資料會經公開中繼傳送，房間碼唔好俾陌生人。</p>
+ <p><label class="f">自己打房間碼（唔填就隨機）<input id="hostcode" value="${esc(S.hostInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 比卡超123"></label></p>
+ <p class="dim">2 至 16 個英文、數字或中文字。123、ABC 呢啲太常見可能會撞到人，開房前會 check 一下有冇人用緊。</p>
+ <div class="row"><button class="go" data-a="host" ${members().length<6?'disabled':''}>開房</button></div>
+ <p><label class="f">朋友俾你嘅房間碼<input id="roomcode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 比卡超123"></label></p>
+ <button data-a="join" ${members().length<6?'disabled':''}>入房</button>
+ ${members().length<6?'<p class="dim">要有齊 6 隻先打得。</p>':''}</div>`;
+}
+function mpDiag(m){if(!m||!m.brokers)return'';
+ return '中繼連到 '+m.brokers.filter(b=>b.ready).length+'/'+m.brokers.length+' 條路：'+
+  m.brokers.map(b=>b.name+' '+(b.state&&b.state!=='連緊'?b.state:b.ready?'已連':'連緊')).join('・')+(m.peerId?'・已搵到對方':'')}
+function mpRelayState(m,b,state){if(b.state!==state){b.state=state;if(S.mp===m&&m.phase==='lobby')render()}}
+function mpRelayReady(m,b){b.ready=true;b.tries=0;b.lastRx=Date.now();mpRelayState(m,b,'已連');
+ if(!m.connectedAt){m.connectedAt=Date.now();
+  if(m.phase==='lobby')mpStatus(m,m.role!=='host'?'第 2/3 步：連到中繼啦，搵緊房主…':
+   m.claimed===false?'第 2/3 步：check 緊呢個房間碼有冇人用緊…':'第 2/3 步：房開好啦，等朋友入嚟…')}
+ for(const id in m.pending)m.pending[id].last=0;
+ mpPresence(m,true);if(m.phase==='lobby')render()}
+let MP_CSP_LISTENER=false;
+function mpWatchCSP(){if(MP_CSP_LISTENER||typeof document==='undefined'||!document.addEventListener)return;
+ MP_CSP_LISTENER=true;document.addEventListener('securitypolicyviolation',e=>{const m=S.mp;if(!m||!m.brokers)return;
+  const uri=String(e.blockedURI||'');
+  for(const b of m.brokers)if(uri.includes(b.host)){b.csp=true;b.ready=false;mpRelayState(m,b,'CSP封咗')}})}
+function mpRandom(n){const a=new Uint8Array(n);
+ try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256)}
+ return[...a]}
+function mpCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return mpRandom(12).map(x=>A[x%A.length]).join('')}
+function mpId(){return mpRandom(16).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function mpHash(s){const f=(str,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')};
+ return f(s,0)+f(s,97)}
+function mpStatus(m,s){if(S.mp===m&&m.status!==s){m.status=s;render()}}
+/* ---- minimal MQTT 3.1.1 over a native WebSocket (no CDN, no library) ---- */
+const MP_ENC=new TextEncoder(),MP_DEC=new TextDecoder();
+function mpMqttLen(n){const a=[];do{let b=n%128;n=Math.floor(n/128);if(n)b|=128;a.push(b)}while(n);return a}
+function mpMqttPkt(t,body){return new Uint8Array([t,...mpMqttLen(body.length),...body])}
+function mpMqttStr(s){const b=[...MP_ENC.encode(s)];return[b.length>>8,b.length&255,...b]}
+function mpMqttPublish(b,text){if(!b.ready||!b.ws||b.ws.readyState!==1)return false;
+ try{b.ws.send(mpMqttPkt(0x30,[...mpMqttStr(b.topic),...MP_ENC.encode(text)]));b.lastTx=Date.now();return true}catch(e){return false}}
+function mpMqttFeed(m,b,data){ /* a WS frame may hold several MQTT packets, or half of one */
+ const add=new Uint8Array(data),buf=new Uint8Array(b.buf.length+add.length);
+ buf.set(b.buf);buf.set(add,b.buf.length);b.buf=buf;
+ for(;;){if(b.buf.length<2)return;
+  let i=1,mul=1,len=0;
+  for(;;){if(i>=b.buf.length)return;const x=b.buf[i++];len+=(x&127)*mul;
+   if(!(x&128))break;mul*=128;if(i>5){b.buf=new Uint8Array(0);return}}
+  if(b.buf.length<i+len)return;
+  const pkt=b.buf.slice(0,i+len);b.buf=b.buf.slice(i+len);
+  try{mpMqttPacket(m,b,pkt,i)}catch(e){console.warn(e)}
+  if(S.mp!==m)return}}
+function mpMqttPacket(m,b,p,at){const type=p[0]>>4;b.lastRx=Date.now();
+ if(type===2){if(p.length<at+2||p[at+1]!==0){mpRelayState(m,b,'MQTT拒絕'+(p[at+1]||''));try{b.ws.close()}catch(e){} return}
+  if(b.subscribed)return;b.subscribed=true;mpRelayState(m,b,'訂閱緊');
+  b.ws.send(mpMqttPkt(0x82,[0,1,...mpMqttStr(m.topic),0]));return}
+ if(type===9){if(p.length<at+3||p[at]!==0||p[at+1]!==1||p[at+2]===0x80){
+   mpRelayState(m,b,'訂閱被拒');try{b.ws.close()}catch(e){} return}
+  mpRelayReady(m,b);return}
+ if(type!==3)return;
+ let i=at;const tl=(p[i]<<8)|p[i+1];i+=2;
+ const topic=MP_DEC.decode(p.slice(i,i+tl));i+=tl;
+ if(((p[0]>>1)&3)>0){if((p[0]>>1)&3===1&&b.ws.readyState===1)b.ws.send(mpMqttPkt(0x40,[p[i],p[i+1]]));i+=2}
+ if(topic!==m.topic)return;
+ mpNetReceive(MP_DEC.decode(p.slice(i)),b)}
+function mpConnectBroker(m,b){if(m.closed||S.mp!==m)return;
+ let ws;try{ws=new WebSocket(b.url,'mqtt')}catch(e){mpRelayState(m,b,'開唔到WS');b.retry=setTimeout(()=>mpConnectBroker(m,b),5000);return}
+ b.ws=ws;b.topic=m.topic;b.buf=new Uint8Array(0);b.ready=false;b.subscribed=false;ws.binaryType='arraybuffer';
+ if(!b.csp)mpRelayState(m,b,'連緊');
+ b.timeout=setTimeout(()=>{if(!b.ready&&b.ws===ws){b.timedOut=true;try{ws.close()}catch(e){}}},12000);
+ ws.onopen=()=>{if(b.ws!==ws)return;mpRelayState(m,b,'WS已開');try{ws.send(mpMqttPkt(0x10,[...mpMqttStr('MQTT'),4,2,0,30,
+   ...mpMqttStr('champ-'+m.id.slice(0,12)+'-'+b.i)]))}catch(e){}};
+ ws.onmessage=e=>{if(S.mp===m&&b.ws===ws&&e.data instanceof ArrayBuffer)mpMqttFeed(m,b,e.data)};
+ ws.onerror=()=>{if(b.ws===ws&&!b.csp)mpRelayState(m,b,'連線錯誤')};
+ ws.onclose=e=>{if(b.ws!==ws)return;clearTimeout(b.timeout);const was=b.ready;b.ready=false;b.ws=null;
+  if(!b.csp)mpRelayState(m,b,b.timedOut?'逾時':'斷線'+((e&&e.code)||1006));b.timedOut=false;
+  if(m.closed||S.mp!==m)return;
+  if(was&&m.phase==='lobby')render();
+  b.tries=(b.tries||0)+1;
+  b.retry=setTimeout(()=>mpConnectBroker(m,b),Math.min(15000,1500*Math.pow(2,Math.min(3,b.tries-1))))}}
+/* ---- HTTPS 443 fallback (ntfy.sh SSE + POST) ----
+   Public MQTT WSS uses 8081/8084/8884, which a hosted page CSP or a network
+   may block. ntfy is ordinary HTTPS, but its free limits are small
+   (250 messages/day/IP), so this path always listens, sends only low-rate
+   presence by itself, and carries battle traffic only when MQTT is down or
+   the peer was actually heard here. Pings are never sent this way, messages
+   are not cached server-side, and the topic is the room-code hash. */
+function mpHttpTopic(m){return 'champ2-'+m.topic.slice(7)}
+function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
+ if(typeof EventSource==='undefined'||typeof fetch==='undefined'){mpRelayState(m,b,'瀏覽器唔支援');return}
+ let es;try{es=new EventSource('https://ntfy.sh/'+mpHttpTopic(m)+'/sse')}catch(e){mpRelayState(m,b,'開唔到SSE');return}
+ b.es=es;b.ready=false;if(!b.csp)mpRelayState(m,b,'連緊');
+ b.timeout=setTimeout(()=>{if(!b.ready&&b.es===es){mpRelayState(m,b,'逾時');try{es.close()}catch(e){} b.es=null;
+   b.retry=setTimeout(()=>mpConnectHttp(m,b),5000)}},12000);
+ es.onopen=()=>{if(b.es===es){clearTimeout(b.timeout);mpRelayReady(m,b)}};
+ es.onmessage=e=>{if(S.mp!==m||b.es!==es)return;b.lastRx=Date.now();
+  let d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d&&d.event==='message'&&typeof d.message==='string')mpNetReceive(d.message,b)};
+ es.onerror=()=>{if(b.es!==es)return;const closed=es.readyState===2;b.ready=false;
+  if(!b.csp)mpRelayState(m,b,closed?'斷線':'重連緊');
+  if(closed&&!m.closed&&S.mp===m){b.es=null;b.retry=setTimeout(()=>mpConnectHttp(m,b),5000)}
+  if(m.phase==='lobby')render()}}
+function mpHttpPublish(m,b,env,text){if(!b.ready||typeof fetch==='undefined')return false;
+ const now=Date.now(),type=env.d&&env.d.type||'';
+ if(type==='ping')return false;
+ const presence=['ready','hostprobe','looking','joinreq'].includes(type);
+ if(!presence&&!m.httpOn)return false;
+ if(presence){b.ephAt=b.ephAt||{};if(now-(b.ephAt[type]||0)<12000)return false;b.ephAt[type]=now}
+ if(env.n){b.sentAt=b.sentAt||{};if(now-(b.sentAt[env.id]||0)<10000)return false;b.sentAt[env.id]=now}
+ if(now<(b.backoffUntil||0))return false;
+ b.queue=b.queue||[];
+ if(b.queue.length<40)b.queue.push(text);
+ if(!b.sending)mpHttpDrain(m,b);
+ return true}
+function mpHttpDrain(m,b){const text=(b.queue||[]).shift();
+ if(text==null){b.sending=false;return}
+ b.sending=true;
+ fetch('https://ntfy.sh/'+mpHttpTopic(m)+'?cache=no&firebase=no',
+  {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})
+ .then(r=>{b.lastTx=Date.now();
+   if(r.status===429){b.backoffUntil=Date.now()+30000;b.queue=[];mpRelayState(m,b,'HTTP429限額')}
+   else if(!r.ok)mpRelayState(m,b,'HTTP'+r.status);
+   else if(b.ready)mpRelayState(m,b,'已連')})
+ .catch(()=>{if(!b.csp)mpRelayState(m,b,'HTTPS錯誤')})
+ .then(()=>setTimeout(()=>{if(S.mp===m&&!m.closed)mpHttpDrain(m,b);else b.sending=false},350))}
+/* ---- reliable, ordered, deduplicated messages on top of the relays ---- */
+function mpInitNet(m,offline){m.id=mpId();m.topic='champ2/'+mpHash('room|'+m.code);
+ if(m.claimed===undefined)m.claimed=!m.custom; /* random codes need no probe */
+ m.peerId=null;m.pending={};m.outSeq={};m.inSeq={};m.buffer={};m.rejected={};
+ m.started=Date.now();m.connectedAt=0;m.stageAt=m.started;m.lastPeer=0;m.lastPresence=0;m.lastPing=0;
+ m.brokers=MP_BROKERS.map((url,i)=>({kind:'mqtt',name:MP_BROKER_NAMES[i],host:url.split('/')[2].split(':')[0],url,i,ready:false,state:'連緊',buf:new Uint8Array(0),tries:0}));
+ m.brokers.push({kind:'https',name:'HTTPS443',host:'ntfy.sh',i:3,ready:false,state:'連緊',tries:0});
+ m.httpOn=false;m.ackAt={};m.mqttDownAt=0;
+ m.tick=setTimeout(()=>mpTick(m),1000);
+ if(offline||m.wire)return;
+ mpWatchCSP();
+ if(typeof WebSocket!=='undefined')m.brokers.filter(b=>b.kind==='mqtt').forEach(b=>mpConnectBroker(m,b));
+ else m.brokers.filter(b=>b.kind==='mqtt').forEach(b=>mpRelayState(m,b,'瀏覽器唔支援'));
+ mpConnectHttp(m,m.brokers[3])}
+function mpPublish(m,env){const text=JSON.stringify(env);
+ if(m.wire){m.wire(text);return true}
+ return m.brokers.map(b=>b.kind==='https'?mpHttpPublish(m,b,env,text):mpMqttPublish(b,text)).some(Boolean)}
+function mpSend(o,to){const m=S.mp;if(!m)return false;
+ try{if(m.send)return m.send(o)!==false}catch(e){console.warn(e);return false}
+ to=to||m.peerId;if(!m.id||!to)return false;
+ const n=m.outSeq[to]=(m.outSeq[to]||0)+1;
+ const env={v:MP_VERSION,id:mpId(),from:m.id,to,n,d:o};
+ m.pending[env.id]={env,last:Date.now()};mpPublish(m,env);return true}
+function mpSendEph(o,to){const m=S.mp;if(!m||!m.id)return false;
+ return mpPublish(m,{v:MP_VERSION,id:mpId(),from:m.id,to:to||'',n:0,d:o})}
+function mpPresence(m,force){const now=Date.now();
+ /* probing repeats faster, so a broker that connects late is asked too */
+ if(!force&&now-m.lastPresence<(m.claimed===false?800:3000))return;m.lastPresence=now;
+ if(m.phase!=='lobby')return;
+ if(m.role==='host'&&!m.peerId){
+  if(m.claimed===false)mpSendEph({type:'hostprobe',v:MP_VERSION,since:m.started});
+  else mpSendEph({type:'ready',v:MP_VERSION,mode:m.mode,since:m.started})}
+ else if(m.role==='guest'&&m.peerId&&!m.helloSent)mpSendEph({type:'joinreq',v:MP_VERSION},m.peerId);
+ else if(m.role==='guest'&&!m.peerId)mpSendEph({type:'looking',v:MP_VERSION})}
+function mpCodeTaken(m){ /* never kill a battle already under way */
+ if(m.role==='host'&&m.phase==='lobby'&&!m.peerId)
+  mpLost('呢個房間碼已經有人用緊啦。改第二個碼再開房啦，或者唔填用隨機碼。［E-TAKEN］')}
+/* Two hosts racing for one code: the earlier one keeps it, so exactly one
+   side steps aside. A host from an older file sends no timestamp and is
+   treated as the one already there. */
+function mpRivalWins(m,e){const since=Number(e.d.since);
+ if(!Number.isFinite(since)||since<=0)return true;
+ return since<m.started||(since===m.started&&e.from<m.id)}
+function mpDropPending(m,to){for(const id in m.pending)if(m.pending[id].env.to===to)delete m.pending[id]}
+function mpNetReceive(text,relay){const m=S.mp;if(!m||typeof text!=='string'||text.length>60000)return;
+ let e;try{e=JSON.parse(text)}catch(x){return}
+ if(!e||e.v!==MP_VERSION||!/^[0-9a-f]{32}$/.test(e.from||'')||!/^[0-9a-f]{32}$/.test(e.id||'')||
+    !e.d||typeof e.d!=='object'||Array.isArray(e.d)||e.d.v!==MP_VERSION)return;
+ if(e.from===m.id||(e.to&&e.to!==m.id))return;
+ if(relay&&relay.kind==='https')m.httpOn=true;
+ if(!m.peerId||e.from===m.peerId)m.lastPeer=Date.now();
+ if(e.d.type==='__ack'){delete m.pending[e.d.ack];return}
+ if(!e.n){mpControl(e);return}
+ if(!Number.isInteger(e.n)||e.n<1||e.n>100000)return;
+ if(Date.now()-((m.ackAt||{})[e.id]||0)>=3000){(m.ackAt=m.ackAt||{})[e.id]=Date.now();
+  mpSendEph({type:'__ack',v:MP_VERSION,ack:e.id},e.from)}
+ const want=m.inSeq[e.from]||1;if(e.n<want)return;
+ const buf=m.buffer[e.from]=m.buffer[e.from]||{};buf[e.n]=e;
+ for(let n=want;buf[n];n++){const env=buf[n];delete buf[n];m.inSeq[e.from]=n+1;
+  try{mpOnData(env.d,env.from)}catch(x){console.warn(x)}
+  if(S.mp!==m)return}}
+function mpControl(e){const m=S.mp,d=e.d;
+ if(d.type==='hostprobe'&&m.role==='host'){
+  /* an active room answers even mid-battle, when it sends no 'ready' */
+  if(m.claimed!==false)mpSendEph({type:'hosthere',v:MP_VERSION},e.from);
+  else if(mpRivalWins(m,e))mpCodeTaken(m);
+  return}
+ if(d.type==='hosthere'&&m.role==='host'){mpCodeTaken(m);return}
+ if(d.type==='ready'&&m.role==='host'){
+  if(m.claimed===false||mpRivalWins(m,e))mpCodeTaken(m);
+  return}
+ if(d.type==='ready'&&m.role==='guest'&&m.phase==='lobby'&&!m.peerId){
+  m.peerId=e.from;m.stageAt=Date.now();
+  mpStatus(m,'第 3/3 步：搵到房主啦，等佢確認…');mpPresence(m,true);return}
+ if(d.type==='joinreq'&&m.role==='host'){
+  if(m.phase==='lobby'&&!m.peerId){m.peerId=e.from;m.stageAt=Date.now();
+   mpStatus(m,'第 3/3 步：朋友入緊嚟，交換緊隊伍…');
+   mpSend({type:'accept',v:MP_VERSION})}
+  else if(e.from!==m.peerId&&!m.rejected[e.from]){m.rejected[e.from]=1;
+   mpSend({type:'error',v:MP_VERSION,msg:'間房已經有人打緊啦。［E-FULL］'},e.from)}}
+ if(d.type==='looking'&&m.role==='host'&&m.phase==='lobby'&&!m.peerId){
+  const h=m.brokers&&m.brokers[3];if(h&&h.ephAt)delete h.ephAt.ready;
+  m.lastPresence=0;mpPresence(m,true)}
+ /* 'ping' only refreshes lastPeer, done by the caller */}
+function mpTick(m){if(S.mp!==m||m.closed)return;
+ m.tick=setTimeout(()=>mpTick(m),1000);
+ const now=Date.now();
+ for(const id in m.pending){const p=m.pending[id];
+  if(now-p.last>3500){p.last=now;mpPublish(m,p.env)}}
+ for(const b of m.brokers)if(b.ready&&b.ws&&now-(b.lastPing||0)>20000){
+  b.lastPing=now;try{b.ws.send(mpMqttPkt(0xc0,[]))}catch(e){}}
+ for(const b of m.brokers)if(b.kind==='mqtt'&&b.ready&&b.ws&&now-(b.lastRx||0)>50000){b.timedOut=true;try{b.ws.close()}catch(e){}}
+ const mqttUp=m.brokers.filter(b=>b.kind==='mqtt'&&b.ready).length;
+ if(mqttUp)m.mqttDownAt=0;else if(!m.mqttDownAt)m.mqttDownAt=now;
+ if(!m.wire&&!mqttUp&&now-m.started>5000&&(m.phase==='lobby'||now-m.mqttDownAt>5000))m.httpOn=true;
+ const up=m.wire?1:m.brokers.filter(b=>b.ready).length;
+ if(m.phase==='lobby'){
+  if(!m.connectedAt&&up)m.connectedAt=now;
+  /* nobody answered the probe, so the typed code is ours to announce */
+  if(m.role==='host'&&m.claimed===false&&m.connectedAt&&up&&now-m.connectedAt>=MP_CLAIM_MS){
+   m.claimed=true;m.lastPresence=0;
+   mpStatus(m,'第 2/3 步：房開好啦，等朋友入嚟…')}
+  mpPresence(m);
+  if(!m.wire&&!m.connectedAt&&now-m.started>18000)
+   return mpLost('連唔到中繼伺服器。'+mpDiag(m)+'。check 吓係咪上到網，試下轉 Wi-Fi／手機數據，再撳過一次。［E-RELAY］');
+  if(m.role==='guest'&&m.connectedAt&&!m.peerId&&now-m.connectedAt>30000)
+   return mpLost('連到中繼，但搵唔到呢間房。check 吓房間碼、朋友係咪開住頁面、同埋兩邊係咪都用呢個新版檔案，然後再撳「入房」。［E-ROOM］');
+  if(m.role==='guest'&&m.peerId&&now-m.stageAt>30000)
+   return mpLost('搵到房主，但交換隊伍嗰步冇回音。叫朋友開住頁面唔好切走，你再撳「入房」試過。［E-HANDSHAKE］');
+  if(m.role==='host'&&m.peerId&&now-m.stageAt>45000){ /* half-joined guest vanished: reopen */
+   mpDropPending(m,m.peerId);m.peerId=null;m.stageAt=now;
+   mpStatus(m,'朋友連到一半斷咗，間房開返，等佢再入過…［E-HANDSHAKE］')}
+  return}
+ if(m.peerId&&now-m.lastPing>12000){m.lastPing=now;
+  mpSendEph({type:'ping',v:MP_VERSION},m.peerId)}
+ if(!m.lost){
+  const bad=!up?'連線斷咗，自動重連緊，唔使閂頁面。［E-RELAY］':
+    m.lastPeer&&now-m.lastPeer>45000?'朋友暫時冇回應，自動重連緊，唔使閂頁面。［E-PEER-SILENT］':'';
+  if(bad&&S.msg!==bad){S.msg=bad;m.netMsg=bad;render()}
+  else if(!bad&&m.netMsg&&S.msg===m.netMsg){S.msg='';m.netMsg='';render()}}}
+function mpCleanup(tell){const m=S.mp;if(!m)return;
+ try{if(tell&&m.peerId&&!m.send)mpSend({type:'bye',v:MP_VERSION});
+     else if(tell&&m.send)m.send({type:'bye',v:MP_VERSION})}catch(e){}
+ S.mp=null;m.closed=true;clearTimeout(m.tick);clearTimeout(m.timer);
+ const socks=(m.brokers||[]).map(b=>{clearTimeout(b.retry);clearTimeout(b.timeout);if(b.es)try{b.es.close()}catch(e){} return b.ws}).filter(Boolean);
+ setTimeout(()=>socks.forEach(ws=>{try{ws.close()}catch(e){}}),300)}
+function mpLost(why){const m=S.mp;if(!m)return;
+ if(m.phase==='lobby'){mpCleanup(false);S.msg=why||'連唔到，請再試一次。'}
+ else{m.lost=true;m.waiting=false;S.msg=why||'連線斷咗。'}
+ render()}
+function mpOwnTeam(check){const ms=members();if(ms.length<6){S.msg='要有齊 6 隻先打得。';return null}
+ if(check!==false){const err=validate(ms);if(err){S.msg='呢隊未可以出戰：\n'+err.map(tr).join('\n');return null}}
+ return JSON.parse(JSON.stringify(ms))}
+function mpCleanIncoming(t){const ms=cleanTeam(t).filter(Boolean);
+ if(ms.length!==6)return{err:'隊伍唔完整（要有 6 隻認得嘅小精靈）。'};
+ const e=validate(ms);return e?{err:e.map(tr).join('\n')}:{team:ms}}
+function mpHost(){
+ const typed=document.getElementById('hostcode')?.value||'';
+ S.hostInput=typed; /* kept on failure, so a taken code is easy to change */
+ const custom=typed.trim()!=='',code=custom?mpNormCode(typed):mpCode();
+ if(custom&&!mpCodeOK(code)){S.msg=MP_CODE_ERR;render();return}
+ if(custom)S.hostInput=code;
+ const team=mpOwnTeam();if(!team){render();return}
+ const m=S.mp={role:'host',phase:'lobby',code,custom,claimed:!custom,
+  status:'第 1/3 步：連緊中繼伺服器…',team,mode:S.mode,game:0,seq:0,waiting:false};
+ render();mpInitNet(m)}
+function mpJoin(){
+ const typed=document.getElementById('roomcode')?.value||'';
+ S.roomInput=typed; /* exactly as typed, kept for a retry */
+ const code=mpNormCode(typed);
+ if(!mpCodeOK(code)){S.msg=MP_CODE_ERR;render();return}
+ const team=mpOwnTeam(false);if(!team){render();return} /* host validates under the host's rules */
+ const m=S.mp={role:'guest',phase:'lobby',code,status:'第 1/3 步：連緊中繼伺服器…',
+  team,game:0,seq:0,waiting:false};
+ render();mpInitNet(m)}
+function mpStartBattle(hostTeam,guestTeam,mode,seed,game){
+ const m=S.mp;m.phase='battle';m.game=game;m.seq=0;m.cycle=null;m.waiting=false;
+ m.lost=false;m.rematchMine=false;m.rematchTheirs=false;m.hostTeam=hostTeam;m.guestTeam=guestTeam;
+ S.mode=mode;S.me=m.role==='host'?'p1':'p2';
+ const b=new PS.Battle({formatid:FMT[mode],seed});
+ b.setPlayer('p1',{name:'房主',team:PS.Teams.pack(hostTeam.map(toSet))});
+ b.setPlayer('p2',{name:'朋友',team:PS.Teams.pack(guestTeam.map(toSet))});
+ S.b=b;S.mine=m.role==='host'?hostTeam:guestTeam;S.opp=m.role==='host'?guestTeam:hostTeam;
+ S.oppName='朋友';S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
+}
+function mpHostStart(){const m=S.mp;
+ const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
+ const game=(m.game||0)+1;S.mode=m.mode||S.mode;
+ mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam});
+ mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game);render()}
+function mpNeeded(){const b=S.b;if(!b||b.ended)return[];
+ return['p1','p2'].filter(s=>{const r=b[s].activeRequest;return r&&!r.wait&&!b[s].isChoiceDone()})}
+function mpChoiceOK(side,choice){
+ if(typeof choice!=='string'||choice.length>90||!/^(team [1-6]{3,4}|(move [1-9]( [+-][12])?( mega)?|switch [1-6]|pass)(, (move [1-9]( [+-][12])?( mega)?|switch [1-6]|pass))*)$/.test(choice))return false;
+ try{const x=PS.Battle.fromJSON(JSON.parse(JSON.stringify(S.b.toJSON())));return!!x.choose(side,choice)}catch(e){return false}}
+function mpCycle(){const m=S.mp;
+ if(!m.cycle||m.cycle.seq!==m.seq)m.cycle={seq:m.seq,needed:mpNeeded(),mine:null,salt:'',theirHash:'',theirChoice:null,revealed:false};
+ return m.cycle}
+function mpApply(choices){const m=S.mp;if(m.cycle){if(m.cycle.done)return true;m.cycle.done=true}const b=S.b,before=snapshot(),from=logEvents().length;
+ for(const side of['p1','p2'])if(choices[side]&&!b.choose(side,choices[side])){
+  m.lost=true;m.waiting=false;S.msg='兩邊對戰狀態對唔上，呢場要停。開過間房再打啦。';render();return false}
+ m.seq++;m.cycle=null;m.waiting=false;S.msg='';S.cmd=[];S.pending=null;
+ playFrom(before,from);render();return true}
+function mpMaybeReveal(){const m=S.mp,c=mpCycle();
+ if(c.mine&&c.theirHash&&!c.revealed){c.revealed=true;
+  mpSend({type:'reveal',v:MP_VERSION,game:m.game,seq:m.seq,choice:c.mine,salt:c.salt})}
+ if(!c.done&&m.cycle===c&&c.mine&&c.theirChoice){const o={};o[ME()]=c.mine;o[THEM()]=c.theirChoice;mpApply(o)}}
+function mpSubmit(choice){const m=S.mp;if(!m||m.lost||m.waiting)return;
+ if(!mpChoiceOK(ME(),choice)){S.msg='呢個指令用唔到，請再揀。';S.cmd=[];S.pending=null;render();return}
+ const c=mpCycle();c.mine=choice;m.waiting=true;
+ if(c.needed.length<2){mpSend({type:'choice',v:MP_VERSION,game:m.game,seq:m.seq,choice});
+  const o={};o[ME()]=choice;mpApply(o);return}
+ c.salt=mpRandom(16).map(x=>x.toString(16).padStart(2,'0')).join('');
+ mpSend({type:'commit',v:MP_VERSION,game:m.game,seq:m.seq,hash:mpHash(c.salt+'|'+choice)});
+ mpMaybeReveal();render()}
+function mpRematch(){const m=S.mp;if(!m||m.lost||!S.b||!S.b.ended)return;
+ m.rematchMine=true;mpSend({type:'rematch',v:MP_VERSION,game:m.game});
+ if(m.rematchTheirs&&m.role==='host')mpHostStart();else render()}
+function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isArray(d))return;
+ if(from&&m.peerId&&from!==m.peerId)return;
+ if(d.v!==MP_VERSION||typeof d.type!=='string')return;
+ if(d.type==='bye'){mpLost(m.phase==='lobby'?'對方離開咗。':'朋友離開咗房間。');return}
+ if(d.type==='error'){if(m.phase==='lobby')mpLost(typeof d.msg==='string'?d.msg.slice(0,300):'入唔到房。［E-ROOM］');return}
+ if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
+  m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
+  mpSend({type:'hello',v:MP_VERSION,team:m.team});return}
+ if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
+  S.mode=m.mode||S.mode;const r=mpCleanIncoming(d.team);
+  if(r.err){mpSend({type:'error',v:MP_VERSION,msg:'你隊伍喺房主嘅'+(S.mode==='d'?'雙打':'單打')+'規則下出唔到戰：\n'+r.err+'\n［E-TEAM］'});
+   m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
+  m.guestTeam=r.team;m.hostTeam=m.team;mpHostStart();return}
+ if(d.type==='start'){if(m.role!=='guest')return;
+  if(!['s','d'].includes(d.mode)||typeof d.seed!=='string'||!/^\d{1,5}(,\d{1,5}){3}$/.test(d.seed)||!Number.isInteger(d.game)||d.game<1)return;
+  if(m.phase==='battle'&&d.game<=m.game)return;
+  const old=S.mode;S.mode=d.mode;
+  const a=mpCleanIncoming(d.hostTeam),g=mpCleanIncoming(d.guestTeam);
+  if(a.err||g.err){S.mode=old;mpLost('房主送嚟嘅隊伍有問題，開過間房再試。');return}
+  clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game);render();return}
+ if(m.phase!=='battle'||d.game!==m.game)return;
+ if(d.type==='rematch'){m.rematchTheirs=true;
+  if(m.rematchMine&&m.role==='host')mpHostStart();else render();return}
+ if(!Number.isInteger(d.seq)||d.seq!==m.seq)return;
+ const c=mpCycle();
+ if(d.type==='choice'){if(c.needed.length!==1||c.needed[0]!==THEM())return;
+  if(!mpChoiceOK(THEM(),d.choice)){m.lost=true;S.msg='收到唔合規嘅指令，呢場要停。';render();return}
+  const o={};o[THEM()]=d.choice;mpApply(o);return}
+ if(c.needed.length<2)return;
+ if(d.type==='commit'){if(typeof d.hash!=='string'||!/^[0-9a-f]{32}$/.test(d.hash)||c.theirHash)return;
+  c.theirHash=d.hash;mpMaybeReveal();return}
+ if(d.type==='reveal'){if(!c.theirHash||c.theirChoice||typeof d.salt!=='string'||!/^[0-9a-f]{32}$/.test(d.salt))return;
+  if(mpHash(d.salt+'|'+d.choice)!==c.theirHash||!mpChoiceOK(THEM(),d.choice)){
+   m.lost=true;m.waiting=false;S.msg='對方指令對唔上之前鎖定嘅內容，呢場要停。';render();return}
+  c.theirChoice=d.choice;mpMaybeReveal()}
+}
+
+
+/* ---------- events ---------- */
+const A={
+ pro(i){const t=PRO[+i];if(!t)return;remember();S.team=proTeam(+i);S.mode=t.mode||'d';S.b=null;S.cur=0;S.msg='已載入「'+t.name+'」（'+(S.mode==='d'?'雙打':'單打')+'）。撳上面「對戰」就打得，唔啱可以撳「還原上一步」。'},
+ pf(v){S.pf=['all','d','s'].includes(v)?v:'all'},
+ prand(){const f=S.pf||'all',pool=PRO.map((t,i)=>i).filter(i=>f==='all'||(PRO[i].mode||'d')===f);if(pool.length)A.pro(pool[Math.floor(Math.random()*pool.length)])},
+ delfoe(v){S.foes.splice(+v,1)},
+ panel(v){S.panel=v},
+ mode(v){if(S.mode!==v){S.mode=v;S.b=null}},tab(v){S.tab=v;S.msg=''},
+ slot(v){S.cur=+v;S.q=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
+ undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg='已還原上一步。'},
+ speed(){S.speed=S.speed===2?1:2},
+ names(){S.names=S.names==='off'?'hk':'off';applyNames()},
+ setmove(v){const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg='四招已經滿晒，先移除一招先。';return}m.moves[e]=v}},
+ clear(){if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
+ rand(){const t=randomTeam();if(t){remember();S.team=t}S.msg=t?'':'整唔到隊伍，請再撳一次。'},
+ fill(){if(members().length===6){S.msg='六個位都滿晒。';return}for(let n=0;n<30;n++){const r=randomTeam();if(!r)continue;const t=S.team.slice();
+   const nums=new Set(members().map(m=>D.species[m.sp].num)),items=new Set(members().map(m=>m.item));
+   for(let i=0;i<6;i++){if(t[i])continue;const c=r.find(m=>!nums.has(D.species[m.sp].num)&&!items.has(m.item));if(!c)break;t[i]=c;nums.add(D.species[c.sp].num);items.add(c.item)}
+   if(t.every(Boolean)){remember();S.team=t;S.msg='';return}}S.msg='填唔到，試下移除一隻再撳。'},
+ check(){const ms=members();if(!ms.length){S.msg='未揀任何小精靈。';return}const e=validate(ms);S.msg=e?e.map(tr).join('\n'):'合規，可以出戰。'},
+ savet(){if(!members().length){S.msg='隊伍係空嘅。';return}const name=document.getElementById('tname').value.trim()||'隊伍 '+(S.saved.length+1);S.saved.push({name,team:JSON.parse(JSON.stringify(S.team))});S.msg='已儲存「'+name+'」。'},
+ loadt(v){if(!S.saved[v])return;remember();S.team=cleanTeam(S.saved[v].team);S.cur=0;S.msg='已載入。'},delt(v){if(S.saved[v])remember();S.saved.splice(v,1);S.msg='已刪除，撳「還原上一步」可以攞返。'},
+ export(){if(!members().length){S.msg='隊伍係空嘅，冇嘢好匯出。';return}S.io=PS.Teams.export(members().map(toSet));S.msg='隊伍文字喺最下面。';if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg='已複製隊伍文字。';render()},()=>{})},
+ import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg='讀唔到隊伍，請貼 Showdown 格式。';return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length;S.msg=`匯入咗 ${ms.length} 隻。`+(skip?`有 ${skip} 隻認唔到，略過咗。`:'')+(extra?`多出嚟嘅 ${extra} 隻冇位放。`:'')+(over?`有 ${over} 隻能力點數超過 66 點，要自己減返（上面會提你）。`:'')+'唔合規嘅招式同道具會略過。'},
+ start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
+ quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.cmd=[];S.pending=null},
+ host(){mpHost()},join(){mpJoin()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg='已複製房間碼。';render()},()=>{})},rematch(){mpRematch()},
+ bring(v){v=+v;const k=S.pick.indexOf(v);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<need())S.pick.push(v)},
+ preview(){const c='team '+S.pick.map(i=>i+1).join('');if(S.mp){S.cmd=[];mpSubmit(c);return}if(!S.b.choose('p1',c)){S.msg='出戰失敗：'+S.b.p1.choice.error;return}S.cmd=[];const before={p1:[null,null],p2:[null,null]},from=logEvents().length;aiTurn();playFrom(before,from)},
+ move(v){const b=S.b,req=b[ME()].activeRequest,idx=slotsNeeding(req)[S.cmd.length],m=req.active[idx].moves[+v];const mega=!!S.mega;
+  if(S.mode==='d'&&['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf'].includes(m.target)){S.pending={j:+v+1,target:m.target,zh:D.moves[m.id]?.zh||m.move,mega};return}
+  push({s:`move ${+v+1}${mega?' mega':''}`,mega})},
+ target(v){const p=S.pending;push({s:`move ${p.j} ${+v>0?'+'+v:v}${p.mega?' mega':''}`,mega:p.mega})},
+ cancel(){S.pending=null},sw(v){push({s:'switch '+v,sw:v-1})},pass(){push({s:'pass'})},undo(){S.cmd.pop();S.pending=null}
+};
+app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a!=='export')S.msg='';
+ try{A[el.dataset.a](el.dataset.v)}catch(err){console.error(err);S.msg='出咗錯：'+err.message}save();render()});
+app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open},true);
+function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
+ const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
+app.addEventListener('change',e=>{if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='mega'){S.mega=e.target.checked;render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
+ if(t.id==='io'){S.io=t.value;return}
+ if(t.id==='hostcode'){S.hostInput=t.value;return} /* survive a mode toggle re-render */
+ if(t.id==='roomcode'){S.roomInput=t.value;return}
+ if(t.dataset.s===undefined)return;const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
+ const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=`${others+v}/66（每項最多 32）`;save()});
+
+function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
+ prepareNames();load();applyNames();render()}
+Promise.all([window.__champEngineReady,
+  fetch('assets/data-2e76e9a4cba1.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
+ .then(x=>boot(x[1])).catch(e=>{
+  app.innerHTML='<h1>Champions 組隊室</h1><div class="card" style="margin-top:12px"><h2>載入唔到</h2><p>對戰引擎或者資料未載入得晒。請檢查網絡，再重新整理呢一頁。</p><p class="dim">'+esc(e&&e.message||e)+'</p></div>'});
+</script>
+
+</body></html>
