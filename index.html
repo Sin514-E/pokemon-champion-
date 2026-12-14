@@ -566,10 +566,11 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .arena .log>div.gimlog,.arena .log>div.gimlog:last-child{color:#ffd84d;font-weight:950;opacity:1}
 @media(max-width:560px){.pad .gimbar button{font-size:12px}.gimpage p{font-size:12px}.gimnav .gimenter{font-size:16px}}
 /* Item icons + distinct mechanic effects (Xavier: 道具有圖，唔同機制
-   唔同特效). Icons are the one Pokémon Showdown itemicons sheet (24px
-   cells, 16 across), clipped per item by the spritenum in the bundled
-   engine dex -- one cached request for every item, lazy, with an original
-   CSS gem behind it if the sheet cannot load. Mechanic effects are
+   唔同特效). Icons are one individual mainline-game item sprite per item
+   (PokéAPI sprites), alone in a pale box: nothing is drawn behind the
+   sprite, after the 2026-12-14 real-device report that a mostly
+   transparent clipped cell over a big coloured CSS shape read as just
+   that shape. Mechanic effects are
    original CSS inspired by the mainline games, no official assets: Mega
    rainbow light strands + flash, Dynamax red vortex clouds + growth
    (stronger for G-Max), Tera type-coloured crystal burst + crown, Z golden
@@ -577,10 +578,22 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
    pointer-events:none inside the sprite row, so plates and the fixed
    portrait grid never move and shield labels stay in place; the reduced-motion rule
    above kills the animations and leaves the static badges/crown/clouds. */
-.itemicon{--is:24px;position:relative;display:inline-flex;flex:none;width:var(--is);height:var(--is);overflow:hidden;border-radius:7px;border:1px solid rgba(255,242,179,.55);background:radial-gradient(circle at 35% 28%,#33468f,#0b153c 72%);vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)}
-.itemicon img{position:absolute;width:calc(var(--is)*16);max-width:none;height:auto;left:calc(var(--is)*var(--ic)*-1);top:calc(var(--is)*var(--ir)*-1);image-rendering:pixelated}
-.itemicon .itemgem{position:absolute;inset:18%;clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);background:conic-gradient(from 210deg,#7dd3fc,#a78bfa,#fb7185,#ffd84d,#7dd3fc)}
-.itemicon.is-z .itemgem{background:conic-gradient(from 210deg,#fff7cc,#f5b301,#b45309,#ffd84d,#fff7cc)}
+/* pale box, so dark sprites show and outlined white ones still read;
+   the sprite itself is the only thing in it. Sizes verified 2026-12-14
+   (../ITEM_ICONS_AUDIT.md): old sprites are 30x30 with transparent
+   padding (Mega Stones / Z-Crystals only fill about half the frame),
+   new stones 160x160 with the stone about two thirds across, Leek
+   64x64. __itemLoad tags the natural size and these scales spend the
+   padding instead of the item: 30px normal x1.25, 30px Mega/Z x1.55,
+   160px Mega x1.28; 64px and 160px normal items stay x1, uncropped. */
+.itemicon{--is:24px;position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--is);height:var(--is);overflow:hidden;border-radius:7px;border:1px solid #8b9cc9;background:radial-gradient(circle at 35% 28%,#f6f8fe,#d3dcf2 78%);vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.itemicon.is-mega,.itemicon.is-z{border-color:#d9930d}
+.itemicon:empty{background:transparent;border-style:dashed;box-shadow:none}
+.itemicon img{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
+.itemicon img.item-px{transform:scale(1.25);image-rendering:pixelated}
+.itemicon.is-mega img.item-px,.itemicon.is-z img.item-px{transform:scale(1.55)}
+.itemicon.is-mega img.item-hi{transform:scale(1.28)}
+.itemicon .itemq{color:#5d6784;font-size:calc(var(--is)*.58);font-weight:900;line-height:1}
 .itemicon.item-big{--is:32px}.itemicon.item-small{--is:20px;border-radius:6px}
 .itemfield{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:2px;min-width:0}
 .itempick{position:relative;min-width:0}
@@ -1419,24 +1432,31 @@ function sprite(id,cls,shiny,gmax){if(!id||!D.species[id])return '';
   all=[...trueForm,...form,...baseShiny,...baseTail]}
  all=[...new Set(all)];
  return `<span class="sprwrap${mega?' is-mega':''}${shiny?' is-shiny':''}"><img class="spr ${cls}${/\/(?:gen5|ani)(?:-shiny)?\/|\/pokemon\/(?:shiny\/)?\d+\.png/.test(all[0])?' spr-pixel':''}" src="${all[0]}" data-fb="${all.slice(1).join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${shiny?`<span class="shinybadge" role="img" aria-label="${esc(TT('異色'))}" title="${esc(TT('異色'))}">✦</span>`:''}${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
-/* Item icons: the Showdown itemicons sheet (24px cells, 16 across),
-   clipped by the spritenum in the bundled engine dex, so normal items,
-   every Mega Stone (new Champions / Z-A stones included) and every
-   Z-Crystal in the app share one lazy, cached request and the mapping can
-   never drift from the engine data. Audit: ../ITEM_ICONS_AUDIT.md. An
-   original CSS gem sits behind the sheet; if the sheet cannot load the
-   img removes itself and the gem (gold for Z) is what you see, never a
-   wrong species' stone. Icons are only ever rendered for your own team
-   (editor, slots, saved/ready teams, your preview and switch buttons):
-   an opponent's hidden item is never drawn, in preview, plate, popup
-   or log. */
-const ITEM_SHEET='https://play.pokemonshowdown.com/sprites/itemicons-sheet.png',ITEM_NUM={};
-function itemSpriteNum(id){if(!(id in ITEM_NUM)){let n=0;
-  try{const i=PS.Dex.items.get(id);n=i&&i.exists?i.spritenum||0:0}catch(e){}
-  ITEM_NUM[id]=n}return ITEM_NUM[id]}
+/* Item icons: one individual mainline-game sprite per item from the
+   PokéAPI sprites repo, lazy, alone in a pale box -- nothing behind it.
+   The previous clipped sprite-sheet cell over a big coloured CSS shape
+   failed on Xavier's real device (2026-12-14): the cells are mostly
+   transparent, so all he saw was the shape. All 203 URLs below were
+   downloaded and pixel-checked that day (200 image/png, non-blank);
+   tests/test_item_icons_fx.js pins every slug to that verified list.
+   Audit: ../ITEM_ICONS_AUDIT.md. Slug = English name lowercased,
+   apostrophes dropped (King's Rock -> kings-rock), other non-alphanumerics
+   to '-'; Z-Crystals are the '--held' files and Leek is 'large-leek'.
+   If a sprite cannot load it becomes a neutral '?', never a shape that
+   could be mistaken for an item. Icons are only ever rendered for your
+   own team (editor, slots, saved/ready teams, your preview and switch
+   buttons): an opponent's hidden item is never drawn, in preview,
+   plate, popup or log. */
+const ITEM_IMG='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/',
+ ITEM_SLUG={leek:'large-leek'};
+function itemSlug(id){const v=D.items[id];if(!v)return'';
+ return ITEM_SLUG[id]||String(v.en||id).toLowerCase().replace(/'/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')+(v.z?'--held':'')}
+globalThis.__itemLoad=el=>{const n=el.naturalWidth||0;
+ if(el.classList)el.classList.add(n&&n<=32?'item-px':n>=128?'item-hi':'item-md')};
+globalThis.__itemErr=el=>{el.outerHTML='<span class="itemq" aria-hidden="true">?</span>'};
 function itemIcon(id,cls){const v=D.items[id];if(!v)return'';
- const n=itemSpriteNum(id);
- return`<span class="itemicon${v.mega?' is-mega':''}${v.z?' is-z':''}${cls?' '+cls:''}" data-item="${esc(id)}" role="img" aria-label="${esc(v.zh)}" title="${esc(v.zh)}"><span class="itemgem" aria-hidden="true"></span>${n?`<img src="${ITEM_SHEET}" alt="" loading="lazy" decoding="async" style="--ic:${n%16};--ir:${Math.floor(n/16)}" onerror="this.remove()">`:''}</span>`}
+ return`<span class="itemicon${v.mega?' is-mega':''}${v.z?' is-z':''}${cls?' '+cls:''}" data-item="${esc(id)}" role="img" aria-label="${esc(v.zh)}" title="${esc(v.zh)}"><img src="${ITEM_IMG}${itemSlug(id)}.png" alt="" loading="lazy" decoding="async" onload="__itemLoad(this)" onerror="__itemErr(this)"></span>`}
 const itemChoices=m=>Object.keys(D.items).filter(k=>(!D.items[k].mega||D.items[k].mega[m.sp])&&(S.gim||!D.items[k].z||k===m.item)&&(!D.items[k].zUsers||D.items[k].zUsers.includes(m.sp)||k===m.item))
  .sort((a,b)=>(!!D.items[b].mega-!!D.items[a].mega)||(!!D.items[b].z-!!D.items[a].z)||D.items[a].zh.localeCompare(D.items[b].zh,langTag()));
 function itemListHTML(m){if(!m)return'';
