@@ -504,6 +504,18 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .moninfo dt{color:#b3bde0;font-weight:850}.moninfo dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .moninfo .stagechip{display:inline-block;margin:0 4px 4px 0;padding:1px 7px;border:1px solid #40539c;border-radius:99px;background:rgba(7,13,38,.8);font-weight:850}
 @media(min-width:900px) and (min-height:561px){.hud .nm{font-size:16px}.hud .nm.name-m{font-size:15px}.hud .nm.name-l{font-size:13.5px}.hud .nm.name-xl{font-size:12.5px}.hud .nm.name-xxl{font-size:11.5px}.hud .top{height:auto}.hud .num{height:18px}.playerhead{font-size:14.5px}.arena .bar.top.battlehead{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}}
+/* friend list + invite popup: compact rows that cannot widen a portrait
+   phone (names ellipsis, buttons fixed), popup above the battle info card */
+.frcode{font:700 16px ui-monospace,SFMono-Regular,monospace;letter-spacing:.05em;min-width:0;flex:1 1 200px}
+.frrow{display:flex;gap:8px;align-items:center;margin-top:6px;min-width:0}
+.frrow .frname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.frdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line);border:1px solid var(--dim)}
+.frdot.on{background:#22c55e;border-color:#15803d;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.frrow button{flex:none;padding:6px 9px}
+.frinvite-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.62)}
+.frinvite{width:min(360px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:16px}
+.frinvite h2{overflow-wrap:anywhere}.frinvite .row button{flex:1}
+.frafter{margin-top:8px}.frafter .row{margin-top:6px}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -526,7 +538,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:''};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[]};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -958,6 +970,37 @@ const I18N={
 "有玩家離開咗，呢場冇得繼續。":["A player left, so this battle cannot continue.", "プレイヤーが退出したので、この対戦は続けられません。"],
 "三個人都答應先再打到。":["All three people must agree to a rematch.", "再戦には3人全員の同意が必要です。"],
 "房主":["Host", "ホスト"],
+"朋友名單":["Friends", "フレンドリスト"],
+"我嘅朋友碼":["My friend code", "自分のフレンドコード"],
+"複製朋友碼":["Copy friend code", "コードをコピー"],
+"已複製朋友碼。":["Friend code copied.", "フレンドコードをコピーしました。"],
+"已經選取朋友碼，請自己複製。":["Friend code selected — copy it yourself.", "フレンドコードを選択しました。コピーしてください。"],
+"將朋友碼俾朋友，佢哋就加到你。邊個有你嘅朋友碼都邀請到你，所以唔好公開貼出嚟。":["Give this code to friends so they can add you. Anyone who has your friend code can invite you, so do not post it publicly.", "このコードを渡すと友だちがあなたを追加できます。コードを知っている人は誰でも招待できるので、公開しないでください。"],
+"輸入朋友碼":["Enter a friend code", "フレンドコードを入力"],
+"加朋友":["Add friend", "フレンド追加"],
+"朋友碼唔啱，要 16 個英文字母或數字。":["That friend code is not right: it should be 16 letters or digits.", "フレンドコードが正しくありません。英数字16文字です。"],
+"呢個係你自己嘅朋友碼。":["That is your own friend code.", "これは自分のフレンドコードです。"],
+"呢位朋友已經喺名單入面。":["That friend is already in your list.", "その人はすでにリストにいます。"],
+"朋友名單最多 {n} 人，移除一位先再加。":["Your friend list holds at most {n} people. Remove someone first.", "フレンドリストは最大{n}人です。先に誰か外してください。"],
+"已加朋友。佢開住遊戲嗰陣會顯示個名同在線。":["Friend added. Their name and online status will show while they have the game open.", "フレンドを追加しました。相手がゲームを開いていると名前とオンライン状態が表示されます。"],
+"未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。":["No friends yet. Enter a friend's code, or add someone after a battle.", "まだフレンドがいません。コードを入力するか、対戦後に追加してください。"],
+"在線":["Online", "オンライン"],
+"未見到在線":["Not seen online", "オンライン未確認"],
+"朋友 …{code}":["Friend …{code}", "フレンド …{code}"],
+"已移除 {name}。":["Removed {name}.", "{name}を外しました。"],
+"邀請":["Invite", "招待"],
+"邀請朋友入呢間房":["Invite a friend to this room", "この部屋にフレンドを招待"],
+"朋友要開住遊戲先收到邀請。在線狀態可能遲少少，見到未在線都可以試下邀請。":["Your friend must have the game open to receive the invite. Online status can lag a little, so you can still try inviting someone not shown online.", "招待を受け取るには相手がゲームを開いている必要があります。オンライン表示は少し遅れることがあるので、表示されていなくても招待できます。"],
+"已邀請 {name}。朋友要開住遊戲先收到。":["Invited {name}. They need the game open to receive it.", "{name}を招待しました。受け取るにはゲームを開いている必要があります。"],
+"啱啱先邀請過，等等先再試。":["You just invited them — wait a little before trying again.", "招待したばかりです。少し待ってからもう一度どうぞ。"],
+"而家送唔到邀請，請 check 網絡再試。":["The invite could not be sent right now. Check your connection and try again.", "今は招待を送れません。通信を確認してもう一度どうぞ。"],
+"{name} 邀請你對戰":["{name} invites you to battle", "{name}から対戦の招待"],
+"邀請好快過期，撳一下就入得房，唔使打房間碼。":["The invite expires soon. One tap joins the room — no room code to type.", "招待はすぐ期限切れになります。タップ1回で入室でき、部屋コードは不要です。"],
+"入房對戰":["Join the battle", "入室して対戦"],
+"唔去":["Decline", "断る"],
+"打完可以加朋友":["Add friends from this battle", "この対戦の相手をフレンド追加"],
+"加 {name} 做朋友":["Add {name} as a friend", "{name}をフレンド追加"],
+"已加 {name} 做朋友。":["Added {name} as a friend.", "{name}をフレンドに追加しました。"],
 "對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
@@ -1130,7 +1173,7 @@ function sprite(id,cls,shiny){if(!id||!D.species[id])return '';const a=spriteNam
   all=[...trueForm,...form,...baseShiny,...baseTail]}
  all=[...new Set(all)];
  return `<span class="sprwrap${mega?' is-mega':''}${shiny?' is-shiny':''}"><img class="spr ${cls}${/\/(?:gen5|ani)(?:-shiny)?\/|\/pokemon\/(?:shiny\/)?\d+\.png/.test(all[0])?' spr-pixel':''}" src="${all[0]}" data-fb="${all.slice(1).join('|')}" alt="${esc(D.species[id].zh)}" loading="${cls.includes('spr-hud')?'eager':'lazy'}"${cls.includes('spr-hud')?' fetchpriority="high"':''} decoding="async" onerror="__sprErr(this)">${shiny?`<span class="shinybadge" role="img" aria-label="${esc(TT('異色'))}" title="${esc(TT('異色'))}">✦</span>`:''}${mega?'<span class="megabadge">MEGA</span>':''}</span>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names,playerName:ownName()}))}catch(e){}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,team:S.team,saved:S.saved,speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends)}))}catch(e){}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 function cleanMember(m){if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
@@ -1149,6 +1192,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  if([1,2].includes(j.speed))S.speed=j.speed;
  if(['hk','off','en','ja'].includes(j.names))S.names=j.names;
  S.playerName=cleanPlayerName(j.playerName);
+ S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
  S.team=cleanTeam(j.team);
  S.saved=(Array.isArray(j.saved)?j.saved:[]).filter(t=>t&&typeof t==='object').map(t=>({name:String(t.name||TT('隊伍')),team:cleanTeam(t.team)}));
@@ -1234,9 +1278,9 @@ function render(){
  ${S.msg?`<p role="status" class="card" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
  const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
  document.documentElement.classList.toggle('fight',!!fight);
- if(fight){app.innerHTML=battleView();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
- if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView();return}
- app.innerHTML=head+(S.tab==='team'?teamView():S.tab==='chk'?checkView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`;
+ if(fight){app.innerHTML=battleView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
+ if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
+ app.innerHTML=head+(S.tab==='team'?teamView():S.tab==='chk'?checkView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
@@ -1568,7 +1612,7 @@ function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="quit">${TT('離開')}</button>`;
  if(b.ended){const won=S.mp?b.winner===b[ME()].name:b.winner==='你';
-  if(S.mp)return`<h2>${b.winner?sideBadge(won?ME():THEM())+' ':''}${esc(won?TT('{name} 贏咗！',{name:playerLabel(ME())}):b.winner?TT('{name} 贏咗。',{name:playerLabel(THEM())}):TT('打和。'))}</h2>${S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${TT(S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>${leave}</div>`;
+  if(S.mp)return`<h2>${b.winner?sideBadge(won?ME():THEM())+' ':''}${esc(won?TT('{name} 贏咗！',{name:playerLabel(ME())}):b.winner?TT('{name} 贏咗。',{name:playerLabel(THEM())}):TT('打和。'))}</h2>${S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${TT(S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>${leave}</div>${frAfterBattleHTML()}`;
   return`<h2>${b.winner?sideBadge(won?'p1':'p2')+' ':''}${esc(won?TT('{name} 贏咗！',{name:playerLabel('p1')}):b.winner==='電腦'?TT('電腦贏咗。'):TT('打和。'))}</h2><div class="moves"><button class="go" data-a="start">${TT('同一隊再打')}</button>${leave}</div>`}
  if(S.mp&&S.mp.lost)return`<h2>${TT('連線斷咗')}</h2><p class="dim">${TT('朋友可能閂咗個頁面，或者網絡唔穩。呢場冇得繼續，開過間房再打啦。')}</p><div class="moves">${leave}</div>`;
  if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>${esc(S.mp.kind==='2v1'?TT('你揀好啦，等其他玩家揀…'):TT('你揀好啦，等 {name} 揀…',{name:playerLabel(THEM())}))}</button><div class="bar">${leave}</div>`;
@@ -1863,8 +1907,9 @@ function playFrom(view,from){const ev=logEvents();if(S.noAnim||ev.length<=from)r
    may type a short code of their own instead of the random 12 characters;
    a custom code is probed for a few seconds before it is claimed, so a room
    already active on that code is reported instead of two rooms sharing a
-   topic. Short codes are guessable by nature. Offline team building / vs
-   computer never touch the network. */
+   topic. Short codes are guessable by nature. Room traffic only starts
+   when a room is opened or joined (friend presence below is separate,
+   low-rate, and degrades to nothing offline). */
 const MP_VERSION=2,MP_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'],MP_BROKER_NAMES=['EMQX','Mosquitto','HiveMQ'],MP_CLAIM_MS=3000;
 function mpFmtCode(c){return [c.slice(0,4),c.slice(4,8),c.slice(8)].filter(Boolean).join('-')}
 /* One canonical form for typed codes, so both phones hash the same topic
@@ -1880,7 +1925,7 @@ function mpLobby(){
  if(m&&m.phase==='lobby'&&m.kind==='2v1')return mp2LobbyView(m);
  if(m&&m.phase==='lobby')return`<div class="card" style="margin-top:12px"><h2>${TT('真人對戰房間')}</h2>
   ${m.code&&m.role==='host'?`<p>${TT('房間碼')}</p><p style="font-size:28px;font-weight:800;letter-spacing:.1em;margin:4px 0;overflow-wrap:anywhere">${esc(m.custom?m.code:mpFmtCode(m.code))}</p><p class="dim">${esc(TT('俾朋友呢個碼。佢要用同一個新版檔案，喺「對戰」入面入碼。打法係開房嗰陣揀嘅{mode}，兩邊用自己嘅隊。你要開住呢個頁面，唔好閂咗佢。',{mode:TT((m.mode||S.mode)==='d'?'雙打':'單打')}))}</p><div class="row"><button data-a="copycode">${TT('複製房間碼')}</button></div>`:''}
-  <p role="status">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p><button data-a="mpcancel">${TT('取消')}</button></div>`;
+  <p role="status">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p>${frHostHTML()}<button data-a="mpcancel">${TT('取消')}</button></div>`;
  return`<div class="card" style="margin-top:12px"><h2>${TT('同朋友真人對打')}</h2>
  <p class="dim">${TT('一個開房、一個入房間碼就打得，唔使帳戶。要上網，兩部機都要用同一個新版檔案同開住個頁面。對戰資料會經公開中繼傳送，房間碼唔好俾陌生人。')}</p>
  <p><label class="f">${TT('房間類型')}<select id="roomkind">${opts(['1v1','2v1'],S.roomKind||'1v1',k=>TT(k==='2v1'?'2 對 1 雙打（三個人）':'1 對 1'))}</select></label></p>
@@ -1891,7 +1936,7 @@ function mpLobby(){
  <div class="row"><button class="go" data-a="host" ${members().length<6?'disabled':''}>${TT('開房')}</button></div>
  <p><label class="f">${TT('朋友俾你嘅房間碼')}<input id="roomcode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
  <button data-a="join" ${members().length<6?'disabled':''}>${TT('入房')}</button>
- ${members().length<6?`<p class="dim">${TT('要有齊 6 隻先打得。')}</p>`:''}</div>`;
+ ${members().length<6?`<p class="dim">${TT('要有齊 6 隻先打得。')}</p>`:''}</div>${frView()}`;
 }
 /* relay states are internal codes and stay as they are; only the display
    is translated, including the ones carrying a close/status code */
@@ -2187,11 +2232,11 @@ function mpHost(kindArg,seatArg){
  const m=S.mp={role:'host',phase:'lobby',code,custom,claimed:!custom,
   status:'第 1/3 步：連緊中繼伺服器…',team,playerName:ownName(),mode:S.mode,game:0,seq:0,waiting:false,
   ...(kind==='2v1'?{kind:'2v1',mode:'d',seat,guests:{},seats:{a:null,b:null,r:null}}:{})};
- if(kind==='2v1')m.seats[seat]={id:null,name:ownName(),team};
+ if(kind==='2v1')m.seats[seat]={id:null,name:ownName(),team,friendCode:frOwnCode()};
  render();mpInitNet(m);
  if(kind==='2v1'){m.hostId=m.id;m.seats[seat].id=m.id;render()}}
-function mpJoin(){
- const typed=document.getElementById('roomcode')?.value||'';
+function mpJoin(codeArg){
+ const typed=codeArg!==undefined?String(codeArg):document.getElementById('roomcode')?.value||'';
  S.roomInput=typed; /* exactly as typed, kept for a retry */
  const code=mpNormCode(typed);
  if(!mpCodeOK(code)){S.msg=TT(MP_CODE_ERR);render();return}
@@ -2214,7 +2259,7 @@ function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
  m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
- mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName});
+ mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode()});
  mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game,{p1:m.hostName,p2:m.guestName});render()}
 function mpNeeded(){const b=S.b;if(!b||b.ended)return[];
  return['p1','p2'].filter(s=>{const r=b[s].activeRequest;return r&&!r.wait&&!b[s].isChoiceDone()})}
@@ -2253,18 +2298,20 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
  if(d.type==='error'){if(m.phase==='lobby')mpLost(typeof d.msg==='string'?mpPeerError(d.msg.slice(0,300)):TT('入唔到房。［E-ROOM］'));return}
  if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
-  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName())});return}
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode()});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;const r=mpCleanIncoming(d.team,uiLang()==='zh'?undefined:'zh'); /* wire text stays Cantonese */
   if(r.err){mpSend({type:'error',v:MP_VERSION,msg:'你隊伍喺房主嘅'+(S.mode==='d'?'雙打':'單打')+'規則下出唔到戰：\n'+r.err+'\n［E-TEAM］'});
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
-  m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());mpHostStart();return}
+  m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
+  m.peerFriend=frPeer(d.friendCode,m.guestName);mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
   if(!['s','d'].includes(d.mode)||typeof d.seed!=='string'||!/^\d{1,5}(,\d{1,5}){3}$/.test(d.seed)||!Number.isInteger(d.game)||d.game<1)return;
   if(m.phase==='battle'&&d.game<=m.game)return;
   const old=S.mode;S.mode=d.mode;
   const a=mpCleanIncoming(d.hostTeam),g=mpCleanIncoming(d.guestTeam);
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
+  m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName));
   clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
    {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)});render();return}
  if(m.phase!=='battle'||d.game!==m.game)return;
@@ -2322,10 +2369,10 @@ function mp2LobbyView(m){const seats=m.seats||{a:null,b:null,r:null};
   ${MP2_SEATS.map(s=>{const x=seats[s],me=x&&x.id===m.id;
    return`<div class="row side-${s==='r'?'p2':'p1'}" style="margin-top:6px">${sideBadge(s==='r'?'p2':'p1')}<b>${esc(mp2SeatLabel(s))}</b><span class="sp">${x?esc(cleanPlayerName(x.name)||mp2SeatLabel(s))+(me?' ('+TT('你')+')':'')+(x.id===m.hostId?' · '+TT('房主'):''):TT('空位')}</span>${!x&&m.role==='guest'&&m.lobbySeen?`<button class="go" data-a="claim2" data-v="${s}">${TT('坐呢個位')}</button>`:''}</div>`}).join('')}
   <p role="status">${esc(TT('等緊其他人入嚟…（{n}/3）',{n}))}</p>
-  <p class="dim">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p>
+  <p class="dim">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p>${frHostHTML()}
   <button data-a="mpcancel">${TT('取消')}</button></div>`}
 function mp2LobbyState(m){const seats={};
- MP2_SEATS.forEach(s=>{const x=m.seats[s];seats[s]=x?{id:x.id,name:cleanPlayerName(x.name)}:null});
+ MP2_SEATS.forEach(s=>{const x=m.seats[s];seats[s]=x?{id:x.id,name:cleanPlayerName(x.name),friendCode:frCleanCode(x.friendCode)}:null});
  return{type:'lobby2',v:MP_VERSION,hostId:m.id,seats}}
 function mp2JoinReq(e){const m=S.mp;
  if(m.phase!=='lobby'){if(!m.rejected[e.from]){m.rejected[e.from]=1;
@@ -2339,7 +2386,7 @@ function mp2JoinReq(e){const m=S.mp;
 function mp2Claim(seat){const m=S.mp;
  if(!m||m.kind!=='2v1'||m.role!=='guest'||m.phase!=='lobby'||!MP2_SEATS.includes(seat))return;
  mpSend({type:'claim2',v:MP_VERSION,seat,team:m.team,
-  playerName:cleanPlayerName(m.playerName??ownName())},m.hostId||m.peerId)}
+  playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode()},m.hostId||m.peerId)}
 function mp2HostClaim(d,from){const m=S.mp;
  if(m.phase!=='lobby'||!from||!m.guests[from]||!MP2_SEATS.includes(d.seat))return;
  const taken=m.seats[d.seat]&&m.seats[d.seat].id!==from;
@@ -2348,13 +2395,13 @@ function mp2HostClaim(d,from){const m=S.mp;
  S.mode='d';const r=mpCleanIncoming(d.team);
  if(r.err){mpSend({type:'seaterr2',v:MP_VERSION,code:'team'},from);return}
  MP2_SEATS.forEach(s=>{if(m.seats[s]&&m.seats[s].id===from)m.seats[s]=null});
- m.seats[d.seat]={id:from,name:cleanPlayerName(d.playerName),team:r.team};
+ m.seats[d.seat]={id:from,name:cleanPlayerName(d.playerName),team:r.team,friendCode:frCleanCode(d.friendCode)};
  Object.keys(m.guests).forEach(id=>mpSend(mp2LobbyState(m),id));render();
  if(MP2_SEATS.every(s=>m.seats[s]))mp2HostPreview()}
 function mp2HostPreview(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const seats={};MP2_SEATS.forEach(s=>seats[s]={id:m.seats[s].id,
-  name:cleanPlayerName(m.seats[s].name),team:m.seats[s].team});
+  name:cleanPlayerName(m.seats[s].name),team:m.seats[s].team,friendCode:frCleanCode(m.seats[s].friendCode)});
  const d={type:'preview2',v:MP_VERSION,game:(m.game||0)+1,seed,hostId:m.id,seats};
  MP2_SEATS.filter(s=>seats[s].id!==m.id).forEach(s=>mpSend(d,seats[s].id));
  mp2StartPreview(d);render()}
@@ -2372,7 +2419,8 @@ function mp2StartPreview(d){const m=S.mp;
  S.mode='d';const seats={};
  for(const s of MP2_SEATS){const r=mpCleanIncoming(d.seats[s].team);
   if(r.err)return false;
-  seats[s]={id:d.seats[s].id,name:cleanPlayerName(d.seats[s].name),team:r.team}}
+  seats[s]={id:d.seats[s].id,name:cleanPlayerName(d.seats[s].name),team:r.team,friendCode:frCleanCode(d.seats[s].friendCode)}}
+ MP2_SEATS.forEach(s=>frLearn(seats[s].friendCode,seats[s].name));
  m.seats=seats;m.hostId=d.hostId;m.seat=MP2_SEATS.find(s=>seats[s].id===m.id);
  m.phase='preview2';m.game=d.game;m.seed=d.seed;m.seq=0;m.cycle=null;m.cycle2=null;
  m.pickRound=0;m.pickLocked={};m.pickNeeded=MP2_SEATS.slice();m.pickCycle=null;
@@ -2589,7 +2637,7 @@ function mp2OnData(d,from){const m=S.mp;
   const seats={},ids=[];
   for(const s of MP2_SEATS){const x=d.seats[s];
    if(x!=null&&(!x||!/^[0-9a-f]{32}$/.test(x.id||'')))return;
-   seats[s]=x?{id:x.id,name:cleanPlayerName(x.name)}:null;
+   seats[s]=x?{id:x.id,name:cleanPlayerName(x.name),friendCode:frCleanCode(x.friendCode)}:null;
    if(x)ids.push(x.id)}
   if(new Set(ids).size!==ids.length)return;
   m.seats=seats;m.hostId=m.hostId||m.peerId;m.lobbySeen=true;m.helloSent=true;
@@ -2651,6 +2699,288 @@ function mp2OnData(d,from){const m=S.mp;
  if(store(d.seat,d.data,d.salt))mp2Maybe(c)}
 
 
+/* ---------- friend list, presence and room invites (no accounts) ----------
+   Each device keeps a random 16-character friend code and up to 20 friends
+   in localStorage ('champ1'); nothing syncs between devices and there is
+   no chat. A friend code is a bearer secret, not an identity: anyone who
+   has it can invite that device and could fake its presence/name on the
+   public relays, which can also see names, invites and the room code an
+   invite carries (the same public brokers battles already use).
+
+   Topics (mpHash of the code, never the code itself):
+     presence  champ2/fp/<hash('friend-presence|'+code)>   (MQTT)
+     inbox     champ2/fi/<hash('friend-invite|'+code)>     (MQTT)
+     inbox     champ2-fi-<same hash>                        (ntfy.sh)
+   One socket per MQTT broker subscribes to the own inbox plus one presence
+   topic per friend (at most 21 topics), refreshed in place when the list
+   changes; one ntfy SSE stream listens to the own inbox only. These are
+   separate from the room sockets, so friend traffic cannot disturb a
+   battle's reliable layer.
+
+   Rates, chosen for the free relays: presence is MQTT-only, one small
+   message per ready broker every 30 s (skipped while the tab is hidden,
+   re-announced when it becomes visible; it keeps running at that rate
+   during a battle, so "online" still means the game is open), and a
+   friend counts as online for 90 s after the last heartbeat. ntfy.sh
+   free limits (~250 messages/day/IP) cannot carry a heartbeat that means
+   anything, so ntfy is never used for presence: if MQTT is blocked a
+   friend may show as not online, but invites still work, because each
+   invite goes to every ready MQTT broker plus exactly one ntfy POST
+   (cache=no), and the host may invite regardless of shown status.
+   Invites expire 2 minutes after they were sent; the sender can invite
+   the same friend at most once per 30 s, and the receiver shows at most
+   one invite at a time, drops duplicates by message id (the same invite
+   arrives once per relay), drops a sender again within 30 s, and accepts
+   at most 4 invites in any rolling 5 minutes. Declining is local only.
+   An invite never interrupts a battle, preview or room: the popup is
+   suppressed while S.mp or S.b exists and only appears if the player is
+   free again before it expires. Battle peers exchange friend code + name
+   in hello/start (1v1) and claim2/lobby2/preview2 (2v1); a missing or
+   invalid code (old version) simply means no add-friend offer. */
+const FR_MAX=20,FR_PRESENCE_MS=30000,FR_ONLINE_MS=90000,FR_INVITE_MS=120000,
+ FR_COOLDOWN_MS=30000,FR_GLOBAL_MAX=4,FR_GLOBAL_MS=300000,FR_SKEW_MS=120000;
+const FR={brokers:[],es:null,started:false,wire:null,lastSeen:{},seen:{},
+ inviteAt:{},inviteLog:[],sentAt:{},lastPresence:0,invite:null,timer:0,session:'',onlineSig:''};
+function frCleanCode(v){if(typeof v!=='string'||v.length>40)return'';
+ const c=v.normalize('NFKC').toUpperCase().replace(/[\s\-_\u2010-\u2015]+/g,'');
+ return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{16}$/.test(c)?c:''}
+function frNewCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';
+ while(o.length<16)for(const x of mpRandom(24))if(x<248&&o.length<16)o+=A[x%31];
+ return o}
+const frFmtCode=c=>[0,4,8,12].map(i=>c.slice(i,i+4)).join('-');
+function frCleanFriends(list){const out=[],seen=new Set();
+ for(const x of (Array.isArray(list)?list.slice(0,200):[])){
+  const code=frCleanCode(x&&x.code);
+  if(!code||code===frCleanCode(S.friendCode)||seen.has(code))continue;
+  seen.add(code);out.push({code,name:cleanPlayerName(x.name)});
+  if(out.length>=FR_MAX)break}
+ return out}
+function frOwnCode(){const c=frCleanCode(S.friendCode);
+ if(c){S.friendCode=c;return c}
+ S.friendCode=frNewCode();S.friends=frCleanFriends(S.friends);save();
+ return S.friendCode}
+function frLearn(code,name){code=frCleanCode(code);name=cleanPlayerName(name);
+ if(!code||!name)return false;
+ const f=S.friends.find(x=>x.code===code);
+ if(f&&f.name!==name){f.name=name;save();return true}
+ return false}
+function frPeer(code,name){code=frCleanCode(code);
+ if(!code||code===frOwnCode())return null;
+ frLearn(code,name);return{code,name:cleanPlayerName(name)}}
+function frAdd(code,name){code=frCleanCode(code);
+ if(!code)return'bad';
+ if(code===frOwnCode())return'own';
+ if(S.friends.some(f=>f.code===code)){frLearn(code,name);return'have'}
+ if(S.friends.length>=FR_MAX)return'full';
+ S.friends.push({code,name:cleanPlayerName(name)});save();frNetRefresh();
+ return'ok'}
+const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
+function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
+ return!!t&&(now||Date.now())-t<=FR_ONLINE_MS}
+function frRow(f,button){const on=frOnline(f);
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span><span class="dim">${TT(on?'在線':'未見到在線')}</span>${button}</div>`}
+function frView(){
+ return`<div class="card" style="margin-top:12px"><h2>${TT('朋友名單')}</h2>
+ <p><label class="f">${TT('我嘅朋友碼')}</label><span class="row"><input id="friendcode" class="frcode" readonly value="${esc(frFmtCode(frOwnCode()))}" aria-label="${esc(TT('我嘅朋友碼'))}"><button data-a="frcopy">${TT('複製朋友碼')}</button></span></p>
+ <p class="dim">${TT('將朋友碼俾朋友，佢哋就加到你。邊個有你嘅朋友碼都邀請到你，所以唔好公開貼出嚟。')}</p>
+ <p><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label></p>
+ <button data-a="fradd">${TT('加朋友')}</button>
+ ${S.friends.length?S.friends.map(f=>frRow(f,`<button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')
+  :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}</div>`}
+function frHostHTML(){const m=S.mp;
+ if(!m||m.role!=='host'||m.phase!=='lobby')return'';
+ const full=m.kind==='2v1'?Object.keys(m.guests||{}).length>=2||
+   MP2_SEATS.every(s=>m.seats&&m.seats[s]):!!m.peerId;
+ if(full)return'';
+ return`<h3>${TT('邀請朋友入呢間房')}</h3><p class="dim">${TT('朋友要開住遊戲先收到邀請。在線狀態可能遲少少，見到未在線都可以試下邀請。')}</p>
+ ${S.friends.length?S.friends.map(f=>frRow(f,`<button data-a="frinvite" data-v="${f.code}" ${m.claimed===false?'disabled':''}>${TT('邀請')}</button>`)).join('')
+  :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}`}
+const frBusy=()=>!!(S.mp||S.b);
+function frInviteHTML(){const x=FR.invite;if(!x)return'';
+ if(Date.now()>x.expires){FR.invite=null;return''}
+ if(frBusy())return''; /* never yank anyone out of a battle or a room */
+ const known=S.friends.find(f=>f.code===x.from),
+  name=known?frName(known):cleanPlayerName(x.name)||TT('朋友 …{code}',{code:x.from.slice(-4)}),
+  short=members().length<6;
+ return`<div class="frinvite-wrap"><section class="frinvite" role="dialog" aria-modal="true" aria-label="${esc(TT('{name} 邀請你對戰',{name}))}">
+ <h2>${esc(TT('{name} 邀請你對戰',{name}))}</h2>
+ <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打'))}</p>
+ <p class="dim">${TT('邀請好快過期，撳一下就入得房，唔使打房間碼。')}</p>
+ ${short?`<p class="bad">${TT('要有齊 6 隻先打得。')}</p>`:''}
+ <div class="row"><button class="go" data-a="fraccept" ${short?'disabled':''}>${TT('入房對戰')}</button><button data-a="frdecline">${TT('唔去')}</button></div></section></div>`}
+function frBattlePeers(){const m=S.mp;if(!m)return[];
+ const raw=m.kind==='2v1'?MP2_SEATS.filter(s=>s!==m.seat&&m.seats&&m.seats[s])
+   .map(s=>frPeer(m.seats[s].friendCode,m.seats[s].name))
+  :[m.peerFriend||null];
+ const out=[],seen=new Set();
+ for(const x of raw)if(x&&x.code&&!seen.has(x.code)){seen.add(x.code);out.push(x)}
+ return out}
+function frAfterBattleHTML(){
+ const peers=frBattlePeers().filter(x=>!S.friends.some(f=>f.code===x.code));
+ if(!peers.length)return'';
+ const full=S.friends.length>=FR_MAX;
+ return`<div class="frafter"><p class="dim">${TT('打完可以加朋友')}</p>
+ ${full?`<p class="dim">${esc(TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}))}</p>`:''}
+ ${peers.map(x=>`<div class="row"><button data-a="fraddbattle" data-v="${x.code}" ${full?'disabled':''}>${esc(TT('加 {name} 做朋友',{name:frName(x)}))}</button></div>`).join('')}</div>`}
+/* ---- friend relays: same brokers / ntfy, own sockets, own topics ---- */
+const frPresenceTopic=c=>'champ2/fp/'+mpHash('friend-presence|'+c);
+const frInboxTopic=c=>'champ2/fi/'+mpHash('friend-invite|'+c);
+const frHttpInbox=c=>'champ2-fi-'+mpHash('friend-invite|'+c);
+const frTopics=()=>[frInboxTopic(frOwnCode()),...S.friends.map(f=>frPresenceTopic(f.code))];
+function frPublishMqtt(topic,text){let ok=false;
+ for(const b of FR.brokers)if(b.ready&&b.ws&&b.ws.readyState===1){
+  try{b.ws.send(mpMqttPkt(0x30,[...mpMqttStr(topic),...MP_ENC.encode(text)]));ok=true}catch(e){}}
+ return ok}
+function frAnnounce(force){const now=Date.now();
+ if(!force&&now-FR.lastPresence<FR_PRESENCE_MS)return false;
+ if(typeof document!=='undefined'&&document.hidden)return false;
+ FR.lastPresence=now;
+ const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),at:now}),
+  topic=frPresenceTopic(frOwnCode());
+ if(FR.wire){FR.wire(topic,text);return true}
+ return frPublishMqtt(topic,text)}
+function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanCode(code));
+ if(!f||!m||m.role!=='host'||m.phase!=='lobby'||m.claimed===false)return;
+ const now=Date.now();
+ if(now-(FR.sentAt[f.code]||0)<FR_COOLDOWN_MS){S.msg=TT('啱啱先邀請過，等等先再試。');return}
+ const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),room:m.code,
+   kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),at:now},
+  text=JSON.stringify(d),topic=frInboxTopic(f.code),
+  done=ok=>{if(ok)FR.sentAt[f.code]=now;else delete FR.sentAt[f.code];
+   S.msg=ok?TT('已邀請 {name}。朋友要開住遊戲先收到。',{name:frName(f)})
+    :TT('而家送唔到邀請，請 check 網絡再試。')};
+ if(FR.wire){FR.wire(topic,text);done(true);return}
+ const mqtt=frPublishMqtt(topic,text);
+ /* one ntfy POST per invite too, so a friend whose network blocks the
+    MQTT ports still gets it over HTTPS 443; never used for presence */
+ let post=null;
+ if(typeof fetch!=='undefined')try{post=fetch('https://ntfy.sh/'+frHttpInbox(f.code)+'?cache=no&firebase=no',
+   {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})}catch(e){}
+ if(mqtt){if(post&&post.catch)post.catch(()=>{});done(true);return}
+ if(!post){done(false);return}
+ FR.sentAt[f.code]=now; /* held while the POST is in flight, freed on failure */
+ post.then(r=>{done(!!(r&&r.ok));render()}).catch(()=>{done(false);render()})}
+function frAcceptInvite(){const x=FR.invite;
+ if(!x||frBusy())return;
+ if(Date.now()>x.expires){FR.invite=null;return}
+ if(members().length<6)return;
+ FR.invite=null;S.tab='battle';S.roomKind=x.kind;S.mode=x.mode;
+ mpJoin(x.room)}
+/* Every relay payload is untrusted: bounded size, exact types, canonical
+   codes, known kind/mode, fresh timestamps, then dedupe + rate limits. */
+function frParse(text){if(typeof text!=='string'||!text||text.length>800)return null;
+ let d;try{d=JSON.parse(text)}catch(e){return null}
+ if(!d||typeof d!=='object'||Array.isArray(d)||d.v!==1||
+    !/^[0-9a-f]{32}$/.test(d.id||'')||typeof d.name!=='string'||d.name.length>80||
+    !Number.isInteger(d.at))return null;
+ return d}
+function frNetReceive(topic,text){if(typeof topic!=='string')return;
+ const d=frParse(text);if(!d)return;
+ const now=Date.now();
+ if(d.t==='frp'){
+  const f=S.friends.find(x=>frPresenceTopic(x.code)===topic);if(!f)return;
+  if(now-d.at>FR_ONLINE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
+  FR.seen[d.id]=now;
+  const was=frOnline(f,now);FR.lastSeen[f.code]=now;
+  const learned=frLearn(f.code,d.name);
+  if((!was||learned)&&S.tab==='battle'&&!S.b)render();
+  return}
+ if(d.t!=='fri'||topic!==frInboxTopic(frOwnCode()))return;
+ const from=frCleanCode(d.from);
+ if(!from||from!==d.from||from===frOwnCode())return;
+ if(typeof d.room!=='string'||!mpCodeOK(d.room)||d.room!==mpNormCode(d.room))return;
+ if(!['1v1','2v1'].includes(d.kind)||!['s','d'].includes(d.mode)||
+    (d.kind==='2v1'&&d.mode!=='d'))return;
+ if(now-d.at>FR_INVITE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
+ FR.seen[d.id]=now;
+ if(FR.invite&&now<=FR.invite.expires)return; /* one popup at a time */
+ FR.invite=null;
+ if(now-(FR.inviteAt[from]||0)<FR_COOLDOWN_MS)return;
+ FR.inviteLog=FR.inviteLog.filter(t=>now-t<FR_GLOBAL_MS);
+ if(FR.inviteLog.length>=FR_GLOBAL_MAX)return;
+ FR.inviteAt[from]=now;FR.inviteLog.push(now);frLearn(from,d.name);
+ FR.invite={id:d.id,from,name:cleanPlayerName(d.name),room:d.room,kind:d.kind,
+  mode:d.mode,at:d.at,expires:d.at<=now?d.at+FR_INVITE_MS:now+FR_INVITE_MS};
+ if(!frBusy())render()}
+function frMqttRefresh(b){if(!b.ws||b.ws.readyState!==1||!b.connected)return;
+ const want=frTopics(),have=b.topics||[],
+  added=want.filter(t=>!have.includes(t)),gone=have.filter(t=>!want.includes(t)),
+  pid=()=>{b.pkt=((b.pkt||0)%60000)+1;return[b.pkt>>8,b.pkt&255]};
+ try{
+  if(added.length)b.ws.send(mpMqttPkt(0x82,[...pid(),
+   ...added.flatMap(t=>[...mpMqttStr(t),0])]));
+  if(gone.length)b.ws.send(mpMqttPkt(0xa2,[...pid(),
+   ...gone.flatMap(t=>mpMqttStr(t))]));
+ }catch(e){return}
+ b.topics=want}
+function frNetRefresh(){FR.brokers.forEach(frMqttRefresh)}
+function frMqttPacket(b,p,at){const type=p[0]>>4;b.lastRx=Date.now();
+ if(type===2){if(p.length<at+2||p[at+1]!==0){try{b.ws.close()}catch(e){} return}
+  b.connected=true;b.topics=[];frMqttRefresh(b);return}
+ if(type===9){if(p.length<at+3)return;
+  if([...p.slice(at+2)].every(x=>x===0x80)){try{b.ws.close()}catch(e){} return}
+  const was=b.ready;b.ready=true;b.tries=0;if(!was)frAnnounce(true);return}
+ if(type!==3)return;
+ let i=at;const tl=(p[i]<<8)|p[i+1];i+=2;
+ const topic=MP_DEC.decode(p.slice(i,i+tl));i+=tl;
+ if(((p[0]>>1)&3)>0){if((p[0]>>1)&3===1&&b.ws.readyState===1)b.ws.send(mpMqttPkt(0x40,[p[i],p[i+1]]));i+=2}
+ if(frTopics().includes(topic))frNetReceive(topic,MP_DEC.decode(p.slice(i)))}
+function frMqttFeed(b,data){ /* a WS frame may hold several MQTT packets, or half of one */
+ const add=new Uint8Array(data),buf=new Uint8Array(b.buf.length+add.length);
+ buf.set(b.buf);buf.set(add,b.buf.length);b.buf=buf;
+ for(;;){if(b.buf.length<2)return;
+  let i=1,mul=1,len=0;
+  for(;;){if(i>=b.buf.length)return;const x=b.buf[i++];len+=(x&127)*mul;
+   if(!(x&128))break;mul*=128;if(i>5){b.buf=new Uint8Array(0);return}}
+  if(b.buf.length<i+len)return;
+  const pkt=b.buf.slice(0,i+len);b.buf=b.buf.slice(i+len);
+  try{frMqttPacket(b,pkt,i)}catch(e){console.warn(e)}}}
+function frConnectBroker(b){
+ let ws;try{ws=new WebSocket(b.url,'mqtt')}catch(e){b.retry=setTimeout(()=>frConnectBroker(b),10000);return}
+ b.ws=ws;b.buf=new Uint8Array(0);b.ready=false;b.connected=false;b.topics=[];ws.binaryType='arraybuffer';
+ b.timeout=setTimeout(()=>{if(!b.ready&&b.ws===ws)try{ws.close()}catch(e){}},12000);
+ ws.onopen=()=>{if(b.ws!==ws)return;try{ws.send(mpMqttPkt(0x10,[...mpMqttStr('MQTT'),4,2,0,30,
+   ...mpMqttStr('champ-fr-'+FR.session.slice(0,12)+'-'+b.i)]))}catch(e){}};
+ ws.onmessage=e=>{if(b.ws===ws&&e.data instanceof ArrayBuffer)frMqttFeed(b,e.data)};
+ ws.onerror=()=>{};
+ ws.onclose=()=>{if(b.ws!==ws)return;clearTimeout(b.timeout);
+  b.ready=false;b.connected=false;b.ws=null;b.topics=[];
+  b.tries=(b.tries||0)+1;
+  b.retry=setTimeout(()=>frConnectBroker(b),Math.min(30000,2000*Math.pow(2,Math.min(4,b.tries-1))))}}
+function frConnectHttp(){
+ if(typeof EventSource==='undefined')return;
+ let es;try{es=new EventSource('https://ntfy.sh/'+frHttpInbox(frOwnCode())+'/sse')}catch(e){return}
+ FR.es=es;
+ es.onmessage=e=>{if(FR.es!==es)return;
+  let d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d&&d.event==='message'&&typeof d.message==='string')
+   frNetReceive(frInboxTopic(frOwnCode()),d.message)};
+ es.onerror=()=>{if(FR.es===es&&es.readyState===2){FR.es=null;
+   setTimeout(frConnectHttp,10000)}}}
+function frSchedule(){FR.timer=setTimeout(frTick,5000);
+ if(FR.timer&&typeof FR.timer.unref==='function')FR.timer.unref()} /* Node tests can exit */
+function frTick(){frSchedule();const now=Date.now();
+ for(const b of FR.brokers){
+  if(b.ready&&b.ws&&now-(b.lastPing||0)>20000){b.lastPing=now;
+   try{b.ws.send(mpMqttPkt(0xc0,[]))}catch(e){}}
+  if(b.ready&&b.ws&&b.lastRx&&now-b.lastRx>60000)try{b.ws.close()}catch(e){}}
+ frAnnounce(false);
+ for(const id in FR.seen)if(now-FR.seen[id]>600000)delete FR.seen[id];
+ let dirty=false;
+ if(FR.invite&&now>FR.invite.expires){FR.invite=null;dirty=!frBusy()}
+ const sig=S.friends.map(f=>frOnline(f,now)?1:0).join('');
+ if(sig!==FR.onlineSig){FR.onlineSig=sig;if(S.tab==='battle'&&!S.b)dirty=true}
+ if(dirty)render()}
+function frNetStart(){if(FR.started)return;FR.started=true;FR.session=mpId();
+ FR.brokers=MP_BROKERS.map((url,i)=>({url,i,ready:false,connected:false,topics:[],
+  buf:new Uint8Array(0),tries:0,lastRx:0,lastPing:0,pkt:0}));
+ frSchedule();
+ if(typeof document!=='undefined'&&document.addEventListener)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)frAnnounce(true)});
+ if(typeof WebSocket!=='undefined')FR.brokers.forEach(frConnectBroker);
+ frConnectHttp()}
+
+
 /* ---------- events ---------- */
 const A={
  pro(i){const t=PRO[+i];if(!t)return;remember();S.team=proTeam(+i);S.mode=t.mode||'d';S.b=null;S.cur=0;S.msg=TT('已載入「{name}」（{mode}）。撳上面「對戰」就打得，唔啱可以撳「還原上一步」。',{name:t.name,mode:TT(S.mode==='d'?'雙打':'單打')})},
@@ -2680,6 +3010,32 @@ const A={
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
  quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null},
  host(){mpHost()},join(){mpJoin()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg=TT('已複製房間碼。');render()},()=>{})},rematch(){mpRematch()},
+ frcopy(){const code=frFmtCode(frOwnCode());
+  /* select after the click handler's own re-render, or the selection dies */
+  const fallback=()=>{S.msg=TT('已經選取朋友碼，請自己複製。');render();
+   setTimeout(()=>{try{const el=document.getElementById('friendcode');
+     if(el&&el.select){el.focus&&el.focus();el.select();
+      if(document.execCommand&&document.execCommand('copy')){S.msg=TT('已複製朋友碼。');render()}}}catch(e){}},0)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製朋友碼。');render()},fallback);
+  else fallback()},
+ fradd(){const typed=document.getElementById('friendcodein')?.value??S.frInput??'';
+  const r=frAdd(typed,'');
+  if(r==='ok')S.frInput='';
+  S.msg=TT(r==='ok'?'已加朋友。佢開住遊戲嗰陣會顯示個名同在線。':
+   r==='own'?'呢個係你自己嘅朋友碼。':r==='have'?'呢位朋友已經喺名單入面。':
+   r==='full'?'朋友名單最多 {n} 人，移除一位先再加。':'朋友碼唔啱，要 16 個英文字母或數字。',{n:FR_MAX})},
+ frremove(v){const code=frCleanCode(v),f=S.friends.find(x=>x.code===code);if(!f)return;
+  S.friends=S.friends.filter(x=>x.code!==code);delete FR.lastSeen[code];
+  save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
+ frinvite(v){frInviteFriend(v)},
+ fraccept(){frAcceptInvite()},
+ frdecline(){FR.invite=null},
+ fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
+  const r=frAdd(x.code,x.name);
+  S.msg=r==='ok'?TT('已加 {name} 做朋友。',{name:frName(x)}):
+   r==='full'?TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}):
+   TT('呢位朋友已經喺名單入面。')},
  bring(v){v=+v;const k=S.pick.indexOf(v);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<need())S.pick.push(v)},
  preview(){const c='team '+S.pick.map(i=>i+1).join('');if(S.mp){S.cmd=[];mpSubmit(c);return}if(!S.b.choose('p1',c)){S.msg=TT('出戰失敗：')+S.b.p1.choice.error;return}S.cmd=[];const before={p1:[null,null],p2:[null,null]},from=logEvents().length;aiTurn();playFrom(before,from)},
  move(v){const b=S.b,req=b[ME()].activeRequest,idx=controlSlots(req)[S.cmd.length],m=req.active[idx].moves[+v];const mega=!!S.mega;
@@ -2702,13 +3058,14 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='io'){S.io=t.value;return}
  if(t.id==='hostcode'){S.hostInput=t.value;return} /* survive a mode toggle re-render */
  if(t.id==='roomcode'){S.roomInput=t.value;return}
+ if(t.id==='friendcodein'){S.frInput=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
  if(t.id==='nick'){const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
  if(t.dataset.s===undefined)return;const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
  const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=TT('{n}/66（每項最多 32）',{n:others+v});save()});
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- prepareNames();load();applyNames();render()}
+ prepareNames();load();frOwnCode();applyNames();render();frNetStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-2e76e9a4cba1.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
