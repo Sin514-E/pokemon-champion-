@@ -51,6 +51,7 @@
 @keyframes shieldfail{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
 @keyframes blocktag{0%{opacity:0;transform:translate(-50%,50%) scale(.6)}35%{opacity:1;transform:translate(-50%,50%) scale(1.15)}100%{transform:translate(-50%,50%) scale(1)}}
 @media(max-width:560px){.shieldlabel{font-size:11.5px;line-height:17px;padding:0 6px}.sideguard .shieldlabel{font-size:11.5px}.blocktag{font-size:14px}}
+
 </style></head><body>
 <title>Champions 組隊室</title>
 <meta name="claude:search" content="Pokémon Champions Regulation M-D 組隊同試隊工具。揀小精靈、招式、道具同能力點數，睇屬性弱點，再同電腦打單打或雙打。繁體中文介面，team builder and battle simulator。">
@@ -188,7 +189,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
    sprites are object-fit:contain inside their own column, and the command
    pad has a known fixed height. The scene simply gets whatever height the
    browser chrome leaves, so nothing can sit on top of anything else. */
-.arena{--top-h:34px;--log-h:40px;--plate-h:42px;--ask-h:40px;--move-h:72px;--bar-h:40px;--gap:5px;height:100%;display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h) auto;grid-template-areas:"top" "scene" "conds" "log" "pad";gap:var(--gap);min-height:0}
+.arena{--top-h:46px;--log-h:36px;--plate-h:52px;--ask-h:40px;--move-h:68px;--bar-h:38px;--gap:5px;height:100%;display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h) auto;grid-template-areas:"top" "scene" "conds" "log" "pad";gap:var(--gap);min-height:0}
 .arena .bar.top{grid-area:top;height:var(--top-h);min-height:0;overflow:hidden;background:rgba(7,13,38,.9);border:1px solid #34447e;border-radius:12px;padding:2px 8px}
 .turnno{background:linear-gradient(180deg,#2f6bff,#1e40af);color:#fff;border:1px solid #60a5fa;font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:1px 10px}
 .balls{color:var(--cyan);font-size:12px;white-space:nowrap}
@@ -274,7 +275,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 /* phone landscape: scene left, commands right; short height is the budget */
 @media (orientation:landscape) and (max-height:560px){
  html.fight #app{max-width:none}
- .arena{--top-h:32px;--log-h:38px;--plate-h:38px;--ask-h:38px;--move-h:70px;--bar-h:38px;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad";gap:5px}
+ .arena{--top-h:44px;--log-h:38px;--plate-h:50px;--ask-h:38px;--move-h:70px;--bar-h:38px;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad";gap:5px}
  .hud{max-width:184px;padding:2px 7px 3px}.hud .nm{font-size:13px}
  .pad{overflow:auto;padding-right:2px}
  .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -283,7 +284,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 @media (min-width:900px) and (min-height:561px){
  #app{max-width:1240px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}
  html.fight #app{max-width:1500px}
- .arena{--top-h:40px;--log-h:58px;--plate-h:48px;--ask-h:46px;--move-h:70px;--bar-h:44px;--gap:9px;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad"}
+ .arena{--top-h:48px;--log-h:58px;--plate-h:56px;--ask-h:46px;--move-h:70px;--bar-h:44px;--gap:9px;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad"}
  .scene{padding:12px 16px 14px}
  .hud{max-width:250px;font-size:13px}.hud .nm{font-size:16px}.hud .top{height:22px;line-height:22px}.hud .num{height:18px;line-height:18px}
  .field.one .hud{max-width:292px}
@@ -454,6 +455,55 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
  .hud .spn{max-width:34%;font-size:9.5px}
  .hud .top{gap:3px}
 }
+
+/* Readable battle names + public-info popup. The name gets the whole top
+   of the HP plate (up to two lines, auto-shrunk by display width); the
+   side badge and type pills moved to the HP row, where they can no longer
+   eat the name. Header players likewise get two wrapping lines either
+   side of a narrow turn/speed column, so a normal 12-character name is
+   never ellipsised. Height came from the log/move padding, not controls. */
+.hud{display:flex;flex-direction:column;padding:1px 6px 2px}
+.hud .top{flex:1 1 auto;min-height:0;height:auto;line-height:1.06;display:flex;align-items:center}
+.hud .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;width:100%;min-width:0;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:14.5px;line-height:1.06}
+.hud .nm.name-m{font-size:13px}.hud .nm.name-l{font-size:12px}.hud .nm.name-xl{font-size:11px}.hud .nm.name-xxl{font-size:10.5px}
+.hud .nmtext{display:inline;white-space:normal;overflow:visible;text-overflow:clip}
+.hud .spn{display:inline;max-width:none;font-size:10px;line-height:1.06;color:#b3bde0;white-space:normal;overflow:visible}
+.hud .spn:before{content:" · "}
+.hud .num{flex:none;height:15px;line-height:15px;gap:3px}
+.hud .num .types{display:flex;flex:none;min-width:0}
+.hud .hp{min-width:18px}
+.hud .bo{flex:0 1 auto}
+.fighter[data-a="moninfo"]{cursor:pointer}
+.fighter[data-a="moninfo"]:focus-visible{outline:3px solid var(--gold2);outline-offset:-3px;border-radius:14px}
+.arena .bar.top.battlehead{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);gap:5px;align-items:center;padding:2px 6px}
+.playerhead{min-width:0;color:#fff;font-size:13px;line-height:1.14;font-weight:900;overflow-wrap:anywhere;word-break:break-word}
+.playerhead .sidebadge{margin-right:4px;font-size:9.5px;line-height:14px;padding:0 4px;vertical-align:2px}
+.playerhead.ownhead{text-align:right}
+.playerhead .balls{display:block;font-size:8px;line-height:8px;letter-spacing:1px;white-space:nowrap}
+.battlehead .turnstack{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0}
+.arena .bar.top.battlehead .balls{max-width:none;overflow:visible;text-overflow:clip;font-size:8px}
+.arena .bar.top.battlehead .turnno{flex:none;text-align:center;font-size:11.5px;line-height:17px;padding:0 3px;border-radius:8px}
+.arena .battlehead .turnstack button{height:19px;min-height:0;padding:0 4px;font-size:11px;line-height:17px}
+.pick .sidehead{font-size:16px;line-height:1.2;font-weight:950;color:#fff;white-space:normal;overflow:visible;align-items:flex-start}
+.pick .sidehead .nmline,.pick .nmline,.pick .spn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+.pick .versus .nmline{font-size:14.5px;line-height:1.15}
+.pick .sidehead .nmline{min-width:0;flex:1 1 auto}.pick .namewrap{flex:1 1 84px}
+.pad .list4 .mv{padding:3px 7px 3px 11px}
+.pad .mv .meta{line-height:14px}.pad .mv .eff{line-height:12.5px}
+.moninfo-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.moninfo-bg{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:rgba(2,6,23,.68);cursor:pointer}
+.moninfo{position:relative;width:min(360px,100%);max-height:min(88dvh,560px);overflow:auto;background:linear-gradient(180deg,#1b2861,#0a1230);color:#f2f5ff;border:1px solid #60a5fa;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.6);padding:14px}
+.moninfo.side-p2{border-color:#fb7185}
+.moninfo h2{margin:2px 42px 2px 0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
+.moninfo .infospecies{color:#b3bde0;font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.moninfo .infohead{display:flex;gap:10px;align-items:center}
+.moninfo .infohead .sprwrap{flex:none;width:82px;height:82px}
+.moninfo .infohead img{width:82px;height:82px;object-fit:contain}
+.moninfo .infoclose{position:absolute;top:9px;right:9px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:19px}
+.moninfo dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:7px 10px;margin:13px 0 2px}
+.moninfo dt{color:#b3bde0;font-weight:850}.moninfo dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.moninfo .stagechip{display:inline-block;margin:0 4px 4px 0;padding:1px 7px;border:1px solid #40539c;border-radius:99px;background:rgba(7,13,38,.8);font-weight:850}
+@media(min-width:900px) and (min-height:561px){.hud .nm{font-size:16px}.hud .nm.name-m{font-size:15px}.hud .nm.name-l{font-size:13.5px}.hud .nm.name-xl{font-size:12.5px}.hud .nm.name-xxl{font-size:11.5px}.hud .top{height:auto}.hud .num{height:18px}.playerhead{font-size:14.5px}.arena .bar.top.battlehead{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -758,6 +808,19 @@ const I18N={
 "剩 {n} 回合":["{n} turns left", "残り{n}ターン"],
 "剩 1 回合":["1 turn left", "残り1ターン"],
 "效果剩返幾多回合":["Effects and turns remaining", "効果の残りターン"],
+"撳睇 {name} 嘅公開資料":["Tap to see public information for {name}", "{name}の公開情報を見る"],
+"關閉":["Close", "閉じる"],
+"訓練家":["Trainer", "トレーナー"],
+"品種":["Species", "ポケモン"],
+"體力":["HP", "HP"],
+"狀態":["Status", "状態"],
+"冇異常狀態":["No status condition", "状態異常なし"],
+"能力變化":["Stat stages", "能力変化"],
+"冇能力變化":["No stat changes", "能力変化なし"],
+"公開效果":["Public effects", "公開されている効果"],
+"冇公開效果":["None", "なし"],
+"等級 {n}":["Level {n}", "レベル{n}"],
+"剩低 {n} 隻":["{n} Pokémon left", "残り{n}匹"],
 "場地":["Field", "場"],
 "場地效果完結：{x}":["Field effect ended: {x}", "場の効果が終わった：{x}"],
 "{side} {player}嗰邊：{x}開始":["{side} {player}’s side: {x} started", "{side}の{player}側：{x}が始まった"],
@@ -1252,7 +1315,7 @@ function startBattle(){mpCleanup(false);S.me='p1';
  const b=new PS.Battle({formatid:FMT[S.mode]});
  b.setPlayer('p1',{name:'你',team:PS.Teams.pack(ms.map(toSet))});
  b.setPlayer('p2',{name:'電腦',team:PS.Teams.pack(opp.map(toSet))});
- S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.battleTeams={p1:ms,p2:opp};S.battleNames={p1:ownName(),p2:''};S.pick=[];S.cmd=[];S.msg='';
+ S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.battleTeams={p1:ms,p2:opp};S.battleNames={p1:ownName(),p2:''};S.monInfo=null;S.pick=[];S.cmd=[];S.msg='';
 }
 const need=()=>S.mode==='d'?4:3;
 const isFnt=p=>p.condition.endsWith(' fnt');
@@ -1411,8 +1474,33 @@ function battleFxHTML(f){if(!f)return'';
   f.kind==='boost'||f.kind==='unboost'?statShort(f.stat)+' '+(f.kind==='boost'?'↑':'↓').repeat(Math.max(1,Math.min(3,f.n||1))):'';
  const stars=(f.kind==='switchin'&&f.shiny)||f.kind==='heal'?'<i>✦</i><i>✦</i><i>✦</i>':f.kind==='impact'?'<i></i><i></i><i></i>':'';
  return`<span class="battlefx bfx-${f.kind}${f.se?' se':''}${f.res?' res':''}${f.crit?' crit':''}${f.shiny?' shiny':''}" data-fx="${f.kind}"${f.type?` data-type="${esc(f.type)}"`:''} style="--fxc:${col}" aria-hidden="true">${stars}${tag?`<b class="fxtag">${esc(tag)}</b>`:''}</span>`}
-function mon(u,foe,turn,fx,fxd){if(!u)return'<div class="fighter empty"></div>';const pct=u.max>0&&Number.isFinite(u.hp)?u.hp<=0?0:Math.max(1,Math.min(100,(foe?Math.floor:Math.ceil)(u.hp/u.max*100))):0,side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
- return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top">${sideBadge(side)}<span class="nm"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span><span class="types">${u.t.map(t=>badge(t,true)).join('')}</span></div><div class="num"><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud',!!u.shiny)}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
+/* Battle-name fit: estimate display width (CJK/kana 1, Latin about .58),
+   counting the smaller species text at .78. The plate name then gets the
+   full plate width for up to two lines at a readable size; only a maximal
+   nickname on an extreme form name can still clip, and the popup below
+   always has the full text. */
+const nameUnits=t=>[...String(t||'')].reduce((n,c)=>n+(c===' '?.3:c.codePointAt(0)<128?.58:1),0);
+function plateNameClass(u){const n=nameUnits(u.n)+(u.spn?1+nameUnits(u.spn)*.78:0);
+ return n<=9.5?'':n<=13?' name-m':n<=18?' name-l':n<=23?' name-xl':' name-xxl'}
+const hpPct=(u,foe)=>u.max>0&&Number.isFinite(u.hp)?u.hp<=0?0:Math.max(1,Math.min(100,(foe?Math.floor:Math.ceil)(u.hp/u.max*100))):0;
+/* Public information only, deliberately built from the rendered battle
+   unit (the same snapshot/playback state as the plate), never from a team
+   member or engine set: no opponent item, moves, ability, nature, stat
+   points or exact HP can leak here, in a friend room or vs the computer.
+   Your own exact HP is shown because your plate already shows it. */
+function monInfoHTML(view){const q=S.monInfo;if(!q||!view[q.side])return'';
+ const u=view[q.side][q.i];if(!u)return'';
+ const foe=q.side!==ME(),pct=hpPct(u,foe),species=u.spn||u.n;
+ const stages=['atk','def','spa','spd','spe','accuracy','evasion']
+  .filter(k=>u.boosts&&u.boosts[k])
+  .map(k=>`<span class="stagechip">${esc(statKeyName(k))} ${u.boosts[k]>0?'+':''}${u.boosts[k]}</span>`).join('');
+ const turns=n=>n==null?'':' · '+(n===1?TT('剩 1 回合'):TT('剩 {n} 回合',{n}));
+ const effects=[u.shield&&!u.out?shieldZh(u.shield):'',
+  ...((view.guards&&view.guards[q.side])||[]).map(shieldZh),
+  ...(u.timers||[]).map(x=>condName(x.id)+turns(x.n))].filter(Boolean);
+ return`<div class="moninfo-wrap"><button class="moninfo-bg" data-a="monclose" aria-label="${esc(TT('關閉'))}"></button><section class="moninfo side-${q.side}" role="dialog" aria-modal="true" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"><button class="infoclose" data-a="monclose" aria-label="${esc(TT('關閉'))}">✕</button><div class="infohead">${sprite(u.id,'spr-info',!!u.shiny)}<div><div>${sideBadge(q.side)} <b>${esc(playerLabel(q.side))}</b></div><h2>${esc(u.n)}${u.shiny?' ✦':''}</h2>${u.spn?`<div class="infospecies">${esc(species)}</div>`:''}<div>${u.t.map(t=>badge(t)).join('')}</div></div></div><dl><dt>${TT('訓練家')}</dt><dd>${esc(sideLabel(q.side))} · ${esc(playerLabel(q.side))}</dd><dt>${TT('品種')}</dt><dd>${esc(species)} · ${esc(TT('等級 {n}',{n:50}))}</dd><dt>${TT('屬性')}</dt><dd>${u.t.map(t=>esc(typeName(t))).join(listSep())}</dd><dt>${TT('體力')}</dt><dd>${u.out?TT('倒下'):foe?pct+'%':`${u.hp}/${u.max} (${pct}%)`}</dd><dt>${TT('狀態')}</dt><dd>${esc(u.out?TT('倒下'):u.st?statusName(u.st):TT('冇異常狀態'))}</dd><dt>${TT('能力變化')}</dt><dd>${stages||TT('冇能力變化')}</dd><dt>${TT('公開效果')}</dt><dd>${esc(effects.length?effects.join(listSep()):TT('冇公開效果'))}</dd></dl></section></div>`}
+function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></div>';const pct=hpPct(u,foe),side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
+ return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''} ${fx||''}${fxd?' fx-'+fxd.kind:''}"${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span></div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${sprite(u.id,'spr-hud',!!u.shiny)}${battleFxHTML(fxd)}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
 function battleView(){
  const b=S.b;
  if(!b)return`<div class="card" style="margin-top:12px"><h2>${TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3')}</h2><p>${TT('對手係電腦。')}</p><p><label class="f namefield">${TT('你個玩家名（最多 12 個字，唔填就叫「你」）')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p><p class="dim">${TT('打電腦同朋友房都會用呢個名。你打電腦／做房主係藍方，電腦／入房朋友係紅方。')}</p><p><label class="f">${TT('難度')}<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>TT(k==='hard'?'強（會諗下一步）':'普通'))}</select></label></p><p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):PRO[+k].name)}</select></label></p><button class="go" data-a="start" ${members().length<6?'disabled':''}>${TT('開始對戰')}</button>${members().length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div>${mpLobby()}`;
@@ -1429,11 +1517,12 @@ function battleView(){
  const turnIdx=!P&&!b.ended&&req&&!req.wait?slotsNeeding(req)[S.cmd.length]:-1;
  const fxFor=(side,i)=>[view.mega===side+i?'megaflash':'',view.hit===side+i?'hit':'',view.act===side+i?'act':'',view.shieldNew===side+i?'shieldnew':'',view.block===side+i?'block':'',view.shieldFailNew===side+i?'shieldfailnew':'',view.shieldBreak===side+i?'shieldbreak':''].filter(Boolean).join(' ');
  const guardHTML=side=>{const g=(view.guards&&view.guards[side])||[];return g.length?`<span class="sideguard ${g.map(x=>'guard-'+x).join(' ')} ${view.guardNew===side?'guardnew':''} ${view.guardBlock===side?'guardblock':''}" role="img" aria-label="${esc(TT('{side}全隊{moves}',{side:sideLabel(side),moves:g.map(shieldZh).join(listSep())}))}"><span class="shieldlabel">🛡 ${esc(g.map(shieldZh).join(uiLang()==='en'?' · ':'・'))}</span></span>`:''};
- const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,fxFor(side,i),view.fx&&view.fx.slot===side+i?view.fx:null)).join('')}${guardHTML(side)}</div>`;
+ const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,fxFor(side,i),view.fx&&view.fx.slot===side+i?view.fx:null,i)).join('')}${guardHTML(side)}</div>`;
  const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
- return`<div class="arena"><div class="bar top"><span class="balls side-${THEM()}">${sideLabel(THEM())} ${esc(playerLabel(THEM()))} ${P?'':left(THEM())}</span><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button><span class="balls side-${ME()}">${sideLabel(ME())} ${esc(playerLabel(ME()))} ${P?'':left(ME())}</span></div>
+ const playerHead=(side,own)=>`<span class="playerhead side-${side}${own?' ownhead':''}">${sideBadge(side)}<span class="playername">${esc(playerLabel(side))}</span>${P?'':`<span class="balls" aria-label="${esc(TT('剩低 {n} 隻',{n:b[side].pokemonLeft}))}">${left(side)}</span>`}</span>`;
+ return`<div class="arena"><div class="bar top battlehead">${playerHead(THEM(),false)}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button></span>${playerHead(ME(),true)}</div>
  <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div><div class="condbar" aria-label="${esc(TT('效果剩返幾多回合'))}">${condChipsHTML(view)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
- <div class="pad">${P?`<button class="wait" data-a="skip">${TT('對戰中…　撳呢度快轉 ≫')}</button>`:commands()}</div></div>`;
+ <div class="pad">${P?`<button class="wait" data-a="skip">${TT('對戰中…　撳呢度快轉 ≫')}</button>`:commands()}</div>${monInfoHTML(view)}</div>`;
 }
 function slotsNeeding(req){if(req.forceSwitch)return req.forceSwitch.map((f,i)=>f?i:-1).filter(i=>i>=0);
  return(req.active||[]).map((a,i)=>{const p=req.side.pokemon[i];return isFnt(p)||p.commanding?-1:i}).filter(i=>i>=0)}
@@ -2062,7 +2151,7 @@ function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={}){
  b.setPlayer('p2',{name:'朋友',team:PS.Teams.pack(guestTeam.map(toSet))});
  S.b=b;S.mine=m.role==='host'?hostTeam:guestTeam;S.opp=m.role==='host'?guestTeam:hostTeam;
  S.battleTeams={p1:hostTeam,p2:guestTeam};S.battleNames={p1:cleanPlayerName(names.p1),p2:cleanPlayerName(names.p2)};
- S.oppName=playerLabel(THEM());S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
+ S.oppName=playerLabel(THEM());S.monInfo=null;S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
 }
 function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
@@ -2144,6 +2233,8 @@ const A={
  prand(){const f=S.pf||'all',pool=PRO.map((t,i)=>i).filter(i=>f==='all'||(PRO[i].mode||'d')===f);if(pool.length)A.pro(pool[Math.floor(Math.random()*pool.length)])},
  delfoe(v){S.foes.splice(+v,1)},
  panel(v){S.panel=v},
+ moninfo(v){const m=/^(p[12]):([01])$/.exec(v||'');S.monInfo=m?{side:m[1],i:+m[2]}:null},
+ monclose(){S.monInfo=null},
  mode(v){if(S.mode!==v){S.mode=v;S.b=null}},tab(v){S.tab=v;S.msg=''},
  slot(v){S.cur=+v;S.q=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
@@ -2162,7 +2253,7 @@ const A={
  export(){if(!members().length){S.msg=TT('隊伍係空嘅，冇嘢好匯出。');return}S.io=PS.Teams.export(members().map(m=>toSet(m,true)));S.msg=TT('隊伍文字喺最下面。');if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg=TT('已複製隊伍文字。');render()},()=>{})},
  import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。')].filter(Boolean).join(uiLang()==='en'?' ':'')},
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
- quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.cmd=[];S.pending=null},
+ quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null},
  host(){mpHost()},join(){mpJoin()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg=TT('已複製房間碼。');render()},()=>{})},rematch(){mpRematch()},
  bring(v){v=+v;const k=S.pick.indexOf(v);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<need())S.pick.push(v)},
  preview(){const c='team '+S.pick.map(i=>i+1).join('');if(S.mp){S.cmd=[];mpSubmit(c);return}if(!S.b.choose('p1',c)){S.msg=TT('出戰失敗：')+S.b.p1.choice.error;return}S.cmd=[];const before={p1:[null,null],p2:[null,null]},from=logEvents().length;aiTurn();playFrom(before,from)},
@@ -2173,8 +2264,11 @@ const A={
  mega(){S.mega=!S.mega},
  cancel(){S.pending=null},sw(v){push({s:'switch '+v,sw:v-1})},pass(){push({s:'pass'})},undo(){S.cmd.pop();S.pending=null}
 };
-app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a!=='export')S.msg='';
+app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(!['export','moninfo','monclose'].includes(el.dataset.a))S.msg='';
  try{A[el.dataset.a](el.dataset.v)}catch(err){console.error(err);S.msg=TT('出咗錯：')+err.message}save();render()});
+app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
+ const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
+ if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
 app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
