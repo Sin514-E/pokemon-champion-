@@ -1910,7 +1910,17 @@ function playFrom(view,from){const ev=logEvents();if(S.noAnim||ev.length<=from)r
    topic. Short codes are guessable by nature. Room traffic only starts
    when a room is opened or joined (friend presence below is separate,
    low-rate, and degrades to nothing offline). */
-const MP_VERSION=2,MP_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'],MP_BROKER_NAMES=['EMQX','Mosquitto','HiveMQ'],MP_CLAIM_MS=3000;
+/* The first three brokers use non-standard WSS ports (8081/8084/8884),
+   which some networks and hosted browsers block outright (seen live:
+   cloud browser 1006 on all of them while a phone reached EMQX/HiveMQ,
+   leaving no common relay). WSS443 is MQTT over secure WebSocket on
+   ordinary port 443, so a 443-only network and a phone still meet.
+   Eclipse's mqtt.eclipseprojects.io:443 timed out from our VM on
+   2026-12-14, so it is not listed; mqtt.iotbhai.io (a free public
+   broker, anonymous, no SLA) passed a real two-client publish/subscribe
+   smoke test with the GitHub Pages Origin and a 16 KB payload. Friend
+   presence/invites use this same list, so they gain the 443 path too. */
+const MP_VERSION=2,MP_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.iotbhai.io:443/mqtt'],MP_BROKER_NAMES=['EMQX','Mosquitto','HiveMQ','WSS443'],MP_CLAIM_MS=3000;
 function mpFmtCode(c){return [c.slice(0,4),c.slice(4,8),c.slice(8)].filter(Boolean).join('-')}
 /* One canonical form for typed codes, so both phones hash the same topic
    however the code was typed: full-width folded, letters upper-cased, and
@@ -2018,12 +2028,19 @@ function mpConnectBroker(m,b){if(m.closed||S.mp!==m)return;
   b.tries=(b.tries||0)+1;
   b.retry=setTimeout(()=>mpConnectBroker(m,b),Math.min(15000,1500*Math.pow(2,Math.min(3,b.tries-1))))}}
 /* ---- HTTPS 443 fallback (ntfy.sh SSE + POST) ----
-   Public MQTT WSS uses 8081/8084/8884, which a hosted page CSP or a network
-   may block. ntfy is ordinary HTTPS, but its free limits are small
-   (250 messages/day/IP), so this path always listens, sends only low-rate
-   presence by itself, and carries battle traffic only when MQTT is down or
-   the peer was actually heard here. Pings are never sent this way, messages
-   are not cached server-side, and the topic is the room-code hash. */
+   Last resort behind the MQTT brokers (including WSS443). ntfy free limits
+   are small (a phone hit HTTP 429 live), so: presence at most every 15 s
+   per type, a reliable message re-posted at most every 10 s, acks and
+   other ephemerals throttled too, POSTs spaced 600 ms, pings never, and
+   nothing addressed to a peer heard on MQTT in the last 30 s (a common
+   MQTT path is proven, so ntfy would only burn quota; per-peer, so a
+   2v1 third player on ntfy alone still works). A 429 stops this path
+   for at least 15 minutes (Retry-After honoured when longer), clears
+   the queue and marks it not ready; the SSE stream keeps listening.
+   Messages are not cached server-side; the topic is the room-code hash. */
+function mp429Until(r){let ms=900000;try{const h=r.headers&&r.headers.get('retry-after');
+  if(h){const n=Number(h);ms=Number.isFinite(n)?n*1000:Date.parse(h)-Date.now()}}catch(e){}
+ return Date.now()+Math.min(21600000,Math.max(900000,ms||900000))}
 function mpHttpTopic(m){return 'champ2-'+m.topic.slice(7)}
 function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
  if(typeof EventSource==='undefined'||typeof fetch==='undefined'){mpRelayState(m,b,'瀏覽器唔支援');return}
@@ -2031,7 +2048,8 @@ function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
  b.es=es;b.ready=false;if(!b.csp)mpRelayState(m,b,'連緊');
  b.timeout=setTimeout(()=>{if(!b.ready&&b.es===es){mpRelayState(m,b,'逾時');try{es.close()}catch(e){} b.es=null;
    b.retry=setTimeout(()=>mpConnectHttp(m,b),5000)}},12000);
- es.onopen=()=>{if(b.es===es){clearTimeout(b.timeout);mpRelayReady(m,b)}};
+ es.onopen=()=>{if(b.es===es){clearTimeout(b.timeout);
+   if(Date.now()<(b.backoffUntil||0))mpRelayState(m,b,'HTTP429限額');else mpRelayReady(m,b)}};
  es.onmessage=e=>{if(S.mp!==m||b.es!==es)return;b.lastRx=Date.now();
   let d;try{d=JSON.parse(e.data)}catch(x){return}
   if(d&&d.event==='message'&&typeof d.message==='string')mpNetReceive(d.message,b)};
@@ -2041,41 +2059,45 @@ function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
   if(m.phase==='lobby')render()}}
 function mpHttpPublish(m,b,env,text){if(!b.ready||typeof fetch==='undefined')return false;
  const now=Date.now(),type=env.d&&env.d.type||'';
- if(type==='ping')return false;
+ if(type==='ping'||now<(b.backoffUntil||0))return false;
+ if(env.to&&now-((m.mqttSeen||{})[env.to]||0)<30000)return false; /* common MQTT proven */
  const presence=['ready','hostprobe','looking','joinreq'].includes(type);
  if(!presence&&!m.httpOn)return false;
- if(presence){b.ephAt=b.ephAt||{};if(now-(b.ephAt[type]||0)<12000)return false;b.ephAt[type]=now}
- if(env.n){b.sentAt=b.sentAt||{};if(now-(b.sentAt[env.id]||0)<10000)return false;b.sentAt[env.id]=now}
- if(now<(b.backoffUntil||0))return false;
+ b.ephAt=b.ephAt||{};b.sentAt=b.sentAt||{};
+ if(presence){if(now-(b.ephAt[type]||0)<15000)return false;b.ephAt[type]=now}
+ else if(env.n){if(now-(b.sentAt[env.id]||0)<10000)return false;b.sentAt[env.id]=now}
+ else{const k=type+'|'+(env.to||'')+'|'+(env.d.ack||'');
+  if(now-(b.ephAt[k]||0)<10000)return false;b.ephAt[k]=now}
  b.queue=b.queue||[];
- if(b.queue.length<40)b.queue.push(text);
+ if(b.queue.length<40&&!b.queue.includes(text))b.queue.push(text);
  if(!b.sending)mpHttpDrain(m,b);
  return true}
-function mpHttpDrain(m,b){const text=(b.queue||[]).shift();
+function mpHttpDrain(m,b){if(Date.now()<(b.backoffUntil||0)){b.queue=[];b.sending=false;return}
+ const text=(b.queue||[]).shift();
  if(text==null){b.sending=false;return}
  b.sending=true;
  fetch('https://ntfy.sh/'+mpHttpTopic(m)+'?cache=no&firebase=no',
   {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})
  .then(r=>{b.lastTx=Date.now();
-   if(r.status===429){b.backoffUntil=Date.now()+30000;b.queue=[];mpRelayState(m,b,'HTTP429限額')}
+   if(r.status===429){b.backoffUntil=mp429Until(r);b.queue=[];b.ready=false;mpRelayState(m,b,'HTTP429限額');if(m.phase==='lobby')render()}
    else if(!r.ok)mpRelayState(m,b,'HTTP'+r.status);
    else if(b.ready)mpRelayState(m,b,'已連')})
  .catch(()=>{if(!b.csp)mpRelayState(m,b,'HTTPS錯誤')})
- .then(()=>setTimeout(()=>{if(S.mp===m&&!m.closed)mpHttpDrain(m,b);else b.sending=false},350))}
+ .then(()=>setTimeout(()=>{if(S.mp===m&&!m.closed)mpHttpDrain(m,b);else b.sending=false},600))}
 /* ---- reliable, ordered, deduplicated messages on top of the relays ---- */
 function mpInitNet(m,offline){m.id=mpId();m.topic='champ2/'+mpHash('room|'+m.code);
  if(m.claimed===undefined)m.claimed=!m.custom; /* random codes need no probe */
  m.peerId=null;m.pending={};m.outSeq={};m.inSeq={};m.buffer={};m.rejected={};
  m.started=Date.now();m.connectedAt=0;m.stageAt=m.started;m.lastPeer=0;m.lastPresence=0;m.lastPing=0;
  m.brokers=MP_BROKERS.map((url,i)=>({kind:'mqtt',name:MP_BROKER_NAMES[i],host:url.split('/')[2].split(':')[0],url,i,ready:false,state:'連緊',buf:new Uint8Array(0),tries:0}));
- m.brokers.push({kind:'https',name:'HTTPS443',host:'ntfy.sh',i:3,ready:false,state:'連緊',tries:0});
- m.httpOn=false;m.ackAt={};m.mqttDownAt=0;
+ m.brokers.push({kind:'https',name:'HTTPS443',host:'ntfy.sh',i:MP_BROKERS.length,ready:false,state:'連緊',tries:0});
+ m.httpOn=false;m.ackAt={};m.mqttDownAt=0;m.mqttSeen={};
  m.tick=setTimeout(()=>mpTick(m),1000);
  if(offline||m.wire)return;
  mpWatchCSP();
  if(typeof WebSocket!=='undefined')m.brokers.filter(b=>b.kind==='mqtt').forEach(b=>mpConnectBroker(m,b));
  else m.brokers.filter(b=>b.kind==='mqtt').forEach(b=>mpRelayState(m,b,'瀏覽器唔支援'));
- mpConnectHttp(m,m.brokers[3])}
+ mpConnectHttp(m,m.brokers.find(b=>b.kind==='https'))}
 function mpPublish(m,env){const text=JSON.stringify(env);
  if(m.wire){m.wire(text);return true}
  return m.brokers.map(b=>b.kind==='https'?mpHttpPublish(m,b,env,text):mpMqttPublish(b,text)).some(Boolean)}
@@ -2112,6 +2134,7 @@ function mpNetReceive(text,relay){const m=S.mp;if(!m||typeof text!=='string'||te
     !e.d||typeof e.d!=='object'||Array.isArray(e.d)||e.d.v!==MP_VERSION)return;
  if(e.from===m.id||(e.to&&e.to!==m.id))return;
  if(relay&&relay.kind==='https')m.httpOn=true;
+ if(relay&&relay.kind==='mqtt')(m.mqttSeen=m.mqttSeen||{})[e.from]=Date.now();
  (m.lastSeen=m.lastSeen||{})[e.from]=Date.now();
  if(!m.peerId||e.from===m.peerId)m.lastPeer=Date.now();
  if(e.d.type==='__ack'){delete m.pending[e.d.ack];return}
@@ -2146,7 +2169,7 @@ function mpControl(e){const m=S.mp,d=e.d;
   else if(e.from!==m.peerId&&!m.rejected[e.from]){m.rejected[e.from]=1;
    mpSend({type:'error',v:MP_VERSION,msg:'間房已經有人打緊啦。［E-FULL］'},e.from)}}
  if(d.type==='looking'&&m.role==='host'&&m.phase==='lobby'&&(!m.peerId||m.kind==='2v1')){
-  const h=m.brokers&&m.brokers[3];if(h&&h.ephAt)delete h.ephAt.ready;
+  const h=m.brokers&&m.brokers.find(b=>b.kind==='https');if(h&&h.ephAt)delete h.ephAt.ready;
   m.lastPresence=0;mpPresence(m,true)}
  /* 'ping' only refreshes lastPeer, done by the caller */}
 function mpTick(m){if(S.mp!==m||m.closed)return;
@@ -2740,7 +2763,7 @@ function mp2OnData(d,from){const m=S.mp;
 const FR_MAX=20,FR_PRESENCE_MS=30000,FR_ONLINE_MS=90000,FR_INVITE_MS=120000,
  FR_COOLDOWN_MS=30000,FR_GLOBAL_MAX=4,FR_GLOBAL_MS=300000,FR_SKEW_MS=120000;
 const FR={brokers:[],es:null,started:false,wire:null,lastSeen:{},seen:{},
- inviteAt:{},inviteLog:[],sentAt:{},lastPresence:0,invite:null,timer:0,session:'',onlineSig:''};
+ inviteAt:{},inviteLog:[],sentAt:{},lastPresence:0,invite:null,timer:0,session:'',onlineSig:'',ntfyUntil:0};
 function frCleanCode(v){if(typeof v!=='string'||v.length>40)return'';
  const c=v.normalize('NFKC').toUpperCase().replace(/[\s\-_\u2010-\u2015]+/g,'');
  return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{16}$/.test(c)?c:''}
@@ -2852,11 +2875,12 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  if(FR.wire){FR.wire(topic,text);done(true);return}
  const mqtt=frPublishMqtt(topic,text);
  /* one ntfy POST per invite too, so a friend whose network blocks the
-    MQTT ports still gets it over HTTPS 443; never used for presence */
+    MQTT (incl. WSS443) still gets it; a 429 pauses ntfy, never presence */
  let post=null;
- if(typeof fetch!=='undefined')try{post=fetch('https://ntfy.sh/'+frHttpInbox(f.code)+'?cache=no&firebase=no',
-   {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})}catch(e){}
- if(mqtt){if(post&&post.catch)post.catch(()=>{});done(true);return}
+ if(typeof fetch!=='undefined'&&now>=FR.ntfyUntil)try{post=fetch('https://ntfy.sh/'+frHttpInbox(f.code)+'?cache=no&firebase=no',
+    {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})
+    .then(r=>{if(r&&r.status===429)FR.ntfyUntil=mp429Until(r);return r})}catch(e){}
+  if(mqtt){if(post&&post.catch)post.catch(()=>{});done(true);return}
  if(!post){done(false);return}
  FR.sentAt[f.code]=now; /* held while the POST is in flight, freed on failure */
  post.then(r=>{done(!!(r&&r.ok));render()}).catch(()=>{done(false);render()})}
