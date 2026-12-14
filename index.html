@@ -538,16 +538,20 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .trbox .row{margin-top:8px}.trbox label.f{display:block;margin-top:10px}
 .trconfirm{border:1px solid var(--gold);border-radius:12px;padding:4px 12px 12px;margin-top:10px;overflow-wrap:anywhere}
 /* All-systems mode (Mega / Dynamax / Tera / Z, one per side per battle).
-   Original CSS only. The toggle strip sits under the masthead; in battle
+   Original CSS only. A big entry button in the main navigation opens
+   chaos as its own page (own banner, own teams, clear way back); in battle
    one compact gimmick row is added to the pad (the scene is the 1fr row,
    so it simply gets a little shorter and nothing can overlap). Dynamax
    sprites scale inside their own cell with a red aura, Tera gets a crystal
    badge in the Tera type colour, and the selected gimmick button is as
    loud as the gold Mega button was. */
-.gimstrip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.gimstrip button{flex:none;min-height:40px;border-radius:99px;font-weight:950;padding:4px 14px}
-.gimstrip button.on{background:linear-gradient(180deg,#ffd84d,#f5b301);color:#2a1a00;border-color:#fff2b3;box-shadow:0 0 14px rgba(245,179,1,.75)}
-.gimstrip .dim{flex:1 1 180px;min-width:0}
+.gimnav{margin-top:8px}
+.gimnav .gimenter{display:block;width:100%;min-height:50px;border:2px solid #fff2b3;border-radius:13px;font-size:17px;font-weight:950;color:#2a1a00;background:linear-gradient(100deg,#ffd84d,#fb7185 58%,#a78bfa);box-shadow:0 4px 0 rgba(0,0,0,.38),0 0 16px rgba(245,179,1,.45);touch-action:manipulation}
+.gimpage{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border:2px solid #ffd84d;border-radius:14px;background:linear-gradient(115deg,rgba(88,28,135,.92),rgba(159,18,57,.88));box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.gimpage h2{margin:0;font-size:20px;font-weight:950;color:#ffd84d}
+.gimpage p{flex:1 1 220px;min-width:0;margin:2px 0;color:#f5f3ff;font-size:13px}
+.gimpage button{flex:none;min-height:44px;border-radius:99px;font-weight:950;padding:4px 14px;background:#fff;color:#581c87;border-color:#ffd84d;touch-action:manipulation}
+html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e81);border-color:#c084fc}
 .gimbanner{border:2px solid var(--gold);border-radius:11px;padding:6px 10px;font-weight:900;margin:8px 0}
 .pad .gimbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:rgba(7,13,38,.92);border:1px solid #34447e;border-radius:11px;padding:4px 6px;min-height:38px}
 .pad .gimbar button{flex:1 1 0;min-width:0;height:36px;min-height:0;padding:2px 6px;border-radius:99px;font-weight:950;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:transparent;border:2px solid #64748b;touch-action:manipulation}
@@ -560,7 +564,7 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .dynbadge{position:absolute;right:4%;bottom:3px;z-index:3;padding:0 7px;border:2px solid #fecdd3;border-radius:99px;background:#9f1239;color:#fff;font-size:10.5px;line-height:16px;font-weight:950;white-space:nowrap;box-shadow:0 0 14px rgba(244,63,94,.9);pointer-events:none}
 .fighter.gimflash .spr{animation:megaflash .72s}
 .arena .log>div.gimlog,.arena .log>div.gimlog:last-child{color:#ffd84d;font-weight:950;opacity:1}
-@media(max-width:560px){.pad .gimbar button{font-size:12px}.gimstrip .dim{font-size:12px}}
+@media(max-width:560px){.pad .gimbar button{font-size:12px}.gimpage p{font-size:12px}.gimnav .gimenter{font-size:16px}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -1138,6 +1142,8 @@ const I18N={
 "我嘅隊伍（混亂模式）":["My teams (chaos mode)", "マイチーム（混沌モード）"],
 "混亂隊伍 {t} 隊":["{t} chaos teams", "混沌チーム{t}件"],
 "正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。":["Normal and chaos teams are stored separately; switching mode never overwrites the other side.", "通常と混沌のチームは別々に保存され、切り替えても上書きされません。"],
+"← 返正常模式":["← Back to normal mode", "← 通常モードに戻る"],
+"呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に1種類だけ。"],
 "對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
@@ -1491,8 +1497,12 @@ function gimTransformed(kind,act,j,user){const base=act&&act.moves[j];if(!base)r
    status:m.category==='Status',
    p:m.category==='Status'?0:m.basePower>1?m.basePower:(bm.zMove&&bm.zMove.basePower)||0}}
  return null}
-function gimStripHTML(){const on=!!S.gim;
- return`<div class="gimstrip"><button data-a="gim" class="${on?'on':''}" aria-pressed="${on}">${TT(on?'混亂模式（全系統）：開':'混亂模式（全系統）：關')}</button><span class="dim">${TT('Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。閂咗就係正常 REG M-D。')}</span></div>`}
+/* Chaos is its own page, not a toggle (Xavier): one big button in the
+   main navigation goes there, and the chaos page carries its own
+   banner, its own teams and a clear button back to normal. */
+function gimNavHTML(){
+ if(!S.gim)return`<div class="gimnav"><button class="gimenter" data-a="gim" data-v="1">🌀 ${TT('混亂模式（全系統）')} ›</button></div>`;
+ return`<section class="gimpage"><h2>🌀 ${TT('混亂模式（全系統）')}</h2><p>${TT('呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。')}</p><button data-a="gim" data-v="0">${TT('← 返正常模式')}</button></section>`}
 const gimBannerHTML=()=>S.battleGim?`<p class="gimbanner">${TT('混亂模式（全系統）：每場每邊只可以揀一種（Mega／極巨化／太晶化／Z招式），用咗一種，其他三種即刻鎖。')}</p>`:'';
 /* ---------- win/loss record (local only, starting now) ----------
    Only a battle the engine has actually ended counts: the winner is one
@@ -1540,7 +1550,7 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim}))}catch(e){}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim,gimPage:1}))}catch(e){}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 function cleanMember(m,gim){gim=gim===undefined?!!S.gim:!!gim;if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
@@ -1563,14 +1573,26 @@ const cleanSaved=(list,gim,max)=>(Array.isArray(list)?list.slice(0,max||500):[])
    can never touch the other. Storage keeps the old field names for the
    normal set (an old save is exactly the normal set) and adds
    gimTeam/gimSaved; their absence means chaos was never entered, and
-   the first entry copies the normal current team once (saved chaos
-   teams start empty), unlinked from then on. */
-function teamSetsFrom(j){const team=cleanTeam(j.team,false),saved=cleanSaved(j.saved,false);
+   the first entry starts with a brand-new EMPTY team (Xavier: the
+   chaos page must not use the normal team), saved chaos teams empty.
+   The version that shipped minutes earlier auto-copied the normal
+   current team once and left no flag saying so; a pre-gimPage save
+   whose chaos current team is still exactly that copy (byte-equal
+   after cleaning, no saved chaos teams) has only that copy cleared,
+   once, and the save is stamped gimPage:1 so a team deliberately
+   rebuilt identical later is never touched. Any edited chaos team
+   (or any saved chaos team) fails that exact match and is kept;
+   transfer codes are never migrated, they import exactly as sent. */
+function teamSetsFrom(j,dropCopy){const team=cleanTeam(j.team,false),saved=cleanSaved(j.saved,false);
  if(j.gimTeam===undefined&&j.gimSaved===undefined)
   return{team,saved,gimTeam:[null,null,null,null,null,null],gimSaved:[],gimSeeded:false};
- return{team,saved,gimTeam:cleanTeam(j.gimTeam,true),gimSaved:cleanSaved(j.gimSaved,true),gimSeeded:true}}
+ let gimTeam=cleanTeam(j.gimTeam,true);const gimSaved=cleanSaved(j.gimSaved,true);
+ if(dropCopy&&!gimSaved.length&&gimTeam.some(Boolean)&&
+   JSON.stringify(gimTeam)===JSON.stringify(cleanTeam(JSON.parse(JSON.stringify(team)),true)))
+  gimTeam=[null,null,null,null,null,null];
+ return{team,saved,gimTeam,gimSaved,gimSeeded:true}}
 function applyTeamSets(x,gim){S.gim=!!gim;S.gimSeeded=!!x.gimSeeded;
- if(S.gim&&!S.gimSeeded){x={...x,gimTeam:cleanTeam(JSON.parse(JSON.stringify(x.team)),true),gimSaved:[]};S.gimSeeded=true}
+ if(S.gim&&!S.gimSeeded){x={...x,gimTeam:[null,null,null,null,null,null],gimSaved:[]};S.gimSeeded=true}
  S.team=S.gim?x.gimTeam:x.team;S.saved=S.gim?x.gimSaved:x.saved;
  S.altTeam=S.gim?x.team:x.gimTeam;S.altSaved=S.gim?x.saved:x.gimSaved;S.cur=0}
 function currentTeamSets(){const x=S.gim?{team:S.altTeam,saved:S.altSaved,gimTeam:S.team,gimSaved:S.saved}
@@ -1578,7 +1600,7 @@ function currentTeamSets(){const x=S.gim?{team:S.altTeam,saved:S.altSaved,gimTea
  if(!S.gimSeeded){delete x.gimTeam;delete x.gimSaved}
  return x}
 function setGim(on){on=!!on;if(on===!!S.gim)return;
- if(on&&!S.gimSeeded){S.altTeam=cleanTeam(JSON.parse(JSON.stringify(S.team)),true);
+ if(on&&!S.gimSeeded){S.altTeam=[null,null,null,null,null,null];
   S.altSaved=[];S.gimSeeded=true}
  [S.team,S.altTeam]=[S.altTeam,S.team];[S.saved,S.altSaved]=[S.altSaved,S.saved];
  S.gim=on;S.cur=0;S.gimSel='';UNDO=[]}
@@ -1593,7 +1615,8 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  S.stats=cleanStats(j.stats,S.friendCode);
  if(['cpu','room','friends'].includes(j.battleTab))S.battleTab=j.battleTab;
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
- applyTeamSets(teamSetsFrom(j),j.gim===true);
+ applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
+ if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
  }catch(e){}}
 let UNDO=[];
 function remember(){UNDO.push(JSON.stringify({team:S.team,saved:S.saved,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
@@ -1688,13 +1711,14 @@ function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>
 
 /* ---------- views ---------- */
 function render(){statsRecord();
- const head=`<div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">REG M-D</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
+ const head=`<div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
  <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
- ${gimStripHTML()}
  <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
+ ${gimNavHTML()}
  ${S.msg?`<p role="status" class="card" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
  const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
  document.documentElement.classList.toggle('fight',!!fight);
+ document.documentElement.classList.toggle('chaos',!!S.gim);
  if(fight){app.innerHTML=battleView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
  app.innerHTML=head+(S.tab==='team'?teamView():S.tab==='chk'?checkView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML();
@@ -3331,7 +3355,7 @@ function frInviteHTML(){const x=FR.invite;if(!x)return'';
  if(frBusy())return''; /* never yank anyone out of a battle or a room */
  const known=S.friends.find(f=>f.code===x.from),
   name=known?frName(known):cleanPlayerName(x.name)||TT('朋友 …{code}',{code:x.from.slice(-4)}),
-  short=(((x.kind==='2v1'?false:!!x.gim)===!!S.gim)?S.team:S.altTeam).filter(Boolean).length<6&&!((x.gim)&&!S.gimSeeded&&members().length===6);
+  short=(((x.kind==='2v1'?false:!!x.gim)===!!S.gim)?S.team:S.altTeam).filter(Boolean).length<6;
  return`<div class="frinvite-wrap"><section class="frinvite" role="dialog" aria-modal="true" aria-label="${esc(TT('{name} 邀請你對戰',{name}))}">
  <h2>${esc(TT('{name} 邀請你對戰',{name}))}</h2>
  <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打')+(x.gim?' · '+TT('混亂模式（全系統）'):''))}</p>
@@ -3667,7 +3691,7 @@ const A={
  moninfo(v){const m=/^(p[12]):([01])$/.exec(v||'');S.monInfo=m?{side:m[1],i:+m[2]}:null},
  monclose(){S.monInfo=null},
  mode(v){if(S.mode!==v){S.mode=v;S.b=null}},
- gim(){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(!S.gim)},tab(v){S.tab=v;S.msg=''},
+ gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.msg=''},tab(v){S.tab=v;S.msg=''},
  slot(v){S.cur=+v;S.q=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
  speed(){S.speed=S.speed===2?1:2},
