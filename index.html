@@ -73,6 +73,19 @@ button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
 button.on,button.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+/* Team slots: one scrolling row, edits auto-save into the current slot */
+.teamtabswrap{margin-top:10px;padding:8px 10px}
+.teamtabswrap h2{margin:0 0 6px;font-size:15px}
+.teamtabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:thin}
+.teamtab{flex:0 0 auto;min-width:92px;max-width:168px;padding:5px 8px;text-align:left;border-radius:12px}
+.teamtab.on{border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(56,189,248,.3)}
+.teamtab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.teamtab .minis{display:flex;height:24px;align-items:center}
+.spr-teamtab{width:24px;height:24px;object-fit:contain;margin-right:-5px}
+.teamtab.newteam{align-self:stretch;font-weight:900;color:var(--cyan)}
+.teamslottools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.teamslottools input{flex:1 1 130px;min-width:0}
+.teamslottools button{padding:6px 10px}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px}
 .slot{text-align:left;min-height:66px}.slot.on{background:var(--card);color:var(--ink);border:2px solid var(--accent)}
 .t{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;color:#fff;margin-right:4px}
@@ -783,7 +796,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',saved:[],q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSaved:[]};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1346,6 +1359,23 @@ const I18N={
 "正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。":["Normal and chaos teams are stored separately; switching mode never overwrites the other side.", "通常と混沌のチームは別々に保存され、切り替えても上書きされません。"],
 "← 返正常模式":["← Back to normal mode", "← 通常モードに戻る"],
 "呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle. Holding a Mega Stone or Z-Crystal still lets you choose Dynamax or Terastallize instead; a Z-Move needs the Z-Crystal, and each Pokemon has one item slot.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に1種類だけ。メガストーンやZクリスタルを持っていても、代わりにダイマックスやテラスタルを選べます。ZワザにはZクリスタルが必要で、道具は1つだけです。"],
+"＋ 新隊伍":["＋ New team", "＋ 新しいチーム"],
+"改名":["Rename", "名前変更"],
+"複製呢隊":["Duplicate", "複製"],
+"刪除呢隊":["Delete team", "チーム削除"],
+"最多 {n} 隊，刪一隊先再加。":["Up to {n} teams — delete one first.", "チームは最大{n}件です。先に1件削除してください。"],
+"確定刪除「{name}」？":["Delete “{name}”?", "「{name}」を削除しますか？"],
+"確定刪除":["Yes, delete", "削除する"],
+"而家用緊：{name}":["Using: {name}", "使用中：{name}"],
+"已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。":["Put “{name}” in a new team slot; your previous team is untouched. Tap Battle above to play.", "「{name}」を新しいチームに入れました。前のチームはそのままです。上の対戦から遊べます。"],
+"隨機隊":["Random team", "ランダムチーム"],
+"匯入隊伍":["Imported team", "読み込んだチーム"],
+"{name} 副本":["{name} copy", "{name}のコピー"],
+"開咗房或者打緊，唔可以轉隊伍。":["You cannot switch teams while a room is open or a battle is running.", "部屋を開いている間や対戦中はチームを切り替えられません。"],
+"空隊":["Empty", "空"],
+"改咗名做「{name}」。":["Renamed to “{name}”.", "「{name}」に名前を変更しました。"],
+"已開新隊伍，之前嗰隊自動儲好咗。":["New team started; your previous team was saved automatically.", "新しいチームを作りました。前のチームは自動保存されています。"],
+"{name}・朋友 {f} 人・隊伍 {t} 隊・而家隊伍 {m} 隻・{record}":["{name} · {f} friends · {t} teams · current team {m} Pokémon · {record}", "{name}・フレンド{f}人・チーム{t}件・現在のチーム{m}匹・{record}"],
 "對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
@@ -1843,8 +1873,30 @@ const cleanSaved=(list,gim,max)=>(Array.isArray(list)?list.slice(0,max||500):[])
  .filter(t=>t&&typeof t==='object')
  .map(t=>({name:typeof t.name==='string'&&t.name?t.name.slice(0,200):String(t.name||TT('隊伍')),
   team:cleanTeam(t.team,gim)}));
-/* Normal and chaos teams are separate sets (Xavier): S.team/S.saved are
-   always the ACTIVE mode's, S.altTeam/S.altSaved the other mode's, and
+const TEAM_MAX=12,emptyTeam=()=>[null,null,null,null,null,null];
+const cleanSlots=(list,gim)=>(Array.isArray(list)?list.slice(0,500):[])
+ .filter(t=>t&&typeof t==='object')
+ .map(t=>({name:typeof t.name==='string'?t.name.slice(0,200):'',team:cleanTeam(t.team,gim)}));
+const slotName=(x,i)=>(x&&x.name)||TT('隊伍 {n}',{n:i+1});
+function syncTeamSlot(){if(!Array.isArray(S.slots)||!S.slots.length)
+  S.slots=[{name:'',team:S.team}];
+ S.slotIdx=Math.max(0,Math.min(S.slots.length-1,+S.slotIdx||0));
+ S.slots[S.slotIdx].team=S.team;return S.slots[S.slotIdx]}
+const teamLocked=()=>!!(S.mp||S.b);
+function activateTeamSlot(i){syncTeamSlot();
+ S.slotIdx=Math.max(0,Math.min(S.slots.length-1,+i||0));
+ S.team=S.slots[S.slotIdx].team;S.cur=0;S.q='';S.itemQ='';S.teamDel=null}
+function addTeamSlot(name,team){syncTeamSlot();
+ if(S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return false}
+ S.slots.push({name:name||'',team:team||emptyTeam()});
+ activateTeamSlot(S.slots.length-1);return true}
+/* Ready/random/imported teams never silently replace a non-empty current
+   team: they go in a fresh slot, and at the cap nothing is touched. */
+function placeTeam(name,team){syncTeamSlot();
+ if(!S.team.some(Boolean)){S.team=team;if(name&&!S.slots[S.slotIdx].name)S.slots[S.slotIdx].name=name;syncTeamSlot();return 'current'}
+ return addTeamSlot(name,team)?'new':null}
+/* Normal and chaos teams are separate sets (Xavier): S.team/S.slots are
+   always the ACTIVE mode's, S.altTeam/S.altSlots the other mode's, and
    switching only swaps them, so editing, saving or deleting in one mode
    can never touch the other. Storage keeps the old field names for the
    normal set (an old save is exactly the normal set) and adds
@@ -1859,27 +1911,43 @@ const cleanSaved=(list,gim,max)=>(Array.isArray(list)?list.slice(0,max||500):[])
    rebuilt identical later is never touched. Any edited chaos team
    (or any saved chaos team) fails that exact match and is kept;
    transfer codes are never migrated, they import exactly as sent. */
-function teamSetsFrom(j,dropCopy){const team=cleanTeam(j.team,false),saved=cleanSaved(j.saved,false);
- if(j.gimTeam===undefined&&j.gimSaved===undefined)
-  return{team,saved,gimTeam:[null,null,null,null,null,null],gimSaved:[],gimSeeded:false};
- let gimTeam=cleanTeam(j.gimTeam,true);const gimSaved=cleanSaved(j.gimSaved,true);
- if(dropCopy&&!gimSaved.length&&gimTeam.some(Boolean)&&
-   JSON.stringify(gimTeam)===JSON.stringify(cleanTeam(JSON.parse(JSON.stringify(team)),true)))
-  gimTeam=[null,null,null,null,null,null];
- return{team,saved,gimTeam,gimSaved,gimSeeded:true}}
+function slotsFrom(j,pre,gim){
+ const raw=pre?j.gimTeamSlots:j.teamSlots;
+ if(Array.isArray(raw)&&raw.length){const slots=cleanSlots(raw,gim);
+  if(slots.length)return{slots,idx:Math.max(0,Math.min(slots.length-1,+(pre?j.gimTeamSlot:j.teamSlot)||0))}}
+ /* One-time migration, no loss even above today's cap: the old current
+    team is slot 1 and every old saved team follows with its name. */
+ return{slots:[{name:'',team:cleanTeam(pre?j.gimTeam:j.team,gim)},
+  ...cleanSaved(pre?j.gimSaved:j.saved,gim)],idx:0}}
+function teamSetsFrom(j,dropCopy){const n=slotsFrom(j,false,false);
+ if(j.gimTeam===undefined&&j.gimSaved===undefined&&j.gimTeamSlots===undefined)
+  return{slots:n.slots,slotIdx:n.idx,gimSlots:[{name:'',team:emptyTeam()}],gimSlotIdx:0,gimSeeded:false};
+ const g=slotsFrom(j,true,true);
+ if(dropCopy&&g.slots.length===1&&g.slots[0].team.some(Boolean)&&
+   JSON.stringify(g.slots[0].team)===JSON.stringify(cleanTeam(JSON.parse(JSON.stringify(n.slots[n.idx].team)),true)))
+  g.slots[0].team=emptyTeam();
+ return{slots:n.slots,slotIdx:n.idx,gimSlots:g.slots,gimSlotIdx:g.idx,gimSeeded:true}}
 function applyTeamSets(x,gim){S.gim=!!gim;S.gimSeeded=!!x.gimSeeded;
- if(S.gim&&!S.gimSeeded){x={...x,gimTeam:[null,null,null,null,null,null],gimSaved:[]};S.gimSeeded=true}
- S.team=S.gim?x.gimTeam:x.team;S.saved=S.gim?x.gimSaved:x.saved;
- S.altTeam=S.gim?x.team:x.gimTeam;S.altSaved=S.gim?x.saved:x.gimSaved;S.cur=0}
-function currentTeamSets(){const x=S.gim?{team:S.altTeam,saved:S.altSaved,gimTeam:S.team,gimSaved:S.saved}
-  :{team:S.team,saved:S.saved,gimTeam:S.altTeam,gimSaved:S.altSaved};
- if(!S.gimSeeded){delete x.gimTeam;delete x.gimSaved}
- return x}
-function setGim(on){on=!!on;if(on===!!S.gim)return;
- if(on&&!S.gimSeeded){S.altTeam=[null,null,null,null,null,null];
-  S.altSaved=[];S.gimSeeded=true}
- [S.team,S.altTeam]=[S.altTeam,S.team];[S.saved,S.altSaved]=[S.altSaved,S.saved];
- S.gim=on;S.cur=0;S.gimSel='';UNDO=[]}
+ if(S.gim&&!S.gimSeeded){x={...x,gimSlots:[{name:'',team:emptyTeam()}],gimSlotIdx:0};S.gimSeeded=true}
+ S.slots=S.gim?x.gimSlots:x.slots;S.slotIdx=S.gim?x.gimSlotIdx:x.slotIdx;
+ S.altSlots=S.gim?x.slots:x.gimSlots;S.altSlotIdx=S.gim?x.slotIdx:x.gimSlotIdx;
+ S.team=S.slots[S.slotIdx].team;S.altTeam=S.altSlots[S.altSlotIdx].team;S.cur=0;S.teamDel=null}
+function teamSetFields(pre,slots,idx){
+ /* Legacy team/saved mirrors keep an older client/transfer reader sane. */
+ const cur=slots[idx],others=slots.map((x,i)=>({x,i})).filter(y=>y.i!==idx)
+  .map(y=>({name:slotName(y.x,y.i),team:y.x.team}));
+ return pre?{gimTeamSlots:slots,gimTeamSlot:idx,gimTeam:cur.team,gimSaved:others}
+  :{teamSlots:slots,teamSlot:idx,team:cur.team,saved:others}}
+function currentTeamSets(){syncTeamSlot();
+ const n=S.gim?{slots:S.altSlots,idx:S.altSlotIdx}:{slots:S.slots,idx:S.slotIdx},
+  g=S.gim?{slots:S.slots,idx:S.slotIdx}:{slots:S.altSlots,idx:S.altSlotIdx};
+ return{...teamSetFields(false,n.slots,n.idx),
+  ...(S.gimSeeded?teamSetFields(true,g.slots,g.idx):{})}}
+function setGim(on){on=!!on;if(on===!!S.gim)return;syncTeamSlot();
+ if(on&&!S.gimSeeded){S.altSlots=[{name:'',team:emptyTeam()}];S.altSlotIdx=0;S.gimSeeded=true}
+ [S.slots,S.altSlots]=[S.altSlots,S.slots];[S.slotIdx,S.altSlotIdx]=[S.altSlotIdx,S.slotIdx];
+ S.team=S.slots[S.slotIdx].team;S.altTeam=S.altSlots[S.altSlotIdx].team;
+ S.gim=on;S.cur=0;S.gimSel='';S.teamDel=null;UNDO=[]}
 function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||typeof j!=='object')return;
  if(['s','d'].includes(j.mode))S.mode=j.mode;
  if(['hard','easy'].includes(j.level))S.level=j.level;
@@ -1895,7 +1963,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
  }catch(e){}}
 let UNDO=[];
-function remember(){UNDO.push(JSON.stringify({team:S.team,saved:S.saved,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
+function remember(){syncTeamSlot();UNDO.push(JSON.stringify({team:S.team,slots:S.slots,slotIdx:S.slotIdx,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
 
 /* ---------- team model ---------- */
 function blank(id){const s=D.species[id];return{sp:id,nick:'',shiny:false,item:'',ab:s.a[0],nat:'serious',moves:['','','',''],pts:[0,0,0,0,0,0]}}
@@ -1999,14 +2067,19 @@ function render(){statsRecord();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
+function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
+ return`<div class="card teamtabswrap"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2>
+ <div class="teamtabs" role="tablist">${S.slots.map((x,i)=>`<button class="teamtab ${i===S.slotIdx?'on':''}" data-a="teamslot" data-v="${i}" role="tab" aria-selected="${i===S.slotIdx}" title="${esc(slotName(x,i))}"><b>${esc(slotName(x,i))}</b><span class="minis">${x.team.filter(Boolean).length?x.team.filter(Boolean).map(m=>sprite(formID(m),'spr-teamtab',shinyOf(m))).join(''):`<span class="dim">${TT('空隊')}</span>`}</span></button>`).join('')}<button class="teamtab newteam" data-a="newteam">${TT('＋ 新隊伍')}</button></div>
+ ${S.teamDel===S.slotIdx?`<div class="teamslottools"><span>${esc(TT('確定刪除「{name}」？',{name:slotName(cur,S.slotIdx)}))}</span><button data-a="delteamyes">${TT('確定刪除')}</button><button data-a="delteamno">${TT('取消')}</button></div>`
+ :`<div class="teamslottools"><input id="tname" value="${esc(cur.name)}" placeholder="${esc(slotName(cur,S.slotIdx))}" aria-label="${esc(TT('隊名'))}" maxlength="60"><button data-a="renameteam">${TT('改名')}</button><button data-a="dupteam">${TT('複製呢隊')}</button>${S.slots.length>1?`<button data-a="delteam">${TT('刪除呢隊')}</button>`:''}</div>`}
+ <p class="dim" style="margin:5px 0 0">${TT('正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。')}</p></div>`}
 function teamView(){
  const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim itemline">${itemIcon(m.item)}<span>${esc(D.items[m.item].zh)}</span></span>`:''}</span></button>`}).join('');
- return`<div class="slots">${slots}</div>${readiness()}
+ return teamTabsHTML()+`<div class="slots">${slots}</div>${readiness()}
  <div class="row" style="margin-top:10px"><button data-a="fill">${TT('隨機填滿空位')}</button><button data-a="rand">${TT('成隊隨機')}</button><button data-a="clear">${TT('清空')}</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>${TT('↩ 還原上一步')}</button></div>
  <div class="card" style="margin-top:10px">${editor()}</div>
  ${proView()}
- <div class="card" style="margin-top:10px"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2><p class="dim">${TT('正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。')}</p><div class="row"><input id="tname" placeholder="${esc(TT('隊名'))}" aria-label="${esc(TT('隊名'))}"><button data-a="savet">${TT('儲存而家呢隊')}</button></div>
- ${S.saved.map((t,i)=>`<div class="row" style="margin-top:6px"><span class="sp">${esc(t.name)} <span class="dim">${t.team.filter(Boolean).map(m=>`<span class="savedmon">${itemIcon(m.item,'item-small')}${esc(monFull(m,D.species[m.sp]?.zh||''))}</span>`).join('')}</span></span><button data-a="loadt" data-v="${i}">${TT('載入')}</button><button data-a="delt" data-v="${i}">${TT('刪除')}</button></div>`).join('')}
+ <div class="card" style="margin-top:10px">
  <p class="dim">${TT('隊伍只係儲喺呢部機嘅瀏覽器。想備份或者貼去 Showdown，用下面嘅文字。')}</p>
  <textarea id="io" aria-label="${esc(TT('隊伍文字'))}" placeholder="${esc(TT('Showdown 隊伍格式'))}">${esc(S.io)}</textarea><div class="row"><button data-a="export">${TT('匯出並複製')}</button><button data-a="import">${TT('由上面文字匯入')}</button></div></div>`;
 }
@@ -2308,7 +2381,7 @@ function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></d
 function battleSetupView(){
  const tab=['cpu','room','friends'].includes(S.battleTab)?S.battleTab:'cpu',
   ms=members(),err=ms.length<6||teamErrors(ms).length;
- const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>${statsHTML()}</div>`;
+ const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>${statsHTML()}</div>`;
  const tabs=`<div class="btabs" role="tablist">${[['cpu','打電腦'],['room','朋友房'],['friends','朋友']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>`;
  if(tab==='room')return top+tabs+mpLobby();
  if(tab==='friends')return top+tabs+frView();
@@ -3711,8 +3784,8 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   foe:['rand','pro'].includes(j.foe)?j.foe:
    /^\d+$/.test(String(j.foe))&&PRO[+j.foe]?String(j.foe):'rand',
   mode:['s','d'].includes(j.mode)?j.mode:'d',
-  team:sets.team,saved:sets.saved.slice(0,TR_SAVED_MAX),
-  ...(sets.gimSeeded?{gimTeam:sets.gimTeam,gimSaved:sets.gimSaved.slice(0,TR_SAVED_MAX)}:{}),
+  ...teamSetFields(false,sets.slots.slice(0,TR_SAVED_MAX),Math.min(sets.slotIdx,Math.min(sets.slots.length,TR_SAVED_MAX)-1)),
+   ...(sets.gimSeeded?teamSetFields(true,sets.gimSlots.slice(0,TR_SAVED_MAX),Math.min(sets.gimSlotIdx,Math.min(sets.gimSlots.length,TR_SAVED_MAX)-1)):{}),
   ...(j.gim===true?{gim:true}:{}),
   speed:[1,2].includes(j.speed)?j.speed:1,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
@@ -3771,9 +3844,9 @@ function trBootNotice(){try{
    sessionStorage.removeItem('champTransferDone');
    S.tab='battle';S.battleTab='friends';
    S.msg=TT('已經搬好帳戶，朋友碼、隊伍同戰績都係搬入嚟嗰個。')}}catch(e){}}
-const trSummary=d=>TT('{name}・朋友 {f} 人・儲存隊伍 {t} 隊・而家隊伍 {m} 隻・{record}',
- {name:d.playerName||TT('（未改名）'),f:d.friends.length,t:d.saved.length,
-  m:d.team.filter(Boolean).length,record:statsText(d.stats)})+(d.gimTeam?'・'+TT('混亂隊伍 {t} 隊',{t:(d.gimSaved||[]).length}):'');
+const trSummary=d=>TT('{name}・朋友 {f} 人・隊伍 {t} 隊・而家隊伍 {m} 隻・{record}',
+ {name:d.playerName||TT('（未改名）'),f:d.friends.length,t:(d.teamSlots||[]).length,
+  m:d.team.filter(Boolean).length,record:statsText(d.stats)})+(d.gimTeam?'・'+TT('混亂隊伍 {t} 隊',{t:(d.gimTeamSlots||[]).length}):'');
 function trView(){const p=S.trPending;
  return`<details class="frcodebox trbox" id="transferbox" ${S.trOpen?'open':''}><summary>${TT('搬帳戶去另一部機')}</summary>
   <p class="dim">${TT('喺舊機製作轉移碼，再喺新機貼上。會搬：朋友碼、玩家名、朋友名單、而家同儲存嘅隊伍、戰績、語言同設定。')}</p>
@@ -3975,7 +4048,11 @@ function frNetStart(){if(FR.started)return;FR.started=true;FR.session=mpId();
 
 /* ---------- events ---------- */
 const A={
- pro(i){const t=PRO[+i];if(!t)return;remember();S.team=proTeam(+i);S.mode=t.mode||'d';S.b=null;S.cur=0;S.msg=TT('已載入「{name}」（{mode}）。撳上面「對戰」就打得，唔啱可以撳「還原上一步」。',{name:t.name,mode:TT(S.mode==='d'?'雙打':'單打')})},
+ pro(i){const t=PRO[+i];if(!t)return;if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
+  if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
+  remember();const where=placeTeam(t.name,proTeam(+i));S.mode=t.mode||'d';S.cur=0;
+  S.msg=where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:t.name})
+   :TT('已載入「{name}」（{mode}）。撳上面「對戰」就打得，唔啱可以撳「還原上一步」。',{name:t.name,mode:TT(S.mode==='d'?'雙打':'單打')})},
  pf(v){S.pf=['all','d','s'].includes(v)?v:'all'},
  prand(){const f=S.pf||'all',pool=PRO.map((t,i)=>i).filter(i=>f==='all'||(PRO[i].mode||'d')===f);if(pool.length)A.pro(pool[Math.floor(Math.random()*pool.length)])},
  delfoe(v){S.foes.splice(+v,1)},
@@ -3991,16 +4068,34 @@ const A={
  setitem(v){const m=S.team[S.cur];if(!m)return;if(v&&!itemChoices(m).includes(v))return;m.item=v||'';S.itemQ=''},
  setmove(v){const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg=TT('四招已經滿晒，先移除一招先。');return}m.moves[e]=v}},
  clear(){if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
- rand(){const t=randomTeam();if(t){remember();S.team=t}S.msg=t?'':TT('整唔到隊伍，請再撳一次。')},
+ rand(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
+  if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
+  const t=randomTeam();if(!t){S.msg=TT('整唔到隊伍，請再撳一次。');return}remember();
+  S.msg=placeTeam(TT('隨機隊'),t)==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('隨機隊')}):''},
  fill(){if(members().length===6){S.msg=TT('六個位都滿晒。');return}for(let n=0;n<30;n++){const r=randomTeam();if(!r)continue;const t=S.team.slice();
    const nums=new Set(members().map(m=>D.species[m.sp].num)),items=new Set(members().map(m=>m.item));
    for(let i=0;i<6;i++){if(t[i])continue;const c=r.find(m=>!nums.has(D.species[m.sp].num)&&!items.has(m.item));if(!c)break;t[i]=c;nums.add(D.species[c.sp].num);items.add(c.item)}
    if(t.every(Boolean)){remember();S.team=t;S.msg='';return}}S.msg=TT('填唔到，試下移除一隻再撳。')},
  check(){const ms=members();if(!ms.length){S.msg=TT('未揀任何小精靈。');return}const e=validate(ms);S.msg=e?e.map(x=>tr(x)).join('\n'):TT('合規，可以出戰。')},
- savet(){if(!members().length){S.msg=TT('隊伍係空嘅。');return}const name=document.getElementById('tname').value.trim()||TT('隊伍 {n}',{n:S.saved.length+1});S.saved.push({name,team:JSON.parse(JSON.stringify(S.team))});S.msg=TT('已儲存「{name}」。',{name})},
- loadt(v){if(!S.saved[v])return;remember();S.team=cleanTeam(S.saved[v].team);S.cur=0;S.msg=TT('已載入。')},delt(v){if(S.saved[v])remember();S.saved.splice(v,1);S.msg=TT('已刪除，撳「還原上一步」可以攞返。')},
+ teamslot(v){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}activateTeamSlot(+v);S.msg=''},
+ newteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
+  if(S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
+  remember();addTeamSlot('',emptyTeam());S.msg=TT('已開新隊伍，之前嗰隊自動儲好咗。')},
+ renameteam(){const el=document.getElementById('tname');syncTeamSlot();
+  S.slots[S.slotIdx].name=String(el&&el.value||'').trim().slice(0,60);
+  S.msg=TT('改咗名做「{name}」。',{name:slotName(S.slots[S.slotIdx],S.slotIdx)})},
+ dupteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
+  if(S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
+  remember();const n=slotName(syncTeamSlot(),S.slotIdx);
+  addTeamSlot(TT('{name} 副本',{name:n}),JSON.parse(JSON.stringify(S.team)));S.msg=''},
+ delteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
+  if(S.slots.length<=1)return;if(S.team.some(Boolean)){S.teamDel=S.slotIdx;return}A.delteamyes()},
+ delteamno(){S.teamDel=null},
+ delteamyes(){if(S.slots.length<=1)return;remember();const i=S.slotIdx;
+  S.slots.splice(i,1);S.slotIdx=Math.min(i,S.slots.length-1);S.team=S.slots[S.slotIdx].team;
+  S.cur=0;S.teamDel=null;S.msg=TT('已刪除，撳「還原上一步」可以攞返。')},
  export(){if(!members().length){S.msg=TT('隊伍係空嘅，冇嘢好匯出。');return}S.io=PS.Teams.export(members().map(m=>toSet(m,true,!!S.gim)));S.msg=TT('隊伍文字喺最下面。');if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg=TT('已複製隊伍文字。');render()},()=>{})},
- import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}remember();S.team=[0,1,2,3,4,5].map(i=>ms[i]||null);const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。')].filter(Boolean).join(uiLang()==='en'?' ':'')},
+ import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}remember();const __where=placeTeam(TT('匯入隊伍'),[0,1,2,3,4,5].map(i=>ms[i]||null));const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。'),__where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('匯入隊伍')}):''].filter(Boolean).join(uiLang()==='en'?' ':'')},
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
  quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
  host(){mpHost()},join(){mpJoin()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg=TT('已複製房間碼。');render()},()=>{})},rematch(){mpRematch()},
