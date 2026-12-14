@@ -5,8 +5,17 @@
    name stay on the Pokemon for the whole turn, side guards get one dome
    over the whole row, blocked hits flash, and a failed Protect keeps a
    red dashed marker until upkeep. Everything is inside the sprite row /
-   field band, so the fixed portrait grid cannot widen or overlap plates. */
-.stage-mon .shieldfx{--sh:#22d3ee;--shbg:rgba(34,211,238,.16);--shglow:rgba(34,211,238,.8);position:absolute;inset:0 6% 0;z-index:2;pointer-events:none;border:3px solid var(--sh);border-bottom-width:2px;border-radius:50% 50% 46% 46%/60% 60% 32% 32%;background:radial-gradient(ellipse at 50% 88%,transparent 42%,var(--shbg) 78%,transparent 100%),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 46%,transparent 56%);box-shadow:0 0 18px var(--shglow),inset 0 0 26px var(--shglow),inset 0 -10px 18px var(--shbg)}
+   field band, so the fixed portrait grid cannot widen or overlap plates.
+   Portrait fix after Xavier's screenshot: the first dome used inset:0, so
+   in a tall playback cell (pad collapsed to one button, scene huge) it
+   became a giant egg with the sprite small at the bottom and the label
+   far above it. The sprite image is square, object-fit:contain and
+   bottom-anchored, so its rendered size is min(cell width, cell height);
+   container units size the dome from that same minimum and anchor it to
+   the bottom, hugging the sprite at any cell height. */
+.stage-mon{container-type:size}
+.scene .field{container-type:size}
+.stage-mon .shieldfx{--sh:#22d3ee;--shbg:rgba(34,211,238,.16);--shglow:rgba(34,211,238,.8);position:absolute;left:0;right:0;bottom:0;margin-inline:auto;width:86%;width:min(86cqw,88cqh);aspect-ratio:.92;max-height:100%;z-index:2;pointer-events:none;border:3px solid var(--sh);border-bottom-width:2px;border-radius:50% 50% 47% 47%/54% 54% 40% 40%;background:radial-gradient(ellipse at 50% 88%,transparent 42%,var(--shbg) 78%,transparent 100%),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 46%,transparent 56%);box-shadow:0 0 18px var(--shglow),inset 0 0 26px var(--shglow),inset 0 -10px 18px var(--shbg)}
 .stage-mon .shieldfx:before{content:"";position:absolute;inset:5px 7px 2px;border:1px dashed var(--sh);border-radius:inherit;opacity:.75}
 .stage-mon .shield-detect{--sh:#a5b4fc;--shbg:rgba(129,140,248,.18);--shglow:rgba(129,140,248,.85)}
 .stage-mon .shield-kingsshield{--sh:#ffd84d;--shbg:rgba(245,179,1,.18);--shglow:rgba(245,179,1,.9);border-width:4px}
@@ -18,16 +27,20 @@
 .stage-mon .shield-burningbulwark{--sh:#fb923c;--shbg:rgba(249,115,22,.2);--shglow:rgba(249,115,22,.9)}
 .stage-mon .shield-endure{--sh:#fbbf24;--shbg:rgba(251,191,36,.12);--shglow:rgba(251,191,36,.85);border-style:double;border-width:5px}
 .stage-mon .shieldfx.failed{--sh:#fb7185;--shbg:rgba(244,63,94,.07);--shglow:rgba(244,63,94,.45);border-style:dashed;box-shadow:none;opacity:.92}
-.shieldlabel{position:absolute;top:0;left:50%;transform:translateX(-50%);max-width:100%;box-sizing:border-box;padding:0 8px;border:2px solid var(--sh,#22d3ee);border-radius:99px;background:rgba(4,10,34,.94);color:#fff;font-size:12px;line-height:18px;font-weight:950;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.shieldlabel{position:absolute;top:3px;left:50%;transform:translateX(-50%);max-width:100%;box-sizing:border-box;padding:0 8px;border:2px solid var(--sh,#22d3ee);border-radius:99px;background:rgba(4,10,34,.94);color:#fff;font-size:12px;line-height:18px;font-weight:950;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
 .shieldfx.failed .shieldlabel{background:rgba(76,5,25,.95)}
-.blocktag{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;padding:1px 10px;border:2px solid #fff;border-radius:99px;background:#0369a1;color:#fff;font-size:15px;line-height:21px;font-weight:950;white-space:nowrap;box-shadow:0 0 20px rgba(34,211,238,1);animation:blocktag .6s}
+.blocktag{position:absolute;left:50%;bottom:calc(min(100cqw,100cqh)/2);transform:translate(-50%,50%);z-index:5;pointer-events:none;padding:1px 10px;border:2px solid #fff;border-radius:99px;background:#0369a1;color:#fff;font-size:15px;line-height:21px;font-weight:950;white-space:nowrap;box-shadow:0 0 20px rgba(34,211,238,1);animation:blocktag .6s}
 .blocktag.broken{background:#9f1239;box-shadow:0 0 20px rgba(244,63,94,.95)}
 .fighter.shieldnew .shieldfx{animation:shieldpop .55s ease-out}
 .fighter.block .shieldfx{animation:shieldblock .6s ease-out}
 .fighter.shieldfailnew .shieldfx{animation:shieldfail .55s}
-.scene .field .sideguard{--sh:#facc15;position:absolute;left:1%;right:1%;z-index:4;pointer-events:none;border:3px solid var(--sh);border-radius:48% 48% 42% 42%/66% 66% 26% 26%;background:radial-gradient(ellipse at 50% 92%,transparent 48%,rgba(250,204,21,.15) 82%,transparent 100%),linear-gradient(112deg,transparent 40%,rgba(255,255,255,.25) 48%,transparent 58%);box-shadow:0 0 22px rgba(250,204,21,.75),inset 0 0 30px rgba(250,204,21,.5)}
-.scene .field.far .sideguard{top:var(--plate-h);bottom:0}
-.scene .field.near .sideguard{top:0;bottom:var(--plate-h)}
+.scene .field .sideguard{--sh:#facc15;position:absolute;left:2%;right:2%;height:min(calc(100cqh - var(--plate-h)),46cqw);z-index:4;pointer-events:none;border:3px solid var(--sh);border-radius:48% 48% 44% 44%/62% 62% 32% 32%;background:radial-gradient(ellipse at 50% 92%,transparent 48%,rgba(250,204,21,.15) 82%,transparent 100%),linear-gradient(112deg,transparent 40%,rgba(255,255,255,.25) 48%,transparent 58%);box-shadow:0 0 22px rgba(250,204,21,.75),inset 0 0 30px rgba(250,204,21,.5)}
+.scene .field.far .sideguard{bottom:0}
+.scene .field.near .sideguard{bottom:var(--plate-h)}
+/* singles: one sprite in a 72% column, so the guard follows that column */
+.scene .field.one .sideguard{width:66%;height:min(calc(100cqh - var(--plate-h)),68cqw)}
+.scene .field.one.far .sideguard{left:auto;right:3%}
+.scene .field.one.near .sideguard{left:3%;right:auto}
 .sideguard .shieldlabel{font-size:12.5px;line-height:19px;background:rgba(66,45,0,.95)}
 .sideguard.guardnew{animation:shieldpop .55s ease-out}
 .sideguard.guardblock{animation:shieldblock .6s ease-out}
@@ -36,7 +49,7 @@
 @keyframes shieldpop{0%{opacity:0;transform:scale(.55);filter:brightness(2.4)}55%{opacity:1;transform:scale(1.07)}100%{transform:scale(1)}}
 @keyframes shieldblock{0%{filter:brightness(2.8)}35%{transform:scale(1.06);filter:brightness(2)}70%{transform:scale(.985)}100%{filter:none;transform:scale(1)}}
 @keyframes shieldfail{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
-@keyframes blocktag{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes blocktag{0%{opacity:0;transform:translate(-50%,50%) scale(.6)}35%{opacity:1;transform:translate(-50%,50%) scale(1.15)}100%{transform:translate(-50%,50%) scale(1)}}
 @media(max-width:560px){.shieldlabel{font-size:11.5px;line-height:17px;padding:0 6px}.sideguard .shieldlabel{font-size:11.5px}.blocktag{font-size:14px}}
 </style></head><body>
 <title>Champions 組隊室</title>
@@ -175,7 +188,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
    sprites are object-fit:contain inside their own column, and the command
    pad has a known fixed height. The scene simply gets whatever height the
    browser chrome leaves, so nothing can sit on top of anything else. */
-.arena{--top-h:34px;--log-h:40px;--plate-h:42px;--ask-h:40px;--move-h:72px;--bar-h:40px;--gap:5px;height:100%;display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h) auto;grid-template-areas:"top" "scene" "log" "pad";gap:var(--gap);min-height:0}
+.arena{--top-h:34px;--log-h:40px;--plate-h:42px;--ask-h:40px;--move-h:72px;--bar-h:40px;--gap:5px;height:100%;display:grid;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h) auto;grid-template-areas:"top" "scene" "conds" "log" "pad";gap:var(--gap);min-height:0}
 .arena .bar.top{grid-area:top;height:var(--top-h);min-height:0;overflow:hidden;background:rgba(7,13,38,.9);border:1px solid #34447e;border-radius:12px;padding:2px 8px}
 .turnno{background:linear-gradient(180deg,#2f6bff,#1e40af);color:#fff;border:1px solid #60a5fa;font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:1px 10px}
 .balls{color:var(--cyan);font-size:12px;white-space:nowrap}
@@ -261,7 +274,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 /* phone landscape: scene left, commands right; short height is the budget */
 @media (orientation:landscape) and (max-height:560px){
  html.fight #app{max-width:none}
- .arena{--top-h:32px;--log-h:38px;--plate-h:38px;--ask-h:38px;--move-h:70px;--bar-h:38px;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h);grid-template-areas:"top top" "scene pad" "log pad";gap:5px}
+ .arena{--top-h:32px;--log-h:38px;--plate-h:38px;--ask-h:38px;--move-h:70px;--bar-h:38px;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad";gap:5px}
  .hud{max-width:184px;padding:2px 7px 3px}.hud .nm{font-size:13px}
  .pad{overflow:auto;padding-right:2px}
  .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -270,7 +283,7 @@ html.fight #app{height:100dvh;max-width:760px;margin:0 auto;padding-top:max(6px,
 @media (min-width:900px) and (min-height:561px){
  #app{max-width:1240px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}
  html.fight #app{max-width:1500px}
- .arena{--top-h:40px;--log-h:58px;--plate-h:48px;--ask-h:46px;--move-h:70px;--bar-h:44px;--gap:9px;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:var(--top-h) minmax(0,1fr) var(--log-h);grid-template-areas:"top top" "scene pad" "log pad"}
+ .arena{--top-h:40px;--log-h:58px;--plate-h:48px;--ask-h:46px;--move-h:70px;--bar-h:44px;--gap:9px;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log pad"}
  .scene{padding:12px 16px 14px}
  .hud{max-width:250px;font-size:13px}.hud .nm{font-size:16px}.hud .top{height:22px;line-height:22px}.hud .num{height:18px;line-height:18px}
  .field.one .hud{max-width:292px}
@@ -416,6 +429,31 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 @keyframes fxrain{to{background-position:-110px 220px,0 0}}
 @keyframes fxsnow{to{background-position:18px 76px,-22px 106px,0 0}}
 @media(max-width:560px){.battlefx .fxtag{font-size:12px;line-height:18px;padding:0 7px}.stage-mon .shinybadge{width:21px;height:21px;font-size:13px}}
+/* Remaining-turn chips: their own auto row between scene and log, so they
+   never cover a sprite or plate; the scene (minmax(0,1fr)) simply gives
+   up the height and every control stays on screen. Empty = no row at all.
+   Many conditions wrap inside a capped, scrollable strip. */
+.condbar{grid-area:conds;display:flex;flex-wrap:wrap;gap:4px;align-content:center;max-height:58px;overflow:auto;scrollbar-width:thin;min-height:0}
+.condbar:empty{display:none}
+.condchip{display:inline-flex;gap:5px;align-items:center;min-width:0;max-width:100%;padding:1px 8px 1px 3px;border:1px solid #40539c;border-radius:99px;background:rgba(7,13,38,.94);color:#e8ecf8;font-size:11.5px;line-height:18px;font-weight:800;white-space:nowrap}
+.condchip .condnm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.condchip .condn{flex:none;color:var(--gold2);font-variant-numeric:tabular-nums}
+.condchip.cond-field{border-color:#7c6bd8;padding-left:8px}
+.condchip .sidebadge{font-size:9.5px;line-height:14px;padding:0 4px}
+@media(max-width:560px){.condchip{font-size:11px;line-height:17px;padding:0 7px 0 2px}.condchip.cond-field{padding-left:7px}}
+/* HP plate names (Xavier's screenshot: 超級… / Flo…): the side badge and
+   type pills were eating the name. Shrink the furniture, not the plate,
+   and let the small species text give way before the name does. */
+.hud .nmtext{flex:1 1 auto}
+.hud .spn{flex:0 2 auto;min-width:0}
+@media(max-width:560px){
+ .hud{padding:3px 6px 4px}
+ .hud .nm{font-size:12.5px;gap:3px}
+ .hud .sidebadge{font-size:9px;line-height:13px;padding:0 3px;letter-spacing:0}
+ .hud .types .t{font-size:9px;line-height:14px;padding:0 3px;margin-left:1px}
+ .hud .spn{max-width:34%;font-size:9.5px}
+ .hud .top{gap:3px}
+}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -717,6 +755,10 @@ const I18N={
 "💥 {mon}嘅防守俾「{move}」打破咗！":["💥 {move} broke through {mon}’s protection!", "💥 {mon}のまもりは{move}で破られた！"],
 "　{mon}：{x}發動":["　{mon}: {x} activated", "　{mon}：{x}が発動"],
 "場地效果開始：{x}":["Field effect started: {x}", "場の効果が始まった：{x}"],
+"剩 {n} 回合":["{n} turns left", "残り{n}ターン"],
+"剩 1 回合":["1 turn left", "残り1ターン"],
+"效果剩返幾多回合":["Effects and turns remaining", "効果の残りターン"],
+"場地":["Field", "場"],
 "場地效果完結：{x}":["Field effect ended: {x}", "場の効果が終わった：{x}"],
 "{side} {player}嗰邊：{x}開始":["{side} {player}’s side: {x} started", "{side}の{player}側：{x}が始まった"],
 "{side} {player}嗰邊：{x}完結":["{side} {player}’s side: {x} ended", "{side}の{player}側：{x}が終わった"],
@@ -1276,6 +1318,93 @@ const STATUS_FX={brn:'#fb923c',par:'#facc15',slp:'#a5b4fc',frz:'#67e8f9',psn:'#c
 const TERRAINS=['electricterrain','grassyterrain','psychicterrain','mistyterrain'];
 const liveField=()=>({weather:S.b.field.weather||'',terrain:S.b.field.terrain||'',
  trick:!!(S.b.field.pseudoWeather&&S.b.field.pseudoWeather.trickroom)});
+/* Remaining turns for public battle conditions (Xavier: 睇仲有幾多回合
+   例如光牆). Command-phase chips read the engine's own durations, so a
+   Light Clay screen really shows 7 after its first turn and a weather
+   rock shows its longer weather -- this is a simulator and he asked for
+   the exact number, even though in a cartridge game that would hint at
+   the held item. Only effects the log announces are shown: no confusion
+   or partial-trapping counters (hidden random durations), no Substitute
+   HP, no sleep turns. Hazards show layers instead of turns.
+   Playback: the snapshot before the choices carries exact timers, start/
+   end events add and remove chips, upkeep counts them down. A condition
+   that starts mid-playback takes its duration from the already-resolved
+   engine state plus the upkeeps still to be replayed, so item-extended
+   durations are right during the animation too; one that starts and is
+   removed inside the same segment (screen broken by Brick Break, weather
+   replaced) falls back to the condition's base duration. */
+const SIDE_CONDS=['lightscreen','reflect','auroraveil','tailwind','safeguard'];
+const HAZARDS=['stealthrock','spikes','toxicspikes','stickyweb'];
+const PSEUDO_CONDS=['trickroom','gravity','magicroom','wonderroom'];
+const MON_CONDS=['taunt','encore','disable','yawn','perishsong','throatchop','magnetrise','syrupbomb','uproar','substitute','leechseed','curse','saltcure','octolock'];
+const WEATHER_IDS={raindance:'RainDance',sunnyday:'SunnyDay',sandstorm:'Sandstorm',snowscape:'Snowscape',snow:'Snow'};
+const condName=id=>WEATHER_IDS[id]?weatherName(WEATHER_IDS[id])||id:(D.moves[id]&&D.moves[id].zh)||id;
+const condTimer=st=>st&&Number.isFinite(st.duration)&&st.duration>0?st.duration:null;
+function liveConditions(){const b=S.b,f=b.field,field=[];
+ if(f.weather)field.push({id:f.weather,k:'weather',n:condTimer(f.weatherState)});
+ if(f.terrain)field.push({id:f.terrain,k:'terrain',n:condTimer(f.terrainState)});
+ for(const id of PSEUDO_CONDS)if(f.pseudoWeather&&f.pseudoWeather[id])field.push({id,k:'pseudo',n:condTimer(f.pseudoWeather[id])});
+ const side=s=>[...SIDE_CONDS.filter(id=>b[s].sideConditions[id]).map(id=>({id,n:condTimer(b[s].sideConditions[id])})),
+  ...HAZARDS.filter(id=>b[s].sideConditions[id]).map(id=>({id,n:null,layers:b[s].sideConditions[id].layers||1}))];
+ return{field,p1:side('p1'),p2:side('p2')}}
+const monConds=p=>MON_CONDS.filter(id=>p&&p.volatiles&&p.volatiles[id])
+ .map(id=>({id,n:condTimer(p.volatiles[id]),...(id==='perishsong'?{noDec:true}:{})}));
+function prepareCondPlayback(view,events){
+ view._condAfter={conds:liveConditions(),
+  mons:{p1:[0,1].map(i=>monConds(S.b.p1.active[i])),p2:[0,1].map(i=>monConds(S.b.p2.active[i]))}};
+ view._upkeeps=(events||[]).filter(e=>(e.a||e)[0]==='upkeep').length;
+ return view}
+function condDuration(view,list,id){
+ const after=list&&list.find(c=>c.id===id);
+ if(after&&after.n!=null)return after.n+(view._upkeeps||0);
+ try{const d=S.b.dex.conditions.get(id).duration;return Number.isFinite(d)&&d>0?d:null}catch(e){return null}}
+function applyCondEvent(view,a){const c=a[0];
+ view.conds=view.conds||{field:[],p1:[],p2:[]};
+ const C=view.conds,after=view._condAfter;
+ const put=(list,chip)=>{const i=list.findIndex(x=>x.id===chip.id);if(i>=0)list[i]=chip;else list.push(chip);return true};
+ const drop=(list,id)=>{const i=list.findIndex(x=>x.id===id);if(i<0)return false;list.splice(i,1);return true};
+ if(c==='upkeep'){view._upkeeps=Math.max(0,(view._upkeeps||0)-1);
+  const tick=list=>{for(let i=list.length-1;i>=0;i--){const x=list[i];
+   if(x.n!=null&&!x.noDec){x.n--;if(x.n<=0)list.splice(i,1)}}};
+  tick(C.field);tick(C.p1);tick(C.p2);
+  for(const s of['p1','p2'])(view[s]||[]).forEach(u=>{if(u&&u.timers)tick(u.timers)});
+  return true}
+ if(c==='-weather'){if(a.includes('[upkeep]'))return false; /* residual reminder, not a restart */
+  const id=toID(a[1]);C.field=C.field.filter(x=>x.k!=='weather');
+  if(id&&id!=='none')C.field.unshift({id,k:'weather',n:condDuration(view,after&&after.conds.field,id)});
+  return true}
+ if(c==='-fieldstart'||c==='-fieldend'){
+  const id=toID(String(a[1]||'').replace(/^move:\s*/,''));
+  if(TERRAINS.includes(id)){C.field=C.field.filter(x=>x.k!=='terrain');
+   if(c==='-fieldstart')C.field.push({id,k:'terrain',n:condDuration(view,after&&after.conds.field,id)});return true}
+  if(PSEUDO_CONDS.includes(id))return c==='-fieldstart'?
+   put(C.field,{id,k:'pseudo',n:condDuration(view,after&&after.conds.field,id)}):drop(C.field,id);
+  return false}
+ if(c==='-sidestart'||c==='-sideend'){
+  const side=/^(p[12])/.exec(a[1]||'')?.[1];if(!side)return false;
+  const id=toID(String(a[2]||'').replace(/^move:\s*/,''));
+  if(HAZARDS.includes(id)){if(c==='-sideend')return drop(C[side],id);
+   const old=C[side].find(x=>x.id===id);
+   return put(C[side],{id,n:null,layers:Math.min(id==='spikes'?3:id==='toxicspikes'?2:1,(old?old.layers||1:0)+1)})}
+  if(!SIDE_CONDS.includes(id))return false;
+  return c==='-sidestart'?put(C[side],{id,n:condDuration(view,after&&after.conds[side],id)}):drop(C[side],id)}
+ const m=/^(p[12])([a-d])/.exec(a[1]||'');if(!m)return false;
+ const side=m[1],i=m[2]==='a'?0:1,u=view[side]&&view[side][i];if(!u)return false;
+ if(c==='switch'||c==='drag'||c==='replace'||c==='faint'){u.timers=[];return false}
+ if(c!=='-start'&&c!=='-end')return false;
+ u.timers=u.timers||[];
+ const raw=String(a[2]||'').replace(/^(move|ability|item):\s*/,''),perish=/^perish(\d)$/.exec(toID(raw));
+ if(perish)return c==='-start'?put(u.timers,{id:'perishsong',n:+perish[1],noDec:true}):drop(u.timers,'perishsong');
+ const id=toID(raw);if(!MON_CONDS.includes(id))return false;
+ return c==='-start'?put(u.timers,{id,n:condDuration(view,after&&after.mons[side][i],id)}):drop(u.timers,id)}
+function condChipsHTML(view){const C=view.conds||{field:[],p1:[],p2:[]};
+ const turns=n=>n==null?'':`<span class="condn">${esc(n===1?TT('剩 1 回合'):TT('剩 {n} 回合',{n}))}</span>`;
+ const chip=(cls,badge,name,x)=>`<span class="condchip ${cls}" data-cond="${esc(x.id)}">${badge}<span class="condnm">${esc(name)}${x.layers>1?' ×'+x.layers:''}</span>${turns(x.n)}</span>`;
+ const sideChips=s=>[...(C[s]||[]).map(x=>chip('cond-'+s,sideBadge(s),condName(x.id),x)),
+  ...(view[s]||[]).flatMap(u=>u&&!u.out?(u.timers||[]).map(x=>chip('cond-'+s+' cond-mon',sideBadge(s),u.n+' '+condName(x.id),x)):[])];
+ return[...sideChips(THEM()),
+  ...(C.field||[]).map(x=>chip('cond-field','',condName(x.id),x)),
+  ...sideChips(ME())].join('')}
 function battleFxHTML(f){if(!f)return'';
  const col=f.kind==='impact'?(TC[f.type]&&TC[f.type][1])||'#fff':f.kind==='status'?STATUS_FX[f.st]||'#fff':f.color||'#fff';
  const tag=f.kind==='impact'&&f.crit?TT('要害！'):f.kind==='status'?statusName(f.st):
@@ -1296,18 +1425,14 @@ function battleView(){
   <div class="bar" style="margin-top:10px"><button data-a="quit">${TT('返去')}</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>${TT('出戰')}</button></div></div>`;
  }
  const P=S.play,view=P?P.view:snapshot(),fld=view.field||liveField();
- const fw=[fld.weather?weatherName(b.dex.conditions.get(fld.weather).name)||fld.weather:'',
-  fld.terrain?(D.moves[fld.terrain]?.zh||fld.terrain):'',
-  fld.trick?(D.moves.trickroom?.zh||TT('戲法空間')):''].filter(Boolean);
- const fwText=fw.length?(uiLang()==='en'?' · ':'・')+fw.join(uiLang()==='en'?' · ':'・'):'';
  const fieldFx=`${fld.weather?`<span class="fieldfx wx-${esc(fld.weather)}" aria-hidden="true"></span>`:''}${TERRAINS.includes(fld.terrain)?`<span class="fieldfx terrain terrain-${fld.terrain}" aria-hidden="true"></span>`:''}${fld.trick?'<span class="fieldfx trickroom" aria-hidden="true"></span>':''}`;
  const turnIdx=!P&&!b.ended&&req&&!req.wait?slotsNeeding(req)[S.cmd.length]:-1;
  const fxFor=(side,i)=>[view.mega===side+i?'megaflash':'',view.hit===side+i?'hit':'',view.act===side+i?'act':'',view.shieldNew===side+i?'shieldnew':'',view.block===side+i?'block':'',view.shieldFailNew===side+i?'shieldfailnew':'',view.shieldBreak===side+i?'shieldbreak':''].filter(Boolean).join(' ');
  const guardHTML=side=>{const g=(view.guards&&view.guards[side])||[];return g.length?`<span class="sideguard ${g.map(x=>'guard-'+x).join(' ')} ${view.guardNew===side?'guardnew':''} ${view.guardBlock===side?'guardblock':''}" role="img" aria-label="${esc(TT('{side}全隊{moves}',{side:sideLabel(side),moves:g.map(shieldZh).join(listSep())}))}"><span class="shieldlabel">🛡 ${esc(g.map(shieldZh).join(uiLang()==='en'?' · ':'・'))}</span></span>`:''};
  const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,fxFor(side,i),view.fx&&view.fx.slot===side+i?view.fx:null)).join('')}${guardHTML(side)}</div>`;
  const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
- return`<div class="arena"><div class="bar top"><span class="balls side-${THEM()}">${sideLabel(THEM())} ${esc(playerLabel(THEM()))} ${P?'':left(THEM())}</span><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}${esc(fwText)}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button><span class="balls side-${ME()}">${sideLabel(ME())} ${esc(playerLabel(ME()))} ${P?'':left(ME())}</span></div>
- <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
+ return`<div class="arena"><div class="bar top"><span class="balls side-${THEM()}">${sideLabel(THEM())} ${esc(playerLabel(THEM()))} ${P?'':left(THEM())}</span><span class="turnno">${esc(TT('第 {n} 回合',{n:b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button><span class="balls side-${ME()}">${sideLabel(ME())} ${esc(playerLabel(ME()))} ${P?'':left(ME())}</span></div>
+ <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div><div class="condbar" aria-label="${esc(TT('效果剩返幾多回合'))}">${condChipsHTML(view)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
  <div class="pad">${P?`<button class="wait" data-a="skip">${TT('對戰中…　撳呢度快轉 ≫')}</button>`:commands()}</div></div>`;
 }
 function slotsNeeding(req){if(req.forceSwitch)return req.forceSwitch.map((f,i)=>f?i:-1).filter(i=>i>=0);
@@ -1512,9 +1637,9 @@ const boostText=b=>Object.entries(b||{}).filter(([,n])=>n).map(([k,n])=>`${statS
 function unit(p,side){if(!p)return null;side=side||p.side?.id||ME();const v=p.illusion||p,s=D.species[v.species.id]||D.species[toID(v.species.baseSpecies)],species=s?s.zh:v.species.name,nick=battleNick(side,v.species.id);
  return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,shield:engineShield(p)||undefined,
   shiny:p.illusion?shinyOf(battleMember(side,v.species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(side,p.set?toID(p.set.species):v.species.id)),
-  boosts:{...p.boosts},bo:boostText(p.boosts)}}
+  boosts:{...p.boosts},bo:boostText(p.boosts),timers:monConds(p)}}
 const snapshot=()=>({p1:[0,1].map(i=>unit(S.b.p1.active[i],'p1')),p2:[0,1].map(i=>unit(S.b.p2.active[i],'p2')),
- guards:{p1:SIDE_SHIELDS.filter(id=>S.b.p1.sideConditions[id]),p2:SIDE_SHIELDS.filter(id=>S.b.p2.sideConditions[id])},field:liveField()});
+ guards:{p1:SIDE_SHIELDS.filter(id=>S.b.p1.sideConditions[id]),p2:SIDE_SHIELDS.filter(id=>S.b.p2.sideConditions[id])},field:liveField(),conds:liveConditions()});
 /* Pending-move tracking for impact effects: the log says the move, then
    -supereffective/-resisted/-crit per target, then -damage, so flags are
    parked per slot and spent on that slot's damage. Damage with a [from]
@@ -1526,7 +1651,8 @@ const snapshot=()=>({p1:[0,1].map(i=>unit(S.b.p1.active[i],'p1')),p2:[0,1].map(i
    (Pixilate, Liquid Voice), so those flash their printed type. */
 function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'');
  view.hit='';view.act='';view.mega='';view.block='';view.shieldNew='';view.shieldFailNew='';view.shieldBreak='';view.guardNew='';view.guardBlock='';view.fx=null;
- const shieldChanged=applyShieldFx(view,trackShield(shieldStateFor(view),a));
+ const condChanged=applyCondEvent(view,a);
+ const shieldChanged=applyShieldFx(view,trackShield(shieldStateFor(view),a))||condChanged;
  if(c===''||c==='upkeep'||c==='turn')view._mv=null;
  if(c==='-weather'||c==='-fieldstart'||c==='-fieldend'){view.field=view.field||{weather:'',terrain:'',trick:false};
   if(c==='-weather'){const id=toID(who);view.field.weather=id==='none'?'':id;return true}
@@ -1583,7 +1709,7 @@ function step(){const P=S.play;if(!P)return;const ev=logEvents();
   if(e.t||(changed&&e.a[0]==='-damage')){render();P.timer=setTimeout(step,eventDelay(e)/(S.speed||1));return}}
  S.play=null;render()}
 /* remember the board before choosing, then replay what happened */
-function playFrom(view,from){if(S.noAnim||logEvents().length<=from)return;stopPlay();S.play={view,i:from,timer:0};S.play.timer=setTimeout(step,0)}
+function playFrom(view,from){const ev=logEvents();if(S.noAnim||ev.length<=from)return;stopPlay();prepareCondPlayback(view,ev.slice(from));S.play={view,i:from,timer:0};S.play.timer=setTimeout(step,0)}
 
 /* ---------- friend-room multiplayer (public MQTT relay, no WebRTC) ----------
    Seeded lockstep: both phones run the SAME battle (host is always p1, guest
