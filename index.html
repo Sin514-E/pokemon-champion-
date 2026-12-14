@@ -73,6 +73,9 @@ button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
 button.on,button.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+/* a notice (error / locked team / storage) stays in sight while scrolling */
+.msgcard{position:sticky;top:calc(4px + env(safe-area-inset-top,0px));z-index:49}
+.gimshort{display:none}
 /* Team slots: one scrolling row, edits auto-save into the current slot */
 .teamtabswrap{margin-top:10px;padding:8px 10px}
 .teamtabswrap h2{margin:0 0 6px;font-size:15px}
@@ -947,8 +950,9 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  .gimpage{flex:0 1 240px;min-width:0;flex-wrap:nowrap;gap:6px;margin-top:0;padding:2px 4px 2px 8px;border:0;background:none;box-shadow:none}
  .gimpage h2{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  .gimpage p{display:none}
+ .gimshort{display:block;height:18px;line-height:18px;margin:3px 2px 0;font-size:11.5px;color:#f5d0fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .gimpage button{min-height:40px;padding:3px 10px;font-size:13px;white-space:nowrap}
- .msgcard{margin-top:6px!important;padding:7px 10px;font-size:13.5px}
+ .msgcard{margin-top:6px!important;padding:7px 10px;font-size:13.5px;top:calc(56px + env(safe-area-inset-top,0px))}
  #app>p.dim{font-size:11px;line-height:1.4;margin:8px 2px 0}
  label.f{font-size:11.5px;line-height:1.3}
  label.f select{min-height:40px;padding:4px 7px;font-size:14.5px}
@@ -1073,8 +1077,8 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  .recordline{font-size:12.5px}
  .btabs{grid-area:tabs;grid-template-columns:1fr;gap:6px;margin-top:0}
  .btabs button{min-height:52px;font-size:16px;font-weight:950}
- .modehelp{font-size:12.5px}
- .setuppage .setuppanel{grid-area:panel;margin-top:0;padding:10px 12px}
+ .modehelp{display:none} /* one-line tab explanation: portrait only, the tabs say it here */
+ .setuppage .setuppanel{grid-area:panel;margin-top:0;padding:8px 12px}
  .setuppanel p{margin:5px 0}
  .setuppanel[data-bpanel=cpu]{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:end}
  .setuppanel[data-bpanel=cpu] p{margin:0}
@@ -1082,7 +1086,6 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  .setuppanel .biggo{min-height:46px}
  .setuppanel[data-bpanel=room]{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;align-items:start}
  .roomtop{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;align-items:end}
- .roomtop>p:first-child{grid-column:1/-1}
  .roomtop .dim,.roomhost .dim,.roomjoin .dim{font-size:11.5px}
  .roomhost,.roomjoin{min-width:0}
  .setuppanel[data-bpanel=room] p{margin:3px 0}
@@ -1449,8 +1452,26 @@ const I18N={
 "　對{mon}沒有效果{from}":["　It had no effect on {mon}{from}", "　{mon}には効果がない{from}"],
 "　擊中要害！":["　A critical hit!", "　急所に当たった！"],
 "　{mon}嘅招式打唔中！":["　{mon}’s move missed!", "　{mon}の技は外れた！"],
+"　{mon}嘅招式打唔中{target}！":["　{mon}’s move missed {target}!", "　{mon}の技は{target}に外れた！"],
+"　{mon}受到效果絕佳嘅攻擊！":["　{mon} took a super-effective hit!", "　{mon}に効果はばつぐんだ！"],
+"　{mon}受到嘅效果不好…":["　{mon} took a not-very-effective hit…", "　{mon}に効果はいまひとつのようだ…"],
+"　擊中{mon}嘅要害！":["　A critical hit on {mon}!", "　{mon}の急所に当たった！"],
+"　打中{mon} {n} 次！":["　{mon} was hit {n} times!", "　{mon}に{n}回当たった！"],
+"　{mon}準備緊「{move}」…":["　{mon} is preparing {move}…", "　{mon}は{move}の準備をしている…"],
+"　{mon}要用一回合回復，郁唔到！":["　{mon} must recharge and cannot move!", "　{mon}は反動で動けない！"],
+"{mon}變身成{target}嘅樣！":["{mon} transformed into {target}!", "{mon}は{target}に変身した！"],
+"　一擊必殺！":["　It’s a one-hit KO!", "　一撃必殺！"],
 "✕ {mon}嘅「{move}」失敗咗——冇護盾！":["✕ {mon}’s {move} failed — no shield!", "✕ {mon}の{move}は失敗した――まもりなし！"],
 "　但係失敗咗！":["　But it failed!", "　しかし失敗した！"],
+"　{mon}嘅能力降唔到{from}":["　{mon}’s stats could not be lowered{from}", "　{mon}の能力は下がらなかった{from}"],
+"　{mon}回復唔到體力":["　{mon} could not restore HP", "　{mon}はHPを回復できなかった"],
+"　{mon}嘅招式失敗咗！":["　{mon}’s move failed!", "　{mon}の技は失敗した！"],
+"　{mon}嘅招式冇目標！":["　{mon}’s move had no target!", "　{mon}の技は相手がいなかった！"],
+"　招式冇目標！":["　The move had no target!", "　技の相手がいなかった！"],
+"混亂隊伍同正常模式分開儲；每邊每場只揀一種：Mega／極巨／太晶／Z":["Chaos teams are stored separately; each side picks one per battle: Mega / Dynamax / Tera / Z", "混沌チームは通常と別保存。各サイド1戦に1つだけ：メガ／ダイマックス／テラ／Z"],
+"儲唔到資料：瀏覽器儲存可能滿咗或者俾人封鎖。請去朋友頁製作轉移碼做備份。":["Could not save: browser storage may be full or blocked. Make a transfer code on the Friends page as a backup.", "保存できません。ブラウザの保存領域が満杯かブロックされているかもしれません。友だちページで引き継ぎコードを作ってバックアップしてください。"],
+"之前儲低嘅資料損壞咗，已經另外留低一份，今次由空白開始。":["The saved data was damaged. A copy was kept aside, and this start is blank.", "保存データが壊れていました。コピーを別に残し、今回は空の状態で始めます。"],
+"自動複製唔到，請自己抄房間碼：{code}":["Could not copy automatically. Please copy the room code yourself: {code}", "自動コピーできませんでした。部屋コードを自分で写してください：{code}"],
 "　{mon}{status}咗！{from}":["　{mon} is now {status}!{from}", "　{mon}は{status}状態になった！{from}"],
 "　{mon}嘅{status}好返喇":["　{mon}’s {status} was cured", "　{mon}の{status}が治った"],
 "　{mon}嘅{stat}提升 {n} 級":["　{mon}’s {stat} rose by {n}", "　{mon}の{stat}が{n}段階上がった"],
@@ -2249,14 +2270,17 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim,gimPage:1}))}catch(e){}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
-function cleanMember(m,gim){gim=gim===undefined?!!S.gim:!!gim;if(!m||typeof m!=='object')return null;let id=m.sp,sp=D.species[id];if(!sp)return null;
+/* own(): 'constructor' and friends must not walk the prototype chain */
+const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
+function cleanMember(m,gim){gim=gim===undefined?!!S.gim:!!gim;if(!m||typeof m!=='object')return null;let id=m.sp,sp=own(D.species,id);if(!sp)return null;
  if(sp.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(!st)return null;id=Object.keys(st.mega).find(k=>st.mega[k]===id);sp=D.species[id]}
  const o=blank(id);o.nick=cleanNick(m.nick);o.shiny=m.shiny===true;
- if(D.items[m.item]&&(gim||!D.items[m.item].z)&&(!D.items[m.item].mega||D.items[m.item].mega[id])&&(!D.items[m.item].zUsers||D.items[m.item].zUsers.includes(id)))o.item=m.item;
- if(gim&&TC[m.tera])o.tera=m.tera;if(gim&&m.gmax!==undefined)o.gmax=m.gmax===true&&gimCanGmax(id);
- if(sp.a.includes(m.ab))o.ab=m.ab;if(D.natures[m.nat])o.nat=m.nat;
+ const it=own(D.items,m.item);
+ if(it&&(gim||!it.z)&&(!it.mega||it.mega[id])&&(!it.zUsers||it.zUsers.includes(id)))o.item=m.item;
+ if(gim&&own(TC,m.tera))o.tera=m.tera;if(gim&&m.gmax!==undefined)o.gmax=m.gmax===true&&gimCanGmax(id);
+ if(sp.a.includes(m.ab))o.ab=m.ab;if(own(D.natures,m.nat))o.nat=m.nat;
  const mv=[...new Set(Array.isArray(m.moves)?m.moves:[])].filter(v=>sp.m.includes(v)).slice(0,4);
  o.moves=[0,1,2,3].map(i=>mv[i]||'');
  o.pts=STATS.map((_,i)=>{const v=Math.floor(Number(Array.isArray(m.pts)?m.pts[i]:0));return Number.isFinite(v)?Math.max(0,Math.min(32,v)):0});
@@ -2276,6 +2300,10 @@ function syncTeamSlot(){if(!Array.isArray(S.slots)||!S.slots.length)
  S.slotIdx=Math.max(0,Math.min(S.slots.length-1,+S.slotIdx||0));
  S.slots[S.slotIdx].team=S.team;return S.slots[S.slotIdx]}
 const teamLocked=()=>!!(S.mp||S.b);
+/* a room/battle holds a snapshot, so editor edits then would silently
+   not be the team that fights: refuse them with the usual message */
+function editLocked(){if(!teamLocked())return false;
+ S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return true}
 function activateTeamSlot(i){syncTeamSlot();
  S.slotIdx=Math.max(0,Math.min(S.slots.length-1,+i||0));
  S.team=S.slots[S.slotIdx].team;S.cur=0;S.q='';S.itemQ='';S.teamDel=null}
@@ -2341,7 +2369,14 @@ function setGim(on){on=!!on;if(on===!!S.gim)return;syncTeamSlot();
  [S.slots,S.altSlots]=[S.altSlots,S.slots];[S.slotIdx,S.altSlotIdx]=[S.altSlotIdx,S.slotIdx];
  S.team=S.slots[S.slotIdx].team;S.altTeam=S.altSlots[S.altSlotIdx].team;
  S.gim=on;S.cur=0;S.gimSel='';S.teamDel=null;UNDO=[]}
-function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||typeof j!=='object')return;
+function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
+ if(!raw)return;
+ let j;try{j=JSON.parse(raw)}catch(e){j=null}
+ if(!j||typeof j!=='object'||Array.isArray(j)){
+  /* keep the damaged save aside once, never overwrite that copy */
+  try{if(!localStorage.getItem('champ1.bad'))localStorage.setItem('champ1.bad',raw)}catch(e){}
+  S.loadErr=true;return}
+ try{
  if(['s','d'].includes(j.mode))S.mode=j.mode;
  if(['hard','easy'].includes(j.level))S.level=j.level;
  if(j.foe==='rand'||j.foe==='pro'||(Number.isInteger(+j.foe)&&PRO[+j.foe]&&String(j.foe).trim()!==''))S.foe=String(j.foe);
@@ -2351,7 +2386,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('champ1'));if(!j||ty
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
  S.stats=cleanStats(j.stats,S.friendCode);
  if(['cpu','room','friends'].includes(j.battleTab))S.battleTab=j.battleTab;
- S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>D.species[k]).slice(0,6);
+ S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
  if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
  }catch(e){}}
@@ -2364,9 +2399,9 @@ function megaOf(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?D.
 function formID(m){const it=D.items[m.item];return it&&it.mega&&it.mega[m.sp]?it.mega[m.sp]:m.sp}
 function statVal(sp,m,i){const n=D.natures[m.nat];if(i===0)return sp.s[0]+75+m.pts[0];let v=sp.s[i]+20+m.pts[i];if(n.p===STATS[i])v=Math.floor(v*110/100);if(n.m===STATS[i])v=Math.floor(v*90/100);return v}
 function toSet(m,exportNick,gim){const s=D.species[m.sp];return{...(gim===true?{teraType:gimTeraOf(m),dynamaxLevel:10,...(gimGmaxOf(m)?{gigantamax:true}:{})}:{}),...(shinyOf(m)&&(exportNick||m.sp!=='floetteeternal')?{shiny:true}:{}),name:exportNick?(nickOf(m)||s.en):s.en,species:s.en,item:m.item?D.items[m.item].en:'',ability:D.abilities[m.ab].en,moves:m.moves.filter(Boolean).map(x=>D.moves[x].en),nature:D.natures[m.nat].en,evs:Object.fromEntries(STATS.map((k,i)=>[k,m.pts[i]])),ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50,gender:''}}
-function fromSet(x){let id=toID(x.species||x.name);let s=D.species[id];if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
- if(!D.species[id])return null;const m=blank(id);m.shiny=x.shiny===true;if(S.gim&&TC[x.teraType])m.tera=x.teraType;if(S.gim&&x.gigantamax!==undefined)m.gmax=x.gigantamax===true&&gimCanGmax(id);const nick=cleanNick(x.name);
- if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||'');if(D.items[it]&&(S.gim||!D.items[it].z)&&(!D.items[it].zUsers||D.items[it].zUsers.includes(id)))m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(D.natures[n])m.nat=n;
+function fromSet(x){let id=toID(x.species||x.name);let s=own(D.species,id);if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
+ if(!own(D.species,id))return null;const m=blank(id);m.shiny=x.shiny===true;if(S.gim&&own(TC,x.teraType))m.tera=x.teraType;if(S.gim&&x.gigantamax!==undefined)m.gmax=x.gigantamax===true&&gimCanGmax(id);const nick=cleanNick(x.name);
+ if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||''),ito=own(D.items,it);if(ito&&(S.gim||!ito.z)&&(!ito.zUsers||ito.zUsers.includes(id)))m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(own(D.natures,n))m.nat=n;
  const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');const ev=STATS.map(k=>Math.max(0,(x.evs&&+x.evs[k])||0)),old=ev.some(v=>v>32);m.pts=ev.map(v=>Math.min(32,old?Math.round(v/8):v));return m}
 function validate(team,gim){gim=gim===undefined?!!S.gim:!!gim;
  const f=PS.Dex.formats.get(gim?GIM_FMT[S.mode]:FMT[S.mode]);
@@ -2416,9 +2451,15 @@ function isPhysical(m){const c=m.moves.filter(Boolean).map(moveCat),p=c.filter(x
 function randomTeam(){const gen=PS.Teams.getGenerator(S.mode==='d'?'gen9championsrandomdoublesbattle':'gen9championsrandombattle');
  const spare=['Sitrus Berry','Leftovers','Focus Sash','Choice Scarf','Life Orb','Lum Berry','White Herb','Mental Herb','Expert Belt','Shell Bell','Scope Lens','Chesto Berry'];
  for(let n=0;n<40;n++){const t=gen.getTeam();const used=new Set(),ms=[];for(const x of t){const m=fromSet(x);if(!m||m.moves.every(v=>!v))continue;m.shiny=false;
-   if(!m.item||used.has(m.item)){const a=spare.map(toID).find(i=>D.items[i]&&!used.has(i));m.item=a||''}used.add(m.item);
+   const status=m.moves.filter(Boolean).some(v=>moveCat(v)==='Status'),
+    choice=i=>['choiceband','choicescarf','choicespecs'].includes(i);
+   if(status&&choice(m.item))m.item=''; /* a Choice item would lock the status move in */
+   if(!m.item||used.has(m.item)){const a=spare.map(toID).find(i=>D.items[i]&&!used.has(i)&&!(status&&choice(i)));m.item=a||''}used.add(m.item);
    const s=D.species[m.sp],phys=isPhysical(m);
-   m.pts=[2,0,0,0,0,32];m.pts[phys?1:3]=32;m.nat=phys?(s.s[5]>=80?'jolly':'adamant'):(s.s[5]>=80?'timid':'modest');ms.push(m)}
+   if(m.moves.includes('trickroom')){m.pts=[32,0,0,0,2,0];m.pts[phys?1:3]=32;
+    m.nat=phys?'adamant':'modest'} /* Trick Room wants bulk, not max Speed (still 66) */
+   else{m.pts=[2,0,0,0,0,32];m.pts[phys?1:3]=32;m.nat=phys?(s.s[5]>=80?'jolly':'adamant'):(s.s[5]>=80?'timid':'modest')}
+   ms.push(m)}
   if(ms.length===6&&!validate(ms,false))return ms}
  return null}
 const members=()=>S.team.filter(Boolean);
@@ -2450,7 +2491,8 @@ function render(){statsRecord();
  <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
  <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
  ${gimNavHTML()}</div>
- ${S.msg?`<p role="status" class="card msgcard" style="white-space:pre-line;margin-top:10px">${esc(S.msg)}</p>`:''}`;
+ ${S.gim?`<p class="gimshort">${TT('混亂隊伍同正常模式分開儲；每邊每場只揀一種：Mega／極巨／太晶／Z')}</p>`:''}
+ ${(()=>{const n=[S.loadErr?TT('之前儲低嘅資料損壞咗，已經另外留低一份，今次由空白開始。'):'',S.saveErr?TT('儲唔到資料：瀏覽器儲存可能滿咗或者俾人封鎖。請去朋友頁製作轉移碼做備份。'):'',S.msg].filter(Boolean).join('\n');return n?`<p role="status" class="card msgcard" style="white-space:pre-line;margin-top:10px">${esc(n)}</p>`:''})()}`;
  const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
  document.documentElement.classList.toggle('fight',!!fight);
  document.documentElement.classList.toggle('chaos',!!S.gim);
@@ -2503,7 +2545,7 @@ function editor(){
 }
 function setsHTML(m,mg){const id=mg?D.items[m.item].mega[m.sp]:m.sp,sets=(D.sets&&D.sets[id])||(D.sets&&D.sets[m.sp]);
  if(!sets||!sets.length)return'';
- return`<details class="sets"><summary>${TT('常用配置（撳招式加入／移除）')}</summary>
+ return`<details class="sets" id="commonsets" ${S.setsOpen?'open':''}><summary>${TT('常用配置（撳招式加入／移除）')}</summary>
  ${sets.map(x=>`<div style="margin-top:8px"><span class="dim">${esc(TT(x.r))}${x.a&&x.a.length?'・'+esc(TT('常用特性：{list}',{list:x.a.map(a=>D.abilities[a]?.zh||a).join('／')})):''}</span><br>
   ${x.m.map(k=>`<button class="chip ${m.moves.includes(k)?'on':''}" data-a="setmove" data-v="${k}" aria-pressed="${m.moves.includes(k)}">${badge(D.moves[k].t)}${esc(D.moves[k].zh)}</button>`).join('')}</div>`).join('')}
  <p class="dim">${TT('呢啲係資料入面嘅常用招式池，唔係話一定要照跟；揀邊四招你話事。')}</p></details>`}
@@ -2661,7 +2703,7 @@ const HAZARDS=['stealthrock','spikes','toxicspikes','stickyweb'];
 const PSEUDO_CONDS=['trickroom','gravity','magicroom','wonderroom'];
 const MON_CONDS=['taunt','encore','disable','yawn','perishsong','throatchop','magnetrise','syrupbomb','uproar','substitute','leechseed','curse','saltcure','octolock'];
 const WEATHER_IDS={raindance:'RainDance',sunnyday:'SunnyDay',sandstorm:'Sandstorm',snowscape:'Snowscape',snow:'Snow'};
-const condName=id=>WEATHER_IDS[id]?weatherName(WEATHER_IDS[id])||id:(D.moves[id]&&D.moves[id].zh)||id;
+const condName=id=>id==='dynamax'?TT('極巨化'):WEATHER_IDS[id]?weatherName(WEATHER_IDS[id])||id:(D.moves[id]&&D.moves[id].zh)||id;
 const condTimer=st=>st&&Number.isFinite(st.duration)&&st.duration>0?st.duration:null;
 function liveConditions(){const b=S.b,f=b.field,field=[];
  if(f.weather)field.push({id:f.weather,k:'weather',n:condTimer(f.weatherState)});
@@ -2670,8 +2712,12 @@ function liveConditions(){const b=S.b,f=b.field,field=[];
  const side=s=>[...SIDE_CONDS.filter(id=>b[s].sideConditions[id]).map(id=>({id,n:condTimer(b[s].sideConditions[id])})),
   ...HAZARDS.filter(id=>b[s].sideConditions[id]).map(id=>({id,n:null,layers:b[s].sideConditions[id].layers||1}))];
  return{field,p1:side('p1'),p2:side('p2')}}
-const monConds=p=>MON_CONDS.filter(id=>p&&p.volatiles&&p.volatiles[id])
- .map(id=>({id,n:condTimer(p.volatiles[id]),...(id==='perishsong'?{noDec:true}:{})}));
+function monConds(p){const out=MON_CONDS.filter(id=>p&&p.volatiles&&p.volatiles[id])
+  .map(id=>({id,n:condTimer(p.volatiles[id]),...(id==='perishsong'?{noDec:true}:{})}));
+ /* Dynamax counts turns (3, including the current one), not duration */
+ const t=p&&p.volatiles&&p.volatiles.dynamax&&p.volatiles.dynamax.turns;
+ if(t>0)out.push({id:'dynamax',n:t});
+ return out}
 function prepareCondPlayback(view,events){
  view._condAfter={conds:liveConditions(),
   mons:{p1:[0,1].map(i=>monConds(S.b.p1.active[i])),p2:[0,1].map(i=>monConds(S.b.p2.active[i]))}};
@@ -2718,7 +2764,9 @@ function applyCondEvent(view,a){const c=a[0];
  u.timers=u.timers||[];
  const raw=String(a[2]||'').replace(/^(move|ability|item):\s*/,''),perish=/^perish(\d)$/.exec(toID(raw));
  if(perish)return c==='-start'?put(u.timers,{id:'perishsong',n:+perish[1],noDec:true}):drop(u.timers,'perishsong');
- const id=toID(raw);if(!MON_CONDS.includes(id))return false;
+ const id=toID(raw);
+ if(id==='dynamax')return c==='-start'?put(u.timers,{id,n:3}):drop(u.timers,id);
+ if(!MON_CONDS.includes(id))return false;
  return c==='-start'?put(u.timers,{id,n:condDuration(view,after&&after.mons[side][i],id)}):drop(u.timers,id)}
 function condChipsHTML(view){const C=view.conds||{field:[],p1:[],p2:[]};
  const turns=n=>n==null?'':`<span class="condn">${esc(n===1?TT('剩 1 回合'):TT('剩 {n} 回合',{n}))}</span>`;
@@ -2900,6 +2948,58 @@ function score(att,d,def){if(d.id)d={...d,...moveNow(d.id,att,def)};if(!d.p)retu
  const dmg=(22*d.p*a/df/50+2)*x*(att.getTypes().includes(d.t)?1.5:1)*((d.acc||100)/100);
  return Math.min(dmg/def.hp,1.15)+(d.pri&&dmg>=def.hp?.3:0)}
 function matchup(p,foes){let v=0;for(const f of foes){v+=Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]?score(p,{...D.moves[m.id],id:m.id},f):0));v-=Math.max(...f.getTypes().map(t=>eff(t,p.getTypes())))*.4}return v}
+/* Obvious-mistake checks shared by the easy AI and the strong AI's option
+   list (vs-computer only; no protocol or rules change). A condition that
+   is already up, Aurora Veil without snow, Encore with nothing to encore,
+   hazards at their cap, doubles-only moves in singles and ally moves with
+   no living ally are not offered at all; re-using Trick Room (which
+   cancels your own) and a stalled Protect-family move (the engine's
+   shared volatiles.stall, so King's Shield into Protect counts) are
+   scored near zero. Ally moves target the ally, Acupressure always gets
+   a target in doubles, and Pollen Puff deliberately stays a plain
+   damaging move (ally-heal scoring was not clean enough for this batch).
+   Transformed Max/Z status moves never go through here. */
+const AI_ALLY=['decorate','healpulse','afteryou','instruct'];
+const AI_WEATHER={raindance:'raindance',sunnyday:'sunnyday',sandstorm:'sandstorm',snowscape:'snowscape'};
+function aiAlly(side,i){const a=S.mode==='d'?side.active[1-i]:null;
+ return a&&!a.fainted?a:null}
+function statusUseless(id,me,i,target){const b=S.b,side=b[me],
+  foe=b[me==='p2'?'p1':'p2'],ally=aiAlly(side,i),dbl=S.mode==='d';
+ if(SIDE_CONDS.includes(id)&&side.sideConditions[id])return true;
+ if(id==='auroraveil'&&!['snow','snowscape'].includes(b.field.weather))return true;
+ if(AI_WEATHER[id]&&b.field.weather===AI_WEATHER[id])return true;
+ if(TERRAINS.includes(id)&&b.field.terrain===id)return true;
+ if(HAZARDS.includes(id)){const c=foe.sideConditions[id];
+  if(c&&(c.layers||1)>=(id==='spikes'?3:id==='toxicspikes'?2:1))return true}
+ if(id==='encore')return target?!target.lastMove:
+  !foe.active.some(f=>f&&!f.fainted&&f.lastMove);
+ if(!dbl&&['helpinghand','followme','ragepowder','wideguard','quickguard'].includes(id))return true;
+ if(AI_ALLY.includes(id)&&!ally)return true;
+ if(id==='healpulse'&&ally&&ally.hp>=ally.maxhp)return true;
+ if(id==='helpinghand'&&!ally)return true;
+ return false}
+function aiStatusScore(id,me,i,v,target){
+ if(statusUseless(id,me,i,target))return null;
+ const p=S.b[me].active[i];
+ if((SELF_SHIELDS.includes(id)||['wideguard','quickguard'].includes(id))&&
+    p&&p.volatiles&&p.volatiles.stall)v=Math.min(v,.05);
+ if(id==='trickroom'&&S.b.field.pseudoWeather&&S.b.field.pseudoWeather.trickroom)
+  v=Math.min(v,.05);
+ return v}
+/* who a plain status move may be aimed at: [{t: choice suffix, f: mon}] */
+function aiStatusTargets(id,me,i,target,foes){const side=S.b[me],
+  ally=aiAlly(side,i),dbl=S.mode==='d';
+ if(id==='acupressure')return dbl?[{t:' -'+(ally?2-i:i+1),f:ally}]:[{t:'',f:null}];
+ if(AI_ALLY.includes(id)||id==='helpinghand')
+  return ally?[{t:' -'+(2-i),f:ally}]:[];
+ if(id==='spicyextract'&&ally)return[{t:' -'+(2-i),f:ally}];
+ if(target==='adjacentAlly')return ally?[{t:' -'+(2-i),f:ally}]:[];
+ if(target==='adjacentAllyOrSelf')return dbl?[{t:' -'+(ally?2-i:i+1),f:ally}]:[{t:'',f:null}];
+ if(dbl&&['normal','any','adjacentFoe'].includes(target))
+  return foes.map(({f,k})=>({t:' '+(k+1),f}));
+ if(!dbl&&['normal','any','adjacentFoe'].includes(target))
+  return foes.length?[{t:'',f:foes[0].f}]:[];
+ return[{t:'',f:null}]}
 function aiChoice(me='p2'){
  const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req=side.activeRequest;if(!req||req.wait)return null;
  if(req.teamPreview){const foes=foe.pokemon;const rank=side.pokemon.map((p,i)=>[i+1,foes.reduce((s,f)=>s+Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]?score(p,{...D.moves[m.id],id:m.id},f):0)),0)+Math.random()]).sort((a,c)=>c[1]-a[1]);return'team '+rank.slice(0,need()).map(r=>r[0]).join('')}
@@ -2913,9 +3013,14 @@ function aiChoice(me='p2'){
   let top={v:-9,s:'default'};
   act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:{p:50,t:'Normal',c:'P'};const needT=S.mode==='d'&&['normal','any','adjacentFoe'].includes(m.target);
    const cand=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted);
-   if(!d.p){let v=.25+Math.random()*.25;if(['protect','detect'].includes(m.id))v=p.lastMove&&p.lastMove.id===m.id?0:.2+Math.random()*.2;
-     if(['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance'].includes(m.id)&&b.turn<=2&&!(p.lastMove&&p.lastMove.id===m.id))v+=.3;
-     let t='';if(needT&&cand.length)t=' '+(cand[0].k+1);if(m.target==='adjacentAlly')t=' -'+(2-i);if(v>top.v)top={v,s:`move ${j+1}${t}`};return}
+   if(!d.p){let base=.25+Math.random()*.25;if(SELF_SHIELDS.includes(m.id))base=.2+Math.random()*.2;
+     if(['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance'].includes(m.id)&&b.turn<=2&&!(p.lastMove&&p.lastMove.id===m.id))base+=.3;
+     /* every legal target, best one wins (never just the first foe) */
+     for(const {t,f} of aiStatusTargets(m.id,me,i,m.target,cand)){
+      const v0=aiStatusScore(m.id,me,i,base,f);if(v0==null)continue;
+      const v=v0+(f&&f.side!==side?f.hp/f.maxhp*.04:0);
+      if(v>top.v)top={v,s:`move ${j+1}${t}`}}
+     return}
    if(needT||(S.mode==='s'))cand.forEach(({f,k})=>{const v=score(p,d,f)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}${needT?' '+(k+1):''}`}});
    else{const v=cand.reduce((s,{f})=>s+score(p,d,f)*(cand.length>1?.75:1),0)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}`}}});
   if(top.v<.15&&!act.trapped){const c=best();if(c!=='pass')return c}
@@ -2930,24 +3035,27 @@ function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req
  const avail=S.battleGim?gimAvail(b,me,act):(act.canMegaEvo?['mega']:[]),
   dyn=!!(p&&p.volatiles.dynamax);
  act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:null;
-  const emit=(desc,target,suffix,bonus,kind)=>{if(!desc)return;
+  const emit=(desc,target,suffix,bonus,kind,trans)=>{if(!desc)return;
    const needT=dbl&&['normal','any','adjacentFoe'].includes(target);
    const add=(t,v)=>out.push({s:`move ${j+1}${t}${suffix}`,v,gim:kind||'',mega:kind==='mega'});
    if(desc.p){if(needT||!dbl)foes.forEach(({f,k})=>{const x=score(p,desc,f);add(needT?' '+(k+1):'',x+(x>=1?.5:0)+bonus)});
     else add('',foes.reduce((x,{f})=>x+score(p,desc,f)*.75,0)+bonus)}
-   else{let v=.3;if(['protect','detect','spikyshield','kingsshield','banefulbunker'].includes(m.id))v=p.lastMove&&p.lastMove.id===m.id?.05:.45;else if(SETUP.includes(m.id))v=.5;
-    let t='';if(dbl&&target==='adjacentAlly')t=' -'+(2-i);
-    if(needT&&foes.length)foes.forEach(({k})=>add(' '+(k+1),v+bonus));else add(t,v+bonus)}};
+   else if(trans){let t='';if(dbl&&target==='adjacentAlly')t=' -'+(2-i);
+    const v=SELF_SHIELDS.includes(m.id)?.45:.3;
+    if(needT&&foes.length)foes.forEach(({k})=>add(' '+(k+1),v+bonus));else add(t,v+bonus)}
+   else{let base=.3;if(SELF_SHIELDS.includes(m.id))base=.45;else if(SETUP.includes(m.id))base=.5;
+    for(const {t,f} of aiStatusTargets(m.id,me,i,target,foes)){
+     const v=aiStatusScore(m.id,me,i,base,f);if(v!=null)add(t,v+bonus)}}};
   const trn=k=>{const x=gimTransformed(k,act,j,p);
    return x&&!x.disabled?{desc:{p:x.p,t:x.t,c:(d&&d.c)||'S',acc:100},target:x.target}:null};
-  if(dyn){const x=trn('dynamax');if(x)emit(x.desc,x.target,'',0,'');return}
+  if(dyn){const x=trn('dynamax');if(x)emit(x.desc,x.target,'',0,'',true);return}
   emit(d||{p:0,t:'Normal'},m.target,'',0,'');
   if(avail.includes('mega'))emit(d||{p:0,t:'Normal'},m.target,' mega',S.battleGim?.3:.05,'mega');
   if(avail.includes('tera'))emit(d||{p:0,t:'Normal'},m.target,' terastallize',d&&d.p?.22:.05,'tera');
   if(avail.includes('dynamax')){const x=trn('dynamax');
-   if(x)emit(x.desc,x.target,' dynamax',x.desc.p?.38:-.1,'dynamax')}
+   if(x)emit(x.desc,x.target,' dynamax',x.desc.p?.38:-.1,'dynamax',true)}
   if(avail.includes('zmove')){const x=trn('zmove');
-   if(x)emit(x.desc,x.target,' zmove',x.desc.p?.35:.05,'zmove')}});
+   if(x)emit(x.desc,x.target,' zmove',x.desc.p?.35:.05,'zmove',true)}});
  const here=matchup(p,foes.map(x=>x.f));
  if(!act.trapped)bench(req).forEach(x=>out.push({s:'switch '+(x.i+1),sw:x.i,v:.25+(matchup(side.pokemon[x.i],foes.map(y=>y.f))-here)*.25}));
  out.sort((a,c)=>c.v-a.v);return out.length?out:[{s:'default',v:0}]}
@@ -3014,12 +3122,23 @@ function logEvents(){
   case'-sethp':t=TT('　{mon}嘅體力變成 {n}%{from}',{mon:who(x),n:parseHealth(y).pct,from:from(a)});break;
   case'-heal':t=a.includes('[silent]')?'':TT('　{mon}回復咗體力{from}',{mon:who(x),from:from(a)});break;
   case'faint':t=TT('{mon}倒下咗！',{mon:who(x)});break;
-  case'-supereffective':t=TT('　效果絕佳！');break;
-  case'-resisted':t=TT('　效果不好…');break;
+  case'-supereffective':t=/^p[12][a-d]:/.test(x||'')?TT('　{mon}受到效果絕佳嘅攻擊！',{mon:who(x)}):TT('　效果絕佳！');break;
+  case'-resisted':t=/^p[12][a-d]:/.test(x||'')?TT('　{mon}受到嘅效果不好…',{mon:who(x)}):TT('　效果不好…');break;
   case'-immune':t=TT('　對{mon}沒有效果{from}',{mon:who(x),from:from(a)});break;
-  case'-crit':t=TT('　擊中要害！');break;
-  case'-miss':t=TT('　{mon}嘅招式打唔中！',{mon:who(x)});break;
-  case'-fail':if(sfx&&sfx.kind==='fail'){t=TT('✕ {mon}嘅「{move}」失敗咗——冇護盾！',{mon:who(x),move:shieldZh(sfx.id)});cls='shieldfaillog'}else t=TT('　但係失敗咗！');break;
+  case'-crit':t=/^p[12][a-d]:/.test(x||'')?TT('　擊中{mon}嘅要害！',{mon:who(x)}):TT('　擊中要害！');break;
+  case'-miss':t=/^p[12][a-d]:/.test(y||'')?TT('　{mon}嘅招式打唔中{target}！',{mon:who(x),target:who(y)}):TT('　{mon}嘅招式打唔中！',{mon:who(x)});break;
+  case'-hitcount':t=/^p[12][a-d]?: /.test(x||'')&&+y?TT('　打中{mon} {n} 次！',{mon:who(x),n:+y}):'';break;
+  case'-prepare':t=TT('　{mon}準備緊「{move}」…',{mon:who(x),move:mv(y)});break;
+  case'-mustrecharge':t=TT('　{mon}要用一回合回復，郁唔到！',{mon:who(x)});break;
+  case'-transform':t=/^p[12][a-d]?: /.test(y||'')?TT('{mon}變身成{target}嘅樣！',{mon:who(x),target:who(y)}):'';break;
+  case'-ohko':t=TT('　一擊必殺！');break;
+  case'-fail':if(sfx&&sfx.kind==='fail'){t=TT('✕ {mon}嘅「{move}」失敗咗——冇護盾！',{mon:who(x),move:shieldZh(sfx.id)});cls='shieldfaillog'}
+   /* x is the Pokémon the effect failed ON: unboost is not the move user */
+   else if(/^p[12][a-d]:/.test(x||''))t=y==='unboost'?TT('　{mon}嘅能力降唔到{from}',{mon:who(x),from:from(a)})
+    :y==='heal'?TT('　{mon}回復唔到體力',{mon:who(x)})
+    :TT('　{mon}嘅招式失敗咗！',{mon:who(x)});
+   else t=TT('　但係失敗咗！');break;
+  case'-notarget':t=/^p[12][a-d]:/.test(x||'')?TT('　{mon}嘅招式冇目標！',{mon:who(x)}):TT('　招式冇目標！');break;
   case'-status':t=TT('　{mon}{status}咗！{from}',{mon:who(x),status:statusVerb(y),from:from(a)});break;
   case'-curestatus':t=TT('　{mon}嘅{status}好返喇',{mon:who(x),status:statusName(y)||y});break;
   case'-boost':t=+z?TT('　{mon}嘅{stat}提升 {n} 級',{mon:who(x),stat:statKeyName(y),n:z}):'';break;
@@ -3310,6 +3429,9 @@ function mpConnectBroker(m,b){if(m.closed||S.mp!==m)return;
 function mp429Until(r){let ms=900000;try{const h=r.headers&&r.headers.get('retry-after');
   if(h){const n=Number(h);ms=Number.isFinite(n)?n*1000:Date.parse(h)-Date.now()}}catch(e){}
  return Date.now()+Math.min(21600000,Math.max(900000,ms||900000))}
+/* one ntfy quota per IP, so rooms and friend invites share the 429 pause */
+let NTFY_UNTIL=0;
+function ntfy429(r){NTFY_UNTIL=Math.max(NTFY_UNTIL,mp429Until(r));return NTFY_UNTIL}
 function mpHttpTopic(m){return 'champ2-'+m.topic.slice(7)}
 function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
  if(typeof EventSource==='undefined'||typeof fetch==='undefined'){mpRelayState(m,b,'瀏覽器唔支援');return}
@@ -3318,7 +3440,7 @@ function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
  b.timeout=setTimeout(()=>{if(!b.ready&&b.es===es){mpRelayState(m,b,'逾時');try{es.close()}catch(e){} b.es=null;
    b.retry=setTimeout(()=>mpConnectHttp(m,b),5000)}},12000);
  es.onopen=()=>{if(b.es===es){clearTimeout(b.timeout);
-   if(Date.now()<(b.backoffUntil||0))mpRelayState(m,b,'HTTP429限額');else mpRelayReady(m,b)}};
+   if(Date.now()<Math.max(b.backoffUntil||0,NTFY_UNTIL))mpRelayState(m,b,'HTTP429限額');else mpRelayReady(m,b)}};
  es.onmessage=e=>{if(S.mp!==m||b.es!==es)return;b.lastRx=Date.now();
   let d;try{d=JSON.parse(e.data)}catch(x){return}
   if(d&&d.event==='message'&&typeof d.message==='string')mpNetReceive(d.message,b)};
@@ -3328,7 +3450,7 @@ function mpConnectHttp(m,b){if(m.closed||S.mp!==m)return;
   if(m.phase==='lobby')render()}}
 function mpHttpPublish(m,b,env,text){if(!b.ready||typeof fetch==='undefined')return false;
  const now=Date.now(),type=env.d&&env.d.type||'';
- if(type==='ping'||now<(b.backoffUntil||0))return false;
+ if(type==='ping'||now<Math.max(b.backoffUntil||0,NTFY_UNTIL))return false;
  if(env.to&&now-((m.mqttSeen||{})[env.to]||0)<30000)return false; /* common MQTT proven */
  const presence=['ready','hostprobe','looking','joinreq'].includes(type);
  if(!presence&&!m.httpOn)return false;
@@ -3341,14 +3463,14 @@ function mpHttpPublish(m,b,env,text){if(!b.ready||typeof fetch==='undefined')ret
  if(b.queue.length<40&&!b.queue.includes(text))b.queue.push(text);
  if(!b.sending)mpHttpDrain(m,b);
  return true}
-function mpHttpDrain(m,b){if(Date.now()<(b.backoffUntil||0)){b.queue=[];b.sending=false;return}
+function mpHttpDrain(m,b){if(Date.now()<Math.max(b.backoffUntil||0,NTFY_UNTIL)){b.queue=[];b.sending=false;return}
  const text=(b.queue||[]).shift();
  if(text==null){b.sending=false;return}
  b.sending=true;
  fetch('https://ntfy.sh/'+mpHttpTopic(m)+'?cache=no&firebase=no',
   {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})
  .then(r=>{b.lastTx=Date.now();
-   if(r.status===429){b.backoffUntil=mp429Until(r);b.queue=[];b.ready=false;mpRelayState(m,b,'HTTP429限額');if(m.phase==='lobby')render()}
+   if(r.status===429){b.backoffUntil=ntfy429(r);b.queue=[];b.ready=false;mpRelayState(m,b,'HTTP429限額');if(m.phase==='lobby')render()}
    else if(!r.ok)mpRelayState(m,b,'HTTP'+r.status);
    else if(b.ready)mpRelayState(m,b,'已連')})
  .catch(()=>{if(!b.csp)mpRelayState(m,b,'HTTPS錯誤')})
@@ -3611,7 +3733,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   if(r.err){mpSend({type:'error',v:MP_VERSION,msg:'你隊伍喺房主嘅'+(S.mode==='d'?'雙打':'單打')+'規則下出唔到戰：\n'+r.err+'\n［E-TEAM］'});
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
   m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
-  m.peerFriend=frPeer(d.friendCode,m.guestName);mpHostStart();return}
+  m.peerFriend=frPeer(d.friendCode,m.guestName);frMarkSeen(d.friendCode,m.guestName);mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
   if(!['s','d'].includes(d.mode)||typeof d.seed!=='string'||!/^\d{1,5}(,\d{1,5}){3}$/.test(d.seed)||!Number.isInteger(d.game)||d.game<1)return;
   if(m.phase==='battle'&&d.game<=m.game)return;
@@ -3621,7 +3743,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const old=S.mode;S.mode=d.mode;
   const a=mpCleanIncoming(d.hostTeam,undefined,gim),g=mpCleanIncoming(d.guestTeam,undefined,gim);
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
-  m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName));
+  m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName));frMarkSeen(d.hostFriendCode,d.hostName);
   clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
    {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)},gim);render();return}
  if(m.phase!=='battle'||d.game!==m.game)return;
@@ -3705,6 +3827,7 @@ function mp2HostClaim(d,from){const m=S.mp;
  if(r.err){mpSend({type:'seaterr2',v:MP_VERSION,code:'team'},from);return}
  MP2_SEATS.forEach(s=>{if(m.seats[s]&&m.seats[s].id===from)m.seats[s]=null});
  m.seats[d.seat]={id:from,name:cleanPlayerName(d.playerName),team:r.team,friendCode:frCleanCode(d.friendCode)};
+ frMarkSeen(d.friendCode,d.playerName);
  Object.keys(m.guests).forEach(id=>mpSend(mp2LobbyState(m),id));render();
  if(MP2_SEATS.every(s=>m.seats[s]))mp2HostPreview()}
 function mp2HostPreview(){const m=S.mp;
@@ -3729,7 +3852,7 @@ function mp2StartPreview(d){const m=S.mp;
  for(const s of MP2_SEATS){const r=mpCleanIncoming(d.seats[s].team,undefined,false);
   if(r.err)return false;
   seats[s]={id:d.seats[s].id,name:cleanPlayerName(d.seats[s].name),team:r.team,friendCode:frCleanCode(d.seats[s].friendCode)}}
- MP2_SEATS.forEach(s=>frLearn(seats[s].friendCode,seats[s].name));
+ MP2_SEATS.forEach(s=>frMarkSeen(seats[s].friendCode,seats[s].name));
  m.seats=seats;m.hostId=d.hostId;m.seat=MP2_SEATS.find(s=>seats[s].id===m.id);
  m.phase='preview2';m.game=d.game;m.seed=d.seed;m.seq=0;m.cycle=null;m.cycle2=null;
  m.pickRound=0;m.pickLocked={};m.pickNeeded=MP2_SEATS.slice();m.pickCycle=null;
@@ -4030,7 +4153,14 @@ function mp2OnData(d,from){const m=S.mp;
    message per ready broker every 30 s (skipped while the tab is hidden,
    re-announced when it becomes visible; it keeps running at that rate
    during a battle, so "online" still means the game is open), and a
-   friend counts as online for 90 s after the last heartbeat. ntfy.sh
+   friend counts as online for 90 s after the last heartbeat. Any other
+   fresh, validated message from a known friend also counts as seen --
+   an invite (which may arrive over ntfy while MQTT presence cannot),
+   a room hello/start, a 2v1 claim/preview -- so the list never says
+   "not seen online" about someone whose invite just landed. Presence
+   timestamps are accepted within the same +-2 minute clock skew as
+   invites, judged by receipt time, so a phone clock a little behind
+   does not make its owner permanently invisible. ntfy.sh
    free limits (~250 messages/day/IP) cannot carry a heartbeat that means
    anything, so ntfy is never used for presence: if MQTT is blocked a
    friend may show as not online, but invites still work, because each
@@ -4049,7 +4179,7 @@ function mp2OnData(d,from){const m=S.mp;
 const FR_MAX=20,FR_PRESENCE_MS=30000,FR_ONLINE_MS=90000,FR_INVITE_MS=120000,
  FR_COOLDOWN_MS=30000,FR_GLOBAL_MAX=4,FR_GLOBAL_MS=300000,FR_SKEW_MS=120000;
 const FR={brokers:[],es:null,started:false,wire:null,lastSeen:{},seen:{},
- inviteAt:{},inviteLog:[],sentAt:{},lastPresence:0,invite:null,timer:0,session:'',onlineSig:'',ntfyUntil:0};
+ inviteAt:{},inviteLog:[],sentAt:{},lastPresence:0,invite:null,timer:0,session:'',onlineSig:'',queryAt:0,queryReplyAt:0};
 function frCleanCode(v){if(typeof v!=='string'||v.length>40)return'';
  const c=v.normalize('NFKC').toUpperCase().replace(/[\s\-_\u2010-\u2015]+/g,'');
  return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{16}$/.test(c)?c:''}
@@ -4077,12 +4207,24 @@ function frLearn(code,name){code=frCleanCode(code);name=cleanPlayerName(name);
 function frPeer(code,name){code=frCleanCode(code);
  if(!code||code===frOwnCode())return null;
  frLearn(code,name);return{code,name:cleanPlayerName(name)}}
+/* Proof a known friend's game is open right now, from any channel:
+   presence, an invite, or a room handshake. Unknown codes are ignored,
+   so this never creates a friend or resurrects a removed one. */
+function frMarkSeen(code,name){code=frCleanCode(code);
+ const f=S.friends.find(x=>x.code===code);if(!f)return false;
+ const now=Date.now(),was=frOnline(f,now);
+ FR.lastSeen[code]=now;
+ const learned=name===undefined?false:frLearn(code,name);
+ /* no render mid-handshake: the 5 s tick refreshes lobby/list dots */
+ if((!was||learned)&&S.tab==='battle'&&!S.b&&!S.mp)render();
+ return true}
 function frAdd(code,name){code=frCleanCode(code);
  if(!code)return'bad';
  if(code===frOwnCode())return'own';
  if(S.friends.some(f=>f.code===code)){frLearn(code,name);return'have'}
  if(S.friends.length>=FR_MAX)return'full';
  S.friends.push({code,name:cleanPlayerName(name)});save();frNetRefresh();
+ frAnnounce(true);frQueryPresence(); /* if they already added us, they see us online now */
  return'ok'}
 const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
 function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
@@ -4260,18 +4402,38 @@ const frPresenceTopic=c=>'champ2/fp/'+mpHash('friend-presence|'+c);
 const frInboxTopic=c=>'champ2/fi/'+mpHash('friend-invite|'+c);
 const frHttpInbox=c=>'champ2-fi-'+mpHash('friend-invite|'+c);
 const frTopics=()=>[frInboxTopic(frOwnCode()),...S.friends.map(f=>frPresenceTopic(f.code))];
-function frPublishMqtt(topic,text){let ok=false;
- for(const b of FR.brokers)if(b.ready&&b.ws&&b.ws.readyState===1){
+function frPublishMqtt(topic,text,only){let ok=false;
+ for(const b of FR.brokers)if((!only||b===only)&&b.ready&&b.ws&&b.ws.readyState===1){
   try{b.ws.send(mpMqttPkt(0x30,[...mpMqttStr(topic),...MP_ENC.encode(text)]));ok=true}catch(e){}}
  return ok}
 function frAnnounce(force){const now=Date.now();
  if(!force&&now-FR.lastPresence<FR_PRESENCE_MS)return false;
  if(typeof document!=='undefined'&&document.hidden)return false;
- FR.lastPresence=now;
  const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),at:now}),
   topic=frPresenceTopic(frOwnCode());
- if(FR.wire){FR.wire(topic,text);return true}
- return frPublishMqtt(topic,text)}
+ /* only a publish that actually left counts: if every broker is still
+    reconnecting, the 5 s tick retries instead of staying silent 30 s */
+ const ok=FR.wire?(FR.wire(topic,text),true):frPublishMqtt(topic,text);
+ if(ok)FR.lastPresence=now;
+ return ok}
+/* Presence query (MQTT only, never ntfy): QoS 0 non-retained presence is
+   easy to miss, so ask each friend's existing inbox to announce again.
+   Backward compatible -- an old client drops any type that is not
+   frp/fri. One id per friend across brokers, so the receiver dedupes.
+   A broker that just became ready queries only through itself (at most
+   once a minute per broker); opening the friends tab or adding a friend
+   queries through all, at most once a minute overall. */
+function frQueryPresence(only){const now=Date.now();
+ if(typeof document!=='undefined'&&document.hidden)return false;
+ if(only?now-(only.lastQuery||0)<60000:now-FR.queryAt<60000)return false;
+ let sent=false;
+ for(const f of S.friends){
+  const text=JSON.stringify({t:'frq',v:1,id:mpId(),name:ownName(),at:now}),
+   topic=frInboxTopic(f.code);
+  if(FR.wire){FR.wire(topic,text);sent=true}
+  else if(frPublishMqtt(topic,text,only))sent=true}
+ if(sent){if(only)only.lastQuery=now;else FR.queryAt=now}
+ return sent}
 /* Direct invite from the friend list: the same mpHost + frInviteFriend
    paths and wire protocol, just sequenced for the player. One tap hosts
    a 1v1 room with a fresh random code, the current format and the
@@ -4299,6 +4461,7 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  if(!f||!m||m.role!=='host'||m.phase!=='lobby'||m.claimed===false)return;
  const now=Date.now();
  if(now-(FR.sentAt[f.code]||0)<FR_COOLDOWN_MS){S.msg=TT('啱啱先邀請過，等等先再試。');return}
+ frAnnounce(true); /* we are plainly online: say so before the invite */
  const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),room:m.code,
    kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1}:{}),at:now},
   text=JSON.stringify(d),topic=frInboxTopic(f.code),
@@ -4310,9 +4473,9 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  /* one ntfy POST per invite too, so a friend whose network blocks the
     MQTT (incl. WSS443) still gets it; a 429 pauses ntfy, never presence */
  let post=null;
- if(typeof fetch!=='undefined'&&now>=FR.ntfyUntil)try{post=fetch('https://ntfy.sh/'+frHttpInbox(f.code)+'?cache=no&firebase=no',
+ if(typeof fetch!=='undefined'&&now>=NTFY_UNTIL)try{post=fetch('https://ntfy.sh/'+frHttpInbox(f.code)+'?cache=no&firebase=no',
     {method:'POST',body:text,headers:{'Content-Type':'text/plain'}})
-    .then(r=>{if(r&&r.status===429)FR.ntfyUntil=mp429Until(r);return r})}catch(e){}
+    .then(r=>{if(r&&r.status===429)ntfy429(r);return r})}catch(e){}
   if(mqtt){if(post&&post.catch)post.catch(()=>{});done(true);return}
  if(!post){done(false);return}
  FR.sentAt[f.code]=now; /* held while the POST is in flight, freed on failure */
@@ -4337,11 +4500,17 @@ function frNetReceive(topic,text){if(typeof topic!=='string')return;
  const now=Date.now();
  if(d.t==='frp'){
   const f=S.friends.find(x=>frPresenceTopic(x.code)===topic);if(!f)return;
-  if(now-d.at>FR_ONLINE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
+  if(Math.abs(now-d.at)>FR_SKEW_MS||FR.seen[d.id])return;
   FR.seen[d.id]=now;
-  const was=frOnline(f,now);FR.lastSeen[f.code]=now;
-  const learned=frLearn(f.code,d.name);
-  if((!was||learned)&&S.tab==='battle'&&!S.b)render();
+  frMarkSeen(f.code,d.name);
+  return}
+ if(d.t==='frq'){
+  if(topic!==frInboxTopic(frOwnCode()))return;
+  if(now-d.at>FR_INVITE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
+  FR.seen[d.id]=now;
+  if(typeof document!=='undefined'&&document.hidden)return;
+  if(now-FR.queryReplyAt<10000)return; /* at most one reply per 10 s */
+  if(frAnnounce(true))FR.queryReplyAt=now;
   return}
  if(d.t!=='fri'||topic!==frInboxTopic(frOwnCode()))return;
  const from=frCleanCode(d.from);
@@ -4351,6 +4520,7 @@ function frNetReceive(topic,text){if(typeof topic!=='string')return;
     (d.kind==='2v1'&&d.mode!=='d'))return;
  if(now-d.at>FR_INVITE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
  FR.seen[d.id]=now;
+ frMarkSeen(from,d.name); /* their game is open, whatever the popup does */
  if(FR.invite&&now<=FR.invite.expires)return; /* one popup at a time */
  FR.invite=null;
  if(now-(FR.inviteAt[from]||0)<FR_COOLDOWN_MS)return;
@@ -4377,7 +4547,7 @@ function frMqttPacket(b,p,at){const type=p[0]>>4;b.lastRx=Date.now();
   b.connected=true;b.topics=[];frMqttRefresh(b);return}
  if(type===9){if(p.length<at+3)return;
   if([...p.slice(at+2)].every(x=>x===0x80)){try{b.ws.close()}catch(e){} return}
-  const was=b.ready;b.ready=true;b.tries=0;if(!was)frAnnounce(true);return}
+  const was=b.ready;b.ready=true;b.tries=0;if(!was){frAnnounce(true);frQueryPresence(b)}return}
  if(type!==3)return;
  let i=at;const tl=(p[i]<<8)|p[i+1];i+=2;
  const topic=MP_DEC.decode(p.slice(i,i+tl));i+=tl;
@@ -4454,18 +4624,18 @@ const A={
  monclose(){S.monInfo=null},
  mode(v){if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.msg=''},tab(v){S.tab=v;S.msg=''},
- slot(v){S.cur=+v;S.q='';S.itemQ=''},pick(v){remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(S.team[S.cur])remember();S.team[S.cur]=null},
- undoteam(){const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
+ slot(v){S.cur=+v;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
+ undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
  speed(){S.speed=S.speed===2?1:2},
  names(v){S.names=['hk','off','en','ja'].includes(v)?v:S.names==='off'?'hk':S.names==='hk'?'off':'hk';S.langManual=true;applyNames()},
- setitem(v){const m=S.team[S.cur];if(!m)return;if(v&&!itemChoices(m).includes(v))return;m.item=v||'';S.itemQ=''},
- setmove(v){const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg=TT('四招已經滿晒，先移除一招先。');return}m.moves[e]=v}},
- clear(){if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
+ setitem(v){if(editLocked())return;const m=S.team[S.cur];if(!m)return;if(v&&!itemChoices(m).includes(v))return;m.item=v||'';S.itemQ=''},
+ setmove(v){if(editLocked())return;const m=S.team[S.cur];if(!m)return;const i=m.moves.indexOf(v);if(i>=0)m.moves[i]='';else{const e=m.moves.indexOf('');if(e<0){S.msg=TT('四招已經滿晒，先移除一招先。');return}m.moves[e]=v}},
+ clear(){if(editLocked())return;if(members().length)remember();S.team=[null,null,null,null,null,null];S.cur=0},
  rand(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
   if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
   const t=randomTeam();if(!t){S.msg=TT('整唔到隊伍，請再撳一次。');return}remember();
   S.msg=placeTeam(TT('隨機隊'),t)==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('隨機隊')}):''},
- fill(){if(members().length===6){S.msg=TT('六個位都滿晒。');return}for(let n=0;n<30;n++){const r=randomTeam();if(!r)continue;const t=S.team.slice();
+ fill(){if(editLocked())return;if(members().length===6){S.msg=TT('六個位都滿晒。');return}for(let n=0;n<30;n++){const r=randomTeam();if(!r)continue;const t=S.team.slice();
    const nums=new Set(members().map(m=>D.species[m.sp].num)),items=new Set(members().map(m=>m.item));
    for(let i=0;i<6;i++){if(t[i])continue;const c=r.find(m=>!nums.has(D.species[m.sp].num)&&!items.has(m.item));if(!c)break;t[i]=c;nums.add(D.species[c.sp].num);items.add(c.item)}
    if(t.every(Boolean)){remember();S.team=t;S.msg='';return}}S.msg=TT('填唔到，試下移除一隻再撳。')},
@@ -4491,7 +4661,11 @@ const A={
  import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}remember();const __where=placeTeam(TT('匯入隊伍'),[0,1,2,3,4,5].map(i=>ms[i]||null));const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。'),__where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('匯入隊伍')}):''].filter(Boolean).join(uiLang()==='en'?' ':'')},
  start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle'},skip(){stopPlay()},
  quit(){stopPlay();mpCleanup(true);S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
- host(){mpHost()},join(){mpJoin()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(S.mp&&navigator.clipboard)navigator.clipboard.writeText(S.mp.code).then(()=>{S.msg=TT('已複製房間碼。');render()},()=>{})},rematch(){mpRematch()},
+ host(){mpHost()},join(){mpJoin()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
+  const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製房間碼。');render()},fallback);
+  else fallback()},rematch(){mpRematch()},
  frcopy(){const code=frFmtCode(frOwnCode());
   /* select after the click handler's own re-render, or the selection dies */
   const fallback=()=>{S.msg=TT('已經選取朋友碼，請自己複製。');render();
@@ -4512,11 +4686,11 @@ const A={
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
  frinvite(v){frInviteFriend(v)},
  frdirect(v){frDirectInvite(v)},
- btab(v){if(['cpu','room','friends'].includes(v)){S.battleTab=v;save()}},
+ btab(v){if(['cpu','room','friends'].includes(v)){S.battleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
  fraccept(){frAcceptInvite()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
-  const r=frAdd(x.code,x.name);
+  const r=frAdd(x.code,x.name);frMarkSeen(x.code,x.name);
   S.msg=r==='ok'?TT('已加 {name} 做朋友。',{name:frName(x)}):
    r==='full'?TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}):
    TT('呢位朋友已經喺名單入面。')},
@@ -4555,10 +4729,10 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)re
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
  const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
  if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
-app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open},true);
+app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
-app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='io'){S.io=t.value;return}
@@ -4567,8 +4741,8 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='friendcodein'){S.frInput=t.value;return}
  if(t.id==='transferin'){S.trInput=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
- if(t.id==='nick'){const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
- if(t.dataset.s===undefined)return;const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
+ if(t.id==='nick'){if(editLocked()){render();return}const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
+ if(t.dataset.s===undefined)return;if(editLocked()){render();return}const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
  const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=TT('{n}/66（每項最多 32）',{n:others+v});save()});
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
