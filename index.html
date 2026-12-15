@@ -3019,8 +3019,10 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
    showcase EXPLICIT row heights instead: each sprite box is a fixed
    clamp() height, names in their own 18px row under it, grid pushed
    to the showcase bottom so the head can never overlap row 1.
-   Portrait 800dvh -> 100px boxes, 640dvh -> 80px, tall -> 108px. */
-.gmshowgrid{--gm-mon-h:clamp(72px,12.5dvh,108px);flex:none;height:calc(var(--gm-mon-h)*2 + 40px);margin-top:auto;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 18px));align-content:end}
+   Portrait 800dvh -> 84px boxes, 640dvh -> 67px, tall -> 92px max,
+   so head + both rows + both name lines fit inside the showcase
+   (12.5dvh/108px clipped the bottom row names on Xavier's phone). */
+.gmshowgrid{--gm-mon-h:clamp(64px,10.5dvh,92px);flex:none;height:calc(var(--gm-mon-h)*2 + 40px);margin-top:auto;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 18px));align-content:end}
 .gmfeat{grid-template-rows:var(--gm-mon-h) 18px;height:auto}
 .gmfeat .sprwrap{height:var(--gm-mon-h)}
 .gmfeat img.spr{height:var(--gm-mon-h)}
@@ -9279,7 +9281,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='e2994e8d50f9';
+const CHAMP_BUILD='5cd425459dce';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
