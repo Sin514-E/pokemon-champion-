@@ -2946,7 +2946,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'home',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'home',lastBattleTab:'rank',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -4761,6 +4761,13 @@ const OP={show:false,vsUntil:0,vsTimer:0,marked:false,vsNode:null},VS_SEEN=new W
 function opSeen(){if(OP.marked)return true;try{return typeof sessionStorage!=='undefined'&&sessionStorage.getItem('champOpeningSeen')==='1'}catch(e){return false}}
 function opMark(){OP.marked=true;try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('champOpeningSeen','1')}catch(e){}}
 function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
+/* 一入去就去對戰: press start / skip / no-opening boot all land on the
+   對戰 category, on the last battle subtab used (ranked by default),
+   never the home hub. Hub stays one tap away on the 主頁 subtab. */
+const BATTLE_SUBTABS=['rank','cpu','room','friends','chaos'];
+function landBattle(){S.tab='battle';
+ if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
+ else S.battleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}
 function opHTML(){if(!OP.show)return'';const team=(S.team||[]).filter(Boolean).slice(0,3);
  const mons=team.length?team.map((m,i)=>`<span class="opmon ${team.length===1||i===1?'centre':'side'}">${sprite(m.sp,'',shinyOf(m))}</span>`).join(''):'';
  return`<div class="opening ${gmOf().opening==='short'?'short':''}" role="dialog" aria-label="${esc(gmT('開場','Opening','オープニング'))}"><button class="opskip" data-a="opskip">${gmT('跳過 ⏭','Skip ⏭','スキップ ⏭')}</button><div class="oplogo">Pokémon<br>Champions</div><div class="opsub">${gmT('REG M-D · 排位對戰','REG M-D · RANKED BATTLES','REG M-D · ランクバトル')}</div><div class="opmons">${mons}</div><button class="opstart" data-a="opstart">▶ ${gmT('撳嚟開始','PRESS START','スタート')}</button><div class="opplayer">${avOwnHTML('sm')}<span>${esc(ownName())} · ${esc(gmT('訓練家 Lv','Trainer Lv','トレーナー Lv'))}${gmLevel(gmOf().xp)} · ${rkOf().vp} VP</span></div><div class="opconfetti" aria-hidden="true"></div><div class="oparena" aria-hidden="true"></div></div>`}
@@ -4855,7 +4862,7 @@ function gmHomeHTML(){const menu=gmMenuHTML();const t=['missions','ach','shop'].
  return menu+subNavHTML('gmtab',t,[['missions','📜 任務'],['ach','🏅 成就'],['shop','🛍️ 商店']].map(([k,n])=>[k,n.replace(/^[📜🏅🛍️ ]+/,'')]))
  +(t==='missions'?`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`
   :t==='ach'?gmAchHTML():gmShopHTML())}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -4971,6 +4978,8 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
  S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);S.game=gmClean(j.game);S.avCustom=j.avCustom===true;
  if(['home','rank','cpu','room','friends','chaos'].includes(j.battleTab))S.battleTab=j.battleTab;
+ if(BATTLE_SUBTABS.includes(j.lastBattleTab))S.lastBattleTab=j.lastBattleTab;
+ else if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
   S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
@@ -8862,7 +8871,7 @@ const A={
   avOf().frame=v;save()},
  avusemon(){S.avCustom=false;save()},
  avusecustom(){if(AV_BLOB){S.avCustom=true;save()}},
- avremovecustom(){avRemoveCustom()},battletab(v){S.tab='battle';S.battleTab=v;S.msg=''},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;musicUnlock();sfx('super');render()},opskip(){OP.show=false;musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
+ avremovecustom(){avRemoveCustom()},battletab(v){if(!['home',...BATTLE_SUBTABS].includes(v))return;S.tab='battle';if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;S.msg='';save()},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;landBattle();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landBattle();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
@@ -8970,7 +8979,7 @@ const A={
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
- btab(v){if(['home','rank','cpu','room','friends','chaos'].includes(v)){S.battleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
+ btab(v){if(['home','rank','cpu','room','friends','chaos'].includes(v)){if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
  fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
@@ -9064,7 +9073,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='178862428050';
+const CHAMP_BUILD='18eb7d73eb00';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -9132,7 +9141,7 @@ function updStart(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0)return;
 /* upd-check:end */
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- gimInit();prepareNames();load();opInit();rpLoad();cmusInit();avInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
+ gimInit();prepareNames();load();opInit();if(!OP.show)landBattle();rpLoad();cmusInit();avInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-010e3b3353f7.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
