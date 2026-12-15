@@ -3335,15 +3335,28 @@ html.fight #app>.kids>.arena{height:100%;min-height:0}
  .condbar{max-height:26px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
  .condbar .condchip{flex:none}
  .arena .log{padding:6px 12px}
- .pad{gap:6px;overflow:auto;min-height:0}
- .pad .moves{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(72px,1fr)}
- .pad .moves.list4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pad{gap:6px;overflow-y:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ /* Moves must never shrink below their two rows: with Safari chrome
+    eating height, the AI banner + switch strip squeezed the flexing
+    grid and the 4th move slid under the switch strip (untappable,
+    Xavier iPad 2026-12-15). Fixed rows + compact kids chrome fit
+    even a ~620px-tall viewport; anything shorter scrolls the pad. */
+ .pad .moves{flex:1 0 auto;min-height:0;grid-auto-rows:minmax(72px,1fr)}
+ .pad .moves.list4{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(72px,1fr)}
  .pad .list4 .mv{height:100%;max-height:148px;align-self:center}
  .pad .wait{flex:1 1 auto;min-height:64px;font-size:16px}
- .kids .moves .mv{min-height:80px}
- .kids .moves .mv b{font-size:23px}
- .kids .swstrip button{min-height:58px}
- .kids .pad button{min-height:52px}
+ .kids .kidshelp{margin:0;padding:6px 10px;gap:8px;font-size:17px;border-width:3px;border-radius:16px}
+ .kids .kidshelp small{font-size:15px}
+ .kids .kidshelp-go{min-height:56px;font-size:21px;padding:6px 14px;border-radius:16px}
+ .kids .kidshelp-off{min-width:44px;min-height:44px}
+ .kids .pad .ask{height:40px}
+ .kids .moves.list4{grid-auto-rows:minmax(68px,1fr)}
+ .kids .moves .mv{min-height:68px;font-size:19px}
+ .kids .moves .mv b{font-size:22px}
+ .kids .swstrip{min-height:52px;padding:3px 6px}
+ .kids .swstrip button{min-height:48px;font-size:17px}
+ .kids .pad button{min-height:48px}
+ .kids .pad .bar button{height:48px}
 }
 @media (orientation:portrait) and (min-width:700px) and (min-height:900px){
  html.fight #app{max-width:880px}
@@ -3352,7 +3365,10 @@ html.fight #app>.kids>.arena{height:100%;min-height:0}
  .hud{width:min(264px,94%);max-width:264px}
  .field.one .hud{max-width:300px}
  .arena .log{padding:6px 12px}
- .kids .moves .mv{min-height:84px}
+ .kids .kidshelp{margin:0;padding:8px 12px;font-size:19px}
+ .kids .kidshelp-go{min-height:60px;font-size:23px}
+ .kids .moves .mv{min-height:80px}
+ .kids .swstrip button{min-height:56px}
 }
 </style>
 
@@ -10746,7 +10762,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='3660aabbfc72';
+const CHAMP_BUILD='25996fa5b60b';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
