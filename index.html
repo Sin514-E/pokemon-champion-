@@ -149,6 +149,15 @@ html.fight #app>.kids{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-act
 .kids .pad button{min-height:56px;font-size:19px;font-weight:900}
 .kids .log{font-size:17px}
 .kids .tgtbtn{min-height:110px;font-size:21px;border-radius:20px}
+.kidshelp{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#fef9c3,#dcfce7);border:4px solid #22c55e;border-radius:22px;padding:10px 14px;margin:10px 0;font-size:21px;font-weight:900;color:var(--kid-ink,#3b0764)}
+.kidshelp-t{flex:1}.kidshelp small{font-size:18px}
+.kidshelp-go{min-height:72px;font-size:26px;font-weight:1000;border-radius:20px;border:4px solid #fff;background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff;cursor:pointer;padding:8px 20px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.kidshelp-off{min-width:52px;min-height:52px;border-radius:16px;border:3px solid #94a3b8;background:#fff;font-size:20px;font-weight:1000;cursor:pointer}
+.kidshelp.off{background:#fff;border-color:#cbd5e1}.kidshelp.off button{min-height:56px;font-size:20px;font-weight:900;border-radius:16px;cursor:pointer;padding:6px 16px}
+.kids .mv.kidsrec,.kids .tgtbtn.kidsrec{outline:6px solid #f59e0b;outline-offset:2px;box-shadow:0 0 0 6px #fef08a}
+.kids .swstrip button.kidsrec{outline:6px solid #f59e0b;outline-offset:2px}
+.kidspick button.kidsrec{outline:6px solid #f59e0b;outline-offset:2px}
+.kidsrecstar{font-size:26px}
 .kids .tgtbtn.kidstgt-ally{opacity:.75;filter:none;background:#fdf2f8;border:3px dashed #f472b6;cursor:not-allowed}
 @media (max-width:520px){.kidsteams{grid-template-columns:1fr}.kidsteamcard .kidminis img.spr{width:44px;height:44px}.kids h1{font-size:34px}.kidsbig{font-size:26px;min-height:76px}.kidsteam .kidmon img.spr{width:72px;height:72px}.kidspick button{min-height:132px;font-size:21px}}
 </style></head><body>
@@ -6202,44 +6211,51 @@ function proView(){const f=S.pf||'all',ck=f+'|'+S.names;if(PRO_CACHE.k===ck)retu
    a simple message; singles is the recommended format, doubles
    still works with big target buttons. */
 const KIDS_STICKERS=[['first','🌈'],['win','⭐'],['three','🎈'],['stars10','🍓'],['wins3','🏅'],['stars25','👑']];
-function kidsBlank(){return{on:false,stars:0,plays:0,wins:0,stickers:[],team:'strong',prevMode:'d',prevGim:false}}
+function kidsBlank(){return{on:false,stars:0,plays:0,wins:0,stickers:[],team:'strong',prevMode:'d',prevGim:false,help:true}}
 function kidsClean(x,forceOff){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  const num=(v,m)=>Math.max(0,Math.min(m,Math.floor(Number(v))||0));
  return{on:forceOff?false:o.on===true,stars:num(o.stars,99999),plays:num(o.plays,99999),
   wins:num(o.wins,99999),
   stickers:[...new Set(Array.isArray(o.stickers)?o.stickers:[])].filter(id=>KIDS_STICKERS.some(k=>k[0]===id)),
   team:KIDS_TEAMS.some(t=>t[0]===o.team)?o.team:'strong',
-  prevMode:['s','d'].includes(o.prevMode)?o.prevMode:'d',prevGim:o.prevGim===true}}
+  prevMode:['s','d'].includes(o.prevMode)?o.prevMode:'d',prevGim:o.prevGim===true,help:o.help!==false}}
 function kidsOf(){if(!S.kids||typeof S.kids!=='object')S.kids=kidsClean(S.kids);return S.kids}
 function kidsOn(){return !!(S.kids&&S.kids.on)}
 const kidsT=(zh,en,ja)=>gmT(zh,en,ja);
 function kidsMon(sp,item,ab,nat,moves,pts){const m=blank(sp);m.item=item;m.ab=ab;m.nat=nat;m.moves=moves;m.pts=pts;return m}
 const KIDS_TEAMS=[
- ['strong','💪','勁勁隊','Power Team','つよいチーム','最勁嗰隊！','The strongest!','いちばん強いよ！'],
- ['cute','🎀','可愛隊','Cute Team','かわいいチーム','可愛又勁！','Cute and strong!','かわいくて強いよ！'],
- ['dragon','🐉','龍龍隊','Dragon Team','ドラゴンチーム','全部都係龍！','All dragons!','みんなドラゴン！']];
+ ['strong','💪','冠軍勁隊','Champion Team','つよいチーム','比賽級核心，最勁！','Tournament core — strongest!','いちばん強いよ！'],
+ ['cute','🎀','可愛強隊','Cute & Strong','かわいいチーム','可愛又勁！','Cute and strong!','かわいくて強いよ！'],
+ ['dragon','🐉','龍龍強隊','Dragon Power','ドラゴンチーム','全部都係龍！','All dragons!','みんなドラゴン！']];
 function kidsTeam(id){id=id||kidsOf().team;
+ /* Near-meta Regulation M-D cores (adapted from the app's tournament
+    ready teams: LpZ Charizard sun, Wolfey/Rillaboom/Incineroar cores,
+    Floette/Indeedee fairy-psychic, Salamence/Garchomp dragons), but
+    every move is a simple direct attack, Fake Out, Helping Hand or
+    Protect -- no setup, no Choice lock, no Life Orb recoil. Full
+    66 points, best items/abilities, bulky spreads so a beginner
+    survives mistakes. No ally-hitting spread moves. */
  if(id==='cute')return[
-  kidsMon('pikachu','lightball','static','timid',['thunderbolt','playrough','irontail','quickattack'],[2,0,0,32,0,32]),
-  kidsMon('altaria','altarianite','naturalcure','modest',['hypervoice','flamethrower','icebeam','dragonpulse'],[2,0,0,32,0,32]),
-  kidsMon('sylveon','leftovers','pixilate','modest',['hypervoice','moonblast','psyshock','shadowball'],[32,0,2,32,0,0]),
-  kidsMon('mimikyu','lumberry','disguise','adamant',['playrough','shadowclaw','shadowsneak','woodhammer'],[2,32,0,0,0,32]),
+  kidsMon('floetteeternal','floettite','flowerveil','modest',['moonblast','dazzlinggleam','psychic','protect'],[2,0,0,32,0,32]),
+  kidsMon('sylveon','leftovers','pixilate','modest',['hypervoice','moonblast','psyshock','protect'],[32,0,2,32,0,0]),
+  kidsMon('mimikyu','lumberry','disguise','adamant',['playrough','shadowclaw','shadowsneak','protect'],[2,32,0,0,0,32]),
   kidsMon('azumarill','assaultvest','hugepower','adamant',['liquidation','playrough','aquajet','icepunch'],[32,32,2,0,0,0]),
-  kidsMon('snorlax','chestoberry','thickfat','adamant',['bodyslam','stompingtantrum','crunch','icepunch'],[32,32,2,0,0,0])];
+  kidsMon('indeedeef','psychicseed','psychicsurge','bold',['psychic','helpinghand','followme','protect'],[32,0,32,2,0,0]),
+  kidsMon('milotic','sitrusberry','marvelscale','modest',['scald','icebeam','dragonpulse','recover'],[32,0,12,20,2,0])];
  if(id==='dragon')return[
-  kidsMon('charizard','charizarditex','blaze','jolly',['flareblitz','dragonclaw','rockslide','thunderpunch'],[2,32,0,0,0,32]),
-  kidsMon('garchomp','sitrusberry','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','ironhead'],[2,32,0,0,0,32]),
+  kidsMon('salamence','salamencite','intimidate','jolly',['dragonclaw','dualwingbeat','firefang','protect'],[2,32,0,0,0,32]),
+  kidsMon('garchomp','focussash','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','protect'],[2,32,0,0,0,32]),
   kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','icepunch','firepunch'],[32,32,2,0,0,0]),
-  kidsMon('salamence','expertbelt','intimidate','jolly',['dragonclaw','dualwingbeat','firefang','rockslide'],[2,32,0,0,0,32]),
-  kidsMon('hydreigon','leftovers','levitate','modest',['darkpulse','dragonpulse','flashcannon','earthpower'],[2,0,0,32,0,32]),
-  kidsMon('dragapult','focussash','clearbody','timid',['shadowball','dragonpulse','flamethrower','thunderbolt'],[2,0,0,32,0,32])];
+  kidsMon('dragapult','expertbelt','infiltrator','timid',['shadowball','dragonpulse','flamethrower','thunderbolt'],[2,0,0,32,0,32]),
+  kidsMon('archaludon','leftovers','stamina','modest',['flashcannon','dragonpulse','electroshot','protect'],[32,0,2,32,0,0]),
+  kidsMon('regidrago','sitrusberry','dragonsmaw','modest',['dragonenergy','dracometeor','earthpower','protect'],[32,0,0,32,0,2])];
  return[
-  kidsMon('charizard','charizarditey','blaze','modest',['flamethrower','solarbeam','airslash','scorchingsands'],[2,0,0,32,0,32]),
-  kidsMon('garchomp','sitrusberry','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','firefang'],[2,32,0,0,0,32]),
-  kidsMon('greninja','expertbelt','protean','timid',['hydropump','icebeam','darkpulse','grassknot'],[2,0,0,32,0,32]),
-  kidsMon('lucario','focussash','innerfocus','jolly',['closecombat','bulletpunch','meteormash','crunch'],[2,32,0,0,0,32]),
-  kidsMon('gardevoir','leftovers','trace','modest',['moonblast','psychic','shadowball','dazzlinggleam'],[32,0,2,32,0,0]),
-  kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','icepunch','firepunch'],[32,32,2,0,0,0])]}
+  kidsMon('charizard','charizarditey','blaze','modest',['heatwave','weatherball','solarbeam','protect'],[32,0,0,32,0,2]),
+  kidsMon('incineroar','sitrusberry','intimidate','adamant',['fakeout','flareblitz','darkestlariat','protect'],[32,20,12,0,2,0]),
+  kidsMon('rillaboom','assaultvest','grassysurge','adamant',['fakeout','grassyglide','woodhammer','highhorsepower'],[32,32,0,0,2,0]),
+  kidsMon('garchomp','focussash','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','protect'],[2,32,0,0,0,32]),
+  kidsMon('kingambit','blackglasses','defiant','adamant',['kowtowcleave','suckerpunch','ironhead','protect'],[32,32,2,0,0,0]),
+  kidsMon('primarina','leftovers','liquidvoice','modest',['hypervoice','moonblast','icebeam','protect'],[32,0,2,32,0,0])]}
 function kidsCpuTeam(){return[
  kidsMon('azumarill','oranberry','thickfat','adamant',['aquatail','playrough','icepunch','aquajet'],[16,16,0,0,0,0]),
  kidsMon('ampharos','sitrusberry','static','modest',['thunderbolt','dragonpulse','powergem','dazzlinggleam'],[16,0,0,16,0,0]),
@@ -6296,6 +6312,167 @@ function kidsEffText(x){return x===0?kidsT('冇用呀','No effect','きかない
  :x===1?kidsT('普通','OK','ふつう'):kidsT('唔太勁','Not very strong','あまりきかない')}
 function kidsTeamHTML(team,cls){return`<div class="${cls||'kidsteam'}">${team.map(m=>
  `<span class="kidmon">${sprite(m.sp,'spr-kids')}<br>${esc(D.species[m.sp].zh)}</span>`).join('')}</div>`}
+/* ---------- 🤖 AI 小幫手 (kids battle assistant) ----------
+   Recommends one action per slot with a simple reason, and a big
+   「跟 AI 打」 button plays it. Public info only: own team/stats,
+   opponent species/types and HP % (what the screen already shows),
+   field weather/terrain. It never reads the opponent's unrevealed
+   item, moves, nature, points or exact stats -- foe bulk/speed are
+   estimated from the species' public base stats. */
+function kidsBase(p){return D.species[p.species.id]||D.species[toID(p.species.baseSpecies)]||{t:p.getTypes(),s:[80,80,80,80,80,80],zh:p.species.name}}
+function kidsFoeName(p){return zh((p.illusion||p).species.name)}
+/* estimated damage as a fraction of the foe's max HP (public estimate) */
+function kidsEstDmg(user,moveId,foe){
+ const d=D.moves[moveId];if(!d||!d.p)return 0;
+ const now=moveNow(moveId,user,foe,false);
+ const x=eff(now.t,foe.getTypes());if(!x)return 0;
+ const fb=kidsBase(foe),defB=fb.s[now.c==='P'?2:4];
+ const atk=user.getStat(now.c==='P'?'atk':'spa',false,true);
+ const hpEst=fb.s[0]+107; /* Lv50-ish max HP estimate */
+ const stab=user.getTypes().includes(now.t)?1.5:1;
+ const spread=S.mode==='d'&&['allAdjacent','allAdjacentFoes'].includes(
+   (user.moveSlots.find(m=>m.id===moveId)||{}).target)?0.75:1;
+ const dmg=(22*now.p*atk/(defB+52)/50+2)*x*stab*spread;
+ return dmg/hpEst*((d.acc||100)/100)}
+function kidsMoveScore(user,m,foe,act){
+ const d=D.moves[m.id];if(!d)return null;
+ const foePct=foe.hp/foe.maxhp;
+ if(m.id==='fakeout')return{score:1.35,why:kidsT('先打佢，佢郁唔到！','Hit first — they can’t move!','先に当たって動けなくなるよ！')};
+ if(m.id==='protect'||m.id==='detect'){
+  const low=user.hp/user.maxhp<0.35;
+  return{score:low?0.62:0.18,why:kidsT('擋住，唔使受傷','Block and stay safe','守ってダメージを受けないよ')}}
+ if(m.id==='helpinghand')return{score:0.72,why:kidsT('幫自己友打勁啲','Make your friend hit harder','なかまの攻撃が強くなるよ')};
+ if(m.id==='followme')return{score:0.55,why:kidsT('引開對手，保護自己友','Draw attacks away from your friend','相手を引きつけてなかまを守るよ')};
+ if(m.id==='recover'||m.id==='roost'||m.id==='softboiled'){
+  const hurt=1-user.hp/user.maxhp;
+  return{score:hurt>0.45?0.85:0.15,why:kidsT('回復血量','Heal up','HPを回復するよ')}}
+ if(!damaging(m.id))return{score:0.25,why:kidsT('呢招有用','This move helps','役に立つ技だよ')};
+ const est=kidsEstDmg(user,m.id,foe),x=eff(moveNow(m.id,user,foe,false).t,foe.getTypes());
+ let score=est;
+ if(est>=foePct)score+=0.9; /* likely KO */
+ if((d.pri||0)>0&&est>=foePct)score+=0.35; /* priority KO */
+ if(x>1)score+=0.12;
+ const why=est>=foePct?kidsT('佢就快冇血，打低佢！','They’re nearly out — finish them!','相手はあと少し！倒そう！')
+  :x>=2?kidsT('好勁！剋佢！','Super strong — it beats their type!','すごくきくよ！タイプで勝ってる！')
+  :x>1?kidsT('好勁！','Super strong!','すごくきくよ！')
+  :x===0?kidsT('呢招打唔到佢','This can’t hit them','当たらないよ')
+  :kidsT('打佢好痛','This hits hard','強く当たるよ');
+ return{score,why,est,x}}
+function kidsRecommend(){
+ if(!kidsOn()||!S.b||S.b.ended)return null;
+ const b=S.b,req=b[ME()].activeRequest;
+ if(!req||req.wait)return null;
+ const idx=controlSlots(req)[S.cmd.length];if(idx===undefined)return null;
+ const foes=[0,1].map(i=>({p:b[THEM()].active[i],v:i+1}))
+  .filter(x=>x.p&&!x.p.fainted&&!isCmd(x.p));
+ const taken=S.cmd.filter(c=>c.sw!==undefined).map(c=>c.sw);
+ const benchList=bench(req).filter(x=>!taken.includes(x.i)&&mp2BenchOK(x.i));
+ const benchScore=x=>{const bp=b[ME()].pokemon[x.i];let v=0;for(const f of foes){
+   v+=Math.max(0,...bp.moveSlots.map(m=>kidsEstDmg(bp,m.id,f.p)));
+   v-=Math.max(...f.p.getTypes().map(t=>eff(t,bp.getTypes())))*0.18}
+  return v+(bp.hp/bp.maxhp)*0.15};
+ if(req.forceSwitch){
+  if(!benchList.length)return null;
+  const best=benchList.map(x=>({x,s:benchScore(x)})).sort((a,c)=>c.s-a.s)[0];
+  return{kind:'switch',idx,sw:best.x.i+1,score:best.s,
+   label:zh(best.x.p.details.split(',')[0]),
+   why:kidsT('換呢隻好啲，佢剋對手','This one is better — it beats them','この子がいいよ。相手に強いよ')}}
+ const act=req.active[idx];if(!act)return null;
+ const user=b[ME()].active[idx];
+ /* if a move is already chosen, recommend its best target */
+ if(S.pending){
+  const j=S.pending.j-1,m=act.moves[j];
+  if(!m||!foes.length)return null;
+  if(S.pending.target==='adjacentAlly'||S.pending.target==='adjacentAllyOrSelf')
+   return{kind:'move',idx,j,target:-(2-idx),mega:!!S.pending.mega,
+    why:kidsT('幫自己友','Help your friend','なかまを助けるよ')};
+  const best=foes.map(f=>({f,r:kidsMoveScore(user,m,f.p,act)}))
+   .sort((a,c)=>(c.r?c.r.score:0)-(a.r?a.r.score:0))[0];
+  return{kind:'move',idx,j,target:best.f.v,mega:!!S.pending.mega,
+   why:best.r?best.r.why:''}}
+ let best=null;
+ act.moves.forEach((m,j)=>{
+  if(m.disabled)return;
+  const tgt=m.target;
+  if(S.mode==='d'&&damaging(m.id)&&['allAdjacent','adjacentAlly','adjacentAllyOrSelf'].includes(tgt))return;
+  if(tgt==='adjacentAlly'||tgt==='adjacentAllyOrSelf'){
+   const ally=S.mode==='d'?b[ME()].active[1-idx]:null;
+   if(!ally||ally.fainted)return;
+   const r=kidsMoveScore(user,m,ally,act);
+   if(r&&(!best||r.score>best.score))best={kind:'move',idx,j,target:-(2-idx),score:r.score,why:r.why};
+   return}
+  if(!damaging(m.id)&&!['protect','detect','recover','roost','softboiled','followme'].includes(m.id)){
+   const r=kidsMoveScore(user,m,foes[0]?foes[0].p:user,act);
+   if(r&&(!best||r.score>best.score))best={kind:'move',idx,j,target:foes[0]?foes[0].v:1,score:r.score,why:r.why};
+   return}
+  for(const f of foes){
+   const r=kidsMoveScore(user,m,f.p,act);if(!r)continue;
+   /* spread moves hit both foes: add the other foe's estimate */
+   let score=r.score;
+   if(S.mode==='d'&&['allAdjacent','allAdjacentFoes'].includes(tgt))
+    score+=foes.filter(o=>o!==f).reduce((a,o)=>a+kidsEstDmg(user,m.id,o.p),0)*0.8;
+   if(!best||score>best.score)
+    best={kind:'move',idx,j,target:f.v,score,why:r.why,est:r.est,x:r.x}}});
+ /* switch instead when every move is weak and a bench mon counters */
+ if(best&&!act.trapped&&benchList.length){
+  const threat=Math.max(0,...foes.map(f=>Math.max(...f.p.getTypes().map(t=>eff(t,user.getTypes())))));
+  const bb=benchList.map(x=>({x,s:benchScore(x)})).sort((a,c)=>c.s-a.s)[0];
+  if(bb&&((best.x!==undefined&&best.x<=0.5&&bb.s>0.55)||
+      (threat>=2&&user.hp/user.maxhp<0.4&&bb.s>best.score+0.25)))
+   return{kind:'switch',idx,sw:bb.x.i+1,score:bb.s,
+    label:zh(bb.x.p.details.split(',')[0]),
+    why:kidsT('換呢隻好啲，佢剋對手','This one is better — it beats them','この子がいいよ。相手に強いよ')}}
+ if(best){
+  const req2=req,canMega=!S.battleGim&&act.canMegaEvo&&!S.cmd.some(c=>c.mega);
+  best.mega=!!canMega&&best.kind==='move'&&damaging(act.moves[best.j].id);
+  const m=act.moves[best.j],f=foes.find(o=>o.v===best.target);
+  best.label=(D.moves[m.id]?D.moves[m.id].zh:m.move)+(f&&best.target>0?' → '+kidsFoeName(f.p):'');
+  if(best.mega)best.why=kidsT('Mega 進化再打！','Mega Evolve, then attack!','メガシンカして攻撃！')+' '+best.why}
+ return best}
+function kidsHelpHTML(rec){
+ if(!kidsOn())return'';
+ if(!kidsOf().help)
+  return`<div class="kidshelp off"><button data-a="kidshelp" data-v="on">🤖 ${kidsT('開 AI 小幫手','Turn on AI helper','AIお助けをオン')}</button></div>`;
+ if(!rec)return'';
+ return`<div class="kidshelp"><span class="kidshelp-t">🤖 ${kidsT('AI 小幫手','AI helper','AIお助け')}：⭐ <b>${esc(rec.kind==='switch'?kidsT('換 {name}','Switch to {name}','{name}に交代').replace('{name}',rec.label):rec.label)}</b><br><small>${esc(rec.why||'')}</small></span>
+ <button class="kidshelp-go" data-a="kidsaigo">⭐ ${kidsT('跟 AI 打','Follow AI','AIの通りにする')}</button>
+ <button class="kidshelp-off" data-a="kidshelp" data-v="off" aria-label="${esc(kidsT('熄 AI 小幫手','Turn off AI helper','AIお助けをオフ'))}">✕</button></div>`}
+/* preview: score every own mon against the opponent's public lineup
+   (species/types only), then exhaustively pick the best 3/4 and lead
+   order (Fake Out / Intimidate leads first in doubles). */
+function kidsPreviewScore(m,opp){
+ const sp=D.species[m.sp];let v=sp.s[0]/220+sp.s[5]/260;
+ for(const o of opp){const os=D.species[o.sp];if(!os)continue;
+  v+=Math.max(0,...m.moves.map(mv=>{const d=D.moves[mv];if(!d||!d.p)return 0;
+    return d.p/130*eff(d.t,os.t)*(sp.t.includes(d.t)?1.5:1)}))*0.55;
+  v-=Math.max(...os.t.map(t=>eff(t,sp.t)))*0.16}
+ if(megaOf(m))v+=0.8;
+ if(m.moves.includes('fakeout'))v+=S.mode==='d'?0.45:0.1;
+ if(m.ab==='intimidate')v+=0.3;
+ if(m.ab==='grassysurge'||m.ab==='psychicsurge')v+=0.2;
+ return v}
+function kidsAutoPick(){
+ const n=need(),mine=S.mine,opp=S.opp||[];
+ const scored=mine.map((m,i)=>({i,s:kidsPreviewScore(m,opp)}));
+ let best=null;
+ const combos=[];(function go(start,cur){
+  if(cur.length===n){combos.push(cur.slice());return}
+  for(let i=start;i<mine.length;i++){cur.push(i);go(i+1,cur);cur.pop()}})(0,[]);
+ for(const c of combos){
+  let s=c.reduce((a,i)=>a+scored[i].s,0);
+  /* type coverage bonus: distinct super-effective move types vs opp */
+  const cov=new Set();
+  for(const i of c)for(const mv of mine[i].moves){const d=D.moves[mv];
+   if(d&&d.p&&opp.some(o=>eff(d.t,D.species[o.sp].t)>1))cov.add(d.t)}
+  s+=cov.size*0.12;
+  if(mine.some((m,i)=>c.includes(i)&&megaOf(m)))s+=1.2;else s-=1.2;
+  if(!best||s>best.s)best={c,s}}
+ const pick=best?best.c.slice():scored.slice(0,n).map(x=>x.i);
+ /* lead order: best score first; doubles Fake Out/Intimidate lead */
+ pick.sort((a,b)=>{
+  const lead=i=>(S.mode==='d'&&(mine[i].moves.includes('fakeout')||mine[i].ab==='intimidate')?1:0);
+  return lead(b)-lead(a)||scored[b].s-scored[a].s});
+ return pick}
 function kidsHomeHTML(){const k=kidsOf();
  const stickers=KIDS_STICKERS.map(([id,e])=>
   `<span title="${id}" style="${k.stickers.includes(id)?'':'opacity:.22;filter:grayscale(1)'}">${e}</span>`).join('');
@@ -6309,6 +6486,7 @@ function kidsHomeHTML(){const k=kidsOf();
  <div class="kidsteams">${KIDS_TEAMS.map(([id,e,zh,en,ja,dz,de,dj])=>`<button class="kidsteamcard ${k.team===id?'on':''}" data-a="kidsteam" data-v="${id}" aria-pressed="${k.team===id}"><b>${e} ${esc(kidsT(zh,en,ja))}${k.team===id?' ✅':''}</b><small>${esc(kidsT(dz,de,dj))}</small><span class="kidminis">${kidsTeam(id).map(m=>sprite(formID(m),'spr-kids')).join('')}</span></button>`).join('')}</div>
  ${kidsTeamHTML(kidsTeam())}
  <p class="kidssub">🌈 ${kidsT('打嗰陣撳「Mega 進化」大掣，會變到好勁！','In battle, tap the big “Mega” button to get super strong!','バトルで「メガシンカ」ボタンを押すと強くなるよ！')}</p>
+ <div class="kidshelp${k.help?'':' off'}"><span class="kidshelp-t">🤖 ${kidsT('AI 小幫手','AI helper','AIお助け')}：${k.help?kidsT('開咗，打嗰陣有 ⭐ 提你點打','On — a ⭐ shows the best move','オン。⭐でおすすめを教えるよ'):kidsT('熄咗','Off','オフ')}</span><button data-a="kidshelp" data-v="${k.help?'off':'on'}">${k.help?kidsT('熄咗佢','Turn off','オフにする'):kidsT('開返佢','Turn on','オンにする')}</button></div>
  <div class="kidscard"><h2>👫 ${kidsT('同朋友打','Play with a friend','友だちとあそぶ')}</h2>
  <p>${kidsT('叫大人開房，俾房間碼你，入嚟下面：','Ask a grown-up to open a room and give you the room code:','おとなに部屋を作ってもらって、コードを入れてね：')}</p>
  <input id="kidsroom" class="kidscode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(kidsT('房間碼','ROOM CODE','コード'))}" aria-label="${esc(kidsT('房間碼','Room code','部屋コード'))}">
@@ -6341,8 +6519,9 @@ function kidsPreviewHTML(){const b=S.b,req=b[ME()].activeRequest;
  return`<section class="kids kidshome"><h1>🐾 ${kidsT('揀 {n} 隻出戰！','Pick {n} to battle!','{n}匹えらんでね！').replace('{n}',n)}</h1>
  <p class="kidssub">${kidsT('已經揀咗','Picked','えらんだ')} ${S.pick.length} / ${n}</p>
  <button class="kidsbig cpu" data-a="kidsauto">✨ ${kidsT('幫我揀，開始！','Pick for me — start!','おまかせでスタート！')}</button>
+ <p class="kidssub">🤖 ${kidsT('AI 小幫手揀咗有 ⭐ 嗰幾隻，佢哋剋對手！','The AI helper picked the ⭐ ones — they beat the other team!','AIお助けが⭐を選んだよ。相手に強いよ！')}</p>
  <div class="kidspick">${S.mine.map((m,i)=>{const k=S.pick.indexOf(i);
-  return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}" aria-pressed="${k>=0}">${k>=0?['1️⃣','2️⃣','3️⃣','4️⃣'][k]+' ':''}${sprite(m.sp,'spr-kids')}<br>${esc(D.species[m.sp].zh)}<br>${D.species[m.sp].t.map(t=>badge(t)).join('')}</button>`}).join('')}</div>
+  const rec=kidsAutoPick().includes(i);return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}${rec?' kidsrec':''}" aria-pressed="${k>=0}">${rec?'<span class="kidsrecstar">⭐</span>':''}${k>=0?['1️⃣','2️⃣','3️⃣','4️⃣'][k]+' ':''}${sprite(m.sp,'spr-kids')}<br>${esc(D.species[m.sp].zh)}<br>${D.species[m.sp].t.map(t=>badge(t)).join('')}</button>`}).join('')}</div>
  <button class="kidsbig go" data-a="preview" ${S.pick.length!==n?'disabled':''}>▶️ ${kidsT('開始打！','Start!','スタート！')}</button>
  <h2>👀 ${kidsT('對手嘅小精靈','Their Pokémon','相手のポケモン')}</h2>
  ${kidsTeamHTML(S.opp,'kidsopp')}
@@ -6967,9 +7146,10 @@ function commands(){
  let idx=need_[k];if(idx===undefined)return leave;
  const me=req.side.pokemon[idx],name=battleMonFull(ME(),toID(me.details.split(',')[0]),isAsh(b[ME()].active[idx])?ashName():zh(me.details.split(',')[0]));
  const taken=S.cmd.filter(c=>c.sw!==undefined).map(c=>c.sw);
- const sw=bench(req).filter(x=>mp2BenchOK(x.i)).filter(x=>!taken.includes(x.i)).map(({p,i})=>{const ash=isAsh(b[ME()].pokemon[i]);return`<button data-a="sw" data-v="${i+1}">${sprite(ash?'greninjaash':toID(p.details.split(',')[0]),'spr-pick',battleShiny(ME(),toID(p.details.split(',')[0]),p.details))}${itemIcon(p.item,'item-small')}${sideBadge(ME())} ${TT('換')} <span class="namewrap">${nameHTML(battleNick(ME(),toID(p.details.split(',')[0])),ash?ashName():zh(p.details.split(',')[0]))}</span><span class="dim">${esc(condText(p.condition))}</span></button>`}).join('');
+ const krec=kidsOn()?kidsRecommend():null;
+ const sw=bench(req).filter(x=>mp2BenchOK(x.i)).filter(x=>!taken.includes(x.i)).map(({p,i})=>{const ash=isAsh(b[ME()].pokemon[i]);return`<button data-a="sw" data-v="${i+1}" class="${krec&&krec.kind==='switch'&&krec.sw===i+1?'kidsrec':''}">${krec&&krec.kind==='switch'&&krec.sw===i+1?'<span class="kidsrecstar">⭐</span>':''}${sprite(ash?'greninjaash':toID(p.details.split(',')[0]),'spr-pick',battleShiny(ME(),toID(p.details.split(',')[0]),p.details))}${itemIcon(p.item,'item-small')}${sideBadge(ME())} ${TT('換')} <span class="namewrap">${nameHTML(battleNick(ME(),toID(p.details.split(',')[0])),ash?ashName():zh(p.details.split(',')[0]))}</span><span class="dim">${esc(condText(p.condition))}</span></button>`}).join('');
  const back=k?`<button data-a="undo">${TT('上一步')}</button>`:'';
- if(req.forceSwitch)return`<h2>${sideBadge(ME())} ${esc(TT('{name}：揀邊隻上場？',{name}))}</h2><div class="moves">${sw||`<button data-a="pass">${TT('冇得換')}</button>`}</div><div class="bar">${back}${leave}</div>`;
+ if(req.forceSwitch)return`${kidsHelpHTML(krec)}<h2>${sideBadge(ME())} ${esc(TT('{name}：揀邊隻上場？',{name}))}</h2><div class="moves">${sw||`<button data-a="pass">${TT('冇得換')}</button>`}</div><div class="bar">${back}${leave}</div>`;
  const act=req.active[idx];
  if(S.pending){const t=S.pending.target,mid=act.moves[S.pending.j-1].id;const foes=[0,1].map(i=>[i+1,b[THEM()].active[i]]);const ally=[[-(2-idx),b[ME()].active[1-idx]]];const self=[[-(idx+1),b[ME()].active[idx]]];
   /* Kids doubles: never let her hit her own ally. Damaging moves list
@@ -6977,7 +7157,7 @@ function commands(){
      beneficial ally-target moves stay selectable. Normal mode same. */
   const kidsDmg=kidsOn()&&(S.pending.dmg!==undefined?S.pending.dmg:damaging(mid));
   const list=(t==='adjacentAlly'?ally:t==='adjacentAllyOrSelf'?ally.concat(self):t==='adjacentFoe'?foes:foes.concat(ally)).filter(([,p])=>p&&!p.fainted);
-  return`<h2>${esc(kidsOn()?kidsT('{move}：打邊個對手？','{move}: which opponent?','{move}：どの相手をこうげきする？').replace('{move}',S.pending.zh):TT('{move}：打邊個？',{move:S.pending.zh}))}</h2><div class="moves">${list.map(([v,p])=>{const cmd=isCmd(p),kidsAlly=kidsDmg&&v<0;return`<button class="tgtbtn${kidsAlly?' kidstgt-ally':''}" ${cmd||kidsAlly?'disabled aria-disabled="true"':`data-a="target" data-v="${v}"`}><span class="tgttop">${sprite(isAsh(p)?'greninjaash':(p.illusion||p).species.id,'spr-pick',p.illusion?shinyOf(battleMember(v>0?THEM():ME(),(p.illusion||p).species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(v>0?THEM():ME(),p.set?toID(p.set.species):p.species.id)))}${sideBadge(v>0?THEM():ME())}<span class="tgtwho">${kidsOn()&&v<0?kidsT('自己友','Your friend','なかま'):TT(v>0?'對手':'自己人')}</span></span><span class="tgtname">${nameHTML(battleNick(v>0?THEM():ME(),(p.illusion||p).species.id),isAsh(p)?ashName():zh((p.illusion||p).species.name))}</span>${kidsAlly?`<span class="efftag">💖 ${kidsT('自己友，唔好打','Your friend — don’t hit!','なかまだよ、こうげきしないでね')}</span>`:cmd?`<span class="efftag">🍣 ${TT('合體中無法選中')}</span>`:S.pending.gt?effTag(effVsType(S.pending.gt,p)):damaging(mid)?effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`}).join('')}</div><div class="bar"><button data-a="cancel">${TT('返去揀招')}</button></div>`}
+  return`${kidsHelpHTML(krec)}<h2>${esc(kidsOn()?kidsT('{move}：打邊個對手？','{move}: which opponent?','{move}：どの相手をこうげきする？').replace('{move}',S.pending.zh):TT('{move}：打邊個？',{move:S.pending.zh}))}</h2><div class="moves">${list.map(([v,p])=>{const cmd=isCmd(p),kidsAlly=kidsDmg&&v<0;return`<button class="tgtbtn${kidsAlly?' kidstgt-ally':''}${krec&&krec.kind==='move'&&krec.target===v?' kidsrec':''}" ${cmd||kidsAlly?'disabled aria-disabled="true"':`data-a="target" data-v="${v}"`}><span class="tgttop">${sprite(isAsh(p)?'greninjaash':(p.illusion||p).species.id,'spr-pick',p.illusion?shinyOf(battleMember(v>0?THEM():ME(),(p.illusion||p).species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(v>0?THEM():ME(),p.set?toID(p.set.species):p.species.id)))}${sideBadge(v>0?THEM():ME())}<span class="tgtwho">${kidsOn()&&v<0?kidsT('自己友','Your friend','なかま'):TT(v>0?'對手':'自己人')}</span></span><span class="tgtname">${krec&&krec.kind==='move'&&krec.target===v?'<span class="kidsrecstar">⭐</span>':''}${nameHTML(battleNick(v>0?THEM():ME(),(p.illusion||p).species.id),isAsh(p)?ashName():zh((p.illusion||p).species.name))}</span>${kidsAlly?`<span class="efftag">💖 ${kidsT('自己友，唔好打','Your friend — don’t hit!','なかまだよ、こうげきしないでね')}</span>`:cmd?`<span class="efftag">🍣 ${TT('合體中無法選中')}</span>`:S.pending.gt?effTag(effVsType(S.pending.gt,p)):damaging(mid)?effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`}).join('')}</div><div class="bar"><button data-a="cancel">${TT('返去揀招')}</button></div>`}
  if(S.panel==='switch')return`<h2>${sideBadge(ME())} ${esc(TT('{name}：換邊隻？',{name}))}</h2><div class="moves">${sw||`<span class="dim">${TT('冇得換。')}</span>`}</div><div class="bar"><button data-a="panel" data-v="">${TT('返去揀招')}</button></div>`;
  const canMega=!S.battleGim&&act.canMegaEvo&&!S.cmd.some(c=>c.mega);
  const foes=b[THEM()].active.filter(p=>p&&!p.fainted&&!isCmd(p));
@@ -7006,13 +7186,13 @@ function commands(){
   const ouHint=m.id==='orderup'&&!trn&&!reason?`<span class="eff good">🍣 ${esc(tatAlly?TT('{form}：{stat}+1',{form:TT(tatForm(tatAlly.species.id)[1].replace('姿勢','')),stat:statShort(STATS[tatForm(tatAlly.species.id)[2]])}):TT('上弓攻／下垂防／平挺速'))}</span>`:'';
   const hint=(reason?`<span class="eff bad">⛔ ${esc(reason)}</span>`
    :(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,isAsh(f)?ashName():zh((f.illusion||f).species.name)))} ${kidsOn()?kidsEffText(x):effText(x)}${kidsOn()?'':` <small>${effMult(x)}</small>`}</span>`}).join(''):'')+ouHint;
-  return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''}${reason?` title="${esc(d.zh+'：'+reason)}" aria-label="${esc(d.zh+'：'+reason)}"`:''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
+  return`<button class="mv${krec&&krec.kind==='move'&&krec.j===i?' kidsrec':''}" data-a="move" data-v="${i}" ${dis?'disabled':''}${reason?` title="${esc(d.zh+'：'+reason)}" aria-label="${esc(d.zh+'：'+reason)}"`:''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head">${krec&&krec.kind==='move'&&krec.j===i?'<span class="kidsrecstar">⭐</span>':''}<span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
  /* Bench is inline under the moves: one tap on the Pokemon switches.
     The old flow (tap 換人 to open a panel, then tap the Pokemon) read
     as 'need to tap twice' to Xavier (2026-12-15). */
  const swStrip=act.trapped?`<div class="swstrip"><span class="swlabel">${TT('換人（俾人困住）')}</span><span class="dim">${TT('俾人困住，換唔到人')}</span></div>`
   :sw?`<div class="swstrip"><span class="swlabel">${TT('換人')}</span><div class="swrow">${sw}</div></div>`:'';
- return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>${swStrip}
+ return`${kidsHelpHTML(krec)}<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>${swStrip}
  <div class="bar">${back}${leave}</div>`;
 }
 function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='';
@@ -10264,7 +10444,13 @@ const A={
  kidsteam(v){if(KIDS_TEAMS.some(t=>t[0]===v)){kidsOf().team=v;save()}},
  kidsjoin(){const code=document.getElementById('kidsroom')?.value||'';
   S.roomInput=code;S.rankJoin=false;S.rankOpt=false;mpJoin(code);if(S.mp)fsAuto()},
- kidsauto(){S.pick=[0,1,2,3].slice(0,need());A.preview()},
+ kidsauto(){S.pick=kidsAutoPick();A.preview()},
+ kidshelp(v){kidsOf().help=v==='on';save()},
+ kidsaigo(){const r=kidsRecommend();if(!r)return;
+  if(r.kind==='switch'){A.sw(r.sw);return}
+  if(r.mega&&!S.mega)S.mega=true;
+  if(S.pending){A.target(r.target);return}
+  A.move(r.j);if(S.pending)A.target(r.target)},
  kidsback(){kidsQuit()},
  kidsexitask(){S.kidsExitAsk=true},kidsexitno(){S.kidsExitAsk=false},
  kidsexit(){const v=document.getElementById('kidsexitans')?.value;
@@ -10560,7 +10746,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='09938c5dc216';
+const CHAMP_BUILD='3660aabbfc72';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
