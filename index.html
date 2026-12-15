@@ -3274,6 +3274,57 @@ button.frnamebtn{background:none;border:0;color:inherit;font:inherit;font-weight
 .renamebtn{flex:none;padding:5px 11px;border-radius:99px;font-weight:900}
 .renamecard{max-width:440px}
 .renamecard input{width:100%;min-height:48px;font-size:19px;font-weight:800}
+
+/* ===== iPad / tablet battle (Xavier iPad photo 2026-12-15) =====
+   Root cause of the squashed field + giant empty strip: kids mode wraps
+   the arena in <div class="kids">, which had no height, so .arena's
+   height:100% resolved against an auto-height box and the scene's 1fr
+   row collapsed to plate height (sprites invisible behind the plates,
+   log oversized, rest of the screen empty). The wrapper now fills the
+   fight viewport at every size. Tablet breakpoints then stop the
+   desktop rules (384/420px pad, 112/128px log, 300px plates) from
+   stretching across an iPad: field takes the leftover height, plates
+   stay compact, log is a readable strip, moves soak up pad height. */
+html.fight #app>.kids{height:100%;min-height:0}
+html.fight #app>.kids>.arena{height:100%;min-height:0}
+@media (min-width:760px) and (min-height:561px){
+ .arena{--plate-h:58px;--log-h:80px}
+ .hud{max-width:272px}
+ .field.one .hud{max-width:304px}
+ .arena .log{font-size:13.5px;line-height:1.4}
+ .arena .log>div:last-child{font-size:16px}
+ .kids .log{font-size:16px}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-width:1400px) and (min-height:561px){
+ html.fight #app{max-width:none;padding:8px 10px}
+ .arena{--top-h:44px;--log-h:82px;--plate-h:56px;--ask-h:44px;--move-h:80px;--bar-h:42px;--gap:8px;grid-template-columns:minmax(0,1fr) 348px;grid-template-rows:var(--top-h) minmax(0,1fr) auto var(--log-h);grid-template-areas:"top top" "scene pad" "conds pad" "log log"}
+ .scene{padding:10px 14px 12px;grid-template-rows:46fr 54fr}
+ .scene .field.far{padding-left:5%}
+ .scene .field.near{padding-right:5%}
+ .hud{width:min(272px,94%);max-width:272px}
+ .field.one .hud{max-width:304px}
+ .condbar{max-height:26px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+ .condbar .condchip{flex:none}
+ .arena .log{padding:6px 12px}
+ .pad{gap:6px;overflow:auto;min-height:0}
+ .pad .moves{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(72px,1fr)}
+ .pad .moves.list4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pad .list4 .mv{height:100%;max-height:148px;align-self:center}
+ .pad .wait{flex:1 1 auto;min-height:64px;font-size:16px}
+ .kids .moves .mv{min-height:80px}
+ .kids .moves .mv b{font-size:23px}
+ .kids .swstrip button{min-height:58px}
+ .kids .pad button{min-height:52px}
+}
+@media (orientation:portrait) and (min-width:700px) and (min-height:900px){
+ html.fight #app{max-width:880px}
+ .arena{--top-h:48px;--log-h:78px;--plate-h:58px;--ask-h:44px;--move-h:80px;--bar-h:44px;--gap:7px}
+ .scene{padding:10px 14px 12px;grid-template-rows:46fr 54fr}
+ .hud{width:min(264px,94%);max-width:264px}
+ .field.one .hud{max-width:300px}
+ .arena .log{padding:6px 12px}
+ .kids .moves .mv{min-height:84px}
+}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -10395,7 +10446,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='b68b41da275e';
+const CHAMP_BUILD='66e8ecd6a994';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
