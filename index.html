@@ -3014,15 +3014,25 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .homesetsum{margin-top:10px}
 @media (max-height:560px){.gmlobby.compact{height:auto;min-height:0}.gmlobby.compact .gmshowgrid{--gm-mon-h:40px}.homenav{grid-template-columns:repeat(8,minmax(0,1fr))}.homenav button{min-height:40px;font-size:12px}}
 
-/* Screenshot fix: showcase grid rows share the available height
-   (1fr each) so the top row can never overflow up behind the team
-   title/mode buttons; bright name; one ADMIN badge on home. */
-.gmshowgrid{grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
-.gmfeat{grid-template-rows:minmax(0,1fr) 18px;height:100%}
-.gmfeat .sprwrap{height:100%}
-.gmempty{max-height:100%}
-.gmlobby.compact .gmshowgrid{--gm-mon-h:40px;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 16px))}
-.adminname{background:linear-gradient(180deg,#ffffff 0,#fff3c4 45%,#ffd84d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Screenshot fix 2: the 1fr rows collapsed (img height:100% of an
+   auto-sized row is circular, so the six shrank to dots). Give the
+   showcase EXPLICIT row heights instead: each sprite box is a fixed
+   clamp() height, names in their own 18px row under it, grid pushed
+   to the showcase bottom so the head can never overlap row 1.
+   Portrait 800dvh -> 100px boxes, 640dvh -> 80px, tall -> 108px. */
+.gmshowgrid{--gm-mon-h:clamp(72px,12.5dvh,108px);flex:none;height:calc(var(--gm-mon-h)*2 + 40px);margin-top:auto;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 18px));align-content:end}
+.gmfeat{grid-template-rows:var(--gm-mon-h) 18px;height:auto}
+.gmfeat .sprwrap{height:var(--gm-mon-h)}
+.gmfeat img.spr{height:var(--gm-mon-h)}
+.gmempty{max-height:var(--gm-mon-h)}
+@media (max-height:560px){.gmshowgrid{--gm-mon-h:clamp(44px,17dvh,72px)}}
+@media (min-width:760px) and (min-height:561px){.gmshowgrid{--gm-mon-h:clamp(84px,15dvh,118px)}}
+.gmlobby.compact .gmshowgrid{--gm-mon-h:40px;height:calc(var(--gm-mon-h)*2 + 36px);margin-top:0;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 16px))}
+.gmlobby.compact .gmfeat{grid-template-rows:var(--gm-mon-h) 16px}
+.gmlobby.compact .gmfeat .sprwrap,.gmlobby.compact .gmfeat img.spr{height:var(--gm-mon-h)}
+/* Solid bright name: gradient background-clip:text rendered dark
+   brown on Xavier's phone, so no clip, plain #fff2b0. */
+.adminname,.gmhome-id .adminname{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff2b0;filter:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
 .gmhome-top .avadminbadge{display:none}
 .gmhome-top .avbtn{margin-right:8px}
 .gmhome-top .avedit{right:-6px;bottom:-6px;width:22px;height:22px;font-size:11px}
@@ -9269,7 +9279,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='e8decda4e67b';
+const CHAMP_BUILD='e2994e8d50f9';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
