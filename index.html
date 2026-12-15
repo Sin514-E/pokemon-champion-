@@ -2465,7 +2465,16 @@ button{transition:transform .08s,filter .12s,box-shadow .12s}button:hover{filter
 .gmxp{height:12px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden;margin-top:10px;position:relative}.gmxp i{display:block;height:100%;background:linear-gradient(90deg,#b7e62e,#38bdf8,#ec4899);transition:width .5s}
 .gmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.gmcard{padding:13px}.gmmission,.gmshopitem,.gmach{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:rgba(7,13,38,.45)}
 .gmmission .grow,.gmshopitem .grow,.gmach .grow{flex:1;min-width:0}
-.gmclaimall{display:block;width:100%;margin:0 0 10px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#b7e62e,#65a30d);color:#102006;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(183,230,46,.35)}.gmclaimall:active{transform:scale(.98)}.gmbar{height:8px;background:#0b153c;border-radius:99px;overflow:hidden;margin-top:5px}.gmbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#b7e62e)}
+.gmclaimall{display:block;width:100%;margin:0 0 10px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#b7e62e,#65a30d);color:#102006;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(183,230,46,.35)}.gmclaimall:active{transform:scale(.98)}.gmclaimfx{position:fixed;z-index:999;pointer-events:none;width:0;height:0}
+.gmclaimfx i{position:absolute;left:0;top:0;width:9px;height:9px;opacity:0;animation:gmfxburst .95s cubic-bezier(.17,.67,.35,1) forwards;animation-delay:var(--d)}
+.gmclaimfx i.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc,#ffd84d 55%,#b45309);box-shadow:0 0 6px rgba(255,216,77,.8)}
+.gmclaimfx i.spark{background:transparent;color:#ffd84d;font-style:normal;font-size:15px;line-height:1;text-shadow:0 0 8px rgba(255,216,77,.9)}
+.gmclaimfx i.conf{width:7px;height:11px;border-radius:2px}
+.gmfxnum{position:absolute;left:0;transform:translate(-50%,0);font-size:21px;font-weight:950;white-space:nowrap;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);animation:gmfxrise 1.3s ease-out forwards}
+.gmfxnum.vp{top:-16px;color:#ffd84d}.gmfxnum.xp{top:12px;color:#7dd3fc;animation-delay:.1s;font-size:18px}
+@keyframes gmfxburst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(.75)}}
+@keyframes gmfxrise{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-68px) scale(1)}}
+@media(prefers-reduced-motion:reduce){.gmclaimfx i{display:none}.gmfxnum{animation:gmfxfade 1.1s ease-out forwards}@keyframes gmfxfade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}}.gmbar{height:8px;background:#0b153c;border-radius:99px;overflow:hidden;margin-top:5px}.gmbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#b7e62e)}
 .gmswatch{width:52px;height:52px;border-radius:14px;flex:none;border:2px solid rgba(255,255,255,.55)}
 .gmach.locked{opacity:.48;filter:grayscale(.7)}.gmtoast{border-color:var(--gold2)!important;background:linear-gradient(180deg,#713f12,#422006)!important}
 .scene.gm-bg-sunset{background:linear-gradient(180deg,#431407,#9a3412 45%,#312e81)} .scene.gm-bg-neon{background:linear-gradient(180deg,#020617,#164e63 50%,#581c87)} .scene.gm-bg-aurora{background:linear-gradient(180deg,#022c22,#0f766e 45%,#312e81)} .scene.gm-bg-star{background:radial-gradient(circle at 20% 20%,#fff 0 2px,transparent 3px),linear-gradient(180deg,#111827,#312e81 60%,#0b1747);background-size:90px 70px,100% 100%}
@@ -4855,7 +4864,7 @@ function gmRecord(result){const g=gmOf(),log=(S.b&&S.b.log)||[],me=ME();
 function gmClaim(v){const[kind,id]=String(v||'').split(':');const g=gmOf();
  const defs=kind==='daily'?GM_DAILY:kind==='weekly'?GM_WEEKLY:null;if(!defs)return false;
  const d=defs.find(x=>x[0]===id),per=g[kind];if(!d||per.claimed.includes(id)||(per.prog[id]||0)<d[4])return false;
- per.claimed.push(id);g.totals.claims++;rkOf().vp+=d[5];g.xp+=d[6];
+ per.claimed.push(id);g.totals.claims++;rkOf().vp+=d[5];g.xp+=d[6];S.gmFx={vp:d[5],xp:d[6],big:false};
  S.msg=gmT('任務完成！','Mission complete! ','ミッション達成！')+' +'+d[5]+' VP · +'+d[6]+' XP';
  gmCheckAch();S.game=g;save();return true}
 function gmClaimableList(){const g=gmOf(),out=[];
@@ -4868,12 +4877,29 @@ function gmClaimAll(){const g=gmOf(),list=gmClaimableList();if(!list.length)retu
   if(per.claimed.includes(d[0])||(per.prog[d[0]]||0)<d[4])continue;
   per.claimed.push(d[0]);g.totals.claims++;vp+=d[5];xp+=d[6]}
  if(!vp&&!xp)return null;
- rkOf().vp+=vp;g.xp+=xp;
+ rkOf().vp+=vp;g.xp+=xp;S.gmFx={vp,xp,big:true};
  S.msg=gmT('一鍵領取完成！領咗 {n} 個任務獎勵','Claimed {n} mission rewards!','ミッション報酬 {n} 件を受け取りました！').replace('{n}',list.length)+' +'+vp+' VP · +'+xp+' XP';
  gmCheckAch();S.game=g;save();return{n:list.length,vp,xp}}
 function gmClaimAllHTML(){const list=gmClaimableList();if(!list.length)return'';
  const vp=list.reduce((a,x)=>a+x.d[5],0),xp=list.reduce((a,x)=>a+x.d[6],0);
  return`<button class="gmclaimall" data-a="gmclaimall">🎁 ${gmT('一鍵領取','Claim all','まとめて受け取る')}（${list.length}）· +${vp} VP · +${xp} XP</button>`}
+/* claim celebration: one short burst of coins/sparkles/confetti plus
+   floating +VP/+XP, transform/opacity only, pointer-events none,
+   self-removing; reduced-motion hides particles (CSS) */
+function gmClaimFxHTML(vp,xp,big){const n=big?20:12,cols=['#b7e62e','#ffd84d','#38bdf8','#ec4899','#a78bfa'];let h='';
+ for(let i=0;i<n;i++){const dx=Math.round(Math.sin(i*2.4)*(big?118:82)),dy=Math.round(-96+((i*37)%118)),r=((i*53)%360)+'deg',d=((i%6)*0.035).toFixed(3)+'s';
+  const kind=i%3===0?'coin':i%3===1?'spark':'conf';
+  h+=`<i class="${kind}" style="--dx:${dx}px;--dy:${dy}px;--r:${r};--d:${d}${kind==='conf'?';background:'+cols[i%5]:''}">${kind==='spark'?'✦':''}</i>`}
+ return h+`<span class="gmfxnum vp">+${vp} VP</span><span class="gmfxnum xp">+${xp} XP</span>`}
+function gmClaimFx(vp,xp,rect,big){try{
+  if(!document.body||!document.createElement)return false;
+  const el=document.createElement('div');el.className='gmclaimfx';el.setAttribute&&el.setAttribute('aria-hidden','true');
+  const x=rect&&rect.left!=null?rect.left+rect.width/2:(window.innerWidth||360)/2;
+  const y=rect&&rect.top!=null?rect.top+rect.height/2:150;
+  el.style.left=x+'px';el.style.top=y+'px';el.innerHTML=gmClaimFxHTML(vp,xp,big);
+  document.body.appendChild(el);
+  try{if(typeof sfx==='function')sfx('super')}catch(e){}
+  setTimeout(()=>{try{el.remove()}catch(e){}},1500);return true}catch(e){return false}}
 function gmBuy(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);if(!it)return false;
  if(g.owned.includes(id))return gmEquip(id);
  const R=rkOf();if(R.vp<it[6]){S.msg=gmT('VP 唔夠，打排位或者做任務賺 VP 啦。','Not enough VP. Earn VP from ranked battles and missions.','VPが足りません。ランク戦やミッションで稼ぎましょう。');return false}
@@ -9401,7 +9427,9 @@ const A={
  cancel(){S.pending=null},sw(v){push({s:'switch '+v,sw:v-1})},pass(){push({s:'pass'})},undo(){S.cmd.pop();S.pending=null;S.gimSel='';S.mega=false}
 };
 app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(!el.disabled){musicUnlock();if(el.dataset.a!=='sndtest')sfx('select')}if(!['export','moninfo','monclose'].includes(el.dataset.a))S.msg='';
- try{A[el.dataset.a](el.dataset.v)}catch(err){console.error(err);S.msg=TT('出咗錯：')+err.message}save();render()});
+ const gmRect=(el.dataset.a==='gmclaim'||el.dataset.a==='gmclaimall')&&el.getBoundingClientRect?el.getBoundingClientRect():null;S.gmFx=null;
+ try{A[el.dataset.a](el.dataset.v)}catch(err){console.error(err);S.msg=TT('出咗錯：')+err.message}save();render();
+ if(S.gmFx){const f=S.gmFx;S.gmFx=null;gmClaimFx(f.vp,f.xp,gmRect,f.big)}});
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.avOpen){S.avOpen=false;render();return}if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
  const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
  if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
@@ -9453,7 +9481,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='cfbc51025488';
+const CHAMP_BUILD='98ba6f2e7cb9';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
