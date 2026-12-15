@@ -118,9 +118,20 @@
 .kidsexitbox button{font-size:20px;font-weight:1000;min-height:52px;border-radius:16px;padding:8px 20px;margin:6px;cursor:pointer}
 .kidsmsg{background:#fff7ed;border:3px solid #fb923c;border-radius:18px;padding:12px 16px;font-size:21px;font-weight:900;white-space:pre-line}
 .kidspick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
-.kidspick button{min-height:150px;font-size:24px;font-weight:1000;border-radius:24px;border:5px solid #93c5fd;background:#fff;color:var(--kid-ink);cursor:pointer;padding:10px}
+.kidspick button{min-height:150px;font-size:24px;font-weight:1000;border-radius:24px;border:5px solid #93c5fd;background:#fff;color:var(--kid-ink);cursor:pointer;padding:10px;touch-action:manipulation}
 .kidspick button.on{border-color:#22c55e;background:#dcfce7;box-shadow:0 0 0 4px #bbf7d0}
 .kidspick img.spr{width:96px;height:96px;object-fit:contain}
+/* kids preview is taller than one screen, but html.fight locks body
+   scrolling for the arena: the .kids wrapper itself must scroll or
+   the bottom pick cards are unreachable. Arena is exactly 100% tall,
+   so battle gets no scrollbar; preview/result scroll inside. */
+html.fight #app>.kids{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+@media(min-width:560px){.kidspick{grid-template-columns:repeat(3,1fr)}
+ .kidspick button{min-height:132px}.kidspick img.spr{width:80px;height:80px}}
+@media(max-height:560px){.kidshome{padding:8px 10px 16px}.kids h1{font-size:28px}
+ .kidsbig{min-height:56px;font-size:24px;margin:8px 0}
+ .kidspick button{min-height:104px;font-size:19px;padding:6px}
+ .kidspick img.spr{width:60px;height:60px}.kidsopp img.spr{width:44px;height:44px}}
 .kidsopp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .kidsopp .kidmon{background:#fff;border:3px solid #c4b5fd;border-radius:18px;padding:6px 10px;text-align:center;font-weight:900}
 .kidsopp img.spr{width:64px;height:64px;object-fit:contain}
@@ -5046,9 +5057,10 @@ function statsHTML(){const st=statsOf();
 
 /* ---------- game hub: missions / achievements / VP shop / trainer level ---------- */
 /* trainer avatar: Pokemon choice persists + transfers (in game state);
-   an uploaded photo is local-only (IndexedDB + a champ1 flag that the
-   transfer code never carries), and friends only ever receive the
-   chosen version {sp,sh,bg,fr} over presence/invite/handshake.
+   an uploaded photo's full-size copy is local-only (IndexedDB + a
+   champ1 flag that the transfer code never carries); friends receive
+   {sp,sh,bg,fr} plus, when sharing is on (default), a tiny capped
+   thumbnail `ph` of the photo over presence/invite/handshake.
    sp may also be the preset id 'kaoruko' (embedded photo below):
    new clients draw her, old clients' avCleanPeer rejects the unknown
    sp and safely falls back to the name-letter avatar. */
@@ -5233,7 +5245,7 @@ function gmBuy(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);if(!it)return fa
  const R=rkOf();if(R.vp<it[6]){S.msg=gmT('VP 唔夠，打排位或者做任務賺 VP 啦。','Not enough VP. Earn VP from ranked battles and missions.','VPが足りません。ランク戦やミッションで稼ぎましょう。');return false}
  R.vp-=it[6];g.owned.push(id);g.cos[it[1]]=it[2];
  if(it[1]==='avbg')g.avatar.bg=it[2];if(it[1]==='avframe')g.avatar.frame=it[2];
- if(it[1]==='avbg'||it[1]==='avframe')S.avCustom=false;
+ if(it[1]==='avbg'||it[1]==='avframe'){S.avCustom=false;try{frAnnounce(true)}catch(e){}}
  S.msg=gmT('買咗同裝備咗：','Bought and equipped: ','購入して装備：')+gmT(it[3],it[4],it[5]);
  gmCheckAch();S.game=g;save();return true}
 const GM_COS_DEFAULT={theme:'stadium',bg:'stadium',plate:'default',victory:'default',avbg:'',avframe:'',title:'',banner:'',vs:'',specfx:''};
@@ -5263,20 +5275,29 @@ function avCleanOwn(x,owned,friendFrame,adminFrame){const o=x&&typeof x==='objec
  const frame=own(AV_FRAMES,o.frame)&&(!AV_FRAMES[o.frame][3]||(owned||[]).includes(AV_FRAMES[o.frame][3]))&&(o.frame!=='friend'||friendFrame===true)&&(o.frame!=='admin'||adminFrame===true)?o.frame:'plain';
  return{sp,shiny:o.shiny===true,bg,frame}}
 /* a friend's avatar off the wire / friend list: species+shiny+bg+frame
-   only; any custom-photo field is dropped, shop styles still display */
+   plus an optional shared-photo thumbnail. `ph` is strictly a capped
+   base64 webp/jpeg/png data URI (never a URL/blob:), so a hostile
+   payload cannot point the <img> anywhere else. Shop styles display. */
+const AV_PH_MAX=9000,AV_PH_RE=/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
+const avCleanPh=v=>typeof v==='string'&&v.length<=AV_PH_MAX&&AV_PH_RE.test(v)?v:'';
 function avCleanPeer(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;
- const sp=typeof x.sp==='string'?x.sp:'';
- if(sp!==AV_PRESET&&(!sp||!(typeof D!=='undefined'&&D&&own(D.species,sp))))return null;
- return{sp,shiny:x.shiny===true||x.sh===1||x.sh===true,
+ const sp=typeof x.sp==='string'?x.sp:'',ph=avCleanPh(x.ph);
+ const spOk=sp===AV_PRESET||(sp&&typeof D!=='undefined'&&D&&own(D.species,sp));
+ if(!spOk&&!ph)return null;
+ return{sp:spOk?sp:'',shiny:x.shiny===true||x.sh===1||x.sh===true,
   bg:own(AV_BGS,x.bg)?x.bg:'sky',
-  frame:own(AV_FRAMES,x.frame||x.fr)?(x.frame||x.fr):'plain'}}
+  frame:own(AV_FRAMES,x.frame||x.fr)?(x.frame||x.fr):'plain',
+  ...(ph?{ph}:{})}}
 const avOf=()=>gmOf().avatar;
 function avResolvedSp(av){if(av&&av.sp===AV_PRESET)return AV_PRESET;
  if(av&&av.sp&&D.species[av.sp])return av.sp;
  const m=(S.team||[]).filter(Boolean)[0];return m?m.sp:'pikachu'}
-/* what friends see, even when a local photo is in use here */
-const avWire=()=>{const a=avOf();return{sp:avResolvedSp(a),sh:a.shiny?1:0,bg:a.bg,fr:a.frame}};
-let AV_URL=null,AV_BLOB=null,AV_DB_P=null;
+/* what friends/opponents see: the chosen Pokemon/preset version, and
+   (custom photo in use + sharing on, the default) its tiny thumbnail,
+   so the other side sees the actual photo Xavier picked */
+const avWire=()=>{const a=avOf();return{sp:avResolvedSp(a),sh:a.shiny?1:0,bg:a.bg,fr:a.frame,
+ ...(S.avCustom&&S.avShare!==false&&AV_THUMB?{ph:AV_THUMB}:{})}};
+let AV_URL=null,AV_BLOB=null,AV_DB_P=null,AV_THUMB='';
 /* Preset 薰子: her actual avatar photo (found online, chosen by
    Xavier), downscaled to 256px WebP and embedded as a data URI so
    friends on the same build see her; only the id 'kaoruko' travels
@@ -5287,13 +5308,15 @@ const AV_ADMIN_FX=AV_ADMIN_CROWN+'<span class="avadminbadge" aria-hidden="true">
 const AV_FRIEND_FX='<span class="avfriendstars" aria-hidden="true"><i>★</i><i>★</i><i>★</i></span><span class="avfriendbadge" aria-hidden="true">FRIEND</span>';
 function avHTML(av,size,ownAv,name){const a=ownAv?avOf():(avCleanPeer(av)||{sp:'',shiny:false,bg:'sky',frame:'plain'});
  const sp=ownAv?avResolvedSp(a):a.sp;
+ const peerPh=!ownAv&&a.ph?a.ph:'';
  const inner=ownAv&&S.avCustom&&AV_URL
   ?`<img class="avcustom" src="${AV_URL}" alt="">`
+  :peerPh?`<img class="avcustom" src="${peerPh}" alt="">`
   :sp===AV_PRESET?AV_PRESET_IMG
   :sp&&D.species[sp]?sprite(sp,'spr-av',a.shiny)
   :`<span class="avletter">${esc(String(name||ownName()||'?').slice(0,1).toUpperCase())}</span>`;
  const admin=a.frame==='admin',friend=a.frame==='friend';
- return`<span class="av av-${size||'md'} avbg-${a.bg} avframe-${a.frame}" role="img" aria-label="${esc((sp===AV_PRESET&&!(ownAv&&S.avCustom&&AV_URL)?gmT('薰子頭像','Kaoruko avatar','かおるこアイコン'):gmT('訓練家頭像','Trainer avatar','トレーナーアイコン'))+(admin?' ADMIN':friend?' FRIEND':''))}"><span class="avin">${inner}</span>${admin?AV_ADMIN_FX:friend?AV_FRIEND_FX:''}${a.shiny&&!(ownAv&&S.avCustom&&AV_URL)?'<span class="avshiny" aria-hidden="true">✦</span>':''}</span>`}
+ return`<span class="av av-${size||'md'} avbg-${a.bg} avframe-${a.frame}" role="img" aria-label="${esc((sp===AV_PRESET&&!(ownAv&&S.avCustom&&AV_URL)?gmT('薰子頭像','Kaoruko avatar','かおるこアイコン'):gmT('訓練家頭像','Trainer avatar','トレーナーアイコン'))+(admin?' ADMIN':friend?' FRIEND':''))}"><span class="avin">${inner}</span>${admin?AV_ADMIN_FX:friend?AV_FRIEND_FX:''}${a.shiny&&!(ownAv&&S.avCustom&&AV_URL)&&!peerPh?'<span class="avshiny" aria-hidden="true">✦</span>':''}</span>`}
 const avOwnHTML=(size)=>avHTML(null,size,true);
 function avSideHTML(side,size){const raw=S.battleAvatars&&S.battleAvatars[side];
  if(Array.isArray(raw))return raw.map(a=>a&&a.own?avOwnHTML(size):avHTML(a,size,false,playerLabel(side))).join('');
@@ -5320,8 +5343,42 @@ function avIdb(mode,run){return avDb().then(db=>new Promise(res=>{
 function avSetBlob(blob){AV_BLOB=blob||null;
  if(AV_URL&&typeof URL!=='undefined'&&URL.revokeObjectURL)try{URL.revokeObjectURL(AV_URL)}catch(e){}
  AV_URL=blob&&typeof URL!=='undefined'&&URL.createObjectURL?URL.createObjectURL(blob):null}
-function avInit(){return avIdb('readonly',st=>st.get('own')).then(rec=>{
- if(rec&&rec.blob){avSetBlob(rec.blob);if(S.avCustom)try{render()}catch(e){}}
+/* tiny shareable thumbnail of the custom photo: shrink until the data
+   URI fits AV_PH_MAX so presence/invite/handshake payloads stay small
+   (96px webp/jpeg is normally ~4-8 KB). Safari cannot encode webp and
+   hands back png, which the size loop then shrinks harder. */
+async function avMakeThumb(blob){
+ if(!blob||typeof document==='undefined'||!document.createElement)return'';
+ let bmp=null;
+ if(typeof createImageBitmap==='function'){try{bmp=await createImageBitmap(blob)}catch(e){}}
+ if(!bmp&&typeof Image==='function'&&typeof URL!=='undefined'&&URL.createObjectURL){
+  bmp=await new Promise(res=>{const url=URL.createObjectURL(blob),img=new Image();
+   img.onload=()=>{URL.revokeObjectURL(url);res(img)};
+   img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
+ if(!bmp)return'';
+ const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+ if(!w||!h)return'';
+ const side=Math.min(w,h),cv=document.createElement('canvas'),cx=cv.getContext&&cv.getContext('2d');
+ if(!cx)return'';
+ let best='';
+ for(const px of[96,80,64,48])for(const q of[.8,.65,.5,.38]){
+  cv.width=px;cv.height=px;
+  cx.drawImage(bmp,(w-side)/2,(h-side)/2,side,side,0,0,px,px);
+  for(const type of['image/webp','image/jpeg']){
+   let uri='';try{uri=cv.toDataURL(type,q)}catch(e){}
+   if(uri&&uri.startsWith('data:'+type+';base64,')){
+    if(!best||uri.length<best.length)best=uri;
+    if(uri.length<=AV_PH_MAX){if(bmp.close)try{bmp.close()}catch(e){}return uri}}}}
+ if(bmp.close)try{bmp.close()}catch(e){}
+ return best.length<=AV_PH_MAX?best:''}
+function avInit(){return avIdb('readonly',st=>st.get('own')).then(async rec=>{
+ if(rec&&rec.blob){avSetBlob(rec.blob);
+  AV_THUMB=avCleanPh(rec.thumb);
+  if(!AV_THUMB){AV_THUMB=await avMakeThumb(rec.blob).catch(()=>'');
+   if(AV_THUMB)avIdb('readwrite',st=>st.put({id:'own',blob:rec.blob,thumb:AV_THUMB,updated:rec.updated||Date.now()}))}
+  if(S.avCustom){try{render()}catch(e){}
+   /* thumbnail may only exist now: tell friends/opponents at once */
+   try{frAnnounce(true)}catch(e){}}}
  return!!AV_BLOB}).catch(()=>false)}
 const AV_MAX=10*1024*1024;
 function avValidate(file){if(!file||!(file.size>0))return'empty';
@@ -5351,13 +5408,16 @@ async function avUpload(file){const bad=avValidate(file);
  let blob;try{blob=await avCrop(file)}catch(e){
   S.msg=gmT('讀唔到呢張相，試下第二張。','Could not read that image. Try another.','その画像は読めませんでした。別の画像を試してください。');
   try{render()}catch(_){}return false}
- const stored=await avIdb('readwrite',st=>st.put({id:'own',blob,updated:Date.now()}));
+ AV_THUMB=await avMakeThumb(blob).catch(()=>'');
+ const stored=await avIdb('readwrite',st=>st.put({id:'own',blob,thumb:AV_THUMB,updated:Date.now()}));
  avSetBlob(blob);S.avCustom=true;save();
- S.msg=stored?gmT('頭像換咗做你張相，只存喺呢部機。','Avatar set to your photo, stored only on this device.','アイコンをあなたの写真にしました。この端末だけに保存されます。')
+ try{frAnnounce(true)}catch(e){}
+ S.msg=stored?gmT('頭像換咗做你張相，朋友同對手會見到細縮圖（可以喺下面熄分享）。','Avatar set to your photo; friends and opponents see a small thumbnail (sharing can be turned off below).','アイコンをあなたの写真にしました。友だちと対戦相手には小さいサムネイルが見えます（下で共有をオフにできます）。')
   :gmT('儲唔到張相，可能部機冇位。呢次開住先見到，閂咗再開就冇。','Could not store the photo. It shows for this session only.','写真を保存できませんでした。今回は表示されます。');
  try{render()}catch(e){}return true}
 async function avRemoveCustom(){await avIdb('readwrite',st=>st.delete('own'));
- avSetBlob(null);S.avCustom=false;save();
+ avSetBlob(null);AV_THUMB='';S.avCustom=false;save();
+ try{frAnnounce(true)}catch(e){}
  S.msg=gmT('已移除自備相，返去小精靈頭像。','Photo removed; back to the Pokémon avatar.','写真を削除し、ポケモンアイコンに戻りました。');
  try{render()}catch(e){}return true}
 function avListHTML(){const q=String(S.avQ||'').trim().toLowerCase();
@@ -5383,7 +5443,7 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <div class="avhead">${avOwnHTML('xl')}<div style="flex:1;min-width:180px">
  <h2 style="margin:0">🖼️ ${gmT('改頭像','Change avatar','アイコン変更')}</h2>
  <p class="dim" style="margin:4px 0">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · VP ${R.vp}</p>
- <p class="dim" style="margin:4px 0">${gmT('揀薰子或者一隻小精靈做頭像，朋友會見到。自己上載嘅相只存喺呢部機，朋友見到嘅係所選版本。','Pick Kaoruko or a Pokémon avatar for friends to see. An uploaded photo stays on this device only; friends see the chosen version.','かおるこかポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには選んだ版が見えます。')}</p></div>
+ <p class="dim" style="margin:4px 0">${gmT('揀薰子或者一隻小精靈做頭像，朋友會見到。自己上載嘅相會以細縮圖分享俾朋友同對手（可以熄）。','Pick Kaoruko or a Pokémon avatar for friends to see. An uploaded photo is shared with friends and opponents as a small thumbnail (can be turned off).','かおるこかポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには選んだ版が見えます。')}</p></div>
  <button class="avclose" data-a="avclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}" title="${esc(gmT('關閉','Close','閉じる'))}">✕</button></div>
  ${S.msg?`<p class="bad" role="status" style="white-space:pre-line">${esc(S.msg)}</p>`:''}
  <button class="avpresetrow ${a.sp===AV_PRESET&&!S.avCustom?'on':''}" data-a="avpick" data-v="${AV_PRESET}" aria-pressed="${a.sp===AV_PRESET&&!S.avCustom}">${avHTML({sp:AV_PRESET,shiny:a.shiny,bg:a.bg,frame:a.frame},'md',false)}<span><b>🌸 ${esc(gmT(AV_PRESET_NAME[0],AV_PRESET_NAME[1],AV_PRESET_NAME[2]))}</b><small>${gmT('預設頭像 · 朋友會見到，背景同框照樣套用','Preset avatar · friends see her, background and frame still apply','プリセットアイコン · 友だちに見えます。背景とフレームも適用されます')}</small></span></button>
@@ -5395,7 +5455,8 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  ${g.adminFrame?'':`<div class="avcodelock"><span>🔒 👑 ${gmT('ADMIN 專屬框要入碼先解鎖到','The ADMIN frame needs a code to unlock','ADMINフレームはコードで解除できます')}</span><input id="avadmincode" value="${esc(S.avAdminCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('ADMIN 框解鎖碼','ADMIN frame unlock code','ADMINフレーム解除コード'))}"><button data-a="avadminunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  ${g.friendFrame?'':`<div class="avcodelock"><span>🔒 ⭐ ${gmT('FRIEND 專屬框要入碼先解鎖到','The FRIEND frame needs a code to unlock','FRIENDフレームはコードで解除できます')}</span><input id="avfriendcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('FRIEND 框解鎖碼','FRIEND frame unlock code','FRIENDフレーム解除コード'))}"><button data-a="avfriendunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  <h3>${gmT('自備相','Your photo','自分の写真')}</h3>
- <p class="dim">${gmT('相會自動裁做正方形，只存喺呢部機，唔會上傳、唔入轉移碼。','The photo is centre-cropped square, stored only on this device, never uploaded or put in a transfer code.','写真は正方形に切り取られ、この端末だけに保存されます。アップロードも移行コードへの収録もされません。')}</p>
+ <p class="dim">${gmT('相會自動裁做正方形；原相只存喺呢部機、唔入轉移碼，分享開住嗰陣朋友同對手會收到一張細縮圖。','The photo is centre-cropped square; the original stays on this device and out of transfer codes, while friends and opponents receive a small thumbnail when sharing is on.','写真は正方形に切り取られます。元の写真はこの端末だけに保存され、共有がオンのとき友だちと対戦相手に小さいサムネイルが送られます。')}</p>
+ <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshare" ${S.avShare!==false?'checked':''}><span>🖼️ ${gmT('分享自備頭像俾朋友同對手','Share my photo avatar with friends and opponents','自分の写真アイコンを友だちと対戦相手に共有')}</span></label></p>
  <div class="row"><label class="cmusbtn">${gmT(AV_BLOB?'換相':'上載相','Upload photo','写真をアップロード')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="avfile"></label>
  ${AV_BLOB&&!S.avCustom?`<button data-a="avusecustom">${gmT('用自備相','Use my photo','自分の写真を使う')}</button>`:''}
  ${S.avCustom?`<button data-a="avusemon">${gmT('用所選頭像','Use chosen avatar','選んだアイコンを使う')}</button>`:''}
@@ -5714,7 +5775,7 @@ function lbCleanEntry(d,topicId,now){
  if(!Number.isInteger(at)||at<now-LB_TTL||at>now+120000)return null;
  const pf=pfClean(d.pf);
  if(!pf.rk||!Object.keys(pf.rk).length)return null;
- const av=avCleanPeer(d.av);
+ const av=avCleanPeer(d.av);if(av)delete av.ph;
  return{id,name:cleanPlayerName(d.name),...(av?{av}:{}),pf,at}}
 function lbPrune(now){const e=lbLoad();let dirty=false;
  for(const id in e)if(e[id].at<now-LB_TTL){delete e[id];dirty=true}
@@ -5741,9 +5802,10 @@ function lbReceive(topic,text){const now=Date.now();
 function lbOwnPf(){const pf=pfWire()||{};delete pf.st;
  if(pf.cos)pf.cos={ti:pf.cos.ti||''};
  return pf}
-function lbOwnEntry(at){return{t:'glb',v:1,id:lbOwnId(),
+function lbOwnEntry(at){const av=avWire();delete av.ph; /* photo is for friends/opponents, not the public board */
+ return{t:'glb',v:1,id:lbOwnId(),
  name:ownName()||gmT('訓練家','Trainer','トレーナー'),
- av:avWire(),pf:lbOwnPf(),at:at||Date.now()}}
+ av,pf:lbOwnPf(),at:at||Date.now()}}
 function lbPublish(force){let g;try{g=gmOf()}catch(e){return false}
  if(!g.globalOpt)return false;
  const entry=lbOwnEntry(),sig=JSON.stringify({...entry,at:0}),now=Date.now();
@@ -5887,7 +5949,7 @@ function gmHomeHTML(){const p=homePanelOf();
  else if(p==='shop')body=gmShopHTML();
  else if(p==='settings')body=`<section class="card homesetsum"><h2>⚙️ ${gmT('設定','Settings','設定')}</h2><p class="dim">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · ${TT('語言')} ${esc({hk:'香港名',off:'官方中文',en:'English',ja:'日本語'}[S.names]||S.names)} · ${gmT('音樂','Music','音楽')} ${S.musOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')} · ${gmT('音效','SFX','効果音')} ${S.sndOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')}</p></section>`+settingsView();
  return gmLobbyHTML(true,p)+`<section class="homepanel" data-homepanel="${p}">${body}</section>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:kidsOn()?kidsOf().prevMode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:kidsOn()?kidsOf().prevGim:!!S.gim,kids:kidsClean(S.kids),gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:kidsOn()?kidsOf().prevMode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,avShare:S.avShare!==false,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:kidsOn()?kidsOf().prevGim:!!S.gim,kids:kidsClean(S.kids),gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -6001,7 +6063,7 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  if(['hk','off','en','ja'].includes(j.names)){S.names=j.names;S.langManual=j.langManual===1}
  S.playerName=cleanPlayerName(j.playerName);
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
- S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);S.game=gmClean(j.game);S.avCustom=j.avCustom===true;
+ S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);S.game=gmClean(j.game);S.avCustom=j.avCustom===true;S.avShare=j.avShare!==false;
  if(['home','rank','cpu','room','friends','chaos'].includes(j.battleTab))S.battleTab=j.battleTab;
  if(BATTLE_SUBTABS.includes(j.lastBattleTab))S.lastBattleTab=j.lastBattleTab;
  else if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
@@ -6319,7 +6381,9 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
   document.documentElement.classList.toggle('chaos',false);
   wlSync(!!S.b);
   if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
-  if(S.b){vsMaybe();app.innerHTML='<div class="kids">'+battleView()+'</div>'+kidsInviteHTML();vsSync();
+  if(S.b){vsMaybe();const kw=app.querySelector(':scope>.kids'),kst=kw?kw.scrollTop:0;
+   app.innerHTML='<div class="kids">'+battleView()+'</div>'+kidsInviteHTML();vsSync();
+   if(kst){const nw=app.querySelector(':scope>.kids');if(nw)nw.scrollTop=kst}
    const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
   if(S.mp&&S.mp.phase==='lobby'){app.innerHTML=kidsLobbyHTML()+kidsInviteHTML();return}
   app.innerHTML=kidsHomeHTML()+kidsInviteHTML();return}try{gmApply()}catch(e){}if(typeof musicSync==='function')try{musicSync()}catch(e){}if(S.replay){app.innerHTML=rpView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;document.documentElement.classList.toggle('fight',true);return}
@@ -8649,7 +8713,7 @@ function frView(){
   ${notReady?`<p class="bad">${esc(notReady)}</p>`:''}
   ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frprofile" data-v="${f.code}" aria-expanded="${S.frProfileOpen===f.code}">👤 Profile</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
    `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`+
-   (S.friends.some(f=>!f.av)?`<p class="dim">🖼️ ${gmT('有朋友未同步頭像（淨係見到字母）：等佢開住遊戲上線，或者更新到最新版，頭像就會自動出現。朋友自己上載嘅相只存喺佢部機，呢度見到嘅係佢揀嘅小精靈／預設頭像。','Some friends have not synced an avatar yet (letter only): once they open the game online or update to the latest version it appears automatically. A photo they uploaded stays on their device; here you see their chosen Pokémon/preset avatar.','まだアイコンが同期されていない友だちがいます（文字だけ）。オンラインになるか最新版に更新すると自動で表示されます。アップロードした写真は本人の端末だけに保存され、ここでは選んだポケモン／プリセットが見えます。')}</p>`:'')
+   (S.friends.some(f=>!f.av)?`<p class="dim">🖼️ ${gmT('有朋友未同步頭像（淨係見到字母）：等佢開住遊戲上線，或者更新到最新版，頭像就會自動出現。朋友自己上載嘅相會以細縮圖同步過嚟（除非佢熄咗分享）。','Some friends have not synced an avatar yet (letter only): once they open the game online or update to the latest version it appears automatically. A photo they uploaded syncs here as a small thumbnail unless they turned sharing off.','まだアイコンが同期されていない友だちがいます（文字だけ）。オンラインになるか最新版に更新すると自動で表示されます。アップロードした写真は、共有をオフにしていない限り小さいサムネイルで同期されます。')}</p>`:'')
    :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}
   </div><div class="frside"><div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
   <details class="frcodebox" id="frcodebox" ${S.frCodeOpen?'open':''}><summary>${TT('我嘅朋友碼')}</summary>
@@ -8748,12 +8812,12 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),musPick:musPickClean(j.musPick,'battle'),musMenuPick:musPickClean(j.musMenuPick,'menu'),musFull:j.musFull!==false,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
   playerName:cleanPlayerName(j.playerName),friendCode:code,
-  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank),game:gmClean(j.game),kids:kidsClean(j.kids,true)}}
+  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank),game:gmClean(j.game),avShare:j.avShare!==false,kids:kidsClean(j.kids,true)}}
 function trExportData(){frOwnCode();
  return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
   ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,names:S.names,
   playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
-  stats:S.stats,rank:S.rank,game:S.game,kids:S.kids})}
+  stats:S.stats,rank:S.rank,game:S.game,avShare:S.avShare!==false,kids:S.kids})}
 function trMakeCode(data){
  const body=trEncode(MP_ENC.encode(JSON.stringify({v:1,app:'champions',data})));
  return TR_PREFIX+'1.'+body+'.'+mpHash('champ-transfer-1|'+body)}
@@ -8832,7 +8896,13 @@ function frPublishMqtt(topic,text,only,retained){let ok=false;
 function frAnnounce(force){const now=Date.now();
  if(!force&&now-FR.lastPresence<FR_PRESENCE_MS)return false;
  if(typeof document!=='undefined'&&document.hidden)return false;
- const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),av:avWire(),pf:pfWire(),at:now}),
+ const av=avWire();
+ /* presence repeats every 30 s: re-send the photo thumbnail at most
+    every 5 min (or when it changes); invite/handshake always carry it */
+ if(av.ph){const sig=av.ph.length+':'+av.ph.slice(-24);
+  if(FR.lastPhSig===sig&&now-(FR.lastPhAt||0)<300000)delete av.ph;
+  else{FR.lastPhSig=sig;FR.lastPhAt=now}}
+ const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),av,pf:pfWire(),at:now}),
   topic=frPresenceTopic(frOwnCode());
  /* only a publish that actually left counts: if every broker is still
     reconnecting, the 5 s tick retries instead of staying silent 30 s */
@@ -8919,7 +8989,7 @@ function frAcceptInvite(){const x=FR.invite;
  mpJoin(x.room)}
 /* Every relay payload is untrusted: bounded size, exact types, canonical
    codes, known kind/mode, fresh timestamps, then dedupe + rate limits. */
-function frParse(text){if(typeof text!=='string'||!text||text.length>1200)return null;
+function frParse(text){if(typeof text!=='string'||!text||text.length>20000)return null; /* room for a shared-photo thumbnail */
  let d;try{d=JSON.parse(text)}catch(e){return null}
  if(!d||typeof d!=='object'||Array.isArray(d)||d.v!==1||
     !/^[0-9a-f]{32}$/.test(d.id||'')||typeof d.name!=='string'||d.name.length>80||
@@ -10227,8 +10297,8 @@ const A={
   if(code!==AV_FRIEND_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
   const g=gmOf();g.friendFrame=true;g.avatar.frame='friend';S.avCode='';
   S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！');save();frAnnounce(true);lbPublish(true)},
- avusemon(){S.avCustom=false;save()},
- avusecustom(){if(AV_BLOB){S.avCustom=true;save()}},
+ avusemon(){S.avCustom=false;save();frAnnounce(true)},
+ avusecustom(){if(AV_BLOB){S.avCustom=true;save();frAnnounce(true)}},
  avremovecustom(){avRemoveCustom()},battletab(v){A.btab(v)},gmtab(v){if(['missions','ach','shop'].includes(v)){S.gmTab=v;if(homeCtx())openHomePanel(v)}},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
@@ -10437,6 +10507,7 @@ if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();m
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
 if(c==='avfile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)avUpload(f);return}
 if(c==='avshiny'){avOf().shiny=e.target.checked===true;save();frAnnounce(true);lbPublish(true);render();return}
+if(c==='avshare'){S.avShare=e.target.checked===true;save();frAnnounce(true);render();return}
 if(c==='pfspecshiny'){gmOf().spec.shiny=e.target.checked===true&&!!gmOf().spec.sp;save();frAnnounce(true);render();return}
 if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='opening'){gmOf().opening=['full','short','off'].includes(e.target.value)?e.target.value:'full';if(gmOf().opening==='off')OP.show=false;save();render();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
@@ -10477,7 +10548,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='c8ed80b01c49';
+const CHAMP_BUILD='7195da7d3118';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
