@@ -1581,6 +1581,32 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
 .sndvol{display:inline-flex;gap:7px;align-items:center;font-weight:850}.sndvol input[type=range]{width:110px;accent-color:var(--lime,#b7e62e)}
 @media(max-width:560px){.weakgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sugggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* ranked: original CSS ball icons (no official assets) */
+.rkball{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #1f2937;position:relative;flex:none;vertical-align:-4px;background:linear-gradient(#e5e7eb 0 46%,#1f2937 46% 54%,#fff 54%)}
+.rkball i{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;border:2px solid #1f2937;transform:translate(-50%,-50%)}
+.rk-poke{background:linear-gradient(#ef4444 0 46%,#1f2937 46% 54%,#fff 54%)}
+.rk-great{background:linear-gradient(#2563eb 0 46%,#1f2937 46% 54%,#fff 54%)}
+.rk-ultra{background:linear-gradient(#111827 0 46%,#facc15 46% 54%,#fff 54%)}
+.rk-master{background:linear-gradient(#7c3aed 0 46%,#1f2937 46% 54%,#fff 54%)}
+.rk-champion{background:linear-gradient(#f59e0b 0 46%,#92400e 46% 54%,#fff7ed 54%);box-shadow:0 0 8px #f59e0b88}
+.rkpanel{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rkhead,.rkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.rkhead{justify-content:space-between}
+.rkbadge{display:inline-flex;gap:6px;align-items:center}
+.rkgauge{display:inline-flex;gap:3px;align-items:center}
+.rkgauge i{width:16px;height:9px;border-radius:3px;background:#47556955;border:1px solid var(--line)}
+.rkgauge i.on{background:#b7e62e}
+.rkdelta{margin:8px auto;padding:8px 12px;border:1px solid #b7e62e88;border-radius:12px;animation:rkpop .6s ease}
+@keyframes rkpop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.rkdelta-main{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.rkdelta-sub{display:block;margin-top:4px}
+.rkpromo{color:#b7e62e}.rktitle{color:#ffd84d}
+.rktable{border-collapse:collapse}.rktable td{padding:3px 14px 3px 0}
+.rkboard{margin-top:8px}.rkboardrow{display:flex;gap:8px;align-items:center;padding:3px 0}
+.rkboardrow.me{font-weight:800}.rkboardname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkchk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.rkdelta{animation:none}}
 </style>
 
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
@@ -1604,7 +1630,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -2424,7 +2450,42 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "爵士放克訓練家":["Jazz-Funk Trainer","ジャズファンク・トレーナー"],
 "大堂微風":["Lobby Breeze","ロビーのそよ風"],
 "咖啡店爵士":["Café Jazz","カフェ・ジャズ"],
-"小鎮晶片":["Chip Town","チップタウン"]};
+"小鎮晶片":["Chip Town","チップタウン"],
+"新手":["Beginner", "ビギナー"],
+"精靈球級":["Poké Ball Tier", "モンスターボール級"],
+"超級球級":["Great Ball Tier", "スーパーボール級"],
+"高級球級":["Ultra Ball Tier", "ハイパーボール級"],
+"大師球級":["Master Ball Tier", "マスターボール級"],
+"冠軍級":["Champion Tier", "チャンピオン級"],
+"訓練家":["Trainer", "トレーナー"],
+"新手教學":["Beginner tutorial", "ビギナー講習"],
+"評分 {n}":["Rating {n}", "レート {n}"],
+"升格計量 {n}/4":["Promotion gauge {n}/4", "昇格ゲージ {n}/4"],
+"格":["quarters", "マス"],
+"排位評分 {a}（{b}）・VP +{vp}":["Ranked rating {a} ({b}) · VP +{vp}", "ランクレート {a}（{b}）・VP +{vp}"],
+"升上{x}！":["Promoted to {x}!", "{x}に昇格！"],
+"新稱號：{x}":["New title: {x}", "新しい称号：{x}"],
+"同呢位朋友今日打得多，獎勵減少咗。":["You have played this friend a lot today, so rewards are reduced.", "今日この友だちとたくさん対戦したため、報酬が減っています。"],
+"賽季獎勵（每條天梯計）":["Season rewards (per ladder)", "シーズン報酬（ラダーごと）"],
+"每月 1 號結算：按嗰季最高段位派 VP，天梯重設返精靈球級 4。":["Settled on the 1st each month: VP by your season peak tier, ladders reset to Poké Ball rank 4.", "毎月1日に精算：シーズン最高ランクでVP、ラダーはモンスターボール級4にリセット。"],
+"電腦排位賽":["Ranked vs Computer", "コンピュータランク戦"],
+"朋友排位賽":["Ranked vs Friends", "友だちランク戦"],
+"賽季 {s}":["Season {s}", "シーズン {s}"],
+"{n} 連勝":["{n} win streak", "{n}連勝"],
+"贏 +1 格（3 連勝起 +2 格），輸 -1 格；唔會跌出而家個球級。段位越高，電腦越勁、用嘅隊越好。混亂模式唔計排位。":["Win +1 quarter (+2 on a 3+ streak), loss -1; you never drop out of your ball tier. Higher tiers mean a stronger computer with better teams. Chaos is unranked.", "勝利で+1マス（3連勝から+2）、敗北で-1。ボール級からは落ちません。上の級ほどコンピュータが強く、チームも良くなります。混沌モードは対象外です。"],
+"打排位賽":["Play ranked", "ランク戦をする"],
+"跳過新手教學":["Skip beginner tutorial", "ビギナー講習をスキップ"],
+"混亂模式唔計排位，返正常模式先打到。":["Chaos is unranked; return to normal mode to play ranked.", "混沌モードは対象外です。通常モードに戻ってください。"],
+"開房或者邀請嗰陣剔「排位賽」，朋友入房即係同意；唔剔就係普通友誼賽。2 對 1 同混亂模式唔計排位。":["Tick Ranked when hosting or inviting; your friend joining means they agree. Unticked is a friendly. 2v1 and Chaos are unranked.", "部屋作成・招待時にランク戦にチェックし、友だちが入室すれば同意です。未チェックはフレンド戦。2対1と混沌は対象外です。"],
+"朋友排位榜":["Friend ranked board", "友だちランク表"],
+"排位賽（朋友同意先計）":["Ranked (counts only if your friend agrees)", "ランク戦（友だちの同意が必要）"],
+"混亂模式唔計排位":["Chaos is unranked", "混沌モードは対象外"],
+"🏆 排位賽：入房即係同意計分":["🏆 Ranked: joining means you agree to scoring", "🏆 ランク戦：入室でスコア同意"],
+"呢場係排位賽。":["This is a ranked battle.", "これはランク戦です。"],
+"朋友冇同意排位，呢場當普通友誼賽。":["Your friend did not agree to ranked, so this is a friendly.", "友だちがランク戦に同意しなかったため、フレンド戦になります。"],
+"排位資料對唔上，呢場當普通友誼賽。":["Ranked data did not match, so this is a friendly.", "ランクデータが一致しないため、フレンド戦になります。"],
+"再打一場排位":["Play another ranked game", "もう一度ランク戦"],
+"排位賽唔可以喺混亂模式打。":["Ranked is not available in Chaos mode.", "混沌モードではランク戦はできません。"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){if(typeof s!=='string')return s==null?'':String(s);const l=force||uiLang();
  let r=l==='zh'?s:(I18N[s]&&I18N[s][l==='en'?0:1])||s;
@@ -2915,7 +2976,198 @@ function statsRecord(){const b=S.b;
   if(c&&c!==frCleanCode(S.friendCode)&&
    (st.vs[c]||Object.keys(st.vs).length<STAT_VS_MAX))
    (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++}
- S.stats=st;save();try{rpCapture(r)}catch(e){}return true}
+ S.stats=st;try{rkRecord(r)}catch(e){}save();try{rpCapture(r)}catch(e){}return true}
+/* ---------- ranked （排位賽）: Champions-style ball tiers ----------
+   Beginner (optional tutorial) -> Poke/Great/Ultra/Master Ball ranks
+   4..1 -> Champion. Each rank has a 4-quarter gauge: win +1 quarter
+   (+2 when the win makes a 3+ streak), loss -1. Losing at 0 quarters
+   drops a rank inside the same tier (gauge refills to 3) but never
+   demotes a tier; rank 4 at 0 quarters just stays. Singles and
+   doubles, computer and friend ladders are four separate ladders.
+   Friend ranked uses the same gauge plus an Elo rating (the rating
+   is what orders Master/Champion placement and the friend board).
+   VP: win 300, loss 120-150 by tier, draw 200; season (calendar
+   month) end pays a reward per ladder by peak tier and resets every
+   ladder to Poke Ball rank 4. First promotion to a tier earns a
+   title. Chaos and 2v1 are not ranked. A silent disconnect never
+   ends the engine, so it never counts; an explicit forfeit does. */
+const RK_TIERS=['poke','great','ultra','master'];
+const RK_TIER_ZH={beginner:'新手',poke:'精靈球級',great:'超級球級',ultra:'高級球級',master:'大師球級',champion:'冠軍級'};
+const RK_SEASON_VP={beginner:0,poke:500,great:1000,ultra:2000,master:3500,champion:6000};
+const rkSeasonKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const rkDayKey=(d=new Date())=>rkSeasonKey(d)+'-'+String(d.getDate()).padStart(2,'0');
+function rkBlank(step=-1){return{step,gauge:0,streak:0,w:0,l:0,d:0,peak:step,rating:1000}}
+function rkCleanLadder(x){const n=(v,a,b,d)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
+ const o=x&&typeof x==='object'?x:{};
+ const step=n(o.step,-1,16,-1);
+ return{step,gauge:step<0||step>15?0:n(o.gauge,0,3,0),streak:n(o.streak,0,999,0),
+  w:n(o.w,0,999999,0),l:n(o.l,0,999999,0),d:n(o.d,0,999999,0),
+  peak:Math.max(step,n(o.peak,-1,16,step)),
+  rating:(()=>{const v=Math.round(Number(o.rating));return Number.isFinite(v)?Math.max(100,Math.min(4000,v)):1000})()}}
+function rkClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+ const lad=g=>({s:rkCleanLadder(o[g]&&o[g].s),d:rkCleanLadder(o[g]&&o[g].d)});
+ const friends={};
+ if(o.friends&&typeof o.friends==='object')
+  for(const[k,v]of Object.entries(o.friends)){const c=frCleanCode(k);
+   if(!c||friends[c]||!v||typeof v!=='object')continue;
+   friends[c]={name:cleanPlayerName(v.name),
+    s:rkCleanLadder(v.s),d:rkCleanLadder(v.d)};
+   if(Object.keys(friends).length>=200)break}
+ const farm={};
+ if(o.farm&&typeof o.farm==='object')
+  for(const[k,v]of Object.entries(o.farm))
+   if(/^\d{4}-\d{2}-\d{2}\|[sd]\|[A-Za-z0-9]+$/.test(k)){
+    const n=Math.floor(Number(v));if(Number.isFinite(n)&&n>0)farm[k]=Math.min(99,n)}
+ const hist=(Array.isArray(o.hist)?o.hist:[]).slice(-24).filter(h=>h&&typeof h==='object'&&/^\d{4}-\d{2}$/.test(h.season||''))
+  .map(h=>({season:h.season,vp:Math.max(0,Math.min(999999,Math.floor(Number(h.vp))||0)),
+   cpu:{s:rkCleanLadder(h.cpu&&h.cpu.s).peak,d:rkCleanLadder(h.cpu&&h.cpu.d).peak},
+   pvp:{s:rkCleanLadder(h.pvp&&h.pvp.s).peak,d:rkCleanLadder(h.pvp&&h.pvp.d).peak}}));
+ return{vp:Math.max(0,Math.min(99999999,Math.floor(Number(o.vp))||0)),
+  season:/^\d{4}-\d{2}$/.test(o.season||'')?o.season:rkSeasonKey(),
+  titles:[...new Set(Array.isArray(o.titles)?o.titles:[])].filter(t=>RK_TIERS.includes(t)||t==='champion').slice(0,5),
+  cpu:lad('cpu'),pvp:lad('pvp'),friends,farm,hist}}
+function rkTierOf(step){return step<0?'beginner':step>15?'champion':RK_TIERS[Math.floor(step/4)]}
+function rkRankOf(step){return step<0||step>15?0:4-(step%4)}
+function rkLabel(step){const t=rkTierOf(step);
+ return TT(RK_TIER_ZH[t])+(rkRankOf(step)?' '+rkRankOf(step):'')}
+function rkBallHTML(step,cls=''){const t=rkTierOf(step);
+ return`<span class="rkball rk-${t} ${cls}" aria-hidden="true"><i></i></span>`}
+function rkBadgeHTML(lad){return`<span class="rkbadge">${rkBallHTML(lad.step)}<b>${esc(rkLabel(lad.step))}</b></span>`}
+function rkGaugeHTML(lad){if(lad.step<0)return`<span class="rkgauge dim">${TT('新手教學')}</span>`;
+ if(lad.step>15)return`<span class="rkgauge">${TT('評分 {n}',{n:lad.rating})}</span>`;
+ return`<span class="rkgauge" role="img" aria-label="${esc(TT('升格計量 {n}/4',{n:lad.gauge}))}">${[0,1,2,3].map(i=>`<i class="${i<lad.gauge?'on':''}"></i>`).join('')}</span>`}
+/* season rollover: pay per-ladder peak rewards once, reset to Poke 4 */
+function rkSeasonCheck(now){const R=S.rank=rkClean(S.rank),key=rkSeasonKey(now);
+ if(R.season===key)return null;
+ let vp=0;const peaks={cpu:{},pvp:{}};
+ for(const g of['cpu','pvp'])for(const m of['s','d']){
+  peaks[g][m]=R[g][m].peak;vp+=RK_SEASON_VP[rkTierOf(R[g][m].peak)]||0;
+  const old=R[g][m];
+  R[g][m]={...rkBlank(0),rating:Math.round(1000+(old.rating-1000)/2)}}
+ R.vp+=vp;R.hist.push({season:R.season,vp,cpu:peaks.cpu,pvp:peaks.pvp});
+ R.hist=R.hist.slice(-24);R.farm={};
+ const done={season:R.season,vp};R.season=key;S.rank=R;save();
+ return done}
+const rkOf=()=>{rkSeasonCheck();return S.rank};
+const rkLadder=(kind,mode)=>rkOf()[kind][mode==='d'?'d':'s'];
+function rkEloDelta(mine,theirs,score,k=32){
+ const exp=1/(1+Math.pow(10,(theirs-mine)/400));
+ return Math.round(k*(score-exp))}
+/* pure gauge move, shared by both clients so they agree exactly */
+function rkGaugeMove(lad,result,gaugeAllowed=true){
+ let{step,gauge,streak}=lad,delta=0,promoted='';
+ if(result==='w'){streak++;delta=streak>=3?2:1}
+ else if(result==='l'){streak=0;delta=-1}
+ if(!gaugeAllowed)delta=0;
+ if(step<0){if(result==='w'){step=0;gauge=0;promoted='poke'}return{step,gauge,streak,delta:result==='w'?1:0,promoted}}
+ if(step>15)return{step,gauge:0,streak,delta:0,promoted};
+ gauge+=delta;
+ while(gauge>=4){gauge-=4;step++;
+  if(step>15){step=16;gauge=0;promoted='champion';break}
+  if(step%4===0)promoted=rkTierOf(step)}
+ if(gauge<0){if(step%4===0)gauge=0; /* tier floor: no demotion */
+  else{step--;gauge=3}}
+ return{step,gauge,streak,delta,promoted}}
+function rkVpFor(step,result,scale=1){
+ const base=result==='w'?300:result==='d'?200:
+  120+Math.max(0,RK_TIERS.indexOf(rkTierOf(step)))*10;
+ return Math.round(base*scale)}
+/* apply one ranked result to a ladder; returns the delta summary */
+function rkApply(kind,mode,result,oppRating,scale=1,gaugeAllowed=true){
+ const R=rkOf(),lad=R[kind][mode==='d'?'d':'s'];
+ const before={...lad};
+ const mv=rkGaugeMove(lad,result,gaugeAllowed);
+ lad.step=mv.step;lad.gauge=mv.gauge;lad.streak=mv.streak;
+ lad.peak=Math.max(lad.peak,lad.step);lad[result]++;
+ const score=result==='w'?1:result==='d'?.5:0;
+ const rd=Math.round(rkEloDelta(before.rating,oppRating,score)*scale);
+ lad.rating=Math.max(100,Math.min(4000,lad.rating+rd));
+ const vp=rkVpFor(before.step,result,scale);R.vp+=vp;
+ let title='';
+ if(mv.promoted&&!R.titles.includes(mv.promoted)){
+  R.titles.push(mv.promoted);title=mv.promoted}
+ S.rank=R;save();
+ return{kind,mode,result,before,after:{...lad},gaugeDelta:mv.delta,
+  ratingDelta:rd,vp,promoted:mv.promoted,title,scale}}
+/* computer strength by tier: weaker AI + random teams low down,
+   strong AI + best ready teams at Master/Champion */
+function rkCpuPlan(lad){const t=rkTierOf(lad.step);
+ return{beginner:{level:'easy',team:'rand',weak:2},
+  poke:{level:'easy',team:'rand',weak:1},
+  great:{level:'easy',team:'pro',diff:['易上手'],weak:0},
+  ultra:{level:'hard',team:'pro',diff:['易上手','要諗吓'],weak:0},
+  master:{level:'hard',team:'pro',diff:['要諗吓','進階'],weak:0},
+  champion:{level:'hard',team:'pro',diff:['進階'],weak:0}}[t]}
+function rkCpuRating(lad){const t=rkTierOf(lad.step);
+ return{beginner:800,poke:900,great:1050,ultra:1200,master:1350,champion:1500}[t]
+  +(rkRankOf(lad.step)?(4-rkRankOf(lad.step))*25:0)}
+function rkOppTeam(plan){if(plan.team==='rand')return{t:randomTeam(),n:'隨機隊'};
+ let pool=PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode&&
+  (!plan.diff||plan.diff.includes(PRO[i].diff)));
+ if(!pool.length)pool=PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode);
+ const i=pool[Math.floor(Math.random()*pool.length)];
+ return{t:proTeam(i),n:PRO[i].name}}
+function rkSnapshot(kind,mode){const l=rkLadder(kind,mode);
+ return{step:l.step,gauge:l.gauge,streak:l.streak,rating:l.rating,season:S.rank.season}}
+function rkSnapOK(x){return!!x&&typeof x==='object'&&
+ Number.isInteger(x.step)&&x.step>=-1&&x.step<=16&&
+ Number.isInteger(x.gauge)&&x.gauge>=0&&x.gauge<=3&&
+ Number.isInteger(x.streak)&&x.streak>=0&&x.streak<=999&&
+ Number.isInteger(x.rating)&&x.rating>=100&&x.rating<=4000&&
+ /^\d{4}-\d{2}$/.test(x.season||'')}
+const rkFarmKey=(code,mode)=>rkDayKey()+'|'+(mode==='d'?'d':'s')+'|'+code;
+function rkFarmCount(code,mode){return rkOf().farm[rkFarmKey(code,mode)]||0}
+/* anti-farming: same friend, same day -- VP/rating diminish after
+   3 ranked games and the gauge stops moving after 6 */
+function rkFarmScale(count){return{scale:count<3?1:count<6?.5:.25,
+ gaugeAllowed:count<6}}
+function rkRecord(result){const ctx=S.rankCtx;if(!ctx||ctx.done)return null;
+ ctx.done=true;
+ const d=rkApply(ctx.kind,ctx.mode,result,ctx.oppRating,ctx.scale,ctx.gaugeAllowed);
+ S.rankDelta=d;
+ if(ctx.kind==='pvp'&&ctx.code){const R=rkOf(),k=rkFarmKey(ctx.code,ctx.mode);
+  R.farm[k]=(R.farm[k]||0)+1;
+  /* opponent's new ladder, computed the same way they compute it */
+  const oppLad={...ctx.oppSnap,w:0,l:0,d:0,peak:ctx.oppSnap.step};
+  const mv=rkGaugeMove(oppLad,result==='w'?'l':result==='l'?'w':'d',ctx.gaugeAllowed);
+  oppLad.step=mv.step;oppLad.gauge=mv.gauge;oppLad.streak=mv.streak;
+  oppLad.rating=Math.max(100,Math.min(4000,oppLad.rating+
+   Math.round(rkEloDelta(ctx.oppSnap.rating,d.before.rating,
+    result==='w'?0:result==='d'?.5:1)*ctx.scale)));
+  const f=R.friends[ctx.code]||(R.friends[ctx.code]={name:ctx.oppName||'',
+   s:rkBlank(),d:rkBlank()});
+  if(ctx.oppName)f.name=ctx.oppName;
+  f[ctx.mode==='d'?'d':'s']=rkCleanLadder(oppLad);
+  S.rank=R;save();
+  /* rematch: both sides derived the same new ratings, so the next
+     game is ranked on those, with the farm count stepped up */
+  if(S.mp&&S.mp.ranked){const c2=rkFarmScale(R.farm[k]);
+   S.mp.ranked={...S.mp.ranked,oppSnap:{step:oppLad.step,gauge:oppLad.gauge,
+    streak:oppLad.streak,rating:oppLad.rating,season:R.season},
+    scale:c2.scale,gaugeAllowed:c2.gaugeAllowed}}}
+ return d}
+function rkDeltaHTML(){const d=S.rankDelta;if(!d)return'';
+ const arrow=d.after.step>d.before.step?'⬆':d.after.step<d.before.step?'⬇':'';
+ return`<div class="rkdelta" role="status"><span class="rkdelta-main">${rkBallHTML(d.after.step)}<b>${esc(rkLabel(d.after.step))}</b>${rkGaugeHTML(d.after)}<span class="rkdelta-num">${arrow}${d.gaugeDelta>0?'+':''}${d.gaugeDelta} ${TT('格')}</span></span><span class="rkdelta-sub">${esc(TT('排位評分 {a}（{b}）・VP +{vp}',{a:d.after.rating,b:(d.ratingDelta>=0?'+':'')+d.ratingDelta,vp:d.vp}))}${d.promoted?` · <b class="rkpromo">${esc(TT('升上{x}！',{x:rkLabel(d.after.step)}))}</b>`:''}${d.title?` · <b class="rktitle">${esc(TT('新稱號：{x}',{x:TT(RK_TIER_ZH[d.title])+' '+TT('訓練家')}))}</b>`:''}${d.scale<1?` · <span class="dim">${esc(TT('同呢位朋友今日打得多，獎勵減少咗。'))}</span>`:''}</span></div>`}
+function rkRewardsHTML(){return`<details class="rkrewards"><summary>${TT('賽季獎勵（每條天梯計）')}</summary><table class="rktable">${['poke','great','ultra','master','champion'].map(t=>`<tr><td>${rkBallHTML(t==='champion'?16:RK_TIERS.indexOf(t)*4)} ${esc(TT(RK_TIER_ZH[t]))}</td><td>${RK_SEASON_VP[t]} VP</td></tr>`).join('')}</table><p class="dim">${TT('每月 1 號結算：按嗰季最高段位派 VP，天梯重設返精靈球級 4。')}</p></details>`}
+function rkPanelHTML(kind){const mode=S.mode,lad=rkLadder(kind,mode),R=S.rank;
+ const other=rkLadder(kind,mode==='d'?'s':'d');
+ return`<div class="rkpanel"><div class="rkhead"><b>🏆 ${TT(kind==='cpu'?'電腦排位賽':'朋友排位賽')}</b><span class="dim">${esc(TT('賽季 {s}',{s:R.season}))} · VP ${R.vp}</span></div>
+ <div class="rkrow">${rkBadgeHTML(lad)}${rkGaugeHTML(lad)}<span class="dim">${esc(TT(mode==='d'?'雙打':'單打'))} · ${esc(TT('評分 {n}',{n:lad.rating}))}${lad.streak>=2?' · 🔥'+esc(TT('{n} 連勝',{n:lad.streak})):''}</span></div>
+ <div class="rkrow dim"><span>${esc(TT(mode==='d'?'單打':'雙打'))}：${esc(rkLabel(other.step))}</span>${R.titles.length?`<span>🎖 ${esc(TT(RK_TIER_ZH[R.titles[R.titles.length-1]]))} ${TT('訓練家')}</span>`:''}</div>
+ ${kind==='cpu'?`<p class="dim">${TT('贏 +1 格（3 連勝起 +2 格），輸 -1 格；唔會跌出而家個球級。段位越高，電腦越勁、用嘅隊越好。混亂模式唔計排位。')}</p>
+ <div class="row"><button class="go biggo" data-a="rankstart" ${members().length<6||S.gim?'disabled':''}>${TT('打排位賽')}</button>${lad.step<0?`<button data-a="rankskip">${TT('跳過新手教學')}</button>`:''}</div>
+ ${S.gim?`<p class="dim">${TT('混亂模式唔計排位，返正常模式先打到。')}</p>`:''}${rkRewardsHTML()}`
+ :`<p class="dim">${TT('開房或者邀請嗰陣剔「排位賽」，朋友入房即係同意；唔剔就係普通友誼賽。2 對 1 同混亂模式唔計排位。')}</p>${rkBoardHTML()}`}</div>`}
+function rkBoardHTML(){const R=rkOf(),mode=S.mode==='d'?'d':'s';
+ const rows=[{name:ownName()||TT('你'),lad:R.pvp[mode],me:true},
+  ...Object.entries(R.friends).map(([code,f])=>({name:frName(f),lad:f[mode]}))]
+  .sort((a,b)=>b.lad.step-a.lad.step||b.lad.gauge-a.lad.gauge||b.lad.rating-a.lad.rating);
+ if(rows.length<2)return'';
+ return`<div class="rkboard"><b>${TT('朋友排位榜')}（${esc(TT(mode==='d'?'雙打':'單打'))}）</b>${rows.slice(0,10).map((r,i)=>`<div class="rkboardrow${r.me?' me':''}"><span>${i+1}</span>${rkBallHTML(r.lad.step)}<span class="rkboardname">${esc(r.name)}</span><span class="dim">${esc(rkLabel(r.lad.step))} · ${r.lad.rating}</span></div>`).join('')}</div>`}
+function rkOptHTML(){const dis=!!S.gim;
+ return`<label class="f rkchk"><input type="checkbox" data-c="rankopt" ${S.rankOpt&&!dis?'checked':''} ${dis?'disabled':''}> 🏆 ${TT('排位賽（朋友同意先計）')}${dis?` <span class="dim">${TT('混亂模式唔計排位')}</span>`:''}</label>`}
+
 /* Forfeit (Xavier: 對方早走計我贏). Only an explicit leave/forfeit
    counts: the 投降／離開 button (confirmed, wording says it is a loss)
    sends a 'forfeit' message, and an old client's 'bye' mid-battle is
@@ -2950,7 +3202,7 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -3064,7 +3316,7 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  if(['hk','off','en','ja'].includes(j.names)){S.names=j.names;S.langManual=j.langManual===1}
  S.playerName=cleanPlayerName(j.playerName);
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
- S.stats=cleanStats(j.stats,S.friendCode);
+ S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);
  if(['cpu','room','friends'].includes(j.battleTab))S.battleTab=j.battleTab;
   S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
@@ -3365,10 +3617,15 @@ function checkView(){
 }
 
 /* ---------- battle ---------- */
-function startBattle(){mpCleanup(false);S.me='p1';
+function startBattle(ranked){mpCleanup(false);S.me='p1';
+ if(ranked&&S.gim){S.msg=TT('排位賽唔可以喺混亂模式打。');return}
  const ms=members();const err=validate(ms,!!S.gim);
  if(err){S.msg=TT('呢隊未可以出戰：')+'\n'+err.map(e=>tr(e)).join('\n');return}
- const o=oppTeam(),opp=o.t;if(!opp){S.msg=TT('整唔到對手隊伍，請再撳一次。');return}
+ const lad=ranked?rkLadder('cpu',S.mode):null,plan=ranked?rkCpuPlan(lad):null;
+ const o=ranked?rkOppTeam(plan):oppTeam(),opp=o.t;if(!opp){S.msg=TT('整唔到對手隊伍，請再撳一次。');return}
+ S.rankCtx=ranked?{kind:'cpu',mode:S.mode,oppRating:rkCpuRating(lad),
+  level:plan.level,weak:plan.weak,scale:1,gaugeAllowed:true}:null;
+ S.rankDelta=null;
  S.battleGim=!!S.gim;S.gimSel='';S.mega=false;
  const b=makeBattle(S.mode,S.battleGim,null,{name:'你',team:ms},{name:'電腦',team:opp});
  S.forfeitInfo=null;S.forfeitAsk=false;S.b=b;S.opp=opp;S.oppName=o.n;S.mine=ms;S.battleTeams={p1:ms,p2:opp};S.battleNames={p1:ownName(),p2:''};S.monInfo=null;S.pick=[];S.cmd=[];S.msg='';
@@ -3606,7 +3863,7 @@ function battleSetupView(){
  return`<div class="setuppage">${top}${tabs}`+`<div class="card setuppanel" data-bpanel="cpu">
   <p><label class="f">${TT('難度')}<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>TT(k==='hard'?'強（會諗下一步）':'普通'))}</select></label></p>
   <p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):TT(PRO[+k].name))}</select></label></p>
-  <button class="go biggo" data-a="start" ${ms.length<6?'disabled':''}>${TT('開始對戰')}</button>
+  <button class="go biggo" data-a="start" ${ms.length<6?'disabled':''}>${TT('開始對戰')}</button>${rkPanelHTML('cpu')}
   ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div></div>`+rpHistoryHTML();
 }
 function battleView(){
@@ -3714,8 +3971,9 @@ function resultHTML(){
    return`<div class="resultmon${out?' out':''}">${sprite(id,'spr-result',!!(p.set&&p.set.shiny)||battleShiny(side,id))}<span class="rinfo"><span class="rname">${nameHTML(battleNick(side,ash?'greninja':id),ash?ashName():zh(sp.name))}</span><span class="rhp"><span class="rbar"><i style="width:${out?0:pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span>${out?TT('倒下'):own?`${p.hp}/${p.maxhp}`:pct+'%'}</span></span></div>`}).join('');
   return`<section class="resultteam${side===winSide?' winnerside':''}"><h3>${sideBadge(side)}<span class="pname">${esc(playerLabel(side))}</span></h3>${mons}</section>`};
  const rematch=S.mp?`<button class="go" data-a="rematch" ${S.mp.lost||S.mp.forfeit||S.forfeitInfo||S.mp.rematchMine?'disabled':''}>${TT(S.forfeitInfo?(S.forfeitInfo.own?'已投降，唔可以再打一場。開過間房啦。':'對方已離開，唔可以再打一場。'):S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>`
+  :S.rankCtx&&S.rankCtx.kind==='cpu'?`<button class="go" data-a="rankstart">${TT('再打一場排位')}</button>`
   :`<button class="go" data-a="start">${TT('同一隊再打')}</button>`;
- return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p><div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div>${S.mp?frAfterBattleHTML():''}</section></div>`}
+ return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div>${S.mp?frAfterBattleHTML():''}</section></div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="forfeitask">${TT('投降／離開')}</button>`;
@@ -3777,7 +4035,10 @@ function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='
  const run=()=>{S.think=false;if(S.b!==b)return;
   const before=snapshot(),from=logEvents().length;
   if(S.battleGim&&!gimChoiceOK(b,'p1',parts.join(', '))){S.msg=TT('每場每邊最多用兩種系統，呢個指令用唔到。');return}
-  let reply=(S.level||'hard')==='hard'?smartChoice():aiChoice();
+  const rkLvl=S.rankCtx&&S.rankCtx.kind==='cpu'?S.rankCtx.level:(S.level||'hard');
+   let reply=rkLvl==='hard'?smartChoice():aiChoice();
+   if(S.rankCtx&&S.rankCtx.weak&&reply&&Math.random()<.3*S.rankCtx.weak){
+    const opts2=jointOptions('p2',3,8);if(opts2.length)reply=opts2[Math.floor(Math.random()*opts2.length)]}
   if(S.battleGim&&reply&&!gimChoiceOK(b,'p2',reply))reply='default';
   if(!b.choose('p1',parts.join(', '))){S.msg=TT('呢個指令用唔到，請再揀。')+(b.p1.choice.error?'\n'+b.p1.choice.error:'');return}
   if(reply&&!b.ended&&!b.p2.isChoiceDone()&&!b.choose('p2',reply))b.choose('p2','default');
@@ -4302,7 +4563,7 @@ function mpLobby(){
   <p class="dim">${TT('要上網同開住頁面；房間碼唔好俾陌生人。')}</p>
   <p><label class="f">${TT('房間類型')}<select id="roomkind">${opts(['1v1','2v1'],kind,k=>TT(k==='2v1'?'2 對 1 雙打（三個人）':'1 對 1'))}</select></label></p>
   ${kind==='2v1'?`<p class="dim">${TT('2 對 1 暫時只限正常規則；全系統模式請打電腦或者 1 對 1 朋友房。')}</p><p><label class="f">${TT('你坐邊個位（2 對 1）')}<select id="hostseat">${opts(['a','b','r'],S.hostSeat||'a',k=>mp2SeatLabel(k))}</select></label></p><p class="dim">${TT('藍 A/B 每人揀 2 隻，紅方揀 4 隻。')}</p>`:''}
-  </div><div class="roomhost"><p><label class="f">${TT('自己打房間碼（唔填就隨機）')}<input id="hostcode" value="${esc(S.hostInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
+  </div><div class="roomhost">${rkOptHTML()}<p class="dim">${TT('2 對 1 同混亂模式唔計排位。')}</p><p><label class="f">${TT('自己打房間碼（唔填就隨機）')}<input id="hostcode" value="${esc(S.hostInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
   <p class="dim">${TT('2 至 16 字；太常見可能會撞到人。')}</p>
   <button class="go biggo" data-a="host" ${members().length<6?'disabled':''}>${TT('開房')}</button>
   </div><div class="roomjoin"><p><label class="f">${TT('朋友俾你嘅房間碼')}<input id="roomcode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(TT('例如 比卡超123'))}"></label></p>
@@ -4530,7 +4791,7 @@ function mpControl(e){const m=S.mp,d=e.d;
  if(d.type==='joinreq'&&m.role==='host'){
   if(m.phase==='lobby'&&!m.peerId){m.peerId=e.from;m.stageAt=Date.now();
    mpStatus(m,'第 3/3 步：朋友入緊嚟，交換緊隊伍…');
-   mpSend({type:'accept',v:MP_VERSION,gim:m.gim?1:0,gim2:1})}
+   mpSend({type:'accept',v:MP_VERSION,gim:m.gim?1:0,gim2:1,mode:m.mode,rk:m.rankOpt?1:0})}
   else if(e.from!==m.peerId&&!m.rejected[e.from]){m.rejected[e.from]=1;
    mpSend({type:'error',v:MP_VERSION,msg:'間房已經有人打緊啦。［E-FULL］'},e.from)}}
  if(d.type==='looking'&&m.role==='host'&&m.phase==='lobby'&&(!m.peerId||m.kind==='2v1')){
@@ -4644,6 +4905,7 @@ function mpHost(kindArg,seatArg,opt={}){
  const m=S.mp={role:'host',phase:'lobby',code,custom,claimed:!custom,
   status:'第 1/3 步：連緊中繼伺服器…',team,playerName:ownName(),mode:S.mode,gim,game:0,seq:0,waiting:false,
   ...(opt.direct?{direct:opt.direct}:{}),
+   rankOpt:kind!=='2v1'&&!gim&&(opt.ranked!==undefined?!!opt.ranked:!!S.rankOpt),
   ...(kind==='2v1'?{kind:'2v1',mode:'d',seat,guests:{},seats:{a:null,b:null,r:null}}:{})};
  if(kind==='2v1')m.seats[seat]={id:null,name:ownName(),team,friendCode:frOwnCode()};
  render();mpInitNet(m);
@@ -4655,7 +4917,8 @@ function mpJoin(codeArg){
  if(!mpCodeOK(code)){S.msg=TT(MP_CODE_ERR);render();return}
  const team=mpOwnTeam(false);if(!team){render();return} /* host validates under the host's rules */
  const m=S.mp={role:'guest',phase:'lobby',code,status:'第 1/3 步：連緊中繼伺服器…',
-  team,playerName:ownName(),game:0,seq:0,waiting:false};
+  team,playerName:ownName(),game:0,seq:0,waiting:false,
+   rankAgree:!!(S.rankJoin||S.rankOpt)};S.rankJoin=false;
  render();mpInitNet(m)}
 function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim){gim=!!gim;
  const m=S.mp;m.phase='battle';m.game=game;m.seq=0;m.cycle=null;m.waiting=false;
@@ -4664,14 +4927,22 @@ function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim){gim=!!gim
  const b=makeBattle(mode,gim,seed,{name:'房主',team:hostTeam},{name:'朋友',team:guestTeam});
  S.b=b;S.mine=m.role==='host'?hostTeam:guestTeam;S.opp=m.role==='host'?guestTeam:hostTeam;
  S.battleTeams={p1:hostTeam,p2:guestTeam};S.battleNames={p1:cleanPlayerName(names.p1),p2:cleanPlayerName(names.p2)};
- S.oppName=playerLabel(THEM());S.monInfo=null;S.pick=[];S.cmd=[];S.pending=null;S.panel='';if(!(gim&&m.peerGim2===false))S.msg='';S.tab='battle';stopPlay();
+ S.oppName=playerLabel(THEM());S.monInfo=null;S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg=m.rankMsg||((gim&&m.peerGim2===false)?S.msg:'');m.rankMsg='';S.tab='battle';stopPlay();
+ S.rankDelta=null;
+ S.rankCtx=m.ranked&&!gim?{kind:'pvp',mode,oppRating:m.ranked.oppSnap.rating,
+  oppSnap:m.ranked.oppSnap,scale:m.ranked.scale,gaugeAllowed:m.ranked.gaugeAllowed,
+  code:m.ranked.code,oppName:m.ranked.oppName}:null;
  mpDrainEarly();
 }
 function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
  m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
- m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),gim:m.gim?1:0,gim2:1};
+ m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),gim:m.gim?1:0,gim2:1,
+  ...(m.rankOpt&&!m.ranked?{rkOff:1}:{}),
+  ...(m.ranked?{rk:{mode:S.mode,host:rkSnapshot('pvp',S.mode),guest:m.ranked.oppSnap,
+   farm:{host:rkFarmCount(m.ranked.code,S.mode),guest:rkFarmCount(m.ranked.code,S.mode)},
+   scale:m.ranked.scale,gaugeAllowed:m.ranked.gaugeAllowed}}:{})};
  m.resendAt=Date.now();mpSend(m.startMsg);
  mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game,{p1:m.hostName,p2:m.guestName},!!m.gim);render()}
 function mpNeeded(){const b=S.b;if(!b||b.ended)return[];
@@ -4804,7 +5075,12 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
  if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
   if(d.gim!==undefined){m.hostGim=d.gim===1;m.peerGim2=d.gim2===1;if(!mpAdoptGim(m.hostGim))return}
-  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),gim:1,gim2:1});return}
+  m.hostRank=d.rk===1;const rmode=['s','d'].includes(d.mode)?d.mode:S.mode;
+  const farmAll={};for(const[k,v]of Object.entries(rkOf().farm)){
+   const mm=new RegExp('^'+rkDayKey()+'\\|'+rmode+'\\|(.+)$').exec(k);
+   if(mm)farmAll[mm[1]]=v}
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),gim:1,gim2:1,
+   rkAgree:m.rankAgree&&d.rk===1?1:0,rkSnap:rkSnapshot('pvp',rmode),rkFarm:farmAll});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;
   if(m.gim&&d.gim!==1){mpSend({type:'error',v:MP_VERSION,msg:'呢間房係全系統模式，你個版本太舊。請更新到最新版再入房。［E-GIM］'});
@@ -4814,7 +5090,21 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
   m.peerGim2=d.gim2===1;if(m.gim&&!m.peerGim2)S.msg=TT('朋友個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
-  m.peerFriend=frPeer(d.friendCode,m.guestName);frMarkSeen(d.friendCode,m.guestName);mpHostStart();return}
+  m.peerFriend=frPeer(d.friendCode,m.guestName);frMarkSeen(d.friendCode,m.guestName);
+  m.ranked=null;
+  if(m.rankOpt&&!m.gim){
+   if(d.rkAgree===1&&rkSnapOK(d.rkSnap)&&d.rkSnap.season===rkOf().season&&m.peerFriend){
+    const hc=rkFarmCount(m.peerFriend.code,S.mode),
+     gc=Math.max(0,Math.min(99,Math.floor(Number(d.rkFarm&&d.rkFarm[frOwnCode()]))||0)),
+     fs=rkFarmScale(Math.max(hc,gc));
+    m.ranked={oppSnap:d.rkSnap,scale:fs.scale,gaugeAllowed:fs.gaugeAllowed,
+     code:m.peerFriend.code,oppName:m.guestName};
+    const R=rkOf(),f=R.friends[m.peerFriend.code]||
+     (R.friends[m.peerFriend.code]={name:m.guestName,s:rkBlank(),d:rkBlank()});
+    f.name=m.guestName;f[S.mode==='d'?'d':'s']=rkCleanLadder({...d.rkSnap,peak:d.rkSnap.step});
+    S.rank=R;save()}
+   else m.rankMsg=TT('朋友冇同意排位，呢場當普通友誼賽。')}
+  mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
   if(!['s','d'].includes(d.mode)||typeof d.seed!=='string'||!/^\d{1,5}(,\d{1,5}){3}$/.test(d.seed)||!Number.isInteger(d.game)||d.game<1)return;
   if(m.phase==='battle'&&d.game<m.game)return;
@@ -4827,6 +5117,26 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
   m.peerGim2=d.gim2===1;if(gim&&!m.peerGim2)S.msg=TT('房主個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName));frMarkSeen(d.hostFriendCode,d.hostName);
+  m.ranked=null;
+  if(d.rkOff)m.rankMsg=TT('朋友冇同意排位，呢場當普通友誼賽。');
+  if(d.rk&&!gim){
+   const own=rkSnapshot('pvp',d.mode),rk=d.rk;
+   const hc=rk.farm?Math.floor(Number(rk.farm.host)):NaN,
+    gc=m.peerFriend?rkFarmCount(m.peerFriend.code,d.mode):0,
+    fs=rkFarmScale(Math.max(hc||0,gc));
+   const ok=rk.mode===d.mode&&rkSnapOK(rk.host)&&rkSnapOK(rk.guest)&&
+    rk.guest.step===own.step&&rk.guest.gauge===own.gauge&&
+    rk.guest.streak===own.streak&&rk.guest.rating===own.rating&&
+    rk.guest.season===own.season&&rk.host.season===own.season&&
+    rk.scale===fs.scale&&!!rk.gaugeAllowed===fs.gaugeAllowed&&m.peerFriend;
+   if(ok){m.ranked={oppSnap:rk.host,scale:rk.scale,gaugeAllowed:!!rk.gaugeAllowed,
+     code:m.peerFriend.code,oppName:cleanPlayerName(d.hostName)};
+    const R=rkOf(),f=R.friends[m.peerFriend.code]||
+     (R.friends[m.peerFriend.code]={name:cleanPlayerName(d.hostName),s:rkBlank(),d:rkBlank()});
+    f.name=cleanPlayerName(d.hostName);
+    f[d.mode==='d'?'d':'s']=rkCleanLadder({...rk.host,peak:rk.host.step});
+    S.rank=R;save()}
+   else m.rankMsg=TT('排位資料對唔上，呢場當普通友誼賽。')}
   clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
    {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)},gim);render();return}
  if(m.phase!=='battle'||d.game!==m.game){
@@ -5351,11 +5661,13 @@ const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f
 function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
  return!!t&&(now||Date.now())-t<=FR_ONLINE_MS}
 function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
- return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span><span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}</div>`}
+ const rkf=rkOf().friends[frCleanCode(f&&f.code)];
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span><span class="frname">${esc(frName(f))}</span>${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}</div>`}
 function frView(){
  const notReady=teamReadyReason(!!S.gim,S.team,true,S.mode);
  return`<div class="card setuppanel" data-bpanel="friends"><div class="frlist"><h2>${TT('朋友名單')}</h2>
   <p class="dim">${esc(TT('邀請對打係 1 對 1（而家{mode}），自動用你嘅隊伍開房；2 對 1 請去朋友房。',{mode:TT(S.mode==='d'?'雙打':'單打')}))}</p>
+  ${rkOptHTML()}${rkPanelHTML('pvp')}
   ${notReady?`<p class="bad">${esc(notReady)}</p>`:''}
   ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
    `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`
@@ -5384,6 +5696,7 @@ function frInviteHTML(){const x=FR.invite;if(!x)return'';
  return`<div class="frinvite-wrap"><section class="frinvite" role="dialog" aria-modal="true" aria-label="${esc(TT('{name} 邀請你對戰',{name}))}">
  <h2>${esc(TT('{name} 邀請你對戰',{name}))}</h2>
  <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打')+(x.gim?' · '+TT('混亂模式（全系統）')+' · '+TT('每邊每場最多用兩種系統'):''))}</p>
+  ${x.rk?`<p><b>${TT('🏆 排位賽：入房即係同意計分')}</b> · ${rkBadgeHTML(rkLadder('pvp',x.mode))}</p>`:''}
  <p class="dim">${TT('邀請好快過期，撳一下就入得房，唔使打房間碼。')}</p>
  ${short?`<p class="bad">${esc(notReady)}</p>`:''}
  <div class="row"><button class="go" data-a="fraccept" ${short?'disabled':''}>${TT('入房對戰')}</button><button data-a="frdecline">${TT('唔去')}</button></div></section></div>`}
@@ -5450,12 +5763,12 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),musPick:musPickClean(j.musPick,'battle'),musMenuPick:musPickClean(j.musMenuPick,'menu'),musFull:j.musFull!==false,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
   playerName:cleanPlayerName(j.playerName),friendCode:code,
-  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code)}}
+  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank)}}
 function trExportData(){frOwnCode();
  return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
   ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,names:S.names,
   playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
-  stats:S.stats})}
+  stats:S.stats,rank:S.rank})}
 function trMakeCode(data){
  const body=trEncode(MP_ENC.encode(JSON.stringify({v:1,app:'champions',data})));
  return TR_PREFIX+'1.'+body+'.'+mpHash('champ-transfer-1|'+body)}
@@ -5577,7 +5890,7 @@ function frDirectInvite(code){const f=S.friends.find(x=>x.code===frCleanCode(cod
  const notReady=teamReadyReason(!!S.gim,S.team,true,S.mode);
  if(notReady){S.msg=notReady;return}
  S.tab='battle';
- mpHost('1v1',null,{random:true,direct:{code:f.code,name:cleanPlayerName(f.name),
+ mpHost('1v1',null,{random:true,ranked:!!S.rankOpt&&!S.gim,direct:{code:f.code,name:cleanPlayerName(f.name),
   offline:!frOnline(f),pending:true}})}
 function frDirectReady(m){const d=m&&m.direct;
  if(!d||!d.pending||S.mp!==m||m.closed||m.role!=='host'||m.phase!=='lobby'||
@@ -5590,7 +5903,7 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  if(now-(FR.sentAt[f.code]||0)<FR_COOLDOWN_MS){S.msg=TT('啱啱先邀請過，等等先再試。');return}
  frAnnounce(true); /* we are plainly online: say so before the invite */
  const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),room:m.code,
-   kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1,gim2:1}:{}),at:now},
+   kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1,gim2:1}:{}),...(m.rankOpt?{rk:1}:{}),at:now},
   text=JSON.stringify(d),topic=frInboxTopic(f.code),
   done=ok=>{if(ok)FR.sentAt[f.code]=now;else delete FR.sentAt[f.code];
    S.msg=ok?TT('已邀請 {name}。朋友要開住遊戲先收到。',{name:frName(f)})
@@ -5615,7 +5928,7 @@ function frAcceptInvite(){const x=FR.invite;
  if(notReady){S.msg=notReady;return} /* keep the invite, name the mode */
  setGim(gimInvite);
  if(members().length<6){S.msg=teamReadyReason(gimInvite,S.team,false,x.mode);return}
- FR.invite=null;S.tab='battle';S.roomKind=x.kind;S.mode=x.mode;
+ FR.invite=null;S.tab='battle';S.roomKind=x.kind;S.mode=x.mode;S.rankJoin=!!x.rk;
  mpJoin(x.room)}
 /* Every relay payload is untrusted: bounded size, exact types, canonical
    codes, known kind/mode, fresh timestamps, then dedupe + rate limits. */
@@ -5657,7 +5970,7 @@ function frNetReceive(topic,text){if(typeof topic!=='string')return;
  FR.inviteLog=FR.inviteLog.filter(t=>now-t<FR_GLOBAL_MS);
  if(FR.inviteLog.length>=FR_GLOBAL_MAX)return;
  FR.inviteAt[from]=now;FR.inviteLog.push(now);frLearn(from,d.name);
- FR.invite={id:d.id,from,name:cleanPlayerName(d.name),room:d.room,kind:d.kind,
+ FR.invite={id:d.id,from,name:cleanPlayerName(d.name),room:d.room,kind:d.kind,rk:d.rk===1&&d.kind!=='2v1'&&!d.gim,
   mode:d.mode,gim:d.kind!=='2v1'&&d.gim===1,at:d.at,expires:d.at<=now?d.at+FR_INVITE_MS:now+FR_INVITE_MS};
  if(!frBusy())render()}
 function frMqttRefresh(b){if(!b.ws||b.ws.readyState!==1||!b.connected)return;
@@ -6929,11 +7242,14 @@ const A={
   S.cur=0;S.teamDel=null;S.msg=TT('已刪除，撳「還原上一步」可以攞返。')},
  export(){if(!members().length){S.msg=TT('隊伍係空嘅，冇嘢好匯出。');return}S.io=PS.Teams.export(members().map(m=>toSet(m,true,!!S.gim)));S.msg=TT('隊伍文字喺最下面。');if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg=TT('已複製隊伍文字。');render()},()=>{})},
  import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}remember();const __where=placeTeam(TT('匯入隊伍'),[0,1,2,3,4,5].map(i=>ms[i]||null));const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。'),__where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('匯入隊伍')}):''].filter(Boolean).join(uiLang()==='en'?' ':'')},
- start(){S.think=false;stopPlay();S.panel='';startBattle();S.tab='battle';if(S.b)fsAuto()},skip(){stopPlay()},
+ start(){S.think=false;stopPlay();S.panel='';startBattle(false);S.tab='battle';if(S.b)fsAuto()},
+ rankstart(){S.think=false;stopPlay();S.panel='';startBattle(true);S.tab='battle';if(S.b)fsAuto()},
+ rankskip(){const lad=rkLadder('cpu',S.mode);if(lad.step<0){lad.step=0;lad.peak=Math.max(lad.peak,0);
+  if(!S.rank.titles.includes('poke'))S.rank.titles.push('poke');save()}},skip(){stopPlay()},
  forfeitask(){if(battleStarted()&&!S.b.ended)S.forfeitAsk=true},
  forfeitno(){S.forfeitAsk=false},
  forfeit(){ownForfeit()},
- quit(){stopPlay();if(S.mp)S.battleTab='friends';mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
+ quit(){stopPlay();S.rankCtx=null;if(S.mp)S.battleTab='friends';mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
  host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -7014,7 +7330,7 @@ app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.targ
 if(c==='muspick'){S.musPick=musPickClean(e.target.value,'battle');save();musicSync();render();return}
 if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();musicSync();render();return}
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
-if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='io'){S.io=t.value;return}
@@ -7049,7 +7365,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='58902d1eedb5';
+const CHAMP_BUILD='0ffee4460d15';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
