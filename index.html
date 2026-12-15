@@ -411,6 +411,27 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .shinybadge{position:absolute;left:-2px;top:0;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc,#ffd84d 55%,#b45309);border:1px solid #fff2b3;color:#451a03;font-size:12px;line-height:1;font-weight:950;box-shadow:0 0 10px rgba(255,216,77,.9);pointer-events:none}
 .stage-mon .shinybadge{left:5%;top:2px;width:23px;height:23px;font-size:14px}
 .sprwrap.is-shiny .spr{filter:drop-shadow(0 0 4px rgba(255,216,77,.85))}
+/* Badge scale by sprite size (Xavier screenshot 2026-12-15: on the 24px
+   team-chip minis the default 19px shiny disc + full MEGA pill covered
+   the whole Pokemon). Badges stay inside the sprite box (left/right 0)
+   and shrink with the image; the tiniest minis show a gold M instead of
+   the MEGA word. Battle stage (.stage-mon) and editor head keep the big
+   badges. Absolute-positioned only: no layout height changes. */
+.teamtab .shinybadge{left:0;width:9px;height:9px;font-size:6px;box-shadow:0 0 3px rgba(255,216,77,.9)}
+.teamtab .megabadge{right:0;padding:0 3px;font-size:0;line-height:10px;letter-spacing:0;box-shadow:0 0 3px rgba(245,179,1,.8)}
+.teamtab .megabadge::after{content:"M";font-size:7px}
+.promon .shinybadge{left:0;width:13px;height:13px;font-size:8px;box-shadow:0 0 4px rgba(255,216,77,.9)}
+.promon .megabadge{top:0;bottom:auto;left:auto;right:0;font-size:6.5px;line-height:11px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
+.list .shinybadge{left:0;width:13px;height:13px;font-size:8px;box-shadow:0 0 4px rgba(255,216,77,.9)}
+.list .megabadge{right:0;font-size:7px;line-height:11px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
+.resultmon .shinybadge{left:0;width:14px;height:14px;font-size:9px;box-shadow:0 0 4px rgba(255,216,77,.9)}
+.resultmon .megabadge{right:0;font-size:7.5px;line-height:12px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
+.pad .shinybadge,.pick .shinybadge{left:0;width:15px;height:15px;font-size:9px;box-shadow:0 0 5px rgba(255,216,77,.9)}
+.pad .megabadge,.pick .megabadge{right:0;font-size:8px;line-height:13px;padding:0 4px;box-shadow:0 0 5px rgba(245,179,1,.8)}
+.slot .shinybadge{left:0;width:16px;height:16px;font-size:10px}
+.slot .megabadge{right:0;font-size:8.5px;line-height:14px;padding:0 4px}
+.moninfo .shinybadge{left:0;width:16px;height:16px;font-size:10px}
+.moninfo .megabadge{right:0}
 .shinytoggle{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:4px 12px 4px 8px;border:1px solid #40539c;border-radius:99px;cursor:pointer;font-weight:850}
 .shinytoggle input{width:22px;height:22px;accent-color:var(--gold);flex:none}
 .shinytoggle:has(input:checked){outline:2px solid var(--gold);background:rgba(245,179,1,.16)}
@@ -1310,7 +1331,22 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
  .resultmeta{margin-top:2px}.resrecord{margin-top:6px;padding:3px 12px}
  .resultteams{margin-top:10px;gap:9px}
  .resultmon{padding:2px}.resultmon .spr-result{width:38px;height:38px}
- .resultbtns{margin-top:10px}.resultbtns button{min-height:46px;font-size:15px}}
+ .resultbtns{margin-top:10px}.resultbtns button{min-height:46px;font-size:15px}
+ /* landscape phones shrink sprites further (slot 36, pick 34/30, editor
+    head 50, result 38): badges shrink with them, MEGA word becomes M on
+    the 30px 2v1 preview minis. */
+ .slot .shinybadge{width:11px;height:11px;font-size:7px;box-shadow:0 0 3px rgba(255,216,77,.9)}
+ .slot .megabadge{font-size:6.5px;line-height:10px;padding:0 3px;box-shadow:0 0 3px rgba(245,179,1,.8)}
+ .pick .shinybadge{width:11px;height:11px;font-size:7px;box-shadow:0 0 3px rgba(255,216,77,.9)}
+ .pick .megabadge{font-size:6.5px;line-height:10px;padding:0 3px;box-shadow:0 0 3px rgba(245,179,1,.8)}
+ .pick2 .megabadge{font-size:0;line-height:10px;letter-spacing:0}
+ .pick2 .megabadge::after{content:"M";font-size:7px}
+ .edhead .shinybadge{left:0;width:14px;height:14px;font-size:9px}
+ .edhead .megabadge{right:0;font-size:7.5px;line-height:12px;padding:0 3px}
+ .resultmon .shinybadge{width:12px;height:12px;font-size:7.5px}
+ .resultmon .megabadge{font-size:6.5px;line-height:10px}
+ .list .shinybadge{width:11px;height:11px;font-size:7px}
+ .list .megabadge{font-size:6.5px;line-height:10px}}
 </style>
 
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
