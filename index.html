@@ -3079,6 +3079,43 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
  .gmlobby .gmdock button{min-height:44px}
 }
 @media (max-width:430px) and (min-height:561px){.gmseason .gmnews{display:none}}
+/* ===== Preset avatar + browser-audit fixes (2026-12-15) =====
+   Last layer, wins over the duplicated legacy layers above. */
+.av .avin .avpreset{width:100%;height:100%;display:block}
+.avpresetrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid rgba(244,114,182,.65);background:linear-gradient(100deg,rgba(131,24,67,.55),rgba(49,46,129,.55));color:#fff;border-radius:16px;padding:8px 12px;margin:8px 0;cursor:pointer}
+.avpresetrow.on{border-color:#b7e62e;box-shadow:0 0 16px rgba(183,230,46,.55)}
+.avpresetrow b{font-size:17px}.avpresetrow small{display:block;opacity:.88;font-weight:700;margin-top:2px}
+/* VS overlay must be capturable/visible from the first frame: base
+   state opaque, slide/zoom only (a paused animation in a hidden or
+   screenshot tab must never strand it at opacity 0). */
+.vsopen{opacity:1;visibility:visible;z-index:120}
+.vscard{opacity:1}
+@keyframes vsl{from{transform:translateX(-28px);opacity:1}to{transform:none;opacity:1}}
+@keyframes vsr{from{transform:translateX(28px);opacity:1}to{transform:none;opacity:1}}
+@keyframes vst{from{transform:translateY(-26px);opacity:1}to{transform:none;opacity:1}}
+@keyframes vsb{from{transform:translateY(26px);opacity:1}to{transform:none;opacity:1}}
+@keyframes vszoom{from{transform:scale(1.5);opacity:1}to{transform:scale(1);opacity:1}}
+.vsbadge{animation-delay:.05s}
+/* home nav: right-edge fade hints there is more to scroll */
+.homenav{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 30px),transparent 100%)}
+/* status/boost chips: one line, ellipsis, full text in title */
+.hud .st,.hud .bo{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+/* team cards: name/species/item each one ellipsised line */
+.slot .namewrap{flex:1;min-width:0;overflow:hidden}
+.slot .nmline,.slot .spn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .itemline{display:flex;max-width:100%;white-space:nowrap;overflow:hidden}
+.slot .itemline>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .t{display:inline-flex;align-items:center;vertical-align:middle}
+/* friend ranked checkbox: label.f column/width:100% must not win */
+label.f.rkchk{flex-direction:row;align-items:center;gap:7px;font-size:14px;color:inherit}
+label.f.rkchk input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--lime,#b7e62e)}
+/* team-preview type badges sit on one aligned row */
+.pick .versus button>span:last-child,.pick .versus .them>span:last-child{display:inline-flex;gap:3px;align-items:center;flex:none}
+.pick .versus .t{display:inline-flex;align-items:center;line-height:1.5;vertical-align:middle;margin-right:0}
+/* battle log: two readable lines inside the approved 36px band */
+.arena .log{line-height:1.3;padding-top:3px;padding-bottom:3px;scroll-behavior:auto}
+.arena .log>div{overflow-wrap:break-word}
+.arena .log>div:last-child{font-size:13.5px;line-height:1.3}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -3086,9 +3123,28 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 /* Battle engine, split only for hosting: fetch the text chunks,
    join them back into the exact original engine.js and run it as
    one classic script (setting textContent, so nothing in the code
-   can end the script element early). */
+   can end the script element early).
+   First-load fetch failures (flaky mobile network / cold CDN) retry
+   up to 3 times with backoff and a cache-busting query, saying so
+   on the boot screen instead of dying with "Failed to fetch". */
+window.__champFetchRetry=function(f,asJson){
+ var attempt=0;
+ function go(){
+  var url=attempt?f+(f.indexOf('?')<0?'?':'&')+'retry='+attempt+'-'+Date.now():f;
+  return fetch(url,attempt?{cache:'no-store'}:undefined)
+   .then(function(r){if(!r.ok)throw new Error(f+' HTTP '+r.status);
+    return asJson?r.json():r.text()})
+   .catch(function(e){
+    if(attempt>=3)throw e;
+    attempt++;
+    try{var el=document.querySelector('#boot p');
+     if(el)el.textContent='連線唔太穩，自動重試緊…（第 '+attempt+' 次） Retrying…'}catch(_){}
+    return new Promise(function(res){
+     setTimeout(res,400*Math.pow(2,attempt-1))}).then(go)});
+ }
+ return go()};
 window.__champEngineReady=Promise.all(["assets/engine-46e2811c1e2b.1.txt", "assets/engine-46e2811c1e2b.2.txt", "assets/engine-46e2811c1e2b.3.txt"].map(function(f){
-  return fetch(f).then(function(r){if(!r.ok)throw new Error(f+' HTTP '+r.status);return r.text()})}))
+  return window.__champFetchRetry(f,false)}))
  .then(function(parts){var s=document.createElement('script');s.textContent=parts.join('');
   document.head.appendChild(s);s.remove();
   if(typeof PS==='undefined'||!PS.Battle||!PS.Dex||!PS.Teams)throw new Error('對戰引擎載入唔完整')});
@@ -4041,7 +4097,7 @@ const nickOf=m=>cleanNick(m&&m.nick);
 const ownName=()=>cleanPlayerName(S.playerName);
 const monName=(m,species)=>nickOf(m)||species;
 const monFull=(m,species)=>{const n=nickOf(m);return n&&n!==species?TT('{nick}（{species}）',{nick:n,species}):species};
-const nameHTML=(nick,species)=>`<b class="nmline">${esc(nick||species)}</b>${nick&&nick!==species?`<span class="spn">${esc(species)}</span>`:''}`;
+const nameHTML=(nick,species)=>`<b class="nmline" title="${esc(nick||species)}">${esc(nick||species)}</b>${nick&&nick!==species?`<span class="spn">${esc(species)}</span>`:''}`;
 const sideLabel=side=>side==='p2'?TT('紅方'):TT('藍方');
 const sideBadge=side=>`<span class="sidebadge side-${side==='p2'?'p2':'p1'}">${sideLabel(side)}</span>`;
 function battleTeam(side){return (S.battleTeams&&S.battleTeams[side])||(side===ME()?S.mine:S.opp)||[]}
@@ -4692,7 +4748,12 @@ function statsHTML(){const st=statsOf();
 /* trainer avatar: Pokemon choice persists + transfers (in game state);
    an uploaded photo is local-only (IndexedDB + a champ1 flag that the
    transfer code never carries), and friends only ever receive the
-   Pokemon version {sp,sh,bg,fr} over presence/invite/handshake. */
+   chosen version {sp,sh,bg,fr} over presence/invite/handshake.
+   sp may also be the preset id 'kaoruko' (original inline SVG below):
+   new clients draw her, old clients' avCleanPeer rejects the unknown
+   sp and safely falls back to the name-letter avatar. */
+const AV_PRESET='kaoruko';
+const AV_PRESET_NAME=['薰子','Kaoruko','かおるこ'];
 const AV_BGS={sky:['天空','Sky','そら'],grass:['草原','Meadow','くさはら'],
  pink:['粉紅','Pink','ピンク'],purple:['紫晶','Amethyst','アメジスト'],
  sunset:['黃昏','Sunset','ゆうやけ'],night:['夜空','Night','よぞら'],
@@ -4792,7 +4853,7 @@ const gmVictoryClass=()=>{const v=gmOf().cos.victory;return v==='default'?'':'gm
 
 /* ---------- trainer avatar ---------- */
 function avCleanOwn(x,owned){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
- const sp=typeof o.sp==='string'&&typeof D!=='undefined'&&D&&own(D.species,o.sp)?o.sp:'';
+ const sp=o.sp===AV_PRESET?AV_PRESET:typeof o.sp==='string'&&typeof D!=='undefined'&&D&&own(D.species,o.sp)?o.sp:'';
  const bg=own(AV_BGS,o.bg)&&(!AV_BGS[o.bg][3]||(owned||[]).includes(AV_BGS[o.bg][3]))?o.bg:'sky';
  const frame=own(AV_FRAMES,o.frame)&&(!AV_FRAMES[o.frame][3]||(owned||[]).includes(AV_FRAMES[o.frame][3]))?o.frame:'plain';
  return{sp,shiny:o.shiny===true,bg,frame}}
@@ -4800,26 +4861,32 @@ function avCleanOwn(x,owned){const o=x&&typeof x==='object'&&!Array.isArray(x)?x
    only; any custom-photo field is dropped, shop styles still display */
 function avCleanPeer(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;
  const sp=typeof x.sp==='string'?x.sp:'';
- if(!sp||!(typeof D!=='undefined'&&D&&own(D.species,sp)))return null;
+ if(sp!==AV_PRESET&&(!sp||!(typeof D!=='undefined'&&D&&own(D.species,sp))))return null;
  return{sp,shiny:x.shiny===true||x.sh===1||x.sh===true,
   bg:own(AV_BGS,x.bg)?x.bg:'sky',
   frame:own(AV_FRAMES,x.frame||x.fr)?(x.frame||x.fr):'plain'}}
 const avOf=()=>gmOf().avatar;
-function avResolvedSp(av){if(av&&av.sp&&D.species[av.sp])return av.sp;
+function avResolvedSp(av){if(av&&av.sp===AV_PRESET)return AV_PRESET;
+ if(av&&av.sp&&D.species[av.sp])return av.sp;
  const m=(S.team||[]).filter(Boolean)[0];return m?m.sp:'pikachu'}
 /* what friends see, even when a local photo is in use here */
 const avWire=()=>{const a=avOf();return{sp:avResolvedSp(a),sh:a.shiny?1:0,bg:a.bg,fr:a.frame}};
 let AV_URL=null,AV_BLOB=null,AV_DB_P=null;
+/* Preset 薰子: original inline SVG drawn for this app (not a copied
+   character image) -- long brown hair, flower hairpin, cream cardigan.
+   Bold shapes so she still reads at the 34px friend-list size. */
+const AV_PRESET_SVG=`<svg class="avpreset" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M24 118V62c0-30 16-48 36-48s36 18 36 48v56Z" fill="#5b3a29"/><path d="M30 118c2-16 14-24 30-24s28 8 30 24Z" fill="#fff4e0"/><path d="M44 96l16 12 16-12-4 22H48Z" fill="#f9a8c9"/><path d="M52 104h16l-8 9Z" fill="#e75480"/><ellipse cx="60" cy="58" rx="27" ry="29" fill="#ffe3cf"/><path d="M33 56c-2-24 12-38 27-38s29 14 27 38c-5-13-9-19-14-23 1 6 0 9-2 12-4-8-11-13-19-13-8 1-14 8-19 24Z" fill="#6d452e"/><path d="M33 52c-4 18-3 34 3 46 4-14 5-30 3-44Z" fill="#6d452e"/><path d="M87 52c4 18 3 34-3 46-4-14-5-30-3-44Z" fill="#6d452e"/><path d="M42 60q6-4 12 0M66 60q6-4 12 0" stroke="#7a4a2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="68" rx="4.6" ry="6.4" fill="#4a2c17"/><ellipse cx="72" cy="68" rx="4.6" ry="6.4" fill="#4a2c17"/><circle cx="49.6" cy="65.6" r="1.8" fill="#fff"/><circle cx="73.6" cy="65.6" r="1.8" fill="#fff"/><circle cx="46.8" cy="70.6" r="1" fill="#c98a5a"/><circle cx="70.8" cy="70.6" r="1" fill="#c98a5a"/><ellipse cx="40" cy="78" rx="6" ry="3.4" fill="#f7a8b8" opacity=".75"/><ellipse cx="80" cy="78" rx="6" ry="3.4" fill="#f7a8b8" opacity=".75"/><path d="M55 80q5 4.4 10 0" stroke="#b5526a" stroke-width="2.6" fill="none" stroke-linecap="round"/><g><path d="M92 34q10-8 16-2-6 8-16 2Z" fill="#7fb069"/><g fill="#f9a8c9" stroke="#e75480" stroke-width="1.6"><ellipse cx="88" cy="22" rx="6" ry="8"/><ellipse cx="98" cy="27" rx="8" ry="6"/><ellipse cx="95" cy="37" rx="6" ry="7"/><ellipse cx="85" cy="36" rx="7" ry="6"/><ellipse cx="82" cy="26" rx="7" ry="6"/></g><circle cx="90" cy="29" r="4.6" fill="#ffd84d" stroke="#d99a16" stroke-width="1.4"/></g></svg>`;
 const AV_ADMIN_CROWN=`<svg class="avcrown" viewBox="0 0 72 46" aria-hidden="true" focusable="false"><g stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"><path d="M8 38 4 12l16 12L36 6l16 18 16-12-4 26Z" fill="#f6c453"/><path d="M10 34 8 18l11 8L36 12l17 14 11-8-2 16Z" fill="#ffd84d" stroke="none"/><rect x="7" y="36" width="58" height="7" rx="3" fill="#b45309"/></g><g stroke="#fff7cc" stroke-width="1.3"><circle cx="5" cy="10" r="4" fill="#dc2626"/><circle cx="36" cy="5" r="4.5" fill="#f8fafc"/><circle cx="67" cy="10" r="4" fill="#2563eb"/><path d="M36 20l6 8-6 8-6-8Z" fill="#dc2626"/><circle cx="19" cy="31" r="3.4" fill="#059669"/><circle cx="53" cy="31" r="3.4" fill="#7c3aed"/></g></svg>`;
 const AV_ADMIN_FX=AV_ADMIN_CROWN+'<span class="avadminbadge" aria-hidden="true">ADMIN</span>';
 function avHTML(av,size,ownAv,name){const a=ownAv?avOf():(avCleanPeer(av)||{sp:'',shiny:false,bg:'sky',frame:'plain'});
  const sp=ownAv?avResolvedSp(a):a.sp;
  const inner=ownAv&&S.avCustom&&AV_URL
   ?`<img class="avcustom" src="${AV_URL}" alt="">`
+  :sp===AV_PRESET?AV_PRESET_SVG
   :sp&&D.species[sp]?sprite(sp,'spr-av',a.shiny)
   :`<span class="avletter">${esc(String(name||ownName()||'?').slice(0,1).toUpperCase())}</span>`;
  const admin=a.frame==='admin';
- return`<span class="av av-${size||'md'} avbg-${a.bg} avframe-${a.frame}" role="img" aria-label="${esc(gmT('訓練家頭像','Trainer avatar','トレーナーアイコン')+(admin?' ADMIN':''))}"><span class="avin">${inner}</span>${admin?AV_ADMIN_FX:''}${a.shiny&&!(ownAv&&S.avCustom&&AV_URL)?'<span class="avshiny" aria-hidden="true">✦</span>':''}</span>`}
+ return`<span class="av av-${size||'md'} avbg-${a.bg} avframe-${a.frame}" role="img" aria-label="${esc((sp===AV_PRESET&&!(ownAv&&S.avCustom&&AV_URL)?gmT('薰子頭像','Kaoruko avatar','かおるこアイコン'):gmT('訓練家頭像','Trainer avatar','トレーナーアイコン'))+(admin?' ADMIN':''))}"><span class="avin">${inner}</span>${admin?AV_ADMIN_FX:''}${a.shiny&&!(ownAv&&S.avCustom&&AV_URL)?'<span class="avshiny" aria-hidden="true">✦</span>':''}</span>`}
 const avOwnHTML=(size)=>avHTML(null,size,true);
 function avSideHTML(side,size){const raw=S.battleAvatars&&S.battleAvatars[side];
  if(Array.isArray(raw))return raw.map(a=>a&&a.own?avOwnHTML(size):avHTML(a,size,false,playerLabel(side))).join('');
@@ -4908,9 +4975,10 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <div class="avhead">${avOwnHTML('xl')}<div style="flex:1;min-width:180px">
  <h2 style="margin:0">🖼️ ${gmT('改頭像','Change avatar','アイコン変更')}</h2>
  <p class="dim" style="margin:4px 0">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · VP ${R.vp}</p>
- <p class="dim" style="margin:4px 0">${gmT('揀一隻小精靈做頭像，朋友會見到。自己上載嘅相只存喺呢部機，朋友見到嘅係小精靈版本。','Pick a Pokémon avatar for friends to see. An uploaded photo stays on this device only; friends see the Pokémon version.','友だちに見えるポケモンアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちにはポケモン版が見えます。')}</p></div>
+ <p class="dim" style="margin:4px 0">${gmT('揀薰子或者一隻小精靈做頭像，朋友會見到。自己上載嘅相只存喺呢部機，朋友見到嘅係所選版本。','Pick Kaoruko or a Pokémon avatar for friends to see. An uploaded photo stays on this device only; friends see the chosen version.','かおるこかポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには選んだ版が見えます。')}</p></div>
  <button data-a="avclose">✕ ${gmT('關閉','Close','閉じる')}</button></div>
  ${S.msg?`<p class="bad" role="status" style="white-space:pre-line">${esc(S.msg)}</p>`:''}
+ <button class="avpresetrow ${a.sp===AV_PRESET&&!S.avCustom?'on':''}" data-a="avpick" data-v="${AV_PRESET}" aria-pressed="${a.sp===AV_PRESET&&!S.avCustom}">${avHTML({sp:AV_PRESET,shiny:a.shiny,bg:a.bg,frame:a.frame},'md',false)}<span><b>🌸 ${esc(gmT(AV_PRESET_NAME[0],AV_PRESET_NAME[1],AV_PRESET_NAME[2]))}</b><small>${gmT('預設頭像 · 朋友會見到，背景同框照樣套用','Preset avatar · friends see her, background and frame still apply','プリセットアイコン · 友だちに見えます。背景とフレームも適用されます')}</small></span></button>
  <label class="f">${gmT('搵小精靈（中文、英文、日文或者編號）','Search Pokémon (name or number)','ポケモンを検索（名前・番号）')}<input id="avq" value="${esc(S.avQ||'')}" autocomplete="off" placeholder="${esc(gmT('例如：比卡超、garchomp、445','e.g. Pikachu, garchomp, 445','例：ピカチュウ、garchomp、445'))}"></label>
  <div id="avlist">${avListHTML()}</div>
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshiny" ${a.shiny?'checked':''}><span>✦ ${gmT('異色頭像','Shiny avatar','色違いアイコン')}</span></label></p>
@@ -4920,7 +4988,7 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <p class="dim">${gmT('相會自動裁做正方形，只存喺呢部機，唔會上傳、唔入轉移碼。','The photo is centre-cropped square, stored only on this device, never uploaded or put in a transfer code.','写真は正方形に切り取られ、この端末だけに保存されます。アップロードも移行コードへの収録もされません。')}</p>
  <div class="row"><label class="cmusbtn">${gmT(AV_BLOB?'換相':'上載相','Upload photo','写真をアップロード')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-c="avfile"></label>
  ${AV_BLOB&&!S.avCustom?`<button data-a="avusecustom">${gmT('用自備相','Use my photo','自分の写真を使う')}</button>`:''}
- ${S.avCustom?`<button data-a="avusemon">${gmT('用小精靈頭像','Use Pokémon avatar','ポケモンアイコンを使う')}</button>`:''}
+ ${S.avCustom?`<button data-a="avusemon">${gmT('用所選頭像','Use chosen avatar','選んだアイコンを使う')}</button>`:''}
  ${AV_BLOB?`<button data-a="avremovecustom">${gmT('移除自備相','Remove photo','写真を削除')}</button>`:''}</div>
  </section></div>`}
 
@@ -4974,6 +5042,7 @@ function vsSync(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b){if(OP.vsNode)vsHi
  n.className='vsopen'+(gmOf().opening==='short'?' short':'');
  if(n.setAttribute){n.setAttribute('role','dialog');n.setAttribute('aria-label','VS')}
  n.innerHTML=vsInnerHTML();
+ if(n.style){n.style.opacity='1';n.style.visibility='visible';n.style.zIndex='120'}
  n.onclick=()=>{vsHide();render()};
  document.body.appendChild(n);OP.vsNode=n}
 function vsRankHTML(mine){try{
@@ -5222,6 +5291,7 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  if(['home','rank','cpu','room','friends','chaos'].includes(j.battleTab))S.battleTab=j.battleTab;
  if(BATTLE_SUBTABS.includes(j.lastBattleTab))S.lastBattleTab=j.lastBattleTab;
  else if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
+ S.homeBattleTab=S.lastBattleTab;
   S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
@@ -5352,12 +5422,14 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
  document.documentElement.classList.toggle('chaos',!!S.gim);
  wlSync(!!S.b);
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
- if(fight){vsMaybe();app.innerHTML=battleView()+opHTML()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
+ if(fight){OP.show=false;vsMaybe();app.innerHTML=battleView()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
  if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true,'battle')+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML();return}
  const homeLobby=S.tab==='battle'&&S.battleTab==='home'&&!S.b&&!S.mp;
  app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
+ try{const nav=document.querySelector('.homenav'),on=nav&&nav.querySelector&&nav.querySelector('button.on');
+  if(on&&nav.scrollWidth>nav.clientWidth&&on.scrollIntoView)on.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
 
@@ -5372,7 +5444,7 @@ function settingsView(){const sec=(icon,title,kw,body,open)=>`<details class="ca
  +sec('🖥️','畫面','fullscreen display',fsDisplayHTML(),true)
  +sec('🔊','聲音音樂','sound music custom',fsSoundHTML(),false)
  +sec('🌐','語言','language english japanese',`<p><label class="f">${TT('語言')}<select data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select></label></p>`,false)
- +sec('👤','帳戶轉移','account transfer player friend code avatar',`<div class="ownfrrow">${avOwnHTML('md')}<span><b>${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))}</b><br><span class="dim">${gmT('改頭像：對戰主頁撳頭像','Change avatar: tap it on the battle home','アイコン変更：バトルホームでタップ')}</span></span></div><p><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p>${trView()}`,false)
+ +sec('👤','帳戶轉移','account transfer player friend code avatar',`<div class="ownfrrow">${avOwnHTML('md')}<span><b>${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))}</b><br><span class="dim">${gmT('改頭像：對戰主頁撳頭像（有薰子預設）','Change avatar: tap it on the battle home (Kaoruko preset inside)','アイコン変更：バトルホームでタップ（かおるこ入り）')}</span></span></div><p><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p>${trView()}`,false)
  +sec('✨','更新','update version',fsUpdateHTML(),false)}
 function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
  return`<div class="card teamtabswrap"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2>
@@ -5770,7 +5842,7 @@ function monInfoHTML(view){const q=S.monInfo;if(!q||!view[q.side])return'';
 function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></div>';const pct=hpPct(u,foe),side=u.side==='p2'||u.side==='p1'?u.side:(foe?THEM():ME());
  const fxHere=fxd&&Number.isInteger(slot)&&fxd.slot===side+slot,fxFrom=fxd&&Number.isInteger(slot)&&fxd.from===side+slot&&!fxHere;
  const diving=fxHere&&fxd.kind==='commander',cmdHide=!!u.cmd&&!diving;
- return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''}${fxFrom?' fx-lunge':''} ${u.dyn&&!u.out?'dynamaxed':''}${u.dyn&&u.gmax&&!u.out?' gmaxed':''}${u.tera&&!u.out?' terastallized':''}${cmdHide?' commanding':''} ${fx||''}${fxHere?' fx-'+fxd.kind:''}" style="--divex:${slot===1?-72:72}px${u.tera&&!u.out?`;--terac:${(TC[u.tera]||[])[1]||'#7dd3fc'}`:''}" ${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span>${u.cmd&&!u.out?`<span class="cmdbadge">🍣 ${esc(TT('合體中'))}</span>`:''}</div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo${u.bo.length>9?' bo-long':''}" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${u.dyn&&!u.out?'<span class="dynclouds" aria-hidden="true"></span>':''}${cmdHide?'':sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${(fx||'').split(' ').includes('cmd-return')?battleFxHTML({kind:'commander'}):''}${u.tera&&!u.out?`<span class="teracrown" style="--fxc:${(TC[u.tera]||[])[1]||'#fff'}" aria-hidden="true"></span>`:''}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${fxHere?battleFxHTML(fxd):''}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
+ return`<div class="fighter ${foe?'foe':'mine'} side-${side} ${turn?'turn':''} ${u.out?'out':''}${fxFrom?' fx-lunge':''} ${u.dyn&&!u.out?'dynamaxed':''}${u.dyn&&u.gmax&&!u.out?' gmaxed':''}${u.tera&&!u.out?' terastallized':''}${cmdHide?' commanding':''} ${fx||''}${fxHere?' fx-'+fxd.kind:''}" style="--divex:${slot===1?-72:72}px${u.tera&&!u.out?`;--terac:${(TC[u.tera]||[])[1]||'#7dd3fc'}`:''}" ${Number.isInteger(slot)?` data-a="moninfo" data-v="${side}:${slot}" role="button" tabindex="0" aria-label="${esc(TT('撳睇 {name} 嘅公開資料',{name:u.n}))}"`:''}><div class="hud ${foe?'foe':'mine'} side-${side}"><div class="top"><span class="nm${plateNameClass(u)}" title="${esc(u.n+(u.spn?' · '+u.spn:''))}"><span class="nmtext">${esc(u.n)}</span>${u.spn?`<span class="spn">${esc(u.spn)}</span>`:''}</span>${u.cmd&&!u.out?`<span class="cmdbadge">🍣 ${esc(TT('合體中'))}</span>`:''}</div><div class="num">${sideBadge(side)}<span class="types">${u.t.map(t=>badge(t,true)).join('')}</span><span class="hp"><i style="width:${pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span><b>${u.out?TT('倒下'):foe?pct+'%':u.hp+'/'+u.max}</b>${u.st&&!u.out?`<span class="st" title="${esc(statusName(u.st))}">${esc(statusName(u.st))}</span>`:''}${u.bo?`<span class="bo${u.bo.length>9?' bo-long':''}" title="${esc(u.bo)}">${esc(u.bo)}</span>`:''}</div></div><div class="stage-mon">${u.dyn&&!u.out?'<span class="dynclouds" aria-hidden="true"></span>':''}${cmdHide?'':sprite(u.id,'spr-hud',!!u.shiny,!!u.gmax)}${(fx||'').split(' ').includes('cmd-return')?battleFxHTML({kind:'commander'}):''}${u.tera&&!u.out?`<span class="teracrown" style="--fxc:${(TC[u.tera]||[])[1]||'#fff'}" aria-hidden="true"></span>`:''}${u.tera&&!u.out?`<span class="terabadge" style="background:${(TC[u.tera]||[])[1]||'#666'}">◆ ${esc(TT('太晶 {type}',{type:typeName(u.tera)}))}</span>`:''}${u.dyn&&!u.out?`<span class="dynbadge">${TT(u.gmax?'超極巨化中':'極巨化中')}</span>`:''}${fxHere?battleFxHTML(fxd):''}${u.shield&&!u.out?`<span class="shieldfx shield-${u.shield}" role="img" aria-label="${esc(TT('{move}中',{move:shieldZh(u.shield)}))}"><span class="shieldlabel">🛡 ${esc(shieldZh(u.shield))}</span></span>`:u.shieldFail&&!u.out?`<span class="shieldfx failed" role="img" aria-label="${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}"><span class="shieldlabel">✕ ${esc(TT('{move}失敗',{move:shieldZh(u.shieldFail)}))}</span></span>`:''}${(fx||'').split(' ').includes('block')?`<span class="blocktag">${TT(u.shield==='endure'?'撐住！':'擋住！')}</span>`:(fx||'').split(' ').includes('shieldbreak')?`<span class="blocktag broken">${TT('護盾打破！')}</span>`:''}</div></div>`}
 /* Battle setup, kept short for a portrait phone (Xavier: 好長): player
    name + team/format on top, then 打電腦 / 朋友房 / 朋友 with only one
    panel open, the last tab remembered in localStorage. Every control
@@ -9110,7 +9182,7 @@ const A={
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;if(homeCtx())openHomePanel('records');else S.tab='records'}},
  gmclaim(v){gmClaim(v)},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
- avpick(v){if(!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
+ avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
  avbg(v){const d=AV_BGS[v];if(!d)return;
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().bg=v;S.avCustom=false;save()},
@@ -9201,7 +9273,7 @@ const A={
  forfeitask(){if(battleStarted()&&!S.b.ended)S.forfeitAsk=true},
  forfeitno(){S.forfeitAsk=false},
  forfeit(){ownForfeit()},
- quit(){stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
+ quit(){stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';else if(S.battleTab==='home'){openHomePanel('battle');S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
  host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -9327,7 +9399,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='902dbef9ae6f';
+const CHAMP_BUILD='aba9f862475d';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -9397,7 +9469,7 @@ function updStart(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0)return;
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
  gimInit();prepareNames();load();opInit();if(!OP.show)landHome();rpLoad();cmusInit();avInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
 Promise.all([window.__champEngineReady,
-  fetch('assets/data-010e3b3353f7.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
+  window.__champFetchRetry('assets/data-010e3b3353f7.json',true)])
  .then(x=>boot(x[1])).catch(e=>{
   app.innerHTML='<h1>'+TT('Pokémon Champions')+'</h1><div class="card" style="margin-top:12px"><h2>'+TT('載入唔到')+'</h2><p>'+TT('對戰引擎或者資料未載入得晒。請檢查網絡，再重新整理呢一頁。')+'</p><p class="dim">'+esc(TT(e&&e.message||String(e)))+'</p></div>'});
 </script>
