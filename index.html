@@ -5602,14 +5602,18 @@ function vsInnerHTML(){
 function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}${gmVsClass()}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
 const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="profileopen" aria-label="${esc(gmT('睇自己 profile','View your profile','プロフィールを見る'))}" title="${esc(gmT('Profile','Profile','プロフィール'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">👤</span></button>`;
-const gmNameHTML=()=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
+/* One pencil only: on the home/hub name, as the tap-to-rename hint.
+   Profile shows the plain name plus a text 改名 button, so the same
+   screen never stacks duplicate pencils (Xavier). */
+const gmNameHTML=(plain)=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
  const inner=avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name);
+ if(plain)return inner;
  return`<button class="gmnamebtn" data-a="renameopen" title="${esc(gmT('改名','Rename','名前変更'))}" aria-label="${esc(gmT('改名','Rename','名前変更'))}">${inner}<span class="gmnameedit" aria-hidden="true">✏️</span></button>`};
 function renameModalHTML(){if(!S.renameOpen)return'';
  return`<div class="avwrap"><button class="avbgdim" data-a="renameclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}"></button>
  <section class="avcard renamecard" role="dialog" aria-modal="true" aria-label="${esc(gmT('改名','Rename','名前変更'))}">
  <div class="avhead">${avOwnHTML('md')}<div style="flex:1;min-width:160px">
- <h2 style="margin:0">✏️ ${gmT('改名','Rename','名前変更')}</h2>
+ <h2 style="margin:0">${gmT('改名','Rename','名前変更')}</h2>
  <p class="dim" style="margin:4px 0">${gmT('朋友、VS 畫面同排行榜會即刻用新名。最多 12 個字。','Friends, the VS screen and the leaderboard use the new name right away. Max 12 characters.','友だち・VS画面・ランキングにすぐ反映されます。最大12文字。')}</p></div>
  <button class="avclose" data-a="renameclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}" title="${esc(gmT('關閉','Close','閉じる'))}">✕</button></div>
  ${S.msg?`<p class="bad" role="status">${esc(S.msg)}</p>`:''}
@@ -5755,11 +5759,11 @@ function pfOwnHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),st=statsOf();
  const ms=members();
  return`<section class="card" data-profile="own"><h2>👤 ${gmT('我嘅 Profile','My profile','マイプロフィール')}</h2>
  <div class="pfhead${gmBannerClass(g.cos.banner)}">${avOwnHTML('lg')}
-  <div style="flex:1;min-width:190px"><div class="gmname">${gmNameHTML()}<button class="renamebtn" data-a="renameopen">✏️ ${gmT('改名','Rename','名前変更')}</button></div>${gmTitleHTML()}
+  <div style="flex:1;min-width:190px"><div class="gmname">${gmNameHTML(true)}<button class="renamebtn" data-a="renameopen">${gmT('改名','Rename','名前変更')}</button></div>${gmTitleHTML()}
   ${g.status?`<div>💬 ${esc(g.status)}</div>`:''}
   <div class="dim">${gmT('訓練家','Trainer','トレーナー')} Lv.${lp.lv} · XP ${lp.cur}/${lp.need} · VP ${R.vp} · 🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</div>
   <div class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></div>
-  <div class="row" style="margin-top:6px"><button data-a="avopen">✏️ ${gmT('改頭像','Change avatar','アイコン変更')}</button></div></div>
+  <div class="row" style="margin-top:6px"><button data-a="avopen">📷 ${gmT('改頭像','Change avatar','アイコン変更')}</button></div></div>
   ${pfSpecHTML(g.spec,true,g.cos.specfx)}</div>
  <div class="pfstatus"><label class="f" style="flex:1 1 220px">${gmT('狀態句（朋友會見到，最多 60 字）','Status line (friends see it, max 60 chars)','ステータス（友だちに見えます、60文字まで）')}
   <input id="pfstatus" value="${esc(g.status||'')}" maxlength="90" autocomplete="off" placeholder="${esc(gmT('例如：專打吃吼霸隊，約戰啦！','e.g. Dondozo specialist — battle me!','例：ヘイラッシャ専門、対戦しよう！'))}"></label>
@@ -10699,7 +10703,7 @@ const A={
   if(!name){S.msg=gmT('個名唔可以係空嘅，入返個名先啦。','The name cannot be empty.','名前を入力してください。');return}
   S.playerName=name;S.renameOpen=false;S.renameDraft=undefined;save();
   frAnnounce(true);lbPublish(true);
-  S.msg=gmT('改咗名做「{n}」✏️','Renamed to “{n}” ✏️','「{n}」に名前を変更しました ✏️').replace('{n}',name)},
+  S.msg=gmT('改咗名做「{n}」','Renamed to “{n}”','「{n}」に名前を変更しました').replace('{n}',name)},
  lbopen(){openHomePanel('board');lbOpen()},
  lbscope(v){S.lbScope=v==='friends'?'friends':'global';S.lbOpen=true;lbOpen()},
  lbmetric(v){if(LB_METRICS.some(m=>m[0]===v))S.lbMetric=v},
@@ -10832,7 +10836,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='b9517b183f31';
+const CHAMP_BUILD='8fe0f9d341c4';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
