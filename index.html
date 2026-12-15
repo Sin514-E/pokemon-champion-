@@ -3161,6 +3161,21 @@ label.f.rkchk input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none
 .swrow .spr-pick{width:32px;height:32px;flex:none}
 .swrow .namewrap{overflow:hidden;text-overflow:ellipsis}
 .swstrip .dim{font-size:12px}
+.pfhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pfhead .av-lg{margin-inline:10px}
+.pfspecbig{margin-left:auto;text-align:center;min-width:110px}.pfspecbig .spr{width:104px;height:104px;object-fit:contain}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pfcell{background:rgba(30,41,82,.45);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.pfcell b{display:block;font-size:12.5px;opacity:.85;margin-bottom:3px}
+.pfteam{display:flex;gap:6px;flex-wrap:wrap}.pfteam .spr{width:52px;height:52px;object-fit:contain}
+.pfteam figure{margin:0;text-align:center;width:58px}.pfteam figcaption{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pftypes{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.pftypes button{padding:5px 9px;min-height:36px}
+.pftypes button.on{outline:2px solid #b7e62e}
+.pfstatus{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pfstatus input{flex:1 1 200px;min-height:40px}
+.frprofile{flex:1 1 100%;min-width:0;background:rgba(30,41,82,.55);border:1px solid var(--line);border-radius:12px;padding:10px}
+.frprofile .frteams{background:none;border:0;padding:0}
+button.frnamebtn{background:none;border:0;color:inherit;font:inherit;font-weight:700;padding:4px 2px;min-height:40px;text-align:left}
+.pfach{display:flex;gap:6px;flex-wrap:wrap}.pfach span{background:rgba(255,216,77,.16);border:1px solid rgba(255,216,77,.5);border-radius:999px;padding:3px 9px;font-size:12.5px}
+@media (min-width:760px){.pfcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -4554,25 +4569,36 @@ function cleanWLD(o){const n=v=>{const x=Math.floor(Number(v));
   return Number.isFinite(x)?Math.max(0,Math.min(999999,x)):0};
  return{w:n(o&&o.w),l:n(o&&o.l),d:n(o&&o.d)}}
 const FR_TEAM_MAX=12;
+function cleanStatus(v){if(typeof v!=='string')return'';
+ const t=v.replace(/[\u0000-\u001f\u007f|]/g,' ').replace(/\s+/g,' ').trim();
+ let o='',n=0;for(const c of t){if(n>=60)break;o+=c;n++}return o.trim()}
+function cleanSpec(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+ const sp=typeof o.sp==='string'&&typeof D!=='undefined'&&D&&D.species&&
+  Object.prototype.hasOwnProperty.call(D.species,o.sp)?o.sp:'';
+ const ty=typeof (o.type||o.ty)==='string'&&typeof TC!=='undefined'&&
+  Object.prototype.hasOwnProperty.call(TC,o.type||o.ty)?(o.type||o.ty):'';
+ return{sp,shiny:!!sp&&(o.shiny===true||o.sh===1||o.sh===true),type:ty}}
+function cleanTeamRows(list){const seen=new Set(),rows=[];
+ for(const e of Array.isArray(list)?list:[]){if(!e||typeof e!=='object')continue;
+  const sp=[...new Set((Array.isArray(e.sp)?e.sp:[]).filter(id=>
+   typeof id==='string'&&typeof D!=='undefined'&&D&&D.species&&
+   Object.prototype.hasOwnProperty.call(D.species,id)))].slice(0,6);
+  if(sp.length<3)continue;
+  const mode=e.mode==='s'?'s':'d',gim=e.gim===true,key=mode+(gim?'g':'')+':'+[...sp].sort().join(',');
+  if(seen.has(key))continue;seen.add(key);
+  const r=cleanWLD(e),n=Math.max(r.w+r.l+r.d,
+   Math.min(999999,Math.floor(Number(e.n))||0));
+  if(!n)continue;
+  rows.push({sp,mode,gim,n,...r,
+   last:Math.max(0,Math.min(4102444800000,Math.floor(Number(e.last))||0))});
+  if(rows.length>=FR_TEAM_MAX)break}
+ return rows.sort((a,b)=>b.n-a.n||b.last-a.last)}
 function cleanFriendTeams(x,own){const out={};
  if(!x||typeof x!=='object'||Array.isArray(x))return out;
  for(const[k,list]of Object.entries(x)){const c=frCleanCode(k);
   if(!c||c===own||out[c]||!Array.isArray(list))continue;
-  const seen=new Set(),rows=[];
-  for(const e of list){if(!e||typeof e!=='object')continue;
-   const sp=[...new Set((Array.isArray(e.sp)?e.sp:[]).filter(id=>
-    typeof id==='string'&&typeof D!=='undefined'&&D&&D.species&&
-    Object.prototype.hasOwnProperty.call(D.species,id)))].slice(0,6);
-   if(sp.length<3)continue;
-   const mode=e.mode==='s'?'s':'d',gim=e.gim===true,key=mode+(gim?'g':'')+':'+[...sp].sort().join(',');
-   if(seen.has(key))continue;seen.add(key);
-   const r=cleanWLD(e),n=Math.max(r.w+r.l+r.d,
-    Math.min(999999,Math.floor(Number(e.n))||0));
-   if(!n)continue;
-   rows.push({sp,mode,gim,n,...r,
-    last:Math.max(0,Math.min(4102444800000,Math.floor(Number(e.last))||0))});
-   if(rows.length>=FR_TEAM_MAX)break}
-  if(rows.length)out[c]=rows.sort((a,b)=>b.n-a.n||b.last-a.last);
+  const rows=cleanTeamRows(list);
+  if(rows.length)out[c]=rows;
   if(Object.keys(out).length>=STAT_VS_MAX)break}
  return out}
 function cleanStats(x,own){const vs={};
@@ -4581,38 +4607,58 @@ function cleanStats(x,own){const vs={};
    if(!c||c===own||vs[c]||!(r.w+r.l+r.d))continue;vs[c]=r;
    if(Object.keys(vs).length>=STAT_VS_MAX)break}
  return{cpu:cleanWLD(x&&x.cpu),pvp:cleanWLD(x&&x.pvp),vs,
-  teams:cleanFriendTeams(x&&x.teams,own)}}
+  teams:cleanFriendTeams(x&&x.teams,own),
+  own:cleanTeamRows(x&&x.own),ownSeeded:!!(x&&x.ownSeeded)}}
 /* Friend favourite teams (Xavier): only the species lineup shown in
    team preview is remembered -- never items, moves, points, nature or
    ability, which stay hidden until revealed in battle. Counted with
    the head-to-head record, so only a finished 1v1 (incl. explicit
    forfeit) counts, once per battle; 2v1 is ambiguous and skipped. */
-function friendTeamRecord(st,code,result){
- const team=battleTeam(THEM()).filter(Boolean).map(m=>m.sp)
-  .filter((id,i,a)=>id&&D.species[id]&&a.indexOf(id)===i).slice(0,6);
- if(team.length<3)return;
- const mode=S.mode==='s'?'s':'d',gim=!!S.battleGim,
-  key=mode+(gim?'g':'')+':'+[...team].sort().join(',');
- const list=st.teams[code]||(st.teams[code]=[]);
- let row=list.find(e=>e.mode===mode&&!!e.gim===gim&&
-  [...e.sp].sort().join(',')===[...team].sort().join(','));
+function teamRecordRow(list,team,mode,gim,result,at){
+ const key=[...team].sort().join(',');
+ let row=list.find(e=>e.mode===mode&&!!e.gim===gim&&[...e.sp].sort().join(',')===key);
  if(!row){row={sp:team,mode,gim,n:0,w:0,l:0,d:0,last:0};list.push(row)}
- row.sp=team;row.n++;row[result]++;row.last=Date.now();
- list.sort((a,b)=>b.n-a.n||b.last-a.last);
- st.teams[code]=list.slice(0,FR_TEAM_MAX)}
+ row.sp=team;row.n++;row[result]++;row.last=Math.max(row.last,at||Date.now());
+ list.sort((a,b)=>b.n-a.n||b.last-a.last);return list.slice(0,FR_TEAM_MAX)}
+const lineupOf=side=>battleTeam(side).filter(Boolean).map(m=>m.sp)
+ .filter((id,i,a)=>id&&D.species[id]&&a.indexOf(id)===i).slice(0,6);
+function friendTeamRecord(st,code,result){
+ const team=lineupOf(THEM());if(team.length<3)return;
+ st.teams[code]=teamRecordRow(st.teams[code]||[],team,S.mode==='s'?'s':'d',!!S.battleGim,result)}
+/* Own favourite team + most-used Pokemon: same species-only rows,
+   counted for every finished battle (2v1 skipped: the side lineup is
+   not one player's team). Seeded once from stored replays, whose own
+   lineup + result are already on this device. */
+function ownTeamSeed(st){if(st.ownSeeded)return false;st.ownSeeded=true;
+ try{for(const d of rpLoad()){if(d.kind==='2v1')continue;
+   const team=(d.teams[d.me]||[]).map(m=>m.sp)
+    .filter((id,i,a)=>id&&D.species[id]&&a.indexOf(id)===i).slice(0,6);
+   if(team.length<3)continue;
+   st.own=teamRecordRow(st.own,team,d.mode,d.gim,rpResult(d),d.at)}}catch(e){}
+ return true}
+function ownTeamRecord(st,result){
+ if(S.mp&&S.mp.kind==='2v1')return;
+ const team=lineupOf(ME());if(team.length<3)return;
+ st.own=teamRecordRow(st.own,team,S.mode==='s'?'s':'d',!!S.battleGim,result)}
+function mostUsedMon(st){const c={};
+ for(const e of st.own||[])for(const id of e.sp)c[id]=(c[id]||0)+e.n;
+ let best='',n=0;for(const[id,v]of Object.entries(c))if(v>n){best=id;n=v}
+ return best?{sp:best,n}:null}
 const statsOf=()=>S.stats=cleanStats(S.stats,frCleanCode(S.friendCode));
 function statsRecord(){const b=S.b;
  if(S.replay||!b||!b.ended||STAT_COUNTED.has(b))return false;
  const r=b.winner===b[ME()].name?'w':b.winner===b[THEM()].name?'l':
   b.winner===''?'d':null;
  if(!r)return false;
- STAT_COUNTED.add(b);const st=statsOf();st[S.mp?'pvp':'cpu'][r]++;
+ STAT_COUNTED.add(b);const st=statsOf();ownTeamSeed(st);st[S.mp?'pvp':'cpu'][r]++;
+ try{ownTeamRecord(st,r)}catch(e){}
  if(S.mp&&S.mp.kind!=='2v1'){
   const c=frCleanCode(S.mp.peerFriend&&S.mp.peerFriend.code);
   if(c&&c!==frCleanCode(S.friendCode)&&
    (st.vs[c]||Object.keys(st.vs).length<STAT_VS_MAX))
    (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++;
-   try{friendTeamRecord(st,c,r)}catch(e){}}
+   try{friendTeamRecord(st,c,r)}catch(e){}
+   const ff=S.friends.find(x=>x.code===c);if(ff)ff.lastBattle=Date.now()}
  S.stats=st;try{rkRecord(r)}catch(e){}try{gmRecord(r)}catch(e){}save();try{rpCapture(r)}catch(e){}return true}
 /* ---------- ranked （排位賽）: Champions-style ball tiers ----------
    Beginner (optional tutorial) -> Poke/Great/Ultra/Master Ball ranks
@@ -4898,6 +4944,7 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  const pick=(type,fallback)=>{const it=GM_SHOP.find(i=>i[1]===type&&i[2]===cos[type]&&owned.includes(i[0]));return it?it[2]:fallback};
  return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
   ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
+  status:cleanStatus(o.status),spec:cleanSpec(o.spec),
   owned,friendFrame:o.friendFrame===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true),cos:{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default'),avbg:pick('avbg',''),avframe:pick('avframe','')},
   totals:{play:num(o.totals&&o.totals.play,999999),win:num(o.totals&&o.totals.win,999999),mega:num(o.totals&&o.totals.mega,999999),claims:num(o.totals&&o.totals.claims,999999),streak:num(o.totals&&o.totals.streak,9999),bestStreak:num(o.totals&&o.totals.bestStreak,9999)}}}
 const GM_CLEANED=new WeakSet();
@@ -5135,7 +5182,7 @@ function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
    the home lobby. The big 對戰 button still returns to the last
    battle subtab used (ranked by default). */
 const BATTLE_SUBTABS=['rank','cpu','room','friends','chaos'];
-const HOME_PANELS=['lobby','battle','team','records','missions','ach','shop','settings'];
+const HOME_PANELS=['lobby','profile','battle','team','records','missions','ach','shop','settings'];
 const homeCtx=()=>S.tab==='battle'&&S.battleTab==='home'&&!S.b;
 const homePanelOf=()=>HOME_PANELS.includes(S.homePanel)?S.homePanel:'lobby';
 function openHomePanel(v){if(!HOME_PANELS.includes(v))v='lobby';
@@ -5196,7 +5243,7 @@ function vsInnerHTML(){
   +card('them',THEM(),S.mp?playerLabel(THEM()):gmT('電腦','CPU','CPU'),'紅方','Red','レッド',false)}
 function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
-const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="avopen" aria-label="${esc(gmT('改頭像','Change avatar','アイコン変更'))}" title="${esc(gmT('改頭像','Change avatar','アイコン変更'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">✏️</span></button>`;
+const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="profileopen" aria-label="${esc(gmT('睇自己 profile','View your profile','プロフィールを見る'))}" title="${esc(gmT('Profile','Profile','プロフィール'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">👤</span></button>`;
 const gmNameHTML=()=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
  return avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name)};
 function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
@@ -5290,6 +5337,93 @@ function gmLobbyHTML(compact,panel){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp)
   </div>`:''}
  ${compact?gmHomeNavHTML():gmMenuHTML()}
  </section>${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
+/* ---------- profiles: own + friend (Xavier) ---------- */
+const pfDate=t=>t?new Date(t).toLocaleDateString(
+ uiLang()==='en'?'en-GB':uiLang()==='ja'?'ja-JP':'zh-HK',
+ {month:'numeric',day:'numeric'}):'';
+function pfSpecHTML(spec,big){
+ if(!spec||(!spec.sp&&!spec.type))return'';
+ const sp=spec.sp&&D.species[spec.sp];
+ return`<div class="pfspecbig">${sp?sprite(spec.sp,'spr-pf',spec.shiny):''}
+  <div><b>⭐ ${gmT('專精','Specialty','得意')}</b>${sp?` ${esc(sp.zh)}${spec.shiny?' ✦':''}`:''}
+  ${spec.type?`<br>${badge(spec.type)} ${esc(gmT('專精屬性','Specialist type','得意タイプ'))}`:''}</div></div>`}
+function pfRankCells(rk){
+ const cell=(label,l)=>l?`<div class="pfcell"><b>${esc(label)}</b>${rkBallHTML(l.step)} ${esc(rkLabel(l.step))} <span class="dim">· ${l.rating}</span></div>`:'';
+ return cell(gmT('朋友排位・雙打','Friend ranked · Doubles','友だちランク・ダブル'),rk.pd)
+  +cell(gmT('朋友排位・單打','Friend ranked · Singles','友だちランク・シングル'),rk.ps)
+  +cell(gmT('電腦排位・雙打','CPU ranked · Doubles','CPUランク・ダブル'),rk.cd)
+  +cell(gmT('電腦排位・單打','CPU ranked · Singles','CPUランク・シングル'),rk.cs)}
+function pfTeamRows(list,own){
+ if(!list||!list.length)return`<p class="dim" style="margin:0">${own?
+  gmT('暫時未有紀錄，打完一場就會記低你最常用邊隊。','No record yet — finish a battle and your most-used team will be remembered.','まだ記録がありません。1戦終えるとよく使うチームが記録されます。'):
+  gmT('暫時未有紀錄。打完一場 1 對 1 之後，佢用邊隊就會記低。','No record yet. After a finished 1v1, the team they brought will be remembered here.','まだ記録がありません。1対1を終えると、相手のチームがここに記録されます。')}</p>`;
+ return list.slice(0,own?3:5).map((e,i)=>`<div class="frteamrow"><span>${e.sp.map(id=>sprite(id,'spr-teamtab')).join('')}</span><span class="frteammeta">${i===0?`<b>⭐ ${gmT('最鍾意用','Favourite','お気に入り')}</b> · `:''}${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',e.n))} · ${esc(TT(e.mode==='d'?'雙打':'單打'))}${e.gim?' · '+esc(TT('混亂模式')):''} · ${esc(TT(own?'{x}':'你 {x}',{x:wldText(e)}))}${e.last?' · '+esc(gmT('最近 {d}','Last {d}','最近 {d}').replace('{d}',pfDate(e.last))):''}</span></div>`).join('')}
+function pfListHTML(){const q=String(S.pfQ||'').trim().toLowerCase();
+ const tokens=q.split(/\s+/).filter(Boolean);
+ const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const hit=(k,sp,t)=>{const n=norm(t),f=kanaFold(t),ja=JA_NAMES.species[k]||'';
+  return sp.zh.includes(t)||(sp.zhOff||'').includes(t)||(sp.zhHK||'').includes(t)||(ja&&kanaFold(ja).includes(f))||String(sp.num)===t||(n&&(norm(sp.en).includes(n)||k.includes(n)))};
+ const r=Object.entries(D.species).filter(([k,sp])=>tokens.every(t=>hit(k,sp,t)))
+  .sort((a,b)=>a[1].num-b[1].num||a[0].localeCompare(b[0]));
+ if(!r.length)return`<p class="dim" style="padding:8px">${gmT('搵唔到，試下打少啲字。','No matches. Try fewer letters.','見つかりません。文字を減らしてみてください。')}</p>`;
+ const shown=tokens.length?r.slice(0,120):r.slice(0,60),cur=gmOf().spec.sp;
+ return`<p class="dim" style="padding:4px 8px;margin:0">${r.length} ${gmT('隻','Pokémon','匹')}${shown.length<r.length?' · '+gmT('打字搵埋其餘嘅','type to search the rest','入力して残りを検索'):''}</p>`
+  +`<div class="avgrid">${shown.map(([k,sp])=>`<button data-a="pfspecpick" data-v="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}">${sprite(k,'spr-list',gmOf().spec.shiny)}<span>${esc(sp.zh)} <span class="dim">#${sp.num}</span></span></button>`).join('')}</div>`}
+function pfOwnHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),st=statsOf();
+ if(ownTeamSeed(st))save();
+ const code=frOwnCode(),mu=mostUsedMon(st);
+ const ach=GM_ACH.filter(a=>g.ach.includes(a[0]));
+ const ms=members();
+ return`<section class="card" data-profile="own"><h2>👤 ${gmT('我嘅 Profile','My profile','マイプロフィール')}</h2>
+ <div class="pfhead">${avOwnHTML('lg')}
+  <div style="flex:1;min-width:190px"><div class="gmname">${gmNameHTML()}</div>
+  ${g.status?`<div>💬 ${esc(g.status)}</div>`:''}
+  <div class="dim">${gmT('訓練家','Trainer','トレーナー')} Lv.${lp.lv} · XP ${lp.cur}/${lp.need} · VP ${R.vp} · 🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</div>
+  <div class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></div>
+  <div class="row" style="margin-top:6px"><button data-a="avopen">✏️ ${gmT('改頭像','Change avatar','アイコン変更')}</button></div></div>
+  ${pfSpecHTML(g.spec,true)}</div>
+ <div class="pfstatus"><label class="f" style="flex:1 1 220px">${gmT('狀態句（朋友會見到，最多 60 字）','Status line (friends see it, max 60 chars)','ステータス（友だちに見えます、60文字まで）')}
+  <input id="pfstatus" value="${esc(g.status||'')}" maxlength="90" autocomplete="off" placeholder="${esc(gmT('例如：專打吃吼霸隊，約戰啦！','e.g. Dondozo specialist — battle me!','例：ヘイラッシャ専門、対戦しよう！'))}"></label>
+  <button class="go" data-a="pfstatussave">${gmT('儲存狀態','Save status','保存')}</button></div>
+ <p>${gmT('朋友碼','Friend code','フレンドコード')} <b>${esc(frFmtCode(code))}</b>
+  <button data-a="pfcopycode">📋 ${gmT('複製','Copy','コピー')}</button></p>
+ <div class="pfgrid">${pfRankCells(pfWire().rk)}
+  <div class="pfcell"><b>${TT('戰績')}</b>${esc(statsPart(TT('電腦'),st.cpu))}<br>${esc(statsPart(TT('真人'),st.pvp))}</div>
+  <div class="pfcell"><b>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</b>
+   ${ach.length?`<span class="pfach">${ach.slice(0,6).map(a=>`<span>${a[1]} ${esc(gmT(a[2],a[3],a[4]))}</span>`).join('')}</span>`:`<span class="dim">${gmT('未解鎖成就','None unlocked yet','まだありません')}</span>`}</div>
+  ${mu?`<div class="pfcell"><b>📊 ${gmT('常用小精靈','Most-used Pokémon','よく使うポケモン')}</b>${sprite(mu.sp,'spr-teamtab')} ${esc(D.species[mu.sp].zh)} · ${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',mu.n))}</div>`:''}
+ </div>
+ <div class="pfcols"><div><h3>⭐ ${gmT('我最常用嘅隊','My favourite teams','よく使うチーム')}</h3>${pfTeamRows(st.own,true)}</div>
+ <div><h3>🎒 ${gmT('而家用緊嘅隊','Current team','現在のチーム')}</h3>
+  <div class="pfteam">${ms.length?ms.map(m=>`<figure>${sprite(formID(m),'',shinyOf(m))}<figcaption>${esc(nickOf(m)||D.species[m.sp].zh)}</figcaption></figure>`).join(''):`<span class="dim">${gmT('未組隊','No team yet','チームなし')}</span>`}</div></div></div>
+ <h3>⭐ ${gmT('Pokémon 專精','Pokémon specialty','得意ポケモン')}</h3>
+ <p class="dim">${gmT('揀一隻招牌小精靈同專精屬性，朋友喺你 profile 會見到。','Pick a signature Pokémon and specialist type — friends see them on your profile.','看板ポケモンと得意タイプを選ぶと、友だちのプロフィール表示に載ります。')}</p>
+ <label class="f">${gmT('搵小精靈','Search Pokémon','ポケモンを検索')}<input id="pfq" value="${esc(S.pfQ||'')}" autocomplete="off" placeholder="${esc(gmT('例如：吃吼霸、dondozo、977','e.g. Dondozo, 977','例：ヘイラッシャ、977'))}"></label>
+ <div id="pflist">${pfListHTML()}</div>
+ <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="pfspecshiny" ${g.spec.shiny?'checked':''}><span>✦ ${gmT('異色專精','Shiny specialty','色違い')}</span></label>
+ ${g.spec.sp||g.spec.type?`<button data-a="pfspecclear">${gmT('清除專精','Clear specialty','クリア')}</button>`:''}</p>
+ <div class="pftypes"><button data-a="pfspectype" data-v="" class="${!g.spec.type?'on':''}">${gmT('冇專精屬性','No type','なし')}</button>
+ ${Object.keys(TC).map(t=>`<button data-a="pfspectype" data-v="${t}" class="${g.spec.type===t?'on':''}" aria-pressed="${g.spec.type===t}">${badge(t)}</button>`).join('')}</div>
+ </section>`}
+function frProfileHTML(f){const code=frCleanCode(f&&f.code),on=frOnline(f);
+ const vs=statsOf().vs[code];
+ const rkf=rkOf().friends[code];
+ const rk=f.rk||(rkf?{ps:{step:rkf.s.step,rating:rkf.s.rating},
+  pd:{step:rkf.d.step,rating:rkf.d.rating}}:null);
+ const seen=FR.lastSeen[code]||f.seenAt||0;
+ return`<div class="frprofile" data-profile="friend">
+ <div class="pfhead">${avHTML(f.av,'lg',false,frName(f))}
+  <div style="flex:1;min-width:170px"><div class="gmname">${esc(frName(f))}</div>
+  ${f.status?`<div>💬 ${esc(f.status)}</div>`:''}
+  <div class="dim">${on?'🟢 '+TT('在線'):'⚪ '+TT('未見到在線')}${f.lv?' · Lv.'+f.lv:''}
+  ${!on&&seen?' · '+esc(gmT('最近上線 {d}','Last seen {d}','最終ログイン {d}').replace('{d}',pfDate(seen))):''}
+  ${f.lastBattle?' · '+esc(gmT('最近對戰 {d}','Last battled {d}','最近の対戦 {d}').replace('{d}',pfDate(f.lastBattle))):''}</div>
+  ${vs?`<div>${esc(TT('1對1 {x}',{x:wldText(vs)}))} · ${esc(TT('勝率 {p}%',{p:Math.round(vs.w*100/Math.max(1,vs.w+vs.l+vs.d))}))}</div>`
+      :`<div class="dim">${gmT('未同佢打過 1 對 1','No 1v1 played yet','まだ1対1をしていません')}</div>`}</div>
+  ${pfSpecHTML(f.spec,true)}</div>
+ ${rk?`<div class="pfgrid">${pfRankCells(rk)}</div>`
+     :`<p class="dim">${gmT('佢未分享排位（舊版或者未上線過）。','No ranked data shared yet (old version or never seen online).','ランク情報はまだ共有されていません。')}</p>`}
+ ${frTeamsHTML(f)}</div>`}
 function gmHomeHTML(){const p=homePanelOf();
  if(p==='lobby')return gmLobbyHTML();
  let body='';
@@ -5297,6 +5431,7 @@ function gmHomeHTML(){const p=homePanelOf();
   const ms=members(),err=ms.length<6||teamErrors(ms).length;
   body=`<div class="btabs" role="tablist">${[['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${bt===k}" class="${bt===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`
   +battlePanelHTML(bt)}
+ else if(p==='profile')body=pfOwnHTML();
  else if(p==='team')body=teamView();
  else if(p==='records')body=recordsView();
  else if(p==='missions')body=gmClaimAllHTML()+`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`;
@@ -7073,7 +7208,7 @@ function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
  m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
- m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),hostAv:avWire(),guestAv:m.guestAv||null,gim:m.gim?1:0,gim2:1,
+ m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),hostAv:avWire(),hostPf:pfWire(),guestAv:m.guestAv||null,gim:m.gim?1:0,gim2:1,
   ...(m.rankOpt&&!m.ranked?{rkOff:1}:{}),
   ...(m.ranked?{rk:{mode:S.mode,host:rkSnapshot('pvp',S.mode),guest:m.ranked.oppSnap,
    farm:{host:rkFarmCount(m.ranked.code,S.mode),guest:rkFarmCount(m.ranked.code,S.mode)},
@@ -7214,7 +7349,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const farmAll={};for(const[k,v]of Object.entries(rkOf().farm)){
    const mm=new RegExp('^'+rkDayKey()+'\\|'+rmode+'\\|(.+)$').exec(k);
    if(mm)farmAll[mm[1]]=v}
-  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),av:avWire(),gim:1,gim2:1,
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),av:avWire(),pf:pfWire(),gim:1,gim2:1,
    rkAgree:m.rankAgree&&d.rk===1?1:0,rkSnap:rkSnapshot('pvp',rmode),rkFarm:farmAll});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;
@@ -7225,7 +7360,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
   m.peerGim2=d.gim2===1;if(m.gim&&!m.peerGim2)S.msg=TT('朋友個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
-  m.guestAv=avCleanPeer(d.av);m.peerFriend=frPeer(d.friendCode,m.guestName,d.av);frMarkSeen(d.friendCode,m.guestName,d.av);
+  m.guestAv=avCleanPeer(d.av);m.peerFriend=frPeer(d.friendCode,m.guestName,d.av,d.pf);frMarkSeen(d.friendCode,m.guestName,d.av,d.pf);
   m.ranked=null;
   if(m.rankOpt&&!m.gim){
    if(d.rkAgree===1&&rkSnapOK(d.rkSnap)&&d.rkSnap.season===rkOf().season&&m.peerFriend){
@@ -7251,7 +7386,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const a=mpCleanIncoming(d.hostTeam,undefined,gim),g=mpCleanIncoming(d.guestTeam,undefined,gim);
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
   m.peerGim2=d.gim2===1;if(gim&&!m.peerGim2)S.msg=TT('房主個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
-  m.hostAv=avCleanPeer(d.hostAv);m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName),d.hostAv);frMarkSeen(d.hostFriendCode,d.hostName,d.hostAv);
+  m.hostAv=avCleanPeer(d.hostAv);m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName),d.hostAv,d.hostPf);frMarkSeen(d.hostFriendCode,d.hostName,d.hostAv,d.hostPf);
   m.ranked=null;
   if(d.rkOff)m.rankMsg=TT('朋友冇同意排位，呢場當普通友誼賽。');
   if(d.rk&&!gim){
@@ -7753,64 +7888,88 @@ function frNewCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';
  while(o.length<16)for(const x of mpRandom(24))if(x<248&&o.length<16)o+=A[x%31];
  return o}
 const frFmtCode=c=>[0,4,8,12].map(i=>c.slice(i,i+4)).join('-');
+/* Profile share (status / specialty / level / ranked ladders): rides
+   presence, invites and the room handshake as pf; old builds ignore
+   the extra field, and a missing pf never erases what we stored. */
+function pfClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{},out={};
+ const st=cleanStatus(o.status!==undefined?o.status:o.st);if(st)out.status=st;
+ const lv=Math.floor(Number(o.lv));if(lv>=1&&lv<=999)out.lv=lv;
+ const lad=v=>{const a=Array.isArray(v)?{step:v[0],rating:v[1]}:(v||{});
+  const step=Math.floor(Number(a.step)),rating=Math.round(Number(a.rating));
+  return Number.isInteger(step)&&step>=-1&&step<=16?
+   {step,rating:Number.isFinite(rating)?Math.max(100,Math.min(4000,rating)):1000}:null};
+ if(o.rk&&typeof o.rk==='object'){const rk={};
+  for(const k of['ps','pd','cs','cd']){const l=lad(o.rk[k]);if(l)rk[k]=l}
+  if(!rk.ps&&lad(o.rk.s))rk.ps=lad(o.rk.s);
+  if(!rk.pd&&lad(o.rk.d))rk.pd=lad(o.rk.d);
+  if(Object.keys(rk).length)out.rk=rk}
+ const spec=cleanSpec(o.spec||o.sp);
+ if(spec.sp||spec.type)out.spec=spec;
+ const ts=v=>{const n=Math.floor(Number(v));return n>0&&n<=4102444800000?n:0};
+ if(ts(o.seenAt))out.seenAt=ts(o.seenAt);
+ if(ts(o.lastBattle))out.lastBattle=ts(o.lastBattle);
+ return out}
+function pfWire(){try{const g=gmOf(),R=rkOf(),l=x=>[x.step,x.rating];
+  return{st:g.status||'',lv:gmLevel(g.xp),
+   rk:{ps:l(R.pvp.s),pd:l(R.pvp.d),cs:l(R.cpu.s),cd:l(R.cpu.d)},
+   sp:{sp:g.spec.sp,sh:g.spec.shiny?1:0,ty:g.spec.type}}}catch(e){return undefined}}
 function frCleanFriends(list,own){const out=[],seen=new Set(),
   mine=frCleanCode(own===undefined?S.friendCode:own);
  for(const x of (Array.isArray(list)?list.slice(0,200):[])){
   const code=frCleanCode(x&&x.code);
   if(!code||code===mine||seen.has(code))continue;
-  seen.add(code);const av=avCleanPeer(x.av);out.push({code,name:cleanPlayerName(x.name),...(av?{av}:{})});
+  seen.add(code);const av=avCleanPeer(x.av);out.push({code,name:cleanPlayerName(x.name),...(av?{av}:{}),...pfClean(x)});
   if(out.length>=FR_MAX)break}
  return out}
 function frOwnCode(){const c=frCleanCode(S.friendCode);
  if(c){S.friendCode=c;return c}
  S.friendCode=frNewCode();S.friends=frCleanFriends(S.friends);save();
  return S.friendCode}
-function frLearn(code,name,av){code=frCleanCode(code);name=cleanPlayerName(name);
+function frLearn(code,name,av,pf){code=frCleanCode(code);name=cleanPlayerName(name);
  if(!code)return false;
  const f=S.friends.find(x=>x.code===code);if(!f)return false;
  let changed=false;
  if(name&&f.name!==name){f.name=name;changed=true}
  const clean=avCleanPeer(av);
  if(clean&&JSON.stringify(f.av||null)!==JSON.stringify(clean)){f.av=clean;changed=true}
+ const p=pfClean(pf);
+ for(const k of['status','lv','rk','spec'])
+  if(p[k]!==undefined&&JSON.stringify(f[k]||null)!==JSON.stringify(p[k])){
+   f[k]=p[k];changed=true}
+ if(pf&&pf.st!==undefined&&!p.status&&f.status){delete f.status;changed=true}
+ if(pf&&(pf.sp!==undefined||pf.spec!==undefined)&&!p.spec&&f.spec){delete f.spec;changed=true}
  if(changed)save();return changed}
-function frPeer(code,name,av){code=frCleanCode(code);
+function frPeer(code,name,av,pf){code=frCleanCode(code);
  if(!code||code===frOwnCode())return null;
- frLearn(code,name,av);const clean=avCleanPeer(av);
- return{code,name:cleanPlayerName(name),...(clean?{av:clean}:{})}}
-/* Proof a known friend's game is open right now, from any channel:
-   presence, an invite, or a room handshake. Unknown codes are ignored,
-   so this never creates a friend or resurrects a removed one. */
-function frMarkSeen(code,name,av){code=frCleanCode(code);
+ frLearn(code,name,av,pf);const clean=avCleanPeer(av);
+ return{code,name:cleanPlayerName(name),...(clean?{av:clean}:{}),...pfClean(pf)}}
+function frMarkSeen(code,name,av,pf){code=frCleanCode(code);
  const f=S.friends.find(x=>x.code===code);if(!f)return false;
  const now=Date.now(),was=frOnline(f,now);
  FR.lastSeen[code]=now;
- const learned=frLearn(code,name,av);
- /* no render mid-handshake: the 5 s tick refreshes lobby/list dots */
+ if(now-(f.seenAt||0)>60000){f.seenAt=now;save()}
+ const learned=frLearn(code,name,av,pf);
  if((!was||learned)&&S.tab==='battle'&&!S.b&&!S.mp)render();
  return true}
-function frAdd(code,name,av){code=frCleanCode(code);
+function frAdd(code,name,av,pf){code=frCleanCode(code);
  if(!code)return'bad';
  if(code===frOwnCode())return'own';
- if(S.friends.some(f=>f.code===code)){frLearn(code,name,av);return'have'}
+ if(S.friends.some(f=>f.code===code)){frLearn(code,name,av,pf);return'have'}
  if(S.friends.length>=FR_MAX)return'full';
- const clean=avCleanPeer(av);S.friends.push({code,name:cleanPlayerName(name),...(clean?{av:clean}:{})});save();frNetRefresh();
- frAnnounce(true);frQueryPresence(); /* if they already added us, they see us online now */
+ const clean=avCleanPeer(av);S.friends.push({code,name:cleanPlayerName(name),...(clean?{av:clean}:{}),...pfClean(pf)});save();frNetRefresh();
+ frAnnounce(true);frQueryPresence();
  return'ok'}
 const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
 function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
  return!!t&&(now||Date.now())-t<=FR_ONLINE_MS}
 function frTeamsHTML(f){const list=statsOf().teams[frCleanCode(f&&f.code)]||[];
- const when=t=>t?new Date(t).toLocaleDateString(
-  uiLang()==='en'?'en-GB':uiLang()==='ja'?'ja-JP':'zh-HK',
-  {month:'numeric',day:'numeric'}):'';
- const row=(e,i)=>`<div class="frteamrow"><span>${e.sp.map(id=>sprite(id,'spr-teamtab')).join('')}</span><span class="frteammeta">${i===0?`<b>⭐ ${gmT('最鍾意用','Favourite','お気に入り')}</b> · `:''}${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',e.n))} · ${esc(TT(e.mode==='d'?'雙打':'單打'))}${e.gim?' · '+esc(TT('混亂模式')):''} · ${esc(TT('你 {x}',{x:wldText(e)}))}${e.last?' · '+esc(gmT('最近 {d}','Last {d}','最近 {d}').replace('{d}',when(e.last))):''}</span></div>`;
  return`<div class="frteams"><h3>${gmT('常用隊伍','Favourite teams','よく使うチーム')}</h3>${
-  list.length?list.slice(0,5).map(row).join('')+
-   `<p class="dim" style="margin:4px 0 0">${gmT('淨係記低預覽見到嘅陣容，唔會記道具、招式或者點數。','Only the lineup shown in preview is remembered — no items, moves or points.','プレビューで見えた構成だけを記録します。道具・わざ・ポイントは記録しません。')}</p>`
-  :`<p class="dim" style="margin:0">${gmT('暫時未有紀錄。打完一場 1 對 1 之後，佢用邊隊就會記低。','No record yet. After a finished 1v1, the team they brought will be remembered here.','まだ記録がありません。1対1を終えると、相手のチームがここに記録されます。')}</p>`}</div>`}
+  pfTeamRows(list,false)}${list.length?
+   `<p class="dim" style="margin:4px 0 0">${gmT('淨係記低預覽見到嘅陣容，唔會記道具、招式或者點數。','Only the lineup shown in preview is remembered — no items, moves or points.','プレビューで見えた構成だけを記録します。道具・わざ・ポイントは記録しません。')}</p>`:''}</div>`}
 function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
  const rkf=rkOf().friends[frCleanCode(f&&f.code)];
- return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'sm',false,frName(f))}<span class="frname">${esc(frName(f))}</span>${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}${S.frTeamsOpen===frCleanCode(f&&f.code)?frTeamsHTML(f):''}</div>`}
+ const open=S.frProfileOpen===frCleanCode(f&&f.code)||S.frTeamsOpen===frCleanCode(f&&f.code);
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'sm',false,frName(f))}<button class="frnamebtn frname" data-a="frprofile" data-v="${f.code}" aria-expanded="${open}">${esc(frName(f))}</button>${f.spec&&f.spec.sp&&D.species[f.spec.sp]?`<span title="${esc(gmT('專精','Specialty','得意'))}">${sprite(f.spec.sp,'spr-teamtab',f.spec.shiny)}</span>`:''}${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${f.status?`<span class="dim">💬 ${esc(f.status)}</span>`:''}${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}${open?frProfileHTML(f):''}</div>`}
 function frView(){
  const notReady=teamReadyReason(!!S.gim,S.team,true,S.mode);
  return`<div class="card setuppanel" data-bpanel="friends"><div class="frlist"><h2>${TT('朋友名單')}</h2>
@@ -7818,7 +7977,7 @@ function frView(){
   <p class="dim">${esc(TT('邀請對打係 1 對 1（而家{mode}），自動用你嘅隊伍開房；2 對 1 請去朋友房。',{mode:TT(S.mode==='d'?'雙打':'單打')}))}</p>
   ${rkOptHTML()}
   ${notReady?`<p class="bad">${esc(notReady)}</p>`:''}
-  ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frteams" data-v="${f.code}" aria-expanded="${S.frTeamsOpen===f.code}">${gmT('睇常用隊','Teams','チーム')}</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
+  ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frprofile" data-v="${f.code}" aria-expanded="${S.frProfileOpen===f.code}">👤 Profile</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
    `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`
    :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}
   </div><div class="frside"><div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
@@ -7844,6 +8003,7 @@ function frInviteHTML(){const x=FR.invite;if(!x)return'';
   short=!!notReady;
  return`<div class="frinvite-wrap"><section class="frinvite" role="dialog" aria-modal="true" aria-label="${esc(TT('{name} 邀請你對戰',{name}))}">
  <h2>${avHTML(x.av,'md',false,name)} ${esc(TT('{name} 邀請你對戰',{name}))}</h2>
+ ${x.pf&&(x.pf.status||(x.pf.spec&&x.pf.spec.sp))?`<p class="dim">${x.pf.status?'💬 '+esc(x.pf.status)+' ':''}${x.pf.spec&&x.pf.spec.sp&&D.species[x.pf.spec.sp]?'⭐ '+esc(gmT('專精','Specialty','得意'))+' '+esc(D.species[x.pf.spec.sp].zh):''}</p>`:''}
  <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打')+(x.gim?' · '+TT('混亂模式（全系統）')+' · '+TT('每邊每場最多用兩種系統'):''))}</p>
   ${x.rk?`<p><b>${TT('🏆 排位賽：入房即係同意計分')}</b> · ${rkBadgeHTML(rkLadder('pvp',x.mode))}</p>`:''}
  <p class="dim">${TT('邀請好快過期，撳一下就入得房，唔使打房間碼。')}</p>
@@ -8001,7 +8161,7 @@ function frPublishMqtt(topic,text,only){let ok=false;
 function frAnnounce(force){const now=Date.now();
  if(!force&&now-FR.lastPresence<FR_PRESENCE_MS)return false;
  if(typeof document!=='undefined'&&document.hidden)return false;
- const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),av:avWire(),at:now}),
+ const text=JSON.stringify({t:'frp',v:1,id:mpId(),name:ownName(),av:avWire(),pf:pfWire(),at:now}),
   topic=frPresenceTopic(frOwnCode());
  /* only a publish that actually left counts: if every broker is still
     reconnecting, the 5 s tick retries instead of staying silent 30 s */
@@ -8056,7 +8216,7 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  const now=Date.now();
  if(now-(FR.sentAt[f.code]||0)<FR_COOLDOWN_MS){S.msg=TT('啱啱先邀請過，等等先再試。');return}
  frAnnounce(true); /* we are plainly online: say so before the invite */
- const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),av:avWire(),room:m.code,
+ const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),av:avWire(),pf:pfWire(),room:m.code,
    kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1,gim2:1}:{}),...(m.rankOpt?{rk:1}:{}),at:now},
   text=JSON.stringify(d),topic=frInboxTopic(f.code),
   done=ok=>{if(ok)FR.sentAt[f.code]=now;else delete FR.sentAt[f.code];
@@ -8086,7 +8246,7 @@ function frAcceptInvite(){const x=FR.invite;
  mpJoin(x.room)}
 /* Every relay payload is untrusted: bounded size, exact types, canonical
    codes, known kind/mode, fresh timestamps, then dedupe + rate limits. */
-function frParse(text){if(typeof text!=='string'||!text||text.length>800)return null;
+function frParse(text){if(typeof text!=='string'||!text||text.length>1200)return null;
  let d;try{d=JSON.parse(text)}catch(e){return null}
  if(!d||typeof d!=='object'||Array.isArray(d)||d.v!==1||
     !/^[0-9a-f]{32}$/.test(d.id||'')||typeof d.name!=='string'||d.name.length>80||
@@ -8099,7 +8259,7 @@ function frNetReceive(topic,text){if(typeof topic!=='string')return;
   const f=S.friends.find(x=>frPresenceTopic(x.code)===topic);if(!f)return;
   if(Math.abs(now-d.at)>FR_SKEW_MS||FR.seen[d.id])return;
   FR.seen[d.id]=now;
-  frMarkSeen(f.code,d.name,d.av);
+  frMarkSeen(f.code,d.name,d.av,d.pf);
   return}
  if(d.t==='frq'){
   if(topic!==frInboxTopic(frOwnCode()))return;
@@ -8117,14 +8277,14 @@ function frNetReceive(topic,text){if(typeof topic!=='string')return;
     (d.kind==='2v1'&&d.mode!=='d'))return;
  if(now-d.at>FR_INVITE_MS||d.at-now>FR_SKEW_MS||FR.seen[d.id])return;
  FR.seen[d.id]=now;
- frMarkSeen(from,d.name,d.av); /* their game is open, whatever the popup does */
+ frMarkSeen(from,d.name,d.av,d.pf); /* their game is open, whatever the popup does */
  if(FR.invite&&now<=FR.invite.expires)return; /* one popup at a time */
  FR.invite=null;
  if(now-(FR.inviteAt[from]||0)<FR_COOLDOWN_MS)return;
  FR.inviteLog=FR.inviteLog.filter(t=>now-t<FR_GLOBAL_MS);
  if(FR.inviteLog.length>=FR_GLOBAL_MAX)return;
- FR.inviteAt[from]=now;FR.inviteLog.push(now);frLearn(from,d.name,d.av);
- FR.invite={id:d.id,from,name:cleanPlayerName(d.name),av:avCleanPeer(d.av),room:d.room,kind:d.kind,rk:d.rk===1&&d.kind!=='2v1'&&!d.gim,
+ FR.inviteAt[from]=now;FR.inviteLog.push(now);frLearn(from,d.name,d.av,d.pf);
+ FR.invite={id:d.id,from,name:cleanPlayerName(d.name),av:avCleanPeer(d.av),pf:pfClean(d.pf),room:d.room,kind:d.kind,rk:d.rk===1&&d.kind!=='2v1'&&!d.gim,
   mode:d.mode,gim:d.kind!=='2v1'&&d.gim===1,at:d.at,expires:d.at<=now?d.at+FR_INVITE_MS:now+FR_INVITE_MS};
  if(!frBusy())render()}
 function frMqttRefresh(b){if(!b.ws||b.ws.readyState!==1||!b.connected)return;
@@ -9484,7 +9644,20 @@ const A={
  frremove(v){const code=frCleanCode(v),f=S.friends.find(x=>x.code===code);if(!f)return;
   S.friends=S.friends.filter(x=>x.code!==code);delete FR.lastSeen[code];
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
- frteams(v){const c=frCleanCode(v);S.frTeamsOpen=S.frTeamsOpen===c?'':c},
+ frteams(v){const c=frCleanCode(v);S.frProfileOpen=S.frProfileOpen===c?'':c;S.frTeamsOpen=S.frProfileOpen},
+ frprofile(v){const c=frCleanCode(v);S.frProfileOpen=S.frProfileOpen===c?'':c;S.frTeamsOpen=S.frProfileOpen},
+ profileopen(){openHomePanel('profile')},
+ pfstatussave(){const el=document.getElementById('pfstatus');
+  gmOf().status=cleanStatus(el?el.value:'');save();frAnnounce(true);
+  S.msg=gmT('狀態更新咗，朋友會見到。','Status updated — friends will see it.','ステータスを更新しました。')},
+ pfcopycode(){const code=frFmtCode(frOwnCode());
+  const fb=()=>{S.msg=gmT('朋友碼：','Friend code: ','フレンドコード：')+code;render()};
+  if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(code).then(()=>{S.msg=gmT('已複製朋友碼。','Friend code copied.','コピーしました。');render()},fb);
+  else fb()},
+ pfspecpick(v){if(!own(D.species,v))return;gmOf().spec.sp=v;save();frAnnounce(true)},
+ pfspectype(v){gmOf().spec.type=own(TC,v)?v:'';save();frAnnounce(true)},
+ pfspecclear(){gmOf().spec={sp:'',shiny:false,type:''};save();frAnnounce(true)},
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
  btab(v){if(!['home','rank','cpu','room','friends','chaos'].includes(v))return;
@@ -9497,7 +9670,7 @@ const A={
  fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
-  const r=frAdd(x.code,x.name,x.av);frMarkSeen(x.code,x.name,x.av);
+  const r=frAdd(x.code,x.name,x.av,x);frMarkSeen(x.code,x.name,x.av,x);
   S.msg=r==='ok'?TT('已加 {name} 做朋友。',{name:frName(x)}):
    r==='full'?TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}):
    TT('呢位朋友已經喺名單入面。')},
@@ -9552,9 +9725,11 @@ if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();m
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
 if(c==='avfile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)avUpload(f);return}
 if(c==='avshiny'){avOf().shiny=e.target.checked===true;save();render();return}
+if(c==='pfspecshiny'){gmOf().spec.shiny=e.target.checked===true&&!!gmOf().spec.sp;save();frAnnounce(true);render();return}
 if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='opening'){gmOf().opening=['full','short','off'].includes(e.target.value)?e.target.value:'full';if(gmOf().opening==='off')OP.show=false;save();render();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='avq'){S.avQ=t.value;const el=document.getElementById('avlist');if(el)el.innerHTML=avListHTML();return}
+ if(t.id==='pfq'){S.pfQ=t.value;const el=document.getElementById('pflist');if(el)el.innerHTML=pfListHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='setq'){const q=t.value.trim().toLowerCase();let any=false;document.querySelectorAll('.setsec').forEach(el=>{const hit=!q||el.dataset.search.includes(q)||el.textContent.toLowerCase().includes(q);el.style.display=hit?'':'none';if(hit){any=true;if(q)el.open=true}});const none=document.getElementById('setqnone');if(none)none.hidden=any;return}
  if(t.id==='io'){S.io=t.value;return}
@@ -9589,7 +9764,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='5a936f396ab1';
+const CHAMP_BUILD='55e13d487f8d';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
