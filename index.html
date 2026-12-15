@@ -708,6 +708,12 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .frdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line);border:1px solid var(--dim)}
 .frdot.on{background:#22c55e;border-color:#15803d;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
 .frrow button{flex:none;padding:6px 9px}
+.frteams{flex:1 1 100%;min-width:0;background:rgba(30,41,82,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.frteams h3{margin:0 0 4px;font-size:14px}.frteamrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.frteamrow .frteammeta{font-size:12.5px}.frteams .spr-teamtab{width:30px;height:30px}
+.frteams{flex:1 1 100%;min-width:0;background:rgba(30,41,82,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.frteams h3{margin:0 0 4px;font-size:14px}.frteamrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.frteamrow .frteammeta{font-size:12.5px}.frteams .spr-teamtab{width:30px;height:30px}
 .frinvite-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.62)}
 .frinvite{width:min(360px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:16px}
 .frinvite h2{overflow-wrap:anywhere}.frinvite .row button{flex:1}
@@ -4547,12 +4553,53 @@ const STAT_COUNTED=new WeakSet(),STAT_VS_MAX=200;
 function cleanWLD(o){const n=v=>{const x=Math.floor(Number(v));
   return Number.isFinite(x)?Math.max(0,Math.min(999999,x)):0};
  return{w:n(o&&o.w),l:n(o&&o.l),d:n(o&&o.d)}}
+const FR_TEAM_MAX=12;
+function cleanFriendTeams(x,own){const out={};
+ if(!x||typeof x!=='object'||Array.isArray(x))return out;
+ for(const[k,list]of Object.entries(x)){const c=frCleanCode(k);
+  if(!c||c===own||out[c]||!Array.isArray(list))continue;
+  const seen=new Set(),rows=[];
+  for(const e of list){if(!e||typeof e!=='object')continue;
+   const sp=[...new Set((Array.isArray(e.sp)?e.sp:[]).filter(id=>
+    typeof id==='string'&&typeof D!=='undefined'&&D&&D.species&&
+    Object.prototype.hasOwnProperty.call(D.species,id)))].slice(0,6);
+   if(sp.length<3)continue;
+   const mode=e.mode==='s'?'s':'d',gim=e.gim===true,key=mode+(gim?'g':'')+':'+[...sp].sort().join(',');
+   if(seen.has(key))continue;seen.add(key);
+   const r=cleanWLD(e),n=Math.max(r.w+r.l+r.d,
+    Math.min(999999,Math.floor(Number(e.n))||0));
+   if(!n)continue;
+   rows.push({sp,mode,gim,n,...r,
+    last:Math.max(0,Math.min(4102444800000,Math.floor(Number(e.last))||0))});
+   if(rows.length>=FR_TEAM_MAX)break}
+  if(rows.length)out[c]=rows.sort((a,b)=>b.n-a.n||b.last-a.last);
+  if(Object.keys(out).length>=STAT_VS_MAX)break}
+ return out}
 function cleanStats(x,own){const vs={};
  if(x&&typeof x==='object'&&x.vs&&typeof x.vs==='object'&&!Array.isArray(x.vs))
   for(const[k,v]of Object.entries(x.vs)){const c=frCleanCode(k),r=cleanWLD(v);
    if(!c||c===own||vs[c]||!(r.w+r.l+r.d))continue;vs[c]=r;
    if(Object.keys(vs).length>=STAT_VS_MAX)break}
- return{cpu:cleanWLD(x&&x.cpu),pvp:cleanWLD(x&&x.pvp),vs}}
+ return{cpu:cleanWLD(x&&x.cpu),pvp:cleanWLD(x&&x.pvp),vs,
+  teams:cleanFriendTeams(x&&x.teams,own)}}
+/* Friend favourite teams (Xavier): only the species lineup shown in
+   team preview is remembered -- never items, moves, points, nature or
+   ability, which stay hidden until revealed in battle. Counted with
+   the head-to-head record, so only a finished 1v1 (incl. explicit
+   forfeit) counts, once per battle; 2v1 is ambiguous and skipped. */
+function friendTeamRecord(st,code,result){
+ const team=battleTeam(THEM()).filter(Boolean).map(m=>m.sp)
+  .filter((id,i,a)=>id&&D.species[id]&&a.indexOf(id)===i).slice(0,6);
+ if(team.length<3)return;
+ const mode=S.mode==='s'?'s':'d',gim=!!S.battleGim,
+  key=mode+(gim?'g':'')+':'+[...team].sort().join(',');
+ const list=st.teams[code]||(st.teams[code]=[]);
+ let row=list.find(e=>e.mode===mode&&!!e.gim===gim&&
+  [...e.sp].sort().join(',')===[...team].sort().join(','));
+ if(!row){row={sp:team,mode,gim,n:0,w:0,l:0,d:0,last:0};list.push(row)}
+ row.sp=team;row.n++;row[result]++;row.last=Date.now();
+ list.sort((a,b)=>b.n-a.n||b.last-a.last);
+ st.teams[code]=list.slice(0,FR_TEAM_MAX)}
 const statsOf=()=>S.stats=cleanStats(S.stats,frCleanCode(S.friendCode));
 function statsRecord(){const b=S.b;
  if(S.replay||!b||!b.ended||STAT_COUNTED.has(b))return false;
@@ -4564,7 +4611,8 @@ function statsRecord(){const b=S.b;
   const c=frCleanCode(S.mp.peerFriend&&S.mp.peerFriend.code);
   if(c&&c!==frCleanCode(S.friendCode)&&
    (st.vs[c]||Object.keys(st.vs).length<STAT_VS_MAX))
-   (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++}
+   (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++;
+   try{friendTeamRecord(st,c,r)}catch(e){}}
  S.stats=st;try{rkRecord(r)}catch(e){}try{gmRecord(r)}catch(e){}save();try{rpCapture(r)}catch(e){}return true}
 /* ---------- ranked （排位賽）: Champions-style ball tiers ----------
    Beginner (optional tutorial) -> Poke/Great/Ultra/Master Ball ranks
@@ -7751,9 +7799,18 @@ function frAdd(code,name,av){code=frCleanCode(code);
 const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
 function frOnline(f,now){const t=FR.lastSeen[typeof f==='string'?f:f&&f.code]||0;
  return!!t&&(now||Date.now())-t<=FR_ONLINE_MS}
+function frTeamsHTML(f){const list=statsOf().teams[frCleanCode(f&&f.code)]||[];
+ const when=t=>t?new Date(t).toLocaleDateString(
+  uiLang()==='en'?'en-GB':uiLang()==='ja'?'ja-JP':'zh-HK',
+  {month:'numeric',day:'numeric'}):'';
+ const row=(e,i)=>`<div class="frteamrow"><span>${e.sp.map(id=>sprite(id,'spr-teamtab')).join('')}</span><span class="frteammeta">${i===0?`<b>⭐ ${gmT('最鍾意用','Favourite','お気に入り')}</b> · `:''}${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',e.n))} · ${esc(TT(e.mode==='d'?'雙打':'單打'))}${e.gim?' · '+esc(TT('混亂模式')):''} · ${esc(TT('你 {x}',{x:wldText(e)}))}${e.last?' · '+esc(gmT('最近 {d}','Last {d}','最近 {d}').replace('{d}',when(e.last))):''}</span></div>`;
+ return`<div class="frteams"><h3>${gmT('常用隊伍','Favourite teams','よく使うチーム')}</h3>${
+  list.length?list.slice(0,5).map(row).join('')+
+   `<p class="dim" style="margin:4px 0 0">${gmT('淨係記低預覽見到嘅陣容，唔會記道具、招式或者點數。','Only the lineup shown in preview is remembered — no items, moves or points.','プレビューで見えた構成だけを記録します。道具・わざ・ポイントは記録しません。')}</p>`
+  :`<p class="dim" style="margin:0">${gmT('暫時未有紀錄。打完一場 1 對 1 之後，佢用邊隊就會記低。','No record yet. After a finished 1v1, the team they brought will be remembered here.','まだ記録がありません。1対1を終えると、相手のチームがここに記録されます。')}</p>`}</div>`}
 function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
  const rkf=rkOf().friends[frCleanCode(f&&f.code)];
- return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'sm',false,frName(f))}<span class="frname">${esc(frName(f))}</span>${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}</div>`}
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'sm',false,frName(f))}<span class="frname">${esc(frName(f))}</span>${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}${S.frTeamsOpen===frCleanCode(f&&f.code)?frTeamsHTML(f):''}</div>`}
 function frView(){
  const notReady=teamReadyReason(!!S.gim,S.team,true,S.mode);
  return`<div class="card setuppanel" data-bpanel="friends"><div class="frlist"><h2>${TT('朋友名單')}</h2>
@@ -7761,7 +7818,7 @@ function frView(){
   <p class="dim">${esc(TT('邀請對打係 1 對 1（而家{mode}），自動用你嘅隊伍開房；2 對 1 請去朋友房。',{mode:TT(S.mode==='d'?'雙打':'單打')}))}</p>
   ${rkOptHTML()}
   ${notReady?`<p class="bad">${esc(notReady)}</p>`:''}
-  ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
+  ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frteams" data-v="${f.code}" aria-expanded="${S.frTeamsOpen===f.code}">${gmT('睇常用隊','Teams','チーム')}</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
    `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`
    :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}
   </div><div class="frside"><div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
@@ -9427,6 +9484,7 @@ const A={
  frremove(v){const code=frCleanCode(v),f=S.friends.find(x=>x.code===code);if(!f)return;
   S.friends=S.friends.filter(x=>x.code!==code);delete FR.lastSeen[code];
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
+ frteams(v){const c=frCleanCode(v);S.frTeamsOpen=S.frTeamsOpen===c?'':c},
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
  btab(v){if(!['home','rank','cpu','room','friends','chaos'].includes(v))return;
@@ -9531,7 +9589,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='c869a86d1d28';
+const CHAMP_BUILD='5a936f396ab1';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
