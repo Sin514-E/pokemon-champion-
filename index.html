@@ -5355,7 +5355,7 @@ function avListHTML(){const q=String(S.avQ||'').trim().toLowerCase();
  return`<p class="dim" style="padding:4px 8px;margin:0">${r.length} ${gmT('隻','Pokémon','匹')}${shown.length<r.length?' · '+gmT('打字搵埋其餘嘅','type to search the rest','入力して残りを検索'):''}</p>`
   +`<div class="avgrid">${shown.map(([k,sp])=>`<button data-a="avpick" data-v="${k}" class="${k===cur&&!S.avCustom?'on':''}" aria-pressed="${k===cur&&!S.avCustom}">${sprite(k,'spr-list',avOf().shiny)}<span>${esc(sp.zh)} <span class="dim">#${sp.num}</span></span></button>`).join('')}</div>`}
 function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
- const swatch=(kind,defs,cur)=>`<div class="avswatches">${Object.entries(defs).map(([id,d])=>{
+ const swatch=(kind,defs,cur)=>`<div class="avswatches">${Object.entries(defs).filter(([id])=>!(kind==='frame'&&id==='admin'&&!g.adminFrame)).map(([id,d])=>{
   const item=d[3]?GM_SHOP.find(i=>i[0]===d[3]):null;
   const codeLocked=kind==='frame'&&((id==='friend'&&!g.friendFrame)||(id==='admin'&&!g.adminFrame));
   const locked=(item&&!g.owned.includes(item[0]))||codeLocked;
@@ -5375,8 +5375,7 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshiny" ${a.shiny?'checked':''}><span>✦ ${gmT('異色頭像','Shiny avatar','色違いアイコン')}</span></label></p>
  <h3>${gmT('背景顏色','Background','背景')}</h3>${swatch('bg',AV_BGS,a.bg)}
  <h3>${gmT('頭像框','Frame','フレーム')}</h3>${swatch('frame',AV_FRAMES,a.frame)}
- ${g.adminFrame?'':`<div class="avcodelock"><span>🔒 👑 ${gmT('ADMIN 專屬框要入碼先解鎖到','The ADMIN frame needs a code to unlock','ADMINフレームはコードで解除できます')}</span><input id="avadmincode" value="${esc(S.avAdminCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('ADMIN 框解鎖碼','ADMIN frame unlock code','ADMINフレーム解除コード'))}"><button data-a="avadminunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
- ${g.friendFrame?'':`<div class="avcodelock"><span>🔒 ⭐ ${gmT('FRIEND 專屬框要入碼先解鎖到','The FRIEND frame needs a code to unlock','FRIENDフレームはコードで解除できます')}</span><input id="avfriendcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('FRIEND 框解鎖碼','FRIEND frame unlock code','FRIENDフレーム解除コード'))}"><button data-a="avfriendunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
+ ${(g.adminFrame&&g.friendFrame)?'':`<div class="avcodelock"><span>🔑 ${gmT('解鎖碼','Unlock code','解除コード')}</span><input id="avcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('解鎖碼','Unlock code','解除コード'))}"><button data-a="avunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  <h3>${gmT('自備相','Your photo','自分の写真')}</h3>
  <p class="dim">${gmT('相會自動裁做正方形；原相只存喺呢部機、唔入轉移碼，分享開住嗰陣朋友同對手會收到一張細縮圖。','The photo is centre-cropped square; the original stays on this device and out of transfer codes, while friends and opponents receive a small thumbnail when sharing is on.','写真は正方形に切り取られます。元の写真はこの端末だけに保存され、共有がオンのとき友だちと対戦相手に小さいサムネイルが送られます。')}</p>
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshare" ${S.avShare!==false?'checked':''}><span>🖼️ ${gmT('分享自備頭像俾朋友同對手','Share my photo avatar with friends and opponents','自分の写真アイコンを友だちと対戦相手に共有')}</span></label></p>
@@ -9998,22 +9997,21 @@ const A={
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avframe(v){const d=AV_FRAMES[v];if(!d)return;
-  if(v==='admin'&&!gmOf().adminFrame){S.msg=gmT('👑 ADMIN 專屬框未解鎖，喺下面入碼啦。','👑 The ADMIN frame is locked. Enter the code below.','👑 ADMINフレームは未解除です。下にコードを入力してください。');return}
+  if(v==='admin'&&!gmOf().adminFrame){S.msg=gmT('🔑 喺下面入解鎖碼啦。','🔑 Enter an unlock code below.','🔑 下に解除コードを入力してください。');return}
   if(v==='friend'&&!gmOf().friendFrame){S.msg=gmT('⭐ FRIEND 專屬框未解鎖，喺下面入碼啦。','⭐ The FRIEND frame is locked. Enter the code below.','⭐ FRIENDフレームは未解除です。下にコードを入力してください。');return}
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().frame=v;gmOf().cos.avframe=d[3]?v:'';S.msg='';save();frAnnounce(true);lbPublish(true)},
- avadminunlock(){const el=document.getElementById('avadmincode');
-  const code=String(el&&el.value||S.avAdminCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
-  S.avAdminCode=code;
-  if(code!==AV_ADMIN_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
-  const g=gmOf();g.adminFrame=true;g.avatar.frame='admin';S.avAdminCode='';
-  S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！');save();frAnnounce(true);lbPublish(true)},
- avfriendunlock(){const el=document.getElementById('avfriendcode');
-  const code=String(el&&el.value||S.avCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
-  S.avCode=code;
-  if(code!==AV_FRIEND_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
-  const g=gmOf();g.friendFrame=true;g.avatar.frame='friend';S.avCode='';
-  S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！');save();frAnnounce(true);lbPublish(true)},
+ avunlock(){const el=document.getElementById('avcode');
+  const code=String(el&&el.value||S.avCode||S.avAdminCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
+  S.avCode=code;S.avAdminCode='';
+  const g=gmOf();
+  if(code===AV_ADMIN_CODE){g.adminFrame=true;g.avatar.frame='admin';S.avCode='';
+   S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！')}
+  else if(code===AV_FRIEND_CODE){g.friendFrame=true;g.avatar.frame='friend';S.avCode='';
+   S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！')}
+  else{S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
+  save();frAnnounce(true);lbPublish(true)},
+ avadminunlock(){A.avunlock()},avfriendunlock(){A.avunlock()},
  avusemon(){S.avCustom=false;save();frAnnounce(true)},
  avusecustom(){if(AV_BLOB){S.avCustom=true;save();frAnnounce(true)}},
  avremovecustom(){avRemoveCustom()},battletab(v){A.btab(v)},gmtab(v){if(['missions','ach','shop'].includes(v)){S.gmTab=v;if(homeCtx())openHomePanel(v)}},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
@@ -10265,7 +10263,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='b6b138353068';
+const CHAMP_BUILD='f044369ad446';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
