@@ -4909,10 +4909,10 @@ function rkRecord(result){const ctx=S.rankCtx;if(!ctx||ctx.done)return null;
   oppLad.rating=Math.max(100,Math.min(4000,oppLad.rating+
    Math.round(rkEloDelta(ctx.oppSnap.rating,d.before.rating,
     result==='w'?0:result==='d'?.5:1)*ctx.scale)));
-  const f=R.friends[ctx.code]||(R.friends[ctx.code]={name:ctx.oppName||'',
-   s:rkBlank(),d:rkBlank()});
-  if(ctx.oppName)f.name=ctx.oppName;
-  f[ctx.mode==='d'?'d':'s']=rkCleanLadder(oppLad);
+  if(frCleanCode(ctx.code)){const f=R.friends[ctx.code]||
+   (R.friends[ctx.code]={name:ctx.oppName||'',s:rkBlank(),d:rkBlank()});
+   if(ctx.oppName)f.name=ctx.oppName;
+   f[ctx.mode==='d'?'d':'s']=rkCleanLadder(oppLad)}
   S.rank=R;save();
   /* rematch: both sides derived the same new ratings, so the next
      game is ranked on those, with the farm count stepped up */
@@ -4934,6 +4934,16 @@ function rkPanelHTML(kind,viewOnly){const mode=S.mode,lad=rkLadder(kind,mode),R=
  <div class="row"><button class="go biggo" data-a="rankstart" ${members().length<6||S.gim?'disabled':''}>${TT('打排位賽')}</button>${lad.step<0?`<button data-a="rankskip">${TT('跳過新手教學')}</button>`:''}</div>
  ${S.gim?`<p class="dim">${TT('混亂模式唔計排位，返正常模式先打到。')}</p>`:''}${rkRewardsHTML()}`}`
  :`<p class="dim">${TT('開房或者邀請嗰陣剔「排位賽」，朋友入房即係同意；唔剔就係普通友誼賽。2 對 1 同混亂模式唔計排位。')}</p>${rkBoardHTML()}`}</div>`}
+/* Random ranked queue panel (Xavier: 排位加個同其他人隨機, singles
+   and doubles). Same pvp ladders as friend ranked; the queue itself
+   is rkQueueStart below, on the public relays. */
+function rkRandomHTML(){const dis=members().length<6||!!S.mp;
+ const lad=m=>rkLadder('pvp',m);
+ return`<div class="rkpanel"><div class="rkhead"><b>🎲 ${gmT('隨機排位','Random ranked','ランダムランク')}</b><span class="dim">${gmT('同其他人隨機配對','Matched with another player','他のプレイヤーとマッチング')}</span></div>
+ <p class="dim">${gmT('㩒掣排隊，有人同時排緊就會自動配對開波，計入朋友排位同一條天梯。冇人嗰陣要等一陣，最多等 5 分鐘。唔會交換朋友碼。','Tap to queue; when someone else is queueing you are matched automatically. It counts on the same ladder as friend ranked. If nobody is queueing you may wait, up to 5 minutes. Friend codes are not exchanged.','タップで待機し、他の待機者と自動でマッチングします。友だちランクと同じラダーに記録されます。誰もいない場合は最大5分待ちます。フレンドコードは交換しません。')}</p>
+ <div class="row"><button class="go biggo" data-a="rankqueue" data-v="d" ${dis?'disabled':''}>🎲 ${gmT('隨機排位・雙打','Random ranked · Doubles','ランダムランク・ダブル')} (${esc(rkLabel(lad('d').step))})</button>
+ <button class="go biggo" data-a="rankqueue" data-v="s" ${dis?'disabled':''}>🎲 ${gmT('隨機排位・單打','Random ranked · Singles','ランダムランク・シングル')} (${esc(rkLabel(lad('s').step))})</button></div>
+ ${members().length<6?`<p class="dim">${TT('要有齊 6 隻先打得。')}</p>`:''}${S.gim?`<p class="dim">${gmT('而家係混亂模式，排位會用返正常模式隊伍。','You are in Chaos mode; ranked uses your normal-mode team.','混沌モード中です。ランク戦は通常モードのチームを使います。')}</p>`:''}</div>`}
 function rkBoardHTML(){const R=rkOf(),mode=S.mode==='d'?'d':'s';
  const rows=[{name:ownName()||TT('你'),lad:R.pvp[mode],me:true,code:''},
   ...Object.entries(R.friends).map(([code,f])=>({name:frName(f),lad:f[mode],code}))]
@@ -6562,7 +6572,7 @@ function battleSetupView(){
  if(tab==='home')return gmHomeHTML();
  return`<div class="setuppage">${top}${tabs}${battlePanelHTML(tab)}</div>`}
 function battlePanelHTML(tab){const ms=members();
-  if(tab==='rank')return`<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}<p class="dim">${TT('朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。')}</p></div>`;
+  if(tab==='rank')return`<div class="card setuppanel" data-bpanel="rank">${rkRandomHTML()}${rkPanelHTML('cpu')}<p class="dim">${TT('朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。')}</p></div>`;
  if(tab==='chaos')return`<div class="card setuppanel" data-bpanel="chaos">${gimNavHTML()}<p class="dim">${TT('入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。')}</p></div>`;
  if(tab==='room')return mpLobby();
  if(tab==='friends')return frView();
@@ -6679,7 +6689,7 @@ function resultHTML(){
  const rematch=S.mp?`<button class="go" data-a="rematch" ${S.mp.lost||S.mp.forfeit||S.forfeitInfo||S.mp.rematchMine?'disabled':''}>${TT(S.forfeitInfo?(S.forfeitInfo.own?'已投降，唔可以再打一場。開過間房啦。':'對方已離開，唔可以再打一場。'):S.mp.lost?'連線斷咗，唔可以再打一場':S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>`
   :S.rankCtx&&S.rankCtx.kind==='cpu'?`<button class="go" data-a="rankstart">${TT('再打一場排位')}</button>`
   :`<button class="go" data-a="start">${TT('同一隊再打')}</button>`;
- return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${avSideHTML(winSide,'md')}${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}${S.mp?frAfterBattleHTML():''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div></section></div>`}
+ return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${avSideHTML(winSide,'md')}${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}${S.mp?frAfterBattleHTML():''}<div class="resultbtns">${rematch}${S.mp&&S.mp.randomRanked?`<button class="go" data-a="rankqueue" data-v="${S.mp.mode}">🎲 ${gmT('再排一場隨機','Queue random again','もう一度ランダム待機')}</button>`:''}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div></section></div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="forfeitask">${TT('投降／離開')}</button>`;
@@ -7262,6 +7272,7 @@ function mpCodeOK(c){const n=[...c].length;
 const MP_CODE_ERR='房間碼要 2 至 16 個字，只可以用英文、數字同中文，例如比卡超123；空格同 - 會自動唔計。［E-CODE］';
 function mpLobby(){
  const m=S.mp;
+ if(m&&m.phase==='lobby'&&m.queue)return rkQueueHTML(m);
  if(m&&m.phase==='lobby'&&m.kind==='2v1')return mp2LobbyView(m);
  if(m&&m.phase==='lobby'){const d=m.direct,
    f=d?S.friends.find(x=>x.code===d.code):null;
@@ -7293,7 +7304,7 @@ function mpDiag(m){if(!m||!m.brokers)return'';
 function mpRelayState(m,b,state){if(b.state!==state){b.state=state;if(S.mp===m&&m.phase==='lobby')render()}}
 function mpRelayReady(m,b){b.ready=true;b.tries=0;b.lastRx=Date.now();mpRelayState(m,b,'已連');
  if(!m.connectedAt){m.connectedAt=Date.now();
-  if(m.phase==='lobby')mpStatus(m,m.role!=='host'?'第 2/3 步：連到中繼啦，搵緊房主…':
+  if(m.phase==='lobby')mpStatus(m,m.queue?gmT('連到中繼啦，搵緊對手…','Connected — looking for an opponent…','接続しました。対戦相手を探しています…'):m.role!=='host'?'第 2/3 步：連到中繼啦，搵緊房主…':
    m.claimed===false?'第 2/3 步：check 緊呢個房間碼有冇人用緊…':'第 2/3 步：房開好啦，等朋友入嚟…')}
  for(const id in m.pending)m.pending[id].last=0;
  mpPresence(m,true);frDirectReady(m);if(m.phase==='lobby')render()}
@@ -7397,7 +7408,7 @@ function mpHttpPublish(m,b,env,text){if(!b.ready||typeof fetch==='undefined')ret
  const now=Date.now(),type=env.d&&env.d.type||'';
  if(type==='ping'||now<Math.max(b.backoffUntil||0,NTFY_UNTIL))return false;
  if(env.to&&now-((m.mqttSeen||{})[env.to]||0)<30000)return false; /* common MQTT proven */
- const presence=['ready','hostprobe','looking','joinreq'].includes(type);
+ const presence=['ready','hostprobe','looking','joinreq','qseek','qpair','qack','qgo','qbusy','qcancel','qleave'].includes(type);
  if(!presence&&!m.httpOn)return false;
  b.ephAt=b.ephAt||{};b.sentAt=b.sentAt||{};
  if(presence){if(now-(b.ephAt[type]||0)<15000)return false;b.ephAt[type]=now}
@@ -7449,6 +7460,9 @@ function mpPresence(m,force){const now=Date.now();
  /* probing repeats faster, so a broker that connects late is asked too */
  if(!force&&now-m.lastPresence<(m.claimed===false?800:3000))return;m.lastPresence=now;
  if(m.phase!=='lobby')return;
+ if(m.queue){const lad=rkLadder('pvp',m.mode);
+  mpSendEph({type:'qseek',v:MP_VERSION,mode:m.mode,since:m.q.since,
+   anon:m.q.anon,step:lad.step,rating:lad.rating});return}
  if(m.role==='host'&&(!m.peerId||m.kind==='2v1')){
   if(m.claimed===false)mpSendEph({type:'hostprobe',v:MP_VERSION,since:m.started});
   else mpSendEph({type:'ready',v:MP_VERSION,mode:m.mode,since:m.started,...(m.kind==='2v1'?{kind:'2v1'}:{gim:m.gim?1:0,gim2:1})})}
@@ -7484,6 +7498,7 @@ function mpNetReceive(text,relay){const m=S.mp;if(!m||typeof text!=='string'||te
   try{mpOnData(env.d,env.from)}catch(x){console.warn(x)}
   if(S.mp!==m)return}}
 function mpControl(e){const m=S.mp,d=e.d;
+ if(m.queue){rkQueueControl(e);return}
  if(d.type==='hostprobe'&&m.role==='host'){
   /* an active room answers even mid-battle, when it sends no 'ready' */
   if(m.claimed!==false)mpSendEph({type:'hosthere',v:MP_VERSION},e.from);
@@ -7527,6 +7542,7 @@ function mpTick(m){if(S.mp!==m||m.closed)return;
   if(m.role==='host'&&m.claimed===false&&m.connectedAt&&up&&now-m.connectedAt>=MP_CLAIM_MS){
    m.claimed=true;m.lastPresence=0;
    mpStatus(m,'第 2/3 步：房開好啦，等朋友入嚟…')}
+  if(m.queue){rkQueueTick(m,now);if(S.mp!==m)return}
   mpPresence(m);frDirectReady(m);
   if(!m.wire&&!m.connectedAt&&now-m.started>18000)
    return mpLost(TT('連唔到中繼伺服器。{diag}。check 吓係咪上到網，試下轉 Wi-Fi／手機數據，再撳過一次。［E-RELAY］',{diag:mpDiag(m)}));
@@ -7608,9 +7624,9 @@ function mpHost(kindArg,seatArg,opt={}){
  if(kind==='2v1'){S.mode='d';S.roomKind='2v1';S.hostSeat=seat;setGim(false)}
  /* a direct friend invite always takes a fresh random code and leaves
     any code typed in the room tab untouched for later */
- const typed=opt.random?'':document.getElementById('hostcode')?.value||'';
- if(!opt.random)S.hostInput=typed; /* kept on failure, so a taken code is easy to change */
- const custom=typed.trim()!=='',code=custom?mpNormCode(typed):mpCode();
+ const typed=opt.random||opt.code?'':document.getElementById('hostcode')?.value||'';
+ if(!opt.random&&!opt.code)S.hostInput=typed; /* kept on failure, so a taken code is easy to change */
+ const custom=typed.trim()!=='',code=opt.code||(custom?mpNormCode(typed):mpCode());
  if(custom&&!mpCodeOK(code)){S.msg=TT(MP_CODE_ERR);render();return}
  if(custom)S.hostInput=code;
  const gim=kind==='2v1'?false:!!S.gim,team=mpOwnTeam(true,gim);if(!team){render();return}
@@ -7618,11 +7634,12 @@ function mpHost(kindArg,seatArg,opt={}){
   status:'第 1/3 步：連緊中繼伺服器…',team,playerName:ownName(),mode:S.mode,gim,game:0,seq:0,waiting:false,
   ...(opt.direct?{direct:opt.direct}:{}),
    rankOpt:kind!=='2v1'&&!gim&&(opt.ranked!==undefined?!!opt.ranked:!!S.rankOpt),
+  ...(opt.randomRanked?{randomRanked:opt.randomRanked}:{}),
   ...(kind==='2v1'?{kind:'2v1',mode:'d',seat,guests:{},seats:{a:null,b:null,r:null}}:{})};
  if(kind==='2v1')m.seats[seat]={id:null,name:ownName(),team,friendCode:frOwnCode(),av:avWire()};
  render();mpInitNet(m);
  if(kind==='2v1'){m.hostId=m.id;m.seats[seat].id=m.id;render()}}
-function mpJoin(codeArg){
+function mpJoin(codeArg,opt={}){
  const typed=codeArg!==undefined?String(codeArg):document.getElementById('roomcode')?.value||'';
  S.roomInput=typed; /* exactly as typed, kept for a retry */
  const code=mpNormCode(typed);
@@ -7630,8 +7647,162 @@ function mpJoin(codeArg){
  const team=mpOwnTeam(false);if(!team){render();return} /* host validates under the host's rules */
  const m=S.mp={role:'guest',phase:'lobby',code,status:'第 1/3 步：連緊中繼伺服器…',
   team,playerName:ownName(),game:0,seq:0,waiting:false,
-   rankAgree:!!(S.rankJoin||S.rankOpt)};S.rankJoin=false;
+   rankAgree:opt.ranked!==undefined?!!opt.ranked:!!(S.rankJoin||S.rankOpt),
+  ...(opt.randomRanked?{randomRanked:opt.randomRanked}:{})};S.rankJoin=false;
  render();mpInitNet(m)}
+
+/* ---------- random ranked matchmaking (隨機排位) ----------
+   One public queue topic per format on the same MQTT/ntfy relays:
+   the room topic for code RANKQS / RANKQD. Seekers announce qseek
+   (ephemeral, every 3 s) with only a queue timestamp, their ranked
+   step/rating and a one-way anon id (hash of the friend code, for
+   self-pairing and anti-farm; the friend code itself is never sent
+   in the queue or in a random-ranked battle). Pairing is
+   deterministic: of the seekers each side can see, the earliest
+   (since, then id) initiates with the earliest other seeker after a
+   short grace period to discover earlier seekers, so exactly one
+   side hosts. The host sends qpair with a fresh random room code,
+   the guest qacks and both move into that ordinary ranked room
+   (host rankOpt + guest rankAgree), so scoring, Elo, anti-farm,
+   forfeit and rematch are exactly the friend-ranked path on the pvp
+   ladders. Duplicate qpair/qack are idempotent (same pair id);
+   a busy or out-of-turn qpair gets qbusy and the initiator cools
+   that peer down and keeps its queue place. Cancel sends qleave
+   (plus qcancel to a pending pair); the queue times out after
+   5 minutes. A silent disconnect just stops qseek and is pruned. */
+const RK_QUEUE_MS=300000,RK_QUEUE_GRACE_MS=2500,RK_QUEUE_ACK_MS=8000;
+const rkAnon=()=>mpHash('rank-anon|'+frOwnCode()).slice(0,24);
+const rkAnonOK=x=>typeof x==='string'&&/^[0-9a-f]{24}$/.test(x);
+function rkQueueStart(mode){
+ mode=mode==='s'?'s':'d';
+ if(S.mp&&!S.b&&!S.mp.queue){S.msg=gmT('已經開咗房或者排緊隊啦。','You are already in a room or queue.','すでにルームまたは待機中です。');render();return}
+ if(S.mp){mpCleanup(true);S.mp=null} /* result-screen requeue */
+ S.b=null;S.rankCtx=null;S.rankDelta=null;S.forfeitInfo=null;S.forfeitAsk=false;
+ if(S.gim)setGim(false);
+ S.mode=mode;S.tab='battle';S.battleTab='rank';S.lastBattleTab='rank';
+ const team=mpOwnTeam(true,false);if(!team){render();return}
+ const m=S.mp={role:'queue',phase:'lobby',queue:true,
+  code:'RANKQ'+mode.toUpperCase(),custom:false,claimed:true,
+  status:gmT('連緊中繼伺服器…','Connecting…','接続中…'),
+  team,playerName:ownName(),mode,gim:false,game:0,seq:0,waiting:false,
+  q:{since:Date.now(),anon:rkAnon(),seekers:{},tried:{},pair:null,
+   firstSeen:0,lastRenderSec:-1}};
+ S.msg='';render();mpInitNet(m)}
+function rkQueueHTML(m){
+ const sec=Math.max(0,Math.floor((Date.now()-m.q.since)/1000));
+ const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+ const lad=rkLadder('pvp',m.mode),n=Object.keys(m.q.seekers).length+1;
+ return`<div class="card setuppanel lobbypage" data-active-room="queue"><div class="lobbyinfo">
+ <h2>🎲 ${gmT('隨機排位','Random ranked','ランダムランク')} · ${esc(TT(m.mode==='d'?'雙打':'單打'))}</h2>
+ <p>${rkBadgeHTML(lad)} <span class="dim">${esc(TT('評分 {n}',{n:lad.rating}))}</span></p>
+ <p role="status"><b>${m.q.pair?gmT('配對成功，入緊房…','Matched! Joining the battle…','マッチングしました。対戦に入ります…'):gmT('搵緊對手…','Looking for an opponent…','対戦相手を探しています…')}</b> ${mm}:${ss}</p>
+ <p class="dim">${esc(TT(m.status||''))}</p>
+ <p class="dim">${gmT('而家見到 {n} 個人排緊（包括你）。開住呢個頁面等，最多等 5 分鐘；唔會交換朋友碼。','{n} player(s) queueing including you. Keep this page open; up to 5 minutes. Friend codes are not exchanged.','あなたを含めて{n}人が待機中です。このページを開いたまま最大5分お待ちください。フレンドコードは交換しません。').replace('{n}',n)}</p>
+ <p class="dim">${esc(mpDiag(m))}</p></div>
+ <button class="lobbycancel" data-a="rankqueuecancel">${TT('取消排隊')}</button></div>`}
+function rkQueueSend(o,to){mpSendEph(o,to)}
+function rkQueueLeave(m,why){rkQueueSend({type:'qleave',v:MP_VERSION,why:why||'cancel'})}
+function rkQueueCancel(){const m=S.mp;if(!m||!m.queue)return;
+ if(m.q.pair)rkQueueSend({type:'qcancel',v:MP_VERSION,pair:m.q.pair.id},m.q.pair.peer);
+ rkQueueLeave(m,'cancel');mpCleanup(false);
+ S.msg=gmT('取消咗排隊。','Queue cancelled.','待機をキャンセルしました。');render()}
+function rkQueueTransition(m){
+ const pair=m.q.pair;if(!pair||pair.done)return;pair.done=true;
+ rkQueueLeave(m,'paired');
+ const mode=m.mode,room=pair.room,peerAnon=pair.anon,host=pair.role==='host';
+ mpCleanup(false);S.mode=mode;S.tab='battle';S.battleTab='rank';
+ S.msg=gmT('配對成功！呢場係隨機排位，計分升段。','Matched! This is a random ranked battle and counts for your ladder.','マッチングしました！ランダムランク戦で、ラダーに記録されます。');
+ if(host)mpHost('1v1',null,{random:true,code:room,ranked:true,randomRanked:peerAnon});
+ else mpJoin(room,{ranked:true,randomRanked:peerAnon});
+ render()}
+function rkQueueControl(e){const m=S.mp,d=e.d,q=m.q,now=Date.now();
+ if(d.mode!==undefined&&d.mode!==m.mode)return;
+ if(d.type==='qseek'){
+  if(!rkAnonOK(d.anon)||d.anon===q.anon)return;
+  const since=Number(d.since);
+  if(!Number.isFinite(since)||since>now+900000||since<now-900000)return;
+  if(!q.seekers[e.from]&&!q.firstSeen)q.firstSeen=now;
+  q.seekers[e.from]={since,anon:d.anon,seen:now,
+   step:Number.isInteger(d.step)?d.step:-1,
+   rating:Number.isInteger(d.rating)?d.rating:1000};
+  return}
+ if(d.type==='qleave'){
+  delete q.seekers[e.from];
+  if(q.pair&&q.pair.peer===e.from&&!q.pair.done){
+   if(d.why==='paired'&&q.pair.role==='guest')rkQueueTransition(m);
+   else if(d.why==='cancel')q.pair=null}
+  return}
+ if(d.type==='qcancel'){
+  if(q.pair&&q.pair.peer===e.from&&d.pair===q.pair.id)q.pair=null;
+  return}
+ if(d.type==='qbusy'){
+  if(q.pair&&q.pair.role==='host'&&q.pair.peer===e.from&&d.pair===q.pair.id){
+   q.tried[e.from]=now+20000;q.pair=null}
+  return}
+ if(d.type==='qpair'){
+  if(!rkAnonOK(d.anon)||d.anon===q.anon||
+     typeof d.pair!=='string'||!/^[0-9a-f]{16,32}$/.test(d.pair)||
+     typeof d.room!=='string'||!/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{12}$/.test(d.room))return;
+  if(q.pair){
+   if(q.pair.id===d.pair&&q.pair.peer===e.from)
+    rkQueueSend({type:'qack',v:MP_VERSION,pair:d.pair,anon:q.anon},e.from);
+   else rkQueueSend({type:'qbusy',v:MP_VERSION,pair:d.pair},e.from);
+   return}
+  /* out of turn: an earlier seeker than the sender is still waiting */
+  const since=Number(d.since);
+  const earlier=Object.entries(q.seekers).some(([id,x])=>
+   id!==e.from&&(x.since<since||(x.since===since&&id<e.from)));
+  if(earlier){rkQueueSend({type:'qbusy',v:MP_VERSION,pair:d.pair},e.from);return}
+  q.pair={id:d.pair,peer:e.from,room:d.room,role:'guest',anon:d.anon,
+   at:now,transitionAt:now+2500};
+  rkQueueSend({type:'qack',v:MP_VERSION,pair:d.pair,anon:q.anon},e.from);
+  mpStatus(m,gmT('配對成功，入緊房…','Matched! Joining…','マッチングしました…'));
+  return}
+ if(d.type==='qack'){
+  if(q.pair&&q.pair.role==='host'&&q.pair.peer===e.from&&
+     d.pair===q.pair.id&&rkAnonOK(d.anon)){
+   q.pair.anon=d.anon;
+   rkQueueSend({type:'qgo',v:MP_VERSION,pair:d.pair},e.from);
+   rkQueueTransition(m)}
+  return}
+ if(d.type==='qgo'){
+  if(q.pair&&q.pair.role==='guest'&&q.pair.peer===e.from&&d.pair===q.pair.id)
+   rkQueueTransition(m);
+  return}}
+function rkQueueTick(m,now){const q=m.q;
+ for(const id in q.seekers)if(now-q.seekers[id].seen>30000)delete q.seekers[id];
+ if(now-q.since>RK_QUEUE_MS&&!q.pair){
+  rkQueueLeave(m,'cancel');mpCleanup(false);
+  S.msg=gmT('等咗 5 分鐘都未有人排隊，今次取消咗。可以再排，或者打電腦排位先。','Nobody queued within 5 minutes, so the queue was cancelled. Try again, or play ranked vs the computer.','5分待っても誰もいなかったため、待機をキャンセルしました。再度お試しいただくか、コンピュータランク戦をどうぞ。');
+  render();return}
+ if(q.pair){
+  if(q.pair.role==='host'&&now-q.pair.at>RK_QUEUE_ACK_MS){
+   q.tried[q.pair.peer]=now+30000;q.pair=null}
+  else if(q.pair.role==='host'&&now-(q.pair.sentAt||0)>2000){
+   q.pair.sentAt=now;
+   rkQueueSend({type:'qpair',v:MP_VERSION,pair:q.pair.id,room:q.pair.room,
+    mode:m.mode,since:q.since,anon:q.anon},q.pair.peer)}
+  else if(q.pair.role==='guest'){
+   if(now>=q.pair.transitionAt){rkQueueTransition(m);return}
+   if(now-(q.pair.ackAt||0)>1000){q.pair.ackAt=now;
+    rkQueueSend({type:'qack',v:MP_VERSION,pair:q.pair.id,anon:q.anon},q.pair.peer)}}}
+ if(!q.pair&&m.connectedAt){
+  const cands=Object.entries(q.seekers)
+   .filter(([id])=>now>=(q.tried[id]||0))
+   .sort((a,b)=>a[1].since-b[1].since||(a[0]<b[0]?-1:1));
+  const iAmEarliest=!cands.length||
+   q.since<cands[0][1].since||(q.since===cands[0][1].since&&m.id<cands[0][0]);
+  if(cands.length&&iAmEarliest&&now-q.since>RK_QUEUE_GRACE_MS&&
+     now-(q.firstSeen||now)>1500){
+   const peer=cands[0][0];
+   q.pair={id:mpId().slice(0,24),peer,room:mpCode(),role:'host',
+    anon:cands[0][1].anon,at:now,sentAt:now};
+   rkQueueSend({type:'qpair',v:MP_VERSION,pair:q.pair.id,room:q.pair.room,
+    mode:m.mode,since:q.since,anon:q.anon},peer);
+   mpStatus(m,gmT('搵到對手，確認緊…','Opponent found, confirming…','対戦相手が見つかりました。確認中…'))}}
+ const sec=Math.floor((now-q.since)/1000);
+ if(S.tab==='battle'&&sec!==q.lastRenderSec){q.lastRenderSec=sec;render()}}
+
 function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim,avatars){gim=!!gim;
  const m=S.mp;m.phase='battle';m.game=game;m.seq=0;m.cycle=null;m.waiting=false;
  m.lost=false;m.forfeit=false;S.forfeitInfo=null;S.forfeitAsk=false;m.rematchMine=false;m.rematchTheirs=false;m.hostTeam=hostTeam;m.guestTeam=guestTeam;
@@ -7650,7 +7821,7 @@ function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
  m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
- m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),hostAv:avWire(),hostPf:pfWire(),guestAv:m.guestAv||null,gim:m.gim?1:0,gim2:1,
+ m.startMsg={type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:m.randomRanked?'':frOwnCode(),hostAv:avWire(),...(m.randomRanked?{}:{hostPf:pfWire()}),guestAv:m.guestAv||null,gim:m.gim?1:0,gim2:1,
   ...(m.rankOpt&&!m.ranked?{rkOff:1}:{}),
   ...(m.ranked?{rk:{mode:S.mode,host:rkSnapshot('pvp',S.mode),guest:m.ranked.oppSnap,
    farm:{host:rkFarmCount(m.ranked.code,S.mode),guest:rkFarmCount(m.ranked.code,S.mode)},
@@ -7789,10 +7960,12 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
   if(d.gim!==undefined){m.hostGim=d.gim===1;m.peerGim2=d.gim2===1;if(!mpAdoptGim(m.hostGim))return}
   m.hostRank=d.rk===1;const rmode=['s','d'].includes(d.mode)?d.mode:S.mode;
-  const farmAll={};for(const[k,v]of Object.entries(rkOf().farm)){
+  const farmAll={};
+  if(m.randomRanked)farmAll[m.randomRanked]=rkFarmCount(m.randomRanked,rmode);
+  else for(const[k,v]of Object.entries(rkOf().farm)){
    const mm=new RegExp('^'+rkDayKey()+'\\|'+rmode+'\\|(.+)$').exec(k);
    if(mm)farmAll[mm[1]]=v}
-  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),av:avWire(),pf:pfWire(),gim:1,gim2:1,
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:m.randomRanked?'':frOwnCode(),av:avWire(),...(m.randomRanked?{}:{pf:pfWire()}),gim:1,gim2:1,
    rkAgree:m.rankAgree&&d.rk===1?1:0,rkSnap:rkSnapshot('pvp',rmode),rkFarm:farmAll});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;
@@ -7805,19 +7978,23 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
   m.peerGim2=d.gim2===1;if(m.gim&&!m.peerGim2)S.msg=TT('朋友個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
-  m.guestAv=avCleanPeer(d.av);m.peerFriend=frPeer(d.friendCode,m.guestName,d.av,d.pf);frMarkSeen(d.friendCode,m.guestName,d.av,d.pf);
+  m.guestAv=avCleanPeer(d.av);
+  m.peerFriend=m.randomRanked?{code:'',name:m.guestName,av:m.guestAv}
+   :frPeer(d.friendCode,m.guestName,d.av,d.pf);
+  if(!m.randomRanked)frMarkSeen(d.friendCode,m.guestName,d.av,d.pf);
+  const rankedCode=m.randomRanked||(m.peerFriend&&m.peerFriend.code);
   m.ranked=null;
   if(m.rankOpt&&!m.gim){
-   if(d.rkAgree===1&&rkSnapOK(d.rkSnap)&&d.rkSnap.season===rkOf().season&&m.peerFriend){
-    const hc=rkFarmCount(m.peerFriend.code,S.mode),
-     gc=Math.max(0,Math.min(99,Math.floor(Number(d.rkFarm&&d.rkFarm[frOwnCode()]))||0)),
+   if(d.rkAgree===1&&rkSnapOK(d.rkSnap)&&d.rkSnap.season===rkOf().season&&rankedCode){
+    const hc=rkFarmCount(rankedCode,S.mode),
+     gc=Math.max(0,Math.min(99,Math.floor(Number(d.rkFarm&&d.rkFarm[m.randomRanked?rkAnon():frOwnCode()]))||0)),
      fs=rkFarmScale(Math.max(hc,gc));
     m.ranked={oppSnap:d.rkSnap,scale:fs.scale,gaugeAllowed:fs.gaugeAllowed,
-     code:m.peerFriend.code,oppName:m.guestName};
-    const R=rkOf(),f=R.friends[m.peerFriend.code]||
-     (R.friends[m.peerFriend.code]={name:m.guestName,s:rkBlank(),d:rkBlank()});
-    f.name=m.guestName;f[S.mode==='d'?'d':'s']=rkCleanLadder({...d.rkSnap,peak:d.rkSnap.step});
-    S.rank=R;save()}
+     code:rankedCode,oppName:m.guestName};
+    if(!m.randomRanked){const R=rkOf(),f=R.friends[rankedCode]||
+     (R.friends[rankedCode]={name:m.guestName,s:rkBlank(),d:rkBlank()});
+     f.name=m.guestName;f[S.mode==='d'?'d':'s']=rkCleanLadder({...d.rkSnap,peak:d.rkSnap.step});
+     S.rank=R;save()}}
    else m.rankMsg=TT('朋友冇同意排位，呢場當普通友誼賽。')}
   mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
@@ -7832,26 +8009,30 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const a=mpCleanIncoming(d.hostTeam,undefined,gim),g=mpCleanIncoming(d.guestTeam,undefined,gim);
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
   m.peerGim2=d.gim2===1;if(gim&&!m.peerGim2)S.msg=TT('房主個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
-  m.hostAv=avCleanPeer(d.hostAv);m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName),d.hostAv,d.hostPf);frMarkSeen(d.hostFriendCode,d.hostName,d.hostAv,d.hostPf);
+  m.hostAv=avCleanPeer(d.hostAv);
+  m.peerFriend=m.randomRanked?{code:'',name:cleanPlayerName(d.hostName),av:m.hostAv}
+   :frPeer(d.hostFriendCode,cleanPlayerName(d.hostName),d.hostAv,d.hostPf);
+  if(!m.randomRanked)frMarkSeen(d.hostFriendCode,d.hostName,d.hostAv,d.hostPf);
+  const rankedCode=m.randomRanked||(m.peerFriend&&m.peerFriend.code);
   m.ranked=null;
   if(d.rkOff)m.rankMsg=TT('朋友冇同意排位，呢場當普通友誼賽。');
   if(d.rk&&!gim){
    const own=rkSnapshot('pvp',d.mode),rk=d.rk;
    const hc=rk.farm?Math.floor(Number(rk.farm.host)):NaN,
-    gc=m.peerFriend?rkFarmCount(m.peerFriend.code,d.mode):0,
+    gc=rankedCode?rkFarmCount(rankedCode,d.mode):0,
     fs=rkFarmScale(Math.max(hc||0,gc));
    const ok=rk.mode===d.mode&&rkSnapOK(rk.host)&&rkSnapOK(rk.guest)&&
     rk.guest.step===own.step&&rk.guest.gauge===own.gauge&&
     rk.guest.streak===own.streak&&rk.guest.rating===own.rating&&
     rk.guest.season===own.season&&rk.host.season===own.season&&
-    rk.scale===fs.scale&&!!rk.gaugeAllowed===fs.gaugeAllowed&&m.peerFriend;
+    rk.scale===fs.scale&&!!rk.gaugeAllowed===fs.gaugeAllowed&&rankedCode;
    if(ok){m.ranked={oppSnap:rk.host,scale:rk.scale,gaugeAllowed:!!rk.gaugeAllowed,
-     code:m.peerFriend.code,oppName:cleanPlayerName(d.hostName)};
-    const R=rkOf(),f=R.friends[m.peerFriend.code]||
-     (R.friends[m.peerFriend.code]={name:cleanPlayerName(d.hostName),s:rkBlank(),d:rkBlank()});
-    f.name=cleanPlayerName(d.hostName);
-    f[d.mode==='d'?'d':'s']=rkCleanLadder({...rk.host,peak:rk.host.step});
-    S.rank=R;save()}
+     code:rankedCode,oppName:cleanPlayerName(d.hostName)};
+    if(!m.randomRanked){const R=rkOf(),f=R.friends[rankedCode]||
+     (R.friends[rankedCode]={name:cleanPlayerName(d.hostName),s:rkBlank(),d:rkBlank()});
+     f.name=cleanPlayerName(d.hostName);
+     f[d.mode==='d'?'d':'s']=rkCleanLadder({...rk.host,peak:rk.host.step});
+     S.rank=R;save()}}
    else m.rankMsg=TT('排位資料對唔上，呢場當普通友誼賽。')}
   clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
    {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)},gim);render();return}
@@ -8480,6 +8661,7 @@ function frBattlePeers(){const m=S.mp;if(!m)return[];
  for(const x of raw)if(x&&x.code&&!seen.has(x.code)){seen.add(x.code);out.push(x)}
  return out}
 function frAfterBattleHTML(){
+ if(S.mp&&S.mp.randomRanked)return`<div class="frafter"><p class="dim">${gmT('隨機排位唔會交換朋友碼。','Random ranked does not exchange friend codes.','ランダムランクではフレンドコードを交換しません。')}</p></div>`;
  /* Shown above the result buttons so it is visible without scrolling,
     and kept after a disconnect: peerFriend/seats still hold the code,
     name and avatar exchanged at hello/start. Already-friends get a
@@ -10093,13 +10275,15 @@ const A={
  import(){const t=PS.Teams.import(document.getElementById('io').value)||[];const all=t.map(fromSet).filter(Boolean),ms=all.slice(0,6);if(!ms.length){S.msg=TT('讀唔到隊伍，請貼 Showdown 格式。');return}if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}remember();const __where=placeTeam(TT('匯入隊伍'),[0,1,2,3,4,5].map(i=>ms[i]||null));const skip=t.length-all.length,extra=all.length-ms.length,over=ms.filter(m=>m.pts.reduce((a,b)=>a+b,0)>66).length,old=t.filter(x=>x.evs&&Object.values(x.evs).some(v=>+v>32)).length;S.msg=[TT('匯入咗 {n} 隻。',{n:ms.length}),skip?TT('有 {n} 隻認唔到，略過咗。',{n:skip}):'',extra?TT('多出嚟嘅 {n} 隻冇位放。',{n:extra}):'',over?TT('有 {n} 隻能力點數超過 66 點，要自己減返（上面會提你）。',{n:over}):'',old?TT('有 {n} 隻係舊版 EVs（例如 252），已經按比例換做 Champions 能力點數（252≈32 點），唔係直接截斷；最好檢查一次。',{n:old}):'',TT('唔合規嘅招式同道具會略過。'),__where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:TT('匯入隊伍')}):''].filter(Boolean).join(uiLang()==='en'?' ':'')},
  start(){S.think=false;stopPlay();S.panel='';startBattle(false);S.tab='battle';if(S.b)fsAuto()},
  rankstart(){S.think=false;stopPlay();S.panel='';startBattle(true);S.tab='battle';if(S.b)fsAuto()},
+ rankqueue(v){S.think=false;stopPlay();S.panel='';rkQueueStart(v)},
+ rankqueuecancel(){rkQueueCancel()},
  rankskip(){const lad=rkLadder('cpu',S.mode);if(lad.step<0){lad.step=0;lad.peak=Math.max(lad.peak,0);
   if(!S.rank.titles.includes('poke'))S.rank.titles.push('poke');save()}},skip(){stopPlay()},
  forfeitask(){if(battleStarted()&&!S.b.ended)S.forfeitAsk=true},
  forfeitno(){S.forfeitAsk=false},
  forfeit(){ownForfeit()},
  quit(){stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';else if(S.battleTab==='home'){openHomePanel('battle');S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
- host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
+ host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){if(S.mp&&S.mp.queue)rkQueueCancel();else{mpCleanup(true);S.msg=''}},copycode(){if(!S.mp)return;const code=S.mp.code;
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
    navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製房間碼。');render()},fallback);
@@ -10265,7 +10449,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='189817cb93cf';
+const CHAMP_BUILD='3b10602156ea';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
