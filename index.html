@@ -1283,7 +1283,7 @@ html.fs .arena{height:100%}
 @media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:10px}.vscard .av-lg{margin-inline:10px}}
 @media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
 button.avbtn{position:relative;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;line-height:0}
-button.avbtn .avedit{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#b7e62e;color:#14240a;border:2px solid #fff;display:grid;place-items:center;font-size:13px;z-index:3}
+button.avbtn:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 .avwrap{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px}
 .avbgdim{position:absolute;inset:0;background:rgba(4,2,18,.72);border:0}
 .avcard{position:relative;width:min(560px,96vw);max-height:92dvh;overflow:auto;border-radius:20px;padding:18px;background:linear-gradient(160deg,#2e1065,#17113d 60%);border:2px solid #8b5cf6;color:#f2f5ff;box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -2374,7 +2374,7 @@ html.fs .arena{height:100%}
 @media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:10px}.vscard .av-lg{margin-inline:10px}}
 @media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
 button.avbtn{position:relative;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;line-height:0}
-button.avbtn .avedit{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#b7e62e;color:#14240a;border:2px solid #fff;display:grid;place-items:center;font-size:13px;z-index:3}
+button.avbtn:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 .avwrap{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px}
 .avbgdim{position:absolute;inset:0;background:rgba(4,2,18,.72);border:0}
 .avcard{position:relative;width:min(560px,96vw);max-height:92dvh;overflow:auto;border-radius:20px;padding:18px;background:linear-gradient(160deg,#2e1065,#17113d 60%);border:2px solid #8b5cf6;color:#f2f5ff;box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -3186,7 +3186,6 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .adminname,.gmhome-id .adminname{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff2b0;filter:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
 .gmhome-top .avadminbadge{display:none}
 .gmhome-top .avbtn{margin-right:8px}
-.gmhome-top .avedit{right:-6px;bottom:-6px;width:22px;height:22px;font-size:11px}
 /* Screenshot fix 3 (only 3 Pokemon, no names): the lobby had a FIXED
    height (100dvh-64) and the showcase was flex:1/min-height:0 inside
    it, so on Xavier's phone (browser chrome eating dvh) the showcase
@@ -5601,7 +5600,9 @@ function vsInnerHTML(){
   +card('them',THEM(),S.mp?playerLabel(THEM()):gmT('電腦','CPU','CPU'),'紅方','Red','レッド',false)}
 function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}${gmVsClass()}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
-const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="profileopen" aria-label="${esc(gmT('睇自己 profile','View your profile','プロフィールを見る'))}" title="${esc(gmT('Profile','Profile','プロフィール'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">👤</span></button>`;
+/* No badge over the avatar: the whole avatar is the profile button
+   (aria-label/title say so); a green 👤 disc just hid the picture. */
+const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="profileopen" aria-label="${esc(gmT('睇自己 profile','View your profile','プロフィールを見る'))}" title="${esc(gmT('Profile','Profile','プロフィール'))}">${avOwnHTML(size)}</button>`;
 /* One pencil only: on the home/hub name, as the tap-to-rename hint.
    Profile shows the plain name plus a text 改名 button, so the same
    screen never stacks duplicate pencils (Xavier). */
@@ -10836,7 +10837,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='8fe0f9d341c4';
+const CHAMP_BUILD='98909133660c';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
