@@ -3196,6 +3196,35 @@ label.f.rkchk input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none
 button.frnamebtn{background:none;border:0;color:inherit;font:inherit;font-weight:700;padding:4px 2px;min-height:40px;text-align:left}
 .pfach{display:flex;gap:6px;flex-wrap:wrap}.pfach span{background:rgba(255,216,77,.16);border:1px solid rgba(255,216,77,.5);border-radius:999px;padding:3px 9px;font-size:12.5px}
 @media (min-width:760px){.pfcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}}
+
+/* leaderboard: friends + opt-in global (MQTT retained) */
+.lbhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lbscope,.lbmetrics{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
+.lbscope::-webkit-scrollbar,.lbmetrics::-webkit-scrollbar{display:none}
+.lbscope button,.lbmetrics button{flex:0 0 auto;min-height:42px;padding:6px 14px;border-radius:99px;font-weight:950}
+.lbscope button.on,.lbmetrics button.on{background:linear-gradient(180deg,var(--lime2,#d4f542),var(--lime,#b7e62e));color:var(--limeink,#1a2e05);border-color:#fff}
+.lbmetrics button{min-height:38px;font-size:13px;padding:5px 11px}
+.lbrow{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:13px;border:1px solid transparent}
+.lbrow+.lbrow{margin-top:4px}
+.lbrow.me{background:rgba(183,230,46,.14);border-color:rgba(183,230,46,.65);font-weight:800}
+.lbrow.top1{background:linear-gradient(100deg,rgba(245,158,11,.28),rgba(245,158,11,.06));border-color:rgba(245,158,11,.6)}
+.lbrow.top2{background:rgba(203,213,225,.13);border-color:rgba(203,213,225,.45)}
+.lbrow.top3{background:rgba(217,119,6,.16);border-color:rgba(217,119,6,.5)}
+.lbrank{flex:none;width:38px;text-align:center;font-size:19px;font-weight:950}
+.lbmain{flex:1;min-width:0}
+.lbname{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+.lbname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lbsub{font-size:12.5px;opacity:.82}
+.lbval{flex:none;text-align:right;font-weight:950}
+.lbval small{display:block;font-weight:700;opacity:.8}
+.lbnote{border:1px solid var(--line);border-radius:13px;padding:9px 11px;margin-top:9px;background:rgba(30,41,82,.4)}
+.lbnote .row{margin-top:7px}
+
+.gmnamebtn{background:none;border:0;color:inherit;font:inherit;font-weight:inherit;padding:2px 4px;margin:-2px -4px;border-radius:9px;cursor:pointer;text-align:left;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.gmnamebtn .gmnameedit{font-size:14px;opacity:.85}
+.renamebtn{flex:none;padding:5px 11px;border-radius:99px;font-weight:900}
+.renamecard{max-width:440px}
+.renamecard input{width:100%;min-height:48px;font-size:19px;font-weight:800}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -3274,7 +3303,7 @@ const abilityDesc=id=>descOf(AB_DESC,id),itemDesc=id=>descOf(ITEM_DESC,id);
 /* App rule (Xavier): Battle Bond transforms visually into Ash-Greninja;
    base stats and Water Shuriken do NOT change. */
 AB_DESC.battlebond=['打倒對手時，攻擊、特攻和速度提高 1 級（一場一次），並變身成小智版甲賀忍蛙（只變外觀，能力值不變）。','When it knocks out a target, its Attack, Sp. Atk and Speed rise by 1 (once per battle) and it transforms into Ash-Greninja (appearance only; base stats unchanged).','相手を倒すと攻撃・特攻・素早さが1段階上がり（1試合に1回）、サトシゲッコウガに変身する（見た目だけ。能力値は変わらない）。'];
-const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕":["Exit fullscreen","フルスクリーンを終了"],"已經全螢幕":["Already fullscreen","フルスクリーン中"],"入對戰自動全螢幕":["Auto-fullscreen when a battle starts","対戦開始時に自動でフルスクリーン"],"呢部機個瀏覽器唔俾網頁全螢幕（iPhone Safari 係咁）。撳分享掣 →「加入主畫面」，再由主畫面圖示開，就會全螢幕。":["This browser does not allow web pages to go fullscreen (iPhone Safari is like this). Tap Share → Add to Home Screen, then open it from the home-screen icon for fullscreen.","このブラウザはWebページのフルスクリーンに対応していません（iPhone Safariなど）。共有ボタン→「ホーム画面に追加」して、ホーム画面のアイコンから開くとフルスクリーンになります。"],"已經係全螢幕啦（由主畫面圖示開）。想退出就返主畫面再入。":["Already fullscreen (opened from the home-screen icon). To leave, go back to the home screen and reopen it.","すでにフルスクリーンです（ホーム画面のアイコンから起動）。終了するにはホーム画面に戻って開き直してください。"],"開唔到全螢幕，可以試下撳分享掣 →「加入主畫面」，再由主畫面圖示開。":["Fullscreen could not start. Try Share → Add to Home Screen, then open it from the home-screen icon.","フルスクリーンを開始できませんでした。共有ボタン→「ホーム画面に追加」して、ホーム画面のアイコンから開いてみてください。"],"開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。":["When on, tapping Start battle / Send out enters fullscreen in that same tap (browsers will not let a page do it on its own). The screen also stays awake during battles.","オンにすると、対戦開始／くり出すをタップした瞬間にフルスクリーンになります（ブラウザの仕様で自動では入れません）。対戦中は画面がスリープしません。"],"✨ 有新版，撳嚟更新（隊伍唔會唔見）":["✨ New version available — tap to update (your teams are safe)","✨ 新しいバージョンがあります。タップで更新（チームはそのまま）"],"自動更新":["Auto-update","自動更新"],"✨ 有新版，更新緊…（隊伍唔會唔見）":["✨ New version — updating… (your teams are safe)","✨ 新しいバージョンに更新中…（チームはそのまま）"],"✨ 新版待更新（完場返去就會自動更新）":["✨ Update ready (it will apply when you leave the battle)","✨ 更新待機中（対戦を離れると自動で更新）"],"開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。":["When on, a new version updates the page by itself. It never interrupts a battle or an open room — it waits until you leave. Turn it off to update by tapping a button instead.","オンにすると、新しいバージョンで自動的にページが更新されます。対戦中やルームを開いている間は中断せず、離れてから更新します。オフにするとボタンで手動更新になります。"],"合體中":["Commander","合体中"],"合體中無法選中":["In Commander: cannot be targeted","合体中：選べない"],"全能力":["All stats","全能力"],"{form}：{stat}+1":["{form}: {stat} +1","{form}：{stat}+1"],"上弓":["Curly","そった"],"下垂":["Droopy","たれた"],"平挺":["Stretchy","のびた"],"上弓攻／下垂防／平挺速":["Curly Atk/Droopy Def/Stretchy Spe","そった攻／たれた防／のびた速"],"上弓姿勢":["Curly Form","そったすがた"],"下垂姿勢":["Droopy Form","たれたすがた"],"平挺姿勢":["Stretchy Form","のびたすがた"],"米立龍形態（撳就換，配置唔會唔見）":["Tatsugiri form (tap to switch, set is kept)","シャリタツのすがた（タップで変更、構成はそのまま）"],"{form}：上菜令吃吼霸{stat}+1":["{form}: Order Up raises Dondozo's {stat} by 1","{form}：いっちょうあがりでヘイラッシャの{stat}が1段階アップ"],"發號施令：入吃吼霸口時，吃吼霸全能力+2":["Commander: when it goes into Dondozo's mouth, all Dondozo's stats rise by 2","しれいとう：ヘイラッシャの口に入ると、ヘイラッシャの全能力が2段階アップ"],"上菜：口中有{form}，{stat}+1":["Order Up: {form} in mouth, {stat} +1","いっちょうあがり：口の中は{form}、{stat}+1"],"上菜：米立龍入咗口先加成（上弓攻／下垂防／平挺速）":["Order Up boosts only with Tatsugiri in mouth (Curly Atk / Droopy Def / Stretchy Spe)","いっちょうあがりはシャリタツが口の中にいる時だけアップ（そった攻／たれた防／のびた速）"],"隊入面米立龍係{form}：上菜令吃吼霸{stat}+1":["Team Tatsugiri is {form}: Order Up raises Dondozo's {stat} by 1","チームのシャリタツは{form}：いっちょうあがりでヘイラッシャの{stat}が1段階アップ"],"Fiske 同台共演滅歌隊":["Fiske Costar Perish Song", "Fiske さいきょう滅歌"],"Fiske Pokémon YouTube 雙打教學，2026年12月12日（完整配置截圖照原文）":["Fiske Pokémon YouTube doubles guide, 12 Dec 2026 (full sets from screenshots)", "Fiske Pokémon YouTube ダブル解説、2026年12月12日（構成はスクリーンショット通り）"],"三種模式隨時轉：滅歌吃吼霸、純滅歌、純吃吼霸。米立龍＋耿鬼首發可唱滅歌、幫助秒人、接棒畀擊掌手或者吃吼霸；合體全能力＋2 之後纏紅鶴同台共演複製，睇穿＋近身戰＋雙翼清場。耿鬼專打吃吼霸剋星雷超Y、轟擂金剛猩、風妖精同黑霧西獅海壬。":["Three modes you can switch between mid-battle: Perish + Dondozo, pure Perish, and pure Dondozo. Lead Tatsugiri + Gengar to sing Perish Song, Helping Hand for a KO, Baton Pass to a Fake Out user or to Dondozo; after Commander gives +2 to everything, Flamigo copies it with Costar and cleans up with Detect, Close Combat and Dual Wingbeat. Gengar threatens Dondozo's counters: Mega Raichu Y, Rillaboom, Whimsicott and Haze Primarina.", "対戦中に切り替えられる3モード：滅歌＋ヘイラッシャ、純滅歌、純ヘイラッシャ。シャリタツ＋ゲンガー先発で滅歌、てだすけで倒す、バトンタッチでねこだまし役やヘイラッシャへ。合体で全能力＋2のあとカラミンゴがさいきょうでコピーし、みきり＋インファイト＋ダブルウイングで掃除。ゲンガーはメガライチュウY、ゴリランダー、エルフーン、くろいきりのアシレーヌなどヘイラッシャの天敵を牽制する。"],"Great Papayaman 吃吼霸雪妖女":["Great Papayaman Dondozo + Froslass", "Great Papayaman ヘイラッシャ＋ユキメノコ"],"Friday Fight Night 84，176人第3名，10-2，2026年12月4日":["Friday Fight Night 84, 3rd of 176, 10-2, 4 Dec 2026", "Friday Fight Night 84、176人中3位、10-2、2026年12月4日"],"米立龍（Stretchy）合體令吃吼霸全能力＋2，上菜再加速度，撲擊用加咗嘅防禦打人；轟擂金剛猩＋大狃拉雙擊掌開路，仆刀將軍劍舞收尾。兩粒 Mega 石二揀一：雪妖女開雪天極光幕，或者後排米立龍自己 Mega 輸出。":["Stretchy Tatsugiri gives Dondozo +2 to everything with Commander, Order Up raises Speed further, and Body Press hits with the boosted Defense; Rillaboom + Sneasler double Fake Out opens the way and Kingambit cleans up with Swords Dance. Two Mega Stones, pick one per battle: Froslass for snow and Aurora Veil, or Tatsugiri itself Mega Evolving in the back.", "のびたすがたのシャリタツが合体でヘイラッシャを全能力＋2にし、ちゅうもんでも素早さを上げ、ボディプレスは上がった防御で殴る。ゴリランダー＋オオニューラのダブルねこだましで道を開き、ドドゲザンがつるぎのまいで締める。メガストーンは2つで1戦に1つ：ユキメノコの雪＋オーロラベールか、後発シャリタツ自身のメガシンカ。"],"b0sserino 吃吼霸滅歌耿鬼":["b0sserino Dondozo Perish Gengar", "b0sserino ヘイラッシャ滅歌ゲンガー"],"The Grim Challenge #14，45人第3名，6-3，2026年12月5日":["The Grim Challenge #14, 3rd of 45, 6-3, 5 Dec 2026", "The Grim Challenge #14、45人中3位、6-3、2026年12月5日"],"吃吼霸＋米立龍合體做主軸，Mega 耿鬼踩影滅歌做第二模式；大狃拉踩青草種子喺青草場地觸發輕裝加速，熾焰咆哮虎＋轟擂金剛猩雙擊掌低速輪換。兩粒 Mega 石二揀一：米立龍後排 Mega，或者耿鬼唱滅歌。":["Dondozo + Tatsugiri Commander is the main plan, with Mega Gengar Shadow Tag Perish Song as the second mode; Sneasler's Grassy Seed triggers Unburden in Rillaboom's Grassy Terrain, and Incineroar + Rillaboom give double Fake Out and slow pivots. Two Mega Stones, pick one per battle: Tatsugiri in the back, or Gengar singing Perish Song.", "ヘイラッシャ＋シャリタツの合体が主軸で、メガゲンガーのかげふみ滅歌が第二モード。オオニューラはグラスシードでゴリランダーのグラスフィールドでかるわざ発動、ガオガエン＋ゴリランダーでダブルねこだましと低速サイクル。メガストーンは2つで1戦に1つ：後発シャリタツか、滅歌を歌うゲンガー。"],"PTT 纏紅鶴大爆炸吃吼霸":["PTT Flamigo Explosion Dondozo", "PTT カラミンゴ大爆発ヘイラッシャ"],"PTT C_Chat 輕鬆大師球隊，2026年12月4日，租借碼 AGTYNBK7N2":["PTT C_Chat easy Master Ball team, 4 Dec 2026, rental code AGTYNBK7N2", "PTT C_Chat 簡単マスターボール級チーム、2026年12月4日、レンタルコード AGTYNBK7N2"],"首發米立龍＋南瓜怪人：第一回合米立龍挺住、南瓜怪人大爆炸；第二回合吃吼霸入場合體全能力＋2，米立龍畀劇毒寶珠毒死騰出位置；第三回合纏紅鶴入場同台共演複製強化，兩隻一齊打。唔啱打就轉戲法空間 Mega 噴火駝軸，謎擬Ｑ開空間。":["Lead Tatsugiri + Gourgeist: turn 1 Tatsugiri uses Endure and Gourgeist uses Explosion; turn 2 Dondozo comes in and Commander gives +2 to everything while the Toxic Orb finishes Tatsugiri off; turn 3 Flamigo comes in and copies the boosts with Costar, then both attack. Bad matchup? Switch to the Trick Room Mega Camerupt axis, with Mimikyu setting Trick Room.", "シャリタツ＋パンプジン先発：1ターン目はこらえる＋だいばくはつ、2ターン目にヘイラッシャが入って合体で全能力＋2、どくどくだまでシャリタツが倒れて席が空く。3ターン目にカラミンゴがさいきょうで強化をコピーして2体で攻める。不利ならミミッキュのトリックルームからメガバクーダ軸へ。"],"隊伍總覽":["Team overview", "チーム一覧"],"能力":["Moves", "わざ"],"狀態":["Stats", "ステータス"],"返去改隊":["Back to editing", "編集に戻る"],"撳一張卡就去改嗰隻":["Tap a card to edit that Pokémon", "カードをタップするとそのポケモンを編集できます"],"空位":["Empty slot", "空き"],"未揀招式":["No move chosen", "わざ未選択"],"唔帶道具":["No item", "道具なし"],
+const I18N={"排行榜":["Leaderboard","ランキング"],"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕":["Exit fullscreen","フルスクリーンを終了"],"已經全螢幕":["Already fullscreen","フルスクリーン中"],"入對戰自動全螢幕":["Auto-fullscreen when a battle starts","対戦開始時に自動でフルスクリーン"],"呢部機個瀏覽器唔俾網頁全螢幕（iPhone Safari 係咁）。撳分享掣 →「加入主畫面」，再由主畫面圖示開，就會全螢幕。":["This browser does not allow web pages to go fullscreen (iPhone Safari is like this). Tap Share → Add to Home Screen, then open it from the home-screen icon for fullscreen.","このブラウザはWebページのフルスクリーンに対応していません（iPhone Safariなど）。共有ボタン→「ホーム画面に追加」して、ホーム画面のアイコンから開くとフルスクリーンになります。"],"已經係全螢幕啦（由主畫面圖示開）。想退出就返主畫面再入。":["Already fullscreen (opened from the home-screen icon). To leave, go back to the home screen and reopen it.","すでにフルスクリーンです（ホーム画面のアイコンから起動）。終了するにはホーム画面に戻って開き直してください。"],"開唔到全螢幕，可以試下撳分享掣 →「加入主畫面」，再由主畫面圖示開。":["Fullscreen could not start. Try Share → Add to Home Screen, then open it from the home-screen icon.","フルスクリーンを開始できませんでした。共有ボタン→「ホーム画面に追加」して、ホーム画面のアイコンから開いてみてください。"],"開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。":["When on, tapping Start battle / Send out enters fullscreen in that same tap (browsers will not let a page do it on its own). The screen also stays awake during battles.","オンにすると、対戦開始／くり出すをタップした瞬間にフルスクリーンになります（ブラウザの仕様で自動では入れません）。対戦中は画面がスリープしません。"],"✨ 有新版，撳嚟更新（隊伍唔會唔見）":["✨ New version available — tap to update (your teams are safe)","✨ 新しいバージョンがあります。タップで更新（チームはそのまま）"],"自動更新":["Auto-update","自動更新"],"✨ 有新版，更新緊…（隊伍唔會唔見）":["✨ New version — updating… (your teams are safe)","✨ 新しいバージョンに更新中…（チームはそのまま）"],"✨ 新版待更新（完場返去就會自動更新）":["✨ Update ready (it will apply when you leave the battle)","✨ 更新待機中（対戦を離れると自動で更新）"],"開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。":["When on, a new version updates the page by itself. It never interrupts a battle or an open room — it waits until you leave. Turn it off to update by tapping a button instead.","オンにすると、新しいバージョンで自動的にページが更新されます。対戦中やルームを開いている間は中断せず、離れてから更新します。オフにするとボタンで手動更新になります。"],"合體中":["Commander","合体中"],"合體中無法選中":["In Commander: cannot be targeted","合体中：選べない"],"全能力":["All stats","全能力"],"{form}：{stat}+1":["{form}: {stat} +1","{form}：{stat}+1"],"上弓":["Curly","そった"],"下垂":["Droopy","たれた"],"平挺":["Stretchy","のびた"],"上弓攻／下垂防／平挺速":["Curly Atk/Droopy Def/Stretchy Spe","そった攻／たれた防／のびた速"],"上弓姿勢":["Curly Form","そったすがた"],"下垂姿勢":["Droopy Form","たれたすがた"],"平挺姿勢":["Stretchy Form","のびたすがた"],"米立龍形態（撳就換，配置唔會唔見）":["Tatsugiri form (tap to switch, set is kept)","シャリタツのすがた（タップで変更、構成はそのまま）"],"{form}：上菜令吃吼霸{stat}+1":["{form}: Order Up raises Dondozo's {stat} by 1","{form}：いっちょうあがりでヘイラッシャの{stat}が1段階アップ"],"發號施令：入吃吼霸口時，吃吼霸全能力+2":["Commander: when it goes into Dondozo's mouth, all Dondozo's stats rise by 2","しれいとう：ヘイラッシャの口に入ると、ヘイラッシャの全能力が2段階アップ"],"上菜：口中有{form}，{stat}+1":["Order Up: {form} in mouth, {stat} +1","いっちょうあがり：口の中は{form}、{stat}+1"],"上菜：米立龍入咗口先加成（上弓攻／下垂防／平挺速）":["Order Up boosts only with Tatsugiri in mouth (Curly Atk / Droopy Def / Stretchy Spe)","いっちょうあがりはシャリタツが口の中にいる時だけアップ（そった攻／たれた防／のびた速）"],"隊入面米立龍係{form}：上菜令吃吼霸{stat}+1":["Team Tatsugiri is {form}: Order Up raises Dondozo's {stat} by 1","チームのシャリタツは{form}：いっちょうあがりでヘイラッシャの{stat}が1段階アップ"],"Fiske 同台共演滅歌隊":["Fiske Costar Perish Song", "Fiske さいきょう滅歌"],"Fiske Pokémon YouTube 雙打教學，2026年12月12日（完整配置截圖照原文）":["Fiske Pokémon YouTube doubles guide, 12 Dec 2026 (full sets from screenshots)", "Fiske Pokémon YouTube ダブル解説、2026年12月12日（構成はスクリーンショット通り）"],"三種模式隨時轉：滅歌吃吼霸、純滅歌、純吃吼霸。米立龍＋耿鬼首發可唱滅歌、幫助秒人、接棒畀擊掌手或者吃吼霸；合體全能力＋2 之後纏紅鶴同台共演複製，睇穿＋近身戰＋雙翼清場。耿鬼專打吃吼霸剋星雷超Y、轟擂金剛猩、風妖精同黑霧西獅海壬。":["Three modes you can switch between mid-battle: Perish + Dondozo, pure Perish, and pure Dondozo. Lead Tatsugiri + Gengar to sing Perish Song, Helping Hand for a KO, Baton Pass to a Fake Out user or to Dondozo; after Commander gives +2 to everything, Flamigo copies it with Costar and cleans up with Detect, Close Combat and Dual Wingbeat. Gengar threatens Dondozo's counters: Mega Raichu Y, Rillaboom, Whimsicott and Haze Primarina.", "対戦中に切り替えられる3モード：滅歌＋ヘイラッシャ、純滅歌、純ヘイラッシャ。シャリタツ＋ゲンガー先発で滅歌、てだすけで倒す、バトンタッチでねこだまし役やヘイラッシャへ。合体で全能力＋2のあとカラミンゴがさいきょうでコピーし、みきり＋インファイト＋ダブルウイングで掃除。ゲンガーはメガライチュウY、ゴリランダー、エルフーン、くろいきりのアシレーヌなどヘイラッシャの天敵を牽制する。"],"Great Papayaman 吃吼霸雪妖女":["Great Papayaman Dondozo + Froslass", "Great Papayaman ヘイラッシャ＋ユキメノコ"],"Friday Fight Night 84，176人第3名，10-2，2026年12月4日":["Friday Fight Night 84, 3rd of 176, 10-2, 4 Dec 2026", "Friday Fight Night 84、176人中3位、10-2、2026年12月4日"],"米立龍（Stretchy）合體令吃吼霸全能力＋2，上菜再加速度，撲擊用加咗嘅防禦打人；轟擂金剛猩＋大狃拉雙擊掌開路，仆刀將軍劍舞收尾。兩粒 Mega 石二揀一：雪妖女開雪天極光幕，或者後排米立龍自己 Mega 輸出。":["Stretchy Tatsugiri gives Dondozo +2 to everything with Commander, Order Up raises Speed further, and Body Press hits with the boosted Defense; Rillaboom + Sneasler double Fake Out opens the way and Kingambit cleans up with Swords Dance. Two Mega Stones, pick one per battle: Froslass for snow and Aurora Veil, or Tatsugiri itself Mega Evolving in the back.", "のびたすがたのシャリタツが合体でヘイラッシャを全能力＋2にし、ちゅうもんでも素早さを上げ、ボディプレスは上がった防御で殴る。ゴリランダー＋オオニューラのダブルねこだましで道を開き、ドドゲザンがつるぎのまいで締める。メガストーンは2つで1戦に1つ：ユキメノコの雪＋オーロラベールか、後発シャリタツ自身のメガシンカ。"],"b0sserino 吃吼霸滅歌耿鬼":["b0sserino Dondozo Perish Gengar", "b0sserino ヘイラッシャ滅歌ゲンガー"],"The Grim Challenge #14，45人第3名，6-3，2026年12月5日":["The Grim Challenge #14, 3rd of 45, 6-3, 5 Dec 2026", "The Grim Challenge #14、45人中3位、6-3、2026年12月5日"],"吃吼霸＋米立龍合體做主軸，Mega 耿鬼踩影滅歌做第二模式；大狃拉踩青草種子喺青草場地觸發輕裝加速，熾焰咆哮虎＋轟擂金剛猩雙擊掌低速輪換。兩粒 Mega 石二揀一：米立龍後排 Mega，或者耿鬼唱滅歌。":["Dondozo + Tatsugiri Commander is the main plan, with Mega Gengar Shadow Tag Perish Song as the second mode; Sneasler's Grassy Seed triggers Unburden in Rillaboom's Grassy Terrain, and Incineroar + Rillaboom give double Fake Out and slow pivots. Two Mega Stones, pick one per battle: Tatsugiri in the back, or Gengar singing Perish Song.", "ヘイラッシャ＋シャリタツの合体が主軸で、メガゲンガーのかげふみ滅歌が第二モード。オオニューラはグラスシードでゴリランダーのグラスフィールドでかるわざ発動、ガオガエン＋ゴリランダーでダブルねこだましと低速サイクル。メガストーンは2つで1戦に1つ：後発シャリタツか、滅歌を歌うゲンガー。"],"PTT 纏紅鶴大爆炸吃吼霸":["PTT Flamigo Explosion Dondozo", "PTT カラミンゴ大爆発ヘイラッシャ"],"PTT C_Chat 輕鬆大師球隊，2026年12月4日，租借碼 AGTYNBK7N2":["PTT C_Chat easy Master Ball team, 4 Dec 2026, rental code AGTYNBK7N2", "PTT C_Chat 簡単マスターボール級チーム、2026年12月4日、レンタルコード AGTYNBK7N2"],"首發米立龍＋南瓜怪人：第一回合米立龍挺住、南瓜怪人大爆炸；第二回合吃吼霸入場合體全能力＋2，米立龍畀劇毒寶珠毒死騰出位置；第三回合纏紅鶴入場同台共演複製強化，兩隻一齊打。唔啱打就轉戲法空間 Mega 噴火駝軸，謎擬Ｑ開空間。":["Lead Tatsugiri + Gourgeist: turn 1 Tatsugiri uses Endure and Gourgeist uses Explosion; turn 2 Dondozo comes in and Commander gives +2 to everything while the Toxic Orb finishes Tatsugiri off; turn 3 Flamigo comes in and copies the boosts with Costar, then both attack. Bad matchup? Switch to the Trick Room Mega Camerupt axis, with Mimikyu setting Trick Room.", "シャリタツ＋パンプジン先発：1ターン目はこらえる＋だいばくはつ、2ターン目にヘイラッシャが入って合体で全能力＋2、どくどくだまでシャリタツが倒れて席が空く。3ターン目にカラミンゴがさいきょうで強化をコピーして2体で攻める。不利ならミミッキュのトリックルームからメガバクーダ軸へ。"],"隊伍總覽":["Team overview", "チーム一覧"],"能力":["Moves", "わざ"],"狀態":["Stats", "ステータス"],"返去改隊":["Back to editing", "編集に戻る"],"撳一張卡就去改嗰隻":["Tap a card to edit that Pokémon", "カードをタップするとそのポケモンを編集できます"],"空位":["Empty slot", "空き"],"未揀招式":["No move chosen", "わざ未選択"],"唔帶道具":["No item", "道具なし"],
 "Pokémon Champions":["Pokémon Champions", "Pokémon Champions"],
 "載入緊對戰引擎…":["Loading the battle engine…", "対戦エンジンを読み込み中…"],
 "藍方":["Blue", "青チーム"],
@@ -4925,7 +4954,7 @@ const AV_BGS={sky:['天空','Sky','そら'],grass:['草原','Meadow','くさは�
  forest:['森林','Forest','もり','avbg-forest'],lava:['熔岩','Lava','ようがん','avbg-lava'],
  crystal:['水晶','Crystal','クリスタル','avbg-crystal'],
  champion:['冠軍黑金','Champion','チャンピオン','avbg-champion']};
-const AV_FRIEND_CODE='XAVIERFRIEND';
+const AV_FRIEND_CODE='XAVIERFRIEND',AV_ADMIN_CODE='XAVIERADMIN';
 const AV_FRAMES={admin:['👑 ADMIN專屬','👑 ADMIN exclusive','👑 ADMIN限定'],friend:['⭐ FRIEND專屬','⭐ FRIEND exclusive','⭐ FRIEND限定'],plain:['簡約','Plain','シンプル'],white:['白框','White','しろ'],
  blue:['藍框','Blue','あお'],red:['紅框','Red','あか'],
  gold:['金框','Gold','ゴールド','avframe-gold'],
@@ -5021,7 +5050,7 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
   ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
   status:cleanStatus(o.status),spec:cleanSpec(o.spec),
-  owned,friendFrame:o.friendFrame===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true),cos:(()=>{const av=avCleanOwn(o.avatar,owned,o.friendFrame===true);
+  owned,globalOpt:o.globalOpt===true,adminFrame:o.adminFrame===true,friendFrame:o.friendFrame===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true),cos:(()=>{const av=avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true);
     const avPick=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v&&owned.includes(i[0]))?v:'';
     return{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default'),
      avbg:avPick('avbg',av.bg),avframe:avPick('avframe',av.frame),
@@ -5119,10 +5148,10 @@ function gmTitleHTML(value){const n=gmCosName('title',value===undefined?gmOf().c
  return n?`<span class="gmtitle gmtitle-${esc(value===undefined?gmOf().cos.title:value)}">${esc(n)}</span>`:''}
 
 /* ---------- trainer avatar ---------- */
-function avCleanOwn(x,owned,friendFrame){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+function avCleanOwn(x,owned,friendFrame,adminFrame){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  const sp=o.sp===AV_PRESET?AV_PRESET:typeof o.sp==='string'&&typeof D!=='undefined'&&D&&own(D.species,o.sp)?o.sp:'';
  const bg=own(AV_BGS,o.bg)&&(!AV_BGS[o.bg][3]||(owned||[]).includes(AV_BGS[o.bg][3]))?o.bg:'sky';
- const frame=own(AV_FRAMES,o.frame)&&(!AV_FRAMES[o.frame][3]||(owned||[]).includes(AV_FRAMES[o.frame][3]))&&(o.frame!=='friend'||friendFrame===true)?o.frame:'plain';
+ const frame=own(AV_FRAMES,o.frame)&&(!AV_FRAMES[o.frame][3]||(owned||[]).includes(AV_FRAMES[o.frame][3]))&&(o.frame!=='friend'||friendFrame===true)&&(o.frame!=='admin'||adminFrame===true)?o.frame:'plain';
  return{sp,shiny:o.shiny===true,bg,frame}}
 /* a friend's avatar off the wire / friend list: species+shiny+bg+frame
    only; any custom-photo field is dropped, shop styles still display */
@@ -5236,7 +5265,7 @@ function avListHTML(){const q=String(S.avQ||'').trim().toLowerCase();
 function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  const swatch=(kind,defs,cur)=>`<div class="avswatches">${Object.entries(defs).map(([id,d])=>{
   const item=d[3]?GM_SHOP.find(i=>i[0]===d[3]):null;
-  const codeLocked=kind==='frame'&&id==='friend'&&!g.friendFrame;
+  const codeLocked=kind==='frame'&&((id==='friend'&&!g.friendFrame)||(id==='admin'&&!g.adminFrame));
   const locked=(item&&!g.owned.includes(item[0]))||codeLocked;
   const demo={sp:avResolvedSp(a),shiny:a.shiny,bg:kind==='bg'?id:a.bg,frame:kind==='frame'?id:a.frame};
   return`<button class="avswatch ${cur===id&&(kind==='frame'||!S.avCustom)?'on':''} ${locked?'locked':''} ${id==='admin'?'adminswatch':id==='friend'?'friendswatch':''}" data-a="av${kind}" data-v="${id}" aria-pressed="${cur===id}">${avHTML(demo,'md',false)}<span>${esc(gmT(d[0],d[1],d[2]))}${codeLocked?' 🔒 '+gmT('入碼解鎖','Enter code to unlock','コードで解除'):locked?' 🔒 '+item[6]+' VP':''}</span></button>`}).join('')}</div>`;
@@ -5254,6 +5283,7 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshiny" ${a.shiny?'checked':''}><span>✦ ${gmT('異色頭像','Shiny avatar','色違いアイコン')}</span></label></p>
  <h3>${gmT('背景顏色','Background','背景')}</h3>${swatch('bg',AV_BGS,a.bg)}
  <h3>${gmT('頭像框','Frame','フレーム')}</h3>${swatch('frame',AV_FRAMES,a.frame)}
+ ${g.adminFrame?'':`<div class="avcodelock"><span>🔒 👑 ${gmT('ADMIN 專屬框要入碼先解鎖到','The ADMIN frame needs a code to unlock','ADMINフレームはコードで解除できます')}</span><input id="avadmincode" value="${esc(S.avAdminCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('ADMIN 框解鎖碼','ADMIN frame unlock code','ADMINフレーム解除コード'))}"><button data-a="avadminunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  ${g.friendFrame?'':`<div class="avcodelock"><span>🔒 ⭐ ${gmT('FRIEND 專屬框要入碼先解鎖到','The FRIEND frame needs a code to unlock','FRIENDフレームはコードで解除できます')}</span><input id="avfriendcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('FRIEND 框解鎖碼','FRIEND frame unlock code','FRIENDフレーム解除コード'))}"><button data-a="avfriendunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  <h3>${gmT('自備相','Your photo','自分の写真')}</h3>
  <p class="dim">${gmT('相會自動裁做正方形，只存喺呢部機，唔會上傳、唔入轉移碼。','The photo is centre-cropped square, stored only on this device, never uploaded or put in a transfer code.','写真は正方形に切り取られ、この端末だけに保存されます。アップロードも移行コードへの収録もされません。')}</p>
@@ -5272,11 +5302,11 @@ function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
    the home lobby. The big 對戰 button still returns to the last
    battle subtab used (ranked by default). */
 const BATTLE_SUBTABS=['rank','cpu','room','friends','chaos'];
-const HOME_PANELS=['lobby','profile','battle','team','records','missions','ach','shop','settings'];
+const HOME_PANELS=['lobby','profile','battle','team','records','board','missions','ach','shop','settings'];
 const homeCtx=()=>S.tab==='battle'&&S.battleTab==='home'&&!S.b;
 const homePanelOf=()=>HOME_PANELS.includes(S.homePanel)?S.homePanel:'lobby';
 function openHomePanel(v){if(!HOME_PANELS.includes(v))v='lobby';
- S.tab='battle';S.battleTab='home';S.homePanel=v;
+ S.tab='battle';S.battleTab='home';S.homePanel=v;S.lbOpen=v==='board';
  if(v==='battle'&&!BATTLE_SUBTABS.includes(S.homeBattleTab))
   S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
  if(['missions','ach','shop'].includes(v))S.gmTab=v;S.msg=''}
@@ -5336,7 +5366,21 @@ function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}${gmVsClass()}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
 const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="profileopen" aria-label="${esc(gmT('睇自己 profile','View your profile','プロフィールを見る'))}" title="${esc(gmT('Profile','Profile','プロフィール'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">👤</span></button>`;
 const gmNameHTML=()=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
- return avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name)};
+ const inner=avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name);
+ return`<button class="gmnamebtn" data-a="renameopen" title="${esc(gmT('改名','Rename','名前変更'))}" aria-label="${esc(gmT('改名','Rename','名前変更'))}">${inner}<span class="gmnameedit" aria-hidden="true">✏️</span></button>`};
+function renameModalHTML(){if(!S.renameOpen)return'';
+ return`<div class="avwrap"><button class="avbgdim" data-a="renameclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}"></button>
+ <section class="avcard renamecard" role="dialog" aria-modal="true" aria-label="${esc(gmT('改名','Rename','名前変更'))}">
+ <div class="avhead">${avOwnHTML('md')}<div style="flex:1;min-width:160px">
+ <h2 style="margin:0">✏️ ${gmT('改名','Rename','名前変更')}</h2>
+ <p class="dim" style="margin:4px 0">${gmT('朋友、VS 畫面同排行榜會即刻用新名。最多 12 個字。','Friends, the VS screen and the leaderboard use the new name right away. Max 12 characters.','友だち・VS画面・ランキングにすぐ反映されます。最大12文字。')}</p></div>
+ <button class="avclose" data-a="renameclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}" title="${esc(gmT('關閉','Close','閉じる'))}">✕</button></div>
+ ${S.msg?`<p class="bad" role="status">${esc(S.msg)}</p>`:''}
+ <label class="f">${gmT('你個玩家名','Your player name','プレイヤー名')}
+ <input id="renamein" value="${esc(S.renameDraft!==undefined?S.renameDraft:ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(gmT('例如 Xavier','e.g. Xavier','例：Xavier'))}"></label>
+ <div class="row" style="margin-top:10px"><button class="go" data-a="renamesave">💾 ${gmT('儲存新名','Save name','保存')}</button>
+ <button data-a="renameclose">${gmT('取消','Cancel','キャンセル')}</button></div>
+ </section></div>`}
 function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
  const lad=rkLadder('cpu',S.mode),name=ownName()||gmT('訓練家','Trainer','トレーナー');
  const adm=avOf().frame==='admin';
@@ -5379,6 +5423,7 @@ function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].incl
     category tabs are hidden and the big menu navigates, so every
     destination still appears exactly once. */
  return`<div class="gmdock" role="tablist">`
+ +`<button data-a="homepanel" data-v="board" role="tab" aria-selected="${homePanelOf()==='board'}" class="${homePanelOf()==='board'?'on':''}">📊 ${gmT('排行榜','Leaderboard','ランキング')}</button>`
  +`<button data-a="homepanel" data-v="missions" role="tab" aria-selected="${homePanelOf()==='missions'}" class="${homePanelOf()==='missions'?'on':''}">📜 ${gmT('任務','Missions','ミッション')}${claim?`<span class="gmbadge">${claim}</span>`:''}</button>`
  +`<button data-a="homepanel" data-v="ach" role="tab" aria-selected="${homePanelOf()==='ach'}" class="${homePanelOf()==='ach'?'on':''}">🏅 ${gmT('成就','Badges','バッジ')}</button>`
  +`<button data-a="homepanel" data-v="shop" role="tab" aria-selected="${homePanelOf()==='shop'}" class="${homePanelOf()==='shop'?'on':''}">🛍️ ${gmT('商店','Shop','ショップ')}</button>`
@@ -5390,6 +5435,7 @@ function gmHomeNavHTML(){const p=homePanelOf(),claim=gmClaimable();
  +item('battle','⚔️ '+gmT('對戰','Battle','バトル'))
  +item('team','🎒 '+gmT('隊伍','Team','チーム'))
  +item('records','🏆 '+gmT('紀錄','Records','きろく'))
+ +item('board','📊 '+gmT('排行榜','Leaderboard','ランキング'))
  +item('missions','📜 '+gmT('任務','Missions','ミッション'))
  +item('ach','🏅 '+gmT('成就','Badges','バッジ'))
  +item('shop','🛍️ '+gmT('商店','Shop','ショップ'))
@@ -5471,7 +5517,7 @@ function pfOwnHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),st=statsOf();
  const ms=members();
  return`<section class="card" data-profile="own"><h2>👤 ${gmT('我嘅 Profile','My profile','マイプロフィール')}</h2>
  <div class="pfhead${gmBannerClass(g.cos.banner)}">${avOwnHTML('lg')}
-  <div style="flex:1;min-width:190px"><div class="gmname">${gmNameHTML()}</div>${gmTitleHTML()}
+  <div style="flex:1;min-width:190px"><div class="gmname">${gmNameHTML()}<button class="renamebtn" data-a="renameopen">✏️ ${gmT('改名','Rename','名前変更')}</button></div>${gmTitleHTML()}
   ${g.status?`<div>💬 ${esc(g.status)}</div>`:''}
   <div class="dim">${gmT('訓練家','Trainer','トレーナー')} Lv.${lp.lv} · XP ${lp.cur}/${lp.need} · VP ${R.vp} · 🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</div>
   <div class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></div>
@@ -5519,6 +5565,202 @@ function frProfileHTML(f){const code=frCleanCode(f&&f.code),on=frOnline(f);
  ${rk?`<div class="pfgrid">${pfRankCells(rk)}</div>`
      :`<p class="dim">${gmT('佢未分享排位（舊版或者未上線過）。','No ranked data shared yet (old version or never seen online).','ランク情報はまだ共有されていません。')}</p>`}
  ${frTeamsHTML(f)}</div>`}
+
+/* ---------- leaderboard: friends + opt-in global ----------
+   Friends board: self + friend list, from presence-shared profile
+   (pf) with stored ranked/head-to-head fallbacks.
+   Global board (全服): no account server exists, so this is a
+   best-effort live board over the same public MQTT relays. Opt-in
+   only (default off): publishing puts ONE retained message on
+   champ2/gl/<hash of friend code> per broker; viewing subscribes to
+   champ2/gl/+ and brokers replay every retained entry. The friend
+   code itself is NEVER published (it is a bearer secret) -- only
+   its hash, plus name/avatar/title/specialty/level/ranked/stats the
+   player agreed to make public. Ratings are self-reported and
+   cannot be verified without a server, so the UI says so. Entries
+   are validated/capped, deduped by hash id, expire after 7 days,
+   and opting out publishes an empty retained message to clear the
+   topic. ntfy is not used (quota, no retained listing). */
+const LB_TOPIC='champ2/gl/',LB_MAX=200,LB_TTL=7*86400000,LB_RX_MAX=240;
+const LB={entries:null,rx:[],lastPub:0,pubSig:'',loaded:false};
+const lbScope=()=>S.lbScope==='friends'?'friends':'global';
+const lbMetric=()=>['pd','ps','cd','cs','wins','rate','streak','level'].includes(S.lbMetric)?S.lbMetric:'pd';
+function lbWantGlobal(){try{return !!S.lbOpen&&lbScope()==='global'||gmOf().globalOpt===true}catch(e){return false}}
+const lbOwnId=()=>mpHash('global-board|'+frOwnCode());
+function lbLoad(){if(LB.loaded)return LB.entries;LB.loaded=true;LB.entries={};
+ try{const raw=localStorage.getItem('champLb1'),arr=JSON.parse(raw||'[]'),now=Date.now();
+  if(Array.isArray(arr))for(const e of arr.slice(0,LB_MAX)){
+   const c=lbCleanEntry(e,e&&e.id,now);if(c)LB.entries[c.id]=c}}catch(e){}
+ return LB.entries}
+function lbSaveCache(){try{const arr=Object.values(LB.entries||{})
+  .sort((a,b)=>b.at-a.at).slice(0,100);
+  localStorage.setItem('champLb1',JSON.stringify(arr))}catch(e){}}
+function lbCleanEntry(d,topicId,now){
+ if(!d||typeof d!=='object'||Array.isArray(d))return null;
+ const id=typeof d.id==='string'?d.id:'';
+ if(!/^[0-9a-f]{32}$/.test(id)||(topicId&&topicId!==id))return null;
+ if(typeof d.name!=='string'||d.name.length>80)return null;
+ const at=Math.floor(Number(d.at));
+ if(!Number.isInteger(at)||at<now-LB_TTL||at>now+120000)return null;
+ const pf=pfClean(d.pf);
+ if(!pf.rk||!Object.keys(pf.rk).length)return null;
+ const av=avCleanPeer(d.av);
+ return{id,name:cleanPlayerName(d.name),...(av?{av}:{}),pf,at}}
+function lbPrune(now){const e=lbLoad();let dirty=false;
+ for(const id in e)if(e[id].at<now-LB_TTL){delete e[id];dirty=true}
+ const ids=Object.keys(e);
+ if(ids.length>LB_MAX){ids.sort((a,b)=>e[b].at-e[a].at);
+  for(const id of ids.slice(LB_MAX)){delete e[id];dirty=true}}
+ return dirty}
+function lbReceive(topic,text){const now=Date.now();
+ if(typeof topic!=='string'||!topic.startsWith(LB_TOPIC))return false;
+ if(typeof text!=='string'||!text||text.length>1200)return false;
+ LB.rx=LB.rx.filter(t=>now-t<60000);
+ if(LB.rx.length>=LB_RX_MAX)return false; /* flood cap */
+ LB.rx.push(now);
+ let d;try{d=JSON.parse(text)}catch(e){return false}
+ if(!d||d.t!=='glb'||d.v!==1)return false;
+ const c=lbCleanEntry(d,topic.slice(LB_TOPIC.length),now);
+ if(!c)return false;
+ const e=lbLoad(),old=e[c.id];
+ if(old&&old.at>=c.at&&JSON.stringify(old.pf)===JSON.stringify(c.pf)&&
+    old.name===c.name)return false; /* same entry via another broker */
+ e[c.id]=c;lbPrune(now);lbSaveCache();
+ if(S.lbOpen&&!S.b)render();
+ return true}
+function lbOwnPf(){const pf=pfWire()||{};delete pf.st;
+ if(pf.cos)pf.cos={ti:pf.cos.ti||''};
+ return pf}
+function lbOwnEntry(at){return{t:'glb',v:1,id:lbOwnId(),
+ name:ownName()||gmT('訓練家','Trainer','トレーナー'),
+ av:avWire(),pf:lbOwnPf(),at:at||Date.now()}}
+function lbPublish(force){let g;try{g=gmOf()}catch(e){return false}
+ if(!g.globalOpt)return false;
+ const entry=lbOwnEntry(),sig=JSON.stringify({...entry,at:0}),now=Date.now();
+ if(!force&&sig===LB.pubSig&&now-LB.lastPub<300000)return false;
+ if(!force&&now-LB.lastPub<60000)return false;
+ const text=JSON.stringify(entry);
+ if(text.length>1200)return false;
+ const topic=LB_TOPIC+entry.id;
+ const ok=FR.wire?(FR.wire(topic,text),true):frPublishMqtt(topic,text,null,true);
+ if(ok){LB.lastPub=now;LB.pubSig=sig;
+  const c=lbCleanEntry(entry,entry.id,now);
+  if(c){lbLoad()[c.id]=c;lbSaveCache()}}
+ return ok}
+function lbClearOwn(){const topic=LB_TOPIC+lbOwnId();
+ if(FR.wire)FR.wire(topic,'');else frPublishMqtt(topic,'',null,true);
+ const e=lbLoad();delete e[lbOwnId()];lbSaveCache();LB.pubSig='';LB.lastPub=0}
+function lbOpen(){S.lbOpen=true;lbLoad();lbPrune(Date.now());
+ frNetRefresh();lbPublish(false)}
+function lbTick(now){if(lbPrune(now))lbSaveCache();lbPublish(false)}
+function lbRowFromPf(id,name,av,pf,me,at){
+ return{id,name:name||gmT('訓練家','Trainer','トレーナー'),av,me:!!me,at:at||0,
+  title:pf&&pf.cos?pf.cos.title||'':'',spec:pf?pf.spec:null,
+  lv:pf?pf.lv:undefined,vp:pf?pf.vp:undefined,
+  streak:pf?pf.streak:undefined,best:pf?pf.best:undefined,
+  wld:pf?pf.wld:undefined,rk:pf?pf.rk||{}:{}}}
+function lbFriendRows(){const R=rkOf(),st=statsOf();
+ const rows=[lbRowFromPf('me',ownName(),null,pfClean(pfWire()),true)];
+ for(const f of S.friends){const code=frCleanCode(f.code);
+  const pf=pfClean(f),rkf=R.friends[code];
+  if(rkf){pf.rk=pf.rk||{};
+   if(!pf.rk.ps)pf.rk.ps={step:rkf.s.step,rating:rkf.s.rating};
+   if(!pf.rk.pd)pf.rk.pd={step:rkf.d.step,rating:rkf.d.rating}}
+  if(!pf.wld&&st.vs[code]){const v=st.vs[code];
+   pf.wld={w:v.l,l:v.w,d:v.d}}
+  const row=lbRowFromPf(code,frName(f),f.av,pf,false,f.seenAt);
+  row.online=frOnline(f);rows.push(row)}
+ return rows}
+function lbGlobalRows(){lbPrune(Date.now());
+ const rows=Object.values(lbLoad()).map(e=>
+  lbRowFromPf(e.id,e.name,e.av,e.pf,e.id===lbOwnId(),e.at));
+ if(gmOf().globalOpt&&!rows.some(r=>r.me)){
+  const e=lbOwnEntry();rows.push(lbRowFromPf(e.id,e.name,e.av,
+   pfClean(e.pf),true,e.at))}
+ return rows}
+function lbValue(r,metric){
+ const lad=r.rk&&r.rk[metric];
+ if(['pd','ps','cd','cs'].includes(metric)){
+  if(!lad)return null;
+  return{sort:[lad.step,lad.rating],
+   main:rkLabel(lad.step),sub:gmT('評分 {n}','Rating {n}','レート {n}').replace('{n}',lad.rating),ball:lad.step}}
+ if(metric==='wins'){if(!r.wld)return null;
+  return{sort:[r.wld.w,r.wld.w-r.wld.l],
+   main:gmT('{n} 勝','{n} wins','{n}勝').replace('{n}',r.wld.w),
+   sub:wldText(r.wld)}}
+ if(metric==='rate'){if(!r.wld)return null;
+  const n=r.wld.w+r.wld.l+r.wld.d;if(!n)return null;
+  const pct=Math.round(r.wld.w*100/n);
+  return{sort:[pct,n],main:pct+'%',
+   sub:gmT('{n} 場','{n} battles','{n}戦').replace('{n}',n)+' · '+wldText(r.wld)}}
+ if(metric==='streak'){if(r.streak===undefined&&r.best===undefined)return null;
+  return{sort:[r.streak||0,r.best||0],
+   main:'🔥 '+(r.streak||0),
+   sub:gmT('最高 {n} 連勝','Best {n}','最高 {n} 連勝').replace('{n}',r.best||0)}}
+ if(metric==='level'){if(!r.lv&&r.vp===undefined)return null;
+  return{sort:[r.lv||0,r.vp||0],main:'Lv.'+(r.lv||'—'),
+   sub:r.vp===undefined?'':'VP '+r.vp}}
+ return null}
+function lbSorted(rows,metric){
+ return rows.map(r=>({r,v:lbValue(r,metric)}))
+  .sort((a,b)=>{if(!a.v&&!b.v)return a.r.name.localeCompare(b.r.name);
+   if(!a.v)return 1;if(!b.v)return -1;
+   for(let i=0;i<Math.max(a.v.sort.length,b.v.sort.length);i++){
+    const d=(b.v.sort[i]||0)-(a.v.sort[i]||0);if(d)return d}
+   return a.r.name.localeCompare(b.r.name)})}
+const LB_METRICS=[['pd','朋友排位・雙打','Friend ranked · Doubles','友だちランク・ダブル'],
+ ['ps','朋友排位・單打','Friend ranked · Singles','友だちランク・シングル'],
+ ['cd','電腦排位・雙打','CPU ranked · Doubles','CPUランク・ダブル'],
+ ['cs','電腦排位・單打','CPU ranked · Singles','CPUランク・シングル'],
+ ['wins','真人勝場','Wins vs people','対人勝利数'],
+ ['rate','真人勝率','Win rate vs people','対人勝率'],
+ ['streak','連勝','Win streak','連勝'],
+ ['level','訓練家 Lv','Trainer Lv','トレーナー Lv']];
+function lbRowHTML(x,i){const r=x.r,v=x.v;
+ const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1);
+ const spec=r.spec&&r.spec.sp&&D.species[r.spec.sp]?
+  `<span title="${esc(gmT('專精','Specialty','得意'))}">${sprite(r.spec.sp,'spr-teamtab',r.spec.shiny)}</span>`:'';
+ const sub=[r.me?gmT('你','You','あなた'):'',
+  r.online===true?'🟢 '+TT('在線'):'',
+  r.lv?'Lv.'+r.lv:'',r.at&&!r.me?pfDate(r.at):'']
+  .filter(Boolean).join(' · ');
+ return`<div class="lbrow${r.me?' me':''}${i<3?' top'+(i+1):''}" data-lbrow="${esc(r.id)}">
+  <span class="lbrank" aria-label="${i+1}">${medal}</span>
+  ${r.me?avOwnHTML('sm'):avHTML(r.av,'sm',false,r.name)}
+  <span class="lbmain"><span class="lbname"><b>${esc(r.name)}</b>${spec}${gmTitleHTML(r.title||'')}</span>
+  ${sub?`<span class="lbsub">${esc(sub)}</span>`:''}</span>
+  <span class="lbval">${v?(v.ball!==undefined?rkBallHTML(v.ball)+' ':'')+esc(v.main):'—'}
+  ${v&&v.sub?`<small>${esc(v.sub)}</small>`:''}</span></div>`}
+function lbHTML(){const scope=lbScope(),metric=lbMetric(),g=gmOf();
+ const rows=scope==='global'?lbGlobalRows():lbFriendRows();
+ const sorted=lbSorted(rows,metric);
+ const myIdx=sorted.findIndex(x=>x.r.me);
+ const shown=sorted.slice(0,50);
+ const scopeBtn=(k,label)=>`<button data-a="lbscope" data-v="${k}" role="tab" aria-selected="${scope===k}" class="${scope===k?'on':''}">${label}</button>`;
+ let note='';
+ if(scope==='global'){
+  note=`<div class="lbnote"><b>🌍 ${gmT('全服排行榜（即時收集）','Global leaderboard (live)','全サーバーランキング（ライブ）')}</b>
+   <p class="dim" style="margin:4px 0 0">${gmT('冇帳戶伺服器，呢個榜係經公開 relay 即時收集自願上榜嘅玩家；成績係自己申報、未經核實，7 日冇更新會自動消失。','There is no account server: this board collects opted-in players live over public relays. Scores are self-reported and unverified, and entries vanish after 7 days without an update.','アカウントサーバーがないため、公開リレーで参加者をライブ収集します。成績は自己申告で未検証、7日更新がないと消えます。')}</p>
+   ${g.globalOpt?`<p style="margin:6px 0 0">✅ ${gmT('你已經上榜：你個名、頭像、稱號、專精同成績會公開俾所有玩家睇（朋友碼唔會公開）。','You are on the board: your name, avatar, title, specialty and scores are public to all players (your friend code is not).','あなたは参加中です。名前・アイコン・称号・得意・成績が全プレイヤーに公開されます（フレンドコードは公開されません）。')}</p>
+    <div class="row"><button data-a="lbrefresh">↻ ${gmT('更新我嘅成績','Update my entry','自分の成績を更新')}</button><button data-a="lbglobal" data-v="off">${gmT('唔上榜喇','Leave the board','参加をやめる')}</button></div>`
+   :`<p style="margin:6px 0 0">${gmT('你未上榜。撳下面先會公開你個名、頭像、稱號、專精同成績俾所有玩家睇；朋友碼唔會公開，隨時可以除返落嚟。','You are not on the board yet. Joining publishes your name, avatar, title, specialty and scores to all players; your friend code stays private and you can leave any time.','まだ参加していません。参加すると名前・アイコン・称号・得意・成績が全プレイヤーに公開されます。フレンドコードは非公開で、いつでもやめられます。')}</p>
+    <div class="row"><button class="go" data-a="lbglobal" data-v="on">🌍 ${gmT('我要上全服榜','Put me on the global board','全サーバーランキングに参加')}</button></div>`}
+   </div>`;
+  if(!sorted.length)note+=`<p class="dim">${gmT('暫時未收集到其他玩家。開住呢版等一陣，或者叫朋友一齊上榜啦。','No other players collected yet. Keep this page open a moment, or ask friends to join the board too.','まだ他のプレイヤーが集まっていません。このページを開いたまま少し待つか、友だちも誘ってください。')}</p>`;
+ }else{
+  note=`<p class="dim">${gmT('朋友排行榜：你同朋友名單入面嘅人。朋友排位要開房／邀請嗰陣雙方剔「排位賽」先計；普通友誼賽唔計排位。','Friends leaderboard: you and your friend list. Friend ranked only counts when both sides tick Ranked when hosting/inviting; friendly matches do not count.','友だちランキング：あなたとフレンド一覧の人たち。友だちランクは双方がランク戦に同意した時だけ数えます。')}</p>`;
+  if(S.friends.length===0)note+=`<p class="dim">${gmT('未有朋友，所以暫時得你一個。去「對戰 → 朋友」加朋友，打完排位賽就會一齊上榜。','No friends yet, so it is just you for now. Add friends under Battle → Friends; after ranked matches you will rank together.','まだ友だちがいないので、あなただけです。バトル→フレンドで追加してください。')}</p>`;
+ }
+ return`<section class="card" data-board="${scope}" style="margin-top:10px">
+  <div class="lbhead"><h2 style="margin:0">📊 ${gmT('排行榜','Leaderboard','ランキング')}</h2>
+  ${myIdx>=0?`<span class="dim">${esc(gmT('你排第 {n} 名','You are #{n}','あなたは {n} 位').replace('{n}',myIdx+1))}</span>`:''}</div>
+  <div class="lbscope" role="tablist">${scopeBtn('global','🌍 '+gmT('全服','Global','全サーバー'))}${scopeBtn('friends','👥 '+gmT('朋友','Friends','友だち'))}</div>
+  <div class="lbmetrics" role="tablist">${LB_METRICS.map(([k,zh,en,ja])=>`<button data-a="lbmetric" data-v="${k}" role="tab" aria-selected="${metric===k}" class="${metric===k?'on':''}">${gmT(zh,en,ja)}</button>`).join('')}</div>
+  ${note}
+  <div style="margin-top:9px">${shown.map(lbRowHTML).join('')}
+  ${myIdx>=50?lbRowHTML(sorted[myIdx],myIdx):''}</div>
+ </section>`}
+
 function gmHomeHTML(){const p=homePanelOf();
  if(p==='lobby')return gmLobbyHTML();
  let body='';
@@ -5529,6 +5771,7 @@ function gmHomeHTML(){const p=homePanelOf();
  else if(p==='profile')body=pfOwnHTML();
  else if(p==='team')body=teamView();
  else if(p==='records')body=recordsView();
+ else if(p==='board')body=lbHTML();
  else if(p==='missions')body=gmClaimAllHTML()+`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`;
  else if(p==='ach')body=gmAchHTML();
  else if(p==='shop')body=gmShopHTML();
@@ -5785,9 +6028,9 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
  if(fight){OP.show=false;vsMaybe();app.innerHTML=battleView()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
- if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true,'battle')+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML();return}
+ if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true,'battle')+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML()+renameModalHTML();return}
  const homeLobby=S.tab==='battle'&&S.battleTab==='home'&&!S.b&&!S.mp;
- app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
+ app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML()+renameModalHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
  try{const nav=document.querySelector('.homenav'),on=nav&&nav.querySelector&&nav.querySelector('button.on');
   if(on&&nav.scrollWidth>nav.clientWidth&&on.scrollIntoView)on.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
@@ -5795,10 +6038,11 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
 
 function subNavHTML(action,cur,items){return`<nav class="subnav" role="tablist">${items.map(([k,n])=>`<button data-a="${action}" data-v="${k}" role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}">${TT(n)}</button>`).join('')}</nav>`}
-function recordsView(){const t=['stats','rank','replay'].includes(S.recTab)?S.recTab:'stats';
- return subNavHTML('rectab',t,[['stats','戰績'],['rank','排位'],['replay','對戰重播']])
+function recordsView(){const t=['stats','rank','board','replay'].includes(S.recTab)?S.recTab:'stats';
+ return subNavHTML('rectab',t,[['stats','戰績'],['rank','排位'],['board','排行榜'],['replay','對戰重播']])
  +(t==='stats'?`<section class="card" style="margin-top:10px"><h2>${TT('戰績')}</h2>${statsHTML()}<p class="dim">${TT('朋友之間嘅對戰紀錄喺「對戰 → 朋友」睇到。')}</p></section>`
-  :t==='rank'?`<section class="card" style="margin-top:10px"><h2>🏆 ${TT('排位')}</h2>${rkPanelHTML('cpu',true)}${rkPanelHTML('pvp',true)}</section>`
+   :t==='rank'?`<section class="card" style="margin-top:10px"><h2>🏆 ${TT('排位')}</h2>${rkPanelHTML('cpu',true)}${rkPanelHTML('pvp',true)}<div class="row"><button class="go" data-a="lbopen">📊 ${gmT('睇排行榜','View leaderboard','ランキングを見る')}</button></div></section>`
+   :t==='board'?lbHTML()
   :rpHistoryHTML())}
 function settingsView(){const sec=(icon,title,kw,body,open)=>`<details class="card setsec" data-search="${esc((TT(title)+' '+kw).toLowerCase())}" ${open?'open':''}><summary>${icon} ${TT(title)}</summary>${body}</details>`;
  return`<div class="card setsearch"><label class="f">🔎 ${TT('搜尋設定')}<input id="setq" type="search" autocomplete="off" placeholder="${esc(TT('搜尋設定…'))}"></label><p class="dim" id="setqnone" hidden>${TT('搵唔到符合嘅設定。')}</p></div>`
@@ -7989,6 +8233,13 @@ const frFmtCode=c=>[0,4,8,12].map(i=>c.slice(i,i+4)).join('-');
 function pfClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{},out={};
  const st=cleanStatus(o.status!==undefined?o.status:o.st);if(st)out.status=st;
  const lv=Math.floor(Number(o.lv));if(lv>=1&&lv<=999)out.lv=lv;
+ const cap=(v,max)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0&&n<=max?n:undefined};
+ const vp=cap(o.vp,99999999);if(vp!==undefined)out.vp=vp;
+ const streak=cap(o.streak!==undefined?o.streak:o.st,9999);if(streak!==undefined)out.streak=streak;
+ const best=cap(o.best,9999);if(best!==undefined)out.best=best;
+ if(o.wld&&typeof o.wld==='object'&&!Array.isArray(o.wld)){
+  const w=cap(o.wld.w,999999),l=cap(o.wld.l,999999),d=cap(o.wld.d,999999);
+  if(w!==undefined&&l!==undefined&&d!==undefined)out.wld={w,l,d}}
  const lad=v=>{const a=Array.isArray(v)?{step:v[0],rating:v[1]}:(v||{});
   const step=Math.floor(Number(a.step)),rating=Math.round(Number(a.rating));
   return Number.isInteger(step)&&step>=-1&&step<=16?
@@ -8010,7 +8261,9 @@ function pfClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{},out={
  if(ts(o.lastBattle))out.lastBattle=ts(o.lastBattle);
  return out}
 function pfWire(){try{const g=gmOf(),R=rkOf(),l=x=>[x.step,x.rating];
-  return{st:g.status||'',lv:gmLevel(g.xp),
+  return{st:g.status||'',lv:gmLevel(g.xp),vp:R.vp,
+   streak:g.totals.streak,best:g.totals.bestStreak,
+   wld:(()=>{try{return{...statsOf().pvp}}catch(e){return{w:0,l:0,d:0}}})(),
    rk:{ps:l(R.pvp.s),pd:l(R.pvp.d),cs:l(R.cpu.s),cd:l(R.cpu.d)},
    sp:{sp:g.spec.sp,sh:g.spec.shiny?1:0,ty:g.spec.type},
    cos:{ti:g.cos.title||'',bn:g.cos.banner||'',sf:g.cos.specfx||''}}}catch(e){return undefined}}
@@ -8034,7 +8287,7 @@ function frLearn(code,name,av,pf){code=frCleanCode(code);name=cleanPlayerName(na
  const clean=avCleanPeer(av);
  if(clean&&JSON.stringify(f.av||null)!==JSON.stringify(clean)){f.av=clean;changed=true}
  const p=pfClean(pf);
- for(const k of['status','lv','rk','spec','cos'])
+ for(const k of['status','lv','vp','streak','best','wld','rk','spec','cos'])
   if(p[k]!==undefined&&JSON.stringify(f[k]||null)!==JSON.stringify(p[k])){
    f[k]=p[k];changed=true}
  if(pf&&pf.st!==undefined&&!p.status&&f.status){delete f.status;changed=true}
@@ -8255,10 +8508,10 @@ function trView(){const p=S.trPending;
 const frPresenceTopic=c=>'champ2/fp/'+mpHash('friend-presence|'+c);
 const frInboxTopic=c=>'champ2/fi/'+mpHash('friend-invite|'+c);
 const frHttpInbox=c=>'champ2-fi-'+mpHash('friend-invite|'+c);
-const frTopics=()=>[frInboxTopic(frOwnCode()),...S.friends.map(f=>frPresenceTopic(f.code))];
-function frPublishMqtt(topic,text,only){let ok=false;
+const frTopics=()=>[frInboxTopic(frOwnCode()),...S.friends.map(f=>frPresenceTopic(f.code)),...(typeof lbWantGlobal==='function'&&lbWantGlobal()?['champ2/gl/+']:[])];
+function frPublishMqtt(topic,text,only,retained){let ok=false;
  for(const b of FR.brokers)if((!only||b===only)&&b.ready&&b.ws&&b.ws.readyState===1){
-  try{b.ws.send(mpMqttPkt(0x30,[...mpMqttStr(topic),...MP_ENC.encode(text)]));ok=true}catch(e){}}
+  try{b.ws.send(mpMqttPkt(retained?0x31:0x30,[...mpMqttStr(topic),...MP_ENC.encode(text)]));ok=true}catch(e){}}
  return ok}
 function frAnnounce(force){const now=Date.now();
  if(!force&&now-FR.lastPresence<FR_PRESENCE_MS)return false;
@@ -8355,6 +8608,7 @@ function frParse(text){if(typeof text!=='string'||!text||text.length>1200)return
     !Number.isInteger(d.at))return null;
  return d}
 function frNetReceive(topic,text){if(typeof topic!=='string')return;
+ if(topic.startsWith('champ2/gl/')){lbReceive(topic,text);return}
  const d=frParse(text);if(!d)return;
  const now=Date.now();
  if(d.t==='frp'){
@@ -8411,7 +8665,7 @@ function frMqttPacket(b,p,at){const type=p[0]>>4;b.lastRx=Date.now();
  let i=at;const tl=(p[i]<<8)|p[i+1];i+=2;
  const topic=MP_DEC.decode(p.slice(i,i+tl));i+=tl;
  if(((p[0]>>1)&3)>0){if((p[0]>>1)&3===1&&b.ws.readyState===1)b.ws.send(mpMqttPkt(0x40,[p[i],p[i+1]]));i+=2}
- if(frTopics().includes(topic))frNetReceive(topic,MP_DEC.decode(p.slice(i)))}
+ if(frTopics().includes(topic)||topic.startsWith('champ2/gl/'))frNetReceive(topic,MP_DEC.decode(p.slice(i)))}
 function frMqttFeed(b,data){ /* a WS frame may hold several MQTT packets, or half of one */
  const add=new Uint8Array(data),buf=new Uint8Array(b.buf.length+add.length);
  buf.set(b.buf);buf.set(add,b.buf.length);b.buf=buf;
@@ -8451,7 +8705,7 @@ function frTick(){frSchedule();const now=Date.now();
   if(b.ready&&b.ws&&now-(b.lastPing||0)>20000){b.lastPing=now;
    try{b.ws.send(mpMqttPkt(0xc0,[]))}catch(e){}}
   if(b.ready&&b.ws&&b.lastRx&&now-b.lastRx>60000)try{b.ws.close()}catch(e){}}
- frAnnounce(false);
+ frAnnounce(false);lbTick(now);
  for(const id in FR.seen)if(now-FR.seen[id]>600000)delete FR.seen[id];
  let dirty=false;
  if(FR.invite&&now>FR.invite.expires){FR.invite=null;dirty=!frBusy()}
@@ -9621,7 +9875,7 @@ const A={
  moninfo(v){const m=/^(p[12]):([01])$/.exec(v||'');S.monInfo=m?{side:m[1],i:+m[2]}:null},
  monclose(){S.monInfo=null},
  mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
- gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;if(homeCtx())openHomePanel('records');else S.tab='records'}},
+ gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='board')lbOpen();if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','board','replay'].includes(v)){S.recTab=v;if(v==='board'&&homeCtx()){openHomePanel('board');lbOpen()}else if(homeCtx())openHomePanel('records');else{S.tab='records';S.lbOpen=v==='board';if(v==='board')lbOpen()}}},
  gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},gmshoptype(v){S.gmShopType=v},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
  avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
@@ -9629,9 +9883,16 @@ const A={
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save()},
  avframe(v){const d=AV_FRAMES[v];if(!d)return;
+  if(v==='admin'&&!gmOf().adminFrame){S.msg=gmT('👑 ADMIN 專屬框未解鎖，喺下面入碼啦。','👑 The ADMIN frame is locked. Enter the code below.','👑 ADMINフレームは未解除です。下にコードを入力してください。');return}
   if(v==='friend'&&!gmOf().friendFrame){S.msg=gmT('⭐ FRIEND 專屬框未解鎖，喺下面入碼啦。','⭐ The FRIEND frame is locked. Enter the code below.','⭐ FRIENDフレームは未解除です。下にコードを入力してください。');return}
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().frame=v;gmOf().cos.avframe=d[3]?v:'';S.msg='';save()},
+ avadminunlock(){const el=document.getElementById('avadmincode');
+  const code=String(el&&el.value||S.avAdminCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
+  S.avAdminCode=code;
+  if(code!==AV_ADMIN_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
+  const g=gmOf();g.adminFrame=true;g.avatar.frame='admin';S.avAdminCode='';
+  S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！');save()},
  avfriendunlock(){const el=document.getElementById('avfriendcode');
   const code=String(el&&el.value||S.avCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
   S.avCode=code;
@@ -9749,6 +10010,27 @@ const A={
  frteams(v){const c=frCleanCode(v);S.frProfileOpen=S.frProfileOpen===c?'':c;S.frTeamsOpen=S.frProfileOpen},
  frprofile(v){const c=frCleanCode(v);S.frProfileOpen=S.frProfileOpen===c?'':c;S.frTeamsOpen=S.frProfileOpen},
  profileopen(){openHomePanel('profile')},
+ renameopen(){S.renameOpen=true;S.renameDraft=ownName();
+  setTimeout(()=>{try{const el=document.getElementById('renamein');
+   if(el){el.focus&&el.focus();el.select&&el.select()}}catch(e){}},0)},
+ renameclose(){S.renameOpen=false;S.renameDraft=undefined},
+ renamesave(){const el=document.getElementById('renamein');
+  const raw=el&&el.value!==undefined&&el.value!==''?el.value:(S.renameDraft||'');
+  const name=cleanPlayerName(raw);
+  if(!name){S.msg=gmT('個名唔可以係空嘅，入返個名先啦。','The name cannot be empty.','名前を入力してください。');return}
+  S.playerName=name;S.renameOpen=false;S.renameDraft=undefined;save();
+  frAnnounce(true);lbPublish(true);
+  S.msg=gmT('改咗名做「{n}」✏️','Renamed to “{n}” ✏️','「{n}」に名前を変更しました ✏️').replace('{n}',name)},
+ lbopen(){openHomePanel('board');lbOpen()},
+ lbscope(v){S.lbScope=v==='friends'?'friends':'global';S.lbOpen=true;lbOpen()},
+ lbmetric(v){if(LB_METRICS.some(m=>m[0]===v))S.lbMetric=v},
+ lbrefresh(){lbPublish(true);S.msg=gmT('已經更新全服榜上面你嘅成績。','Your global board entry is updated.','全サーバーランキングの成績を更新しました。')},
+ lbglobal(v){const g=gmOf();
+  if(v==='on'){g.globalOpt=true;save();S.lbScope='global';S.lbOpen=true;
+   frNetRefresh();lbPublish(true);
+   S.msg=gmT('上咗全服榜啦 🌍','You are on the global board 🌍','全サーバーランキングに参加しました 🌍')}
+  else{lbClearOwn();g.globalOpt=false;save();frNetRefresh();
+   S.msg=gmT('已經除低全服榜上面你嘅資料。','Your global board entry has been removed.','全サーバーランキングから削除しました。')}},
  pfstatussave(){const el=document.getElementById('pfstatus');
   gmOf().status=cleanStatus(el?el.value:'');save();frAnnounce(true);
   S.msg=gmT('狀態更新咗，朋友會見到。','Status updated — friends will see it.','ステータスを更新しました。')},
@@ -9813,7 +10095,7 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)re
  const gmRect=(el.dataset.a==='gmclaim'||el.dataset.a==='gmclaimall')&&el.getBoundingClientRect?el.getBoundingClientRect():null;S.gmFx=null;
  try{A[el.dataset.a](el.dataset.v)}catch(err){console.error(err);S.msg=TT('出咗錯：')+err.message}save();render();
  if(S.gmFx){const f=S.gmFx;S.gmFx=null;gmClaimFx(f.vp,f.xp,gmRect,f.big)}});
-app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.avOpen){S.avOpen=false;render();return}if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='renamein'){e.preventDefault();A.renamesave();save();render();return}if(e.key==='Escape'&&S.renameOpen){S.renameOpen=false;S.renameDraft=undefined;render();return}if(e.key==='Escape'&&S.avOpen){S.avOpen=false;render();return}if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
  const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
  if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
 app.addEventListener('toggle',e=>{if(e.target.open){const lz=e.target.querySelector&&e.target.querySelector('[data-lazy]');
@@ -9821,7 +10103,7 @@ app.addEventListener('toggle',e=>{if(e.target.open){const lz=e.target.querySelec
  if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
-app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;
+app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();frAnnounce(true);lbPublish(true);render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;
 if(c==='muspick'){S.musPick=musPickClean(e.target.value,'battle');save();musicSync();render();return}
 if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();musicSync();render();return}
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
@@ -9841,6 +10123,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='replayin'){S.rpInput=t.value;return}
  if(t.dataset.c==='sndvol'){S.sndVol=sndVolClean(Number(t.value)/100);audioUnlock();save();return}if(t.dataset.c==='musvol'){S.musVol=musVolClean(Number(t.value)/100);cmusApplyVol();musicUnlock();save();return}
  if(t.id==='transferin'){S.trInput=t.value;return}
+ if(t.id==='renamein'){S.renameDraft=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
  if(t.id==='tname'){syncTeamSlot();S.slots[S.slotIdx].name=t.value.slice(0,60);save();return}
  if(t.id==='nick'){if(editLocked()){render();return}const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
@@ -9866,7 +10149,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='316f6c49ee6b';
+const CHAMP_BUILD='eb9b64c8ed5c';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
