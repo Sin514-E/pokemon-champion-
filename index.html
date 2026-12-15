@@ -4998,7 +4998,7 @@ const AV_BGS={sky:['天空','Sky','そら'],grass:['草原','Meadow','くさは�
  forest:['森林','Forest','もり','avbg-forest'],lava:['熔岩','Lava','ようがん','avbg-lava'],
  crystal:['水晶','Crystal','クリスタル','avbg-crystal'],
  champion:['冠軍黑金','Champion','チャンピオン','avbg-champion']};
-const AV_FRIEND_CODE='XAVIERFRIEND',AV_ADMIN_CODE='XAVIERADMIN';
+const AV_FRIEND_CODE='XAVIERFRIEND',AV_ADMIN_CODE='XAVIERADMIN',AV_PRESET_CODE='KAORUKO54';
 const AV_FRAMES={admin:['👑 ADMIN專屬','👑 ADMIN exclusive','👑 ADMIN限定'],friend:['⭐ FRIEND專屬','⭐ FRIEND exclusive','⭐ FRIEND限定'],plain:['簡約','Plain','シンプル'],white:['白框','White','しろ'],
  blue:['藍框','Blue','あお'],red:['紅框','Red','あか'],
  gold:['金框','Gold','ゴールド','avframe-gold'],
@@ -5094,7 +5094,7 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
   ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
   status:cleanStatus(o.status),spec:cleanSpec(o.spec),
-  owned,globalOpt:o.globalOpt===true,adminFrame:o.adminFrame===true,friendFrame:o.friendFrame===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true),cos:(()=>{const av=avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true);
+  owned,globalOpt:o.globalOpt===true,adminFrame:o.adminFrame===true,friendFrame:o.friendFrame===true,kaorukoAv:o.kaorukoAv===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true),cos:(()=>{const av=avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true);
     const avPick=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v&&owned.includes(i[0]))?v:'';
     return{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default'),
      avbg:avPick('avbg',av.bg),avframe:avPick('avframe',av.frame),
@@ -5366,16 +5366,16 @@ function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
  <div class="avhead">${avOwnHTML('xl')}<div style="flex:1;min-width:180px">
  <h2 style="margin:0">🖼️ ${gmT('改頭像','Change avatar','アイコン変更')}</h2>
  <p class="dim" style="margin:4px 0">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · VP ${R.vp}</p>
- <p class="dim" style="margin:4px 0">${gmT('揀薰子或者一隻小精靈做頭像，朋友會見到。自己上載嘅相會以細縮圖分享俾朋友同對手（可以熄）。','Pick Kaoruko or a Pokémon avatar for friends to see. An uploaded photo is shared with friends and opponents as a small thumbnail (can be turned off).','かおるこかポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには選んだ版が見えます。')}</p></div>
+ <p class="dim" style="margin:4px 0">${g.kaorukoAv?gmT('揀薰子或者一隻小精靈做頭像，朋友會見到。自己上載嘅相會以細縮圖分享俾朋友同對手（可以熄）。','Pick Kaoruko or a Pokémon avatar for friends to see. An uploaded photo is shared with friends and opponents as a small thumbnail (can be turned off).','かおるこかポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには選んだ版が見えます。'):gmT('揀一隻小精靈做頭像，朋友會見到。自己上載嘅相會以細縮圖分享俾朋友同對手（可以熄）。','Pick a Pokémon avatar for friends to see. An uploaded photo is shared with friends and opponents as a small thumbnail (can be turned off).','ポケモンのアイコンを選んでください。アップロードした写真はこの端末だけに保存され、友だちには小さいサムネイルが見えます。')}</p></div>
  <button class="avclose" data-a="avclose" aria-label="${esc(gmT('關閉','Close','閉じる'))}" title="${esc(gmT('關閉','Close','閉じる'))}">✕</button></div>
  ${S.msg?`<p class="bad" role="status" style="white-space:pre-line">${esc(S.msg)}</p>`:''}
- <button class="avpresetrow ${a.sp===AV_PRESET&&!S.avCustom?'on':''}" data-a="avpick" data-v="${AV_PRESET}" aria-pressed="${a.sp===AV_PRESET&&!S.avCustom}">${avHTML({sp:AV_PRESET,shiny:a.shiny,bg:a.bg,frame:a.frame},'md',false)}<span><b>🌸 ${esc(gmT(AV_PRESET_NAME[0],AV_PRESET_NAME[1],AV_PRESET_NAME[2]))}</b><small>${gmT('預設頭像 · 朋友會見到，背景同框照樣套用','Preset avatar · friends see her, background and frame still apply','プリセットアイコン · 友だちに見えます。背景とフレームも適用されます')}</small></span></button>
+ ${g.kaorukoAv?`<button class="avpresetrow ${a.sp===AV_PRESET&&!S.avCustom?'on':''}" data-a="avpick" data-v="${AV_PRESET}" aria-pressed="${a.sp===AV_PRESET&&!S.avCustom}">${avHTML({sp:AV_PRESET,shiny:a.shiny,bg:a.bg,frame:a.frame},'md',false)}<span><b>🌸 ${esc(gmT(AV_PRESET_NAME[0],AV_PRESET_NAME[1],AV_PRESET_NAME[2]))}</b><small>${gmT('預設頭像 · 朋友會見到，背景同框照樣套用','Preset avatar · friends see her, background and frame still apply','プリセットアイコン · 友だちに見えます。背景とフレームも適用されます')}</small></span></button>`:''}
  <label class="f">${gmT('搵小精靈（中文、英文、日文或者編號）','Search Pokémon (name or number)','ポケモンを検索（名前・番号）')}<input id="avq" value="${esc(S.avQ||'')}" autocomplete="off" placeholder="${esc(gmT('例如：比卡超、garchomp、445','e.g. Pikachu, garchomp, 445','例：ピカチュウ、garchomp、445'))}"></label>
  <div id="avlist">${avListHTML()}</div>
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshiny" ${a.shiny?'checked':''}><span>✦ ${gmT('異色頭像','Shiny avatar','色違いアイコン')}</span></label></p>
  <h3>${gmT('背景顏色','Background','背景')}</h3>${swatch('bg',AV_BGS,a.bg)}
  <h3>${gmT('頭像框','Frame','フレーム')}</h3>${swatch('frame',AV_FRAMES,a.frame)}
- ${(g.adminFrame&&g.friendFrame)?'':`<div class="avcodelock"><span>🔑 ${gmT('解鎖碼','Unlock code','解除コード')}</span><input id="avcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('解鎖碼','Unlock code','解除コード'))}"><button data-a="avunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
+ ${(g.adminFrame&&g.friendFrame&&g.kaorukoAv)?'':`<div class="avcodelock"><span>🔑 ${gmT('解鎖碼','Unlock code','解除コード')}</span><input id="avcode" value="${esc(S.avCode||'')}" autocomplete="off" autocapitalize="characters" placeholder="${esc(gmT('入解鎖碼','Enter unlock code','解除コード'))}" aria-label="${esc(gmT('解鎖碼','Unlock code','解除コード'))}"><button data-a="avunlock">${gmT('解鎖','Unlock','解除')}</button></div>`}
  <h3>${gmT('自備相','Your photo','自分の写真')}</h3>
  <p class="dim">${gmT('相會自動裁做正方形；原相只存喺呢部機、唔入轉移碼，分享開住嗰陣朋友同對手會收到一張細縮圖。','The photo is centre-cropped square; the original stays on this device and out of transfer codes, while friends and opponents receive a small thumbnail when sharing is on.','写真は正方形に切り取られます。元の写真はこの端末だけに保存され、共有がオンのとき友だちと対戦相手に小さいサムネイルが送られます。')}</p>
  <p class="row"><label class="shinytoggle"><input type="checkbox" data-c="avshare" ${S.avShare!==false?'checked':''}><span>🖼️ ${gmT('分享自備頭像俾朋友同對手','Share my photo avatar with friends and opponents','自分の写真アイコンを友だちと対戦相手に共有')}</span></label></p>
@@ -6151,7 +6151,7 @@ function settingsView(){const sec=(icon,title,kw,body,open)=>`<details class="ca
  +sec('🖥️','畫面','fullscreen display',fsDisplayHTML(),true)
  +sec('🔊','聲音音樂','sound music custom',fsSoundHTML(),false)
  +sec('🌐','語言','language english japanese',`<p><label class="f">${TT('語言')}<select data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select></label></p>`,false)
- +sec('👤','帳戶轉移','account transfer player friend code avatar',`<div class="ownfrrow">${avOwnHTML('md')}<span><b>${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))}</b><br><span class="dim">${gmT('改頭像：對戰主頁撳頭像（有薰子預設）','Change avatar: tap it on the battle home (Kaoruko preset inside)','アイコン変更：バトルホームでタップ（かおるこ入り）')}</span></span></div><p><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p>${trView()}`,false)
+ +sec('👤','帳戶轉移','account transfer player friend code avatar',`<div class="ownfrrow">${avOwnHTML('md')}<span><b>${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))}</b><br><span class="dim">${gmT('改頭像：對戰主頁撳頭像','Change avatar: tap it on the battle home','アイコン変更：バトルホームでタップ')}</span></span></div><p><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p>${trView()}`,false)
  +sec('✨','更新','update version',fsUpdateHTML(),false)}
 function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
  return`<div class="card teamtabswrap"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2>
@@ -9992,7 +9992,7 @@ const A={
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='board')lbOpen();if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','board','replay'].includes(v)){S.recTab=v;if(v==='board'&&homeCtx()){openHomePanel('board');lbOpen()}else if(homeCtx())openHomePanel('records');else{S.tab='records';S.lbOpen=v==='board';if(v==='board')lbOpen()}}},
  gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},gmshoptype(v){S.gmShopType=v},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
- avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
+ avpick(v){if(v===AV_PRESET&&!gmOf().kaorukoAv)return;if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avbg(v){const d=AV_BGS[v];if(!d)return;
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
@@ -10007,6 +10007,8 @@ const A={
   const g=gmOf();
   if(code===AV_ADMIN_CODE){g.adminFrame=true;g.avatar.frame='admin';S.avCode='';
    S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！')}
+  else if(code===AV_PRESET_CODE){g.kaorukoAv=true;g.avatar.sp=AV_PRESET;S.avCustom=false;S.avCode='';
+   S.msg=gmT('🌸 解鎖咗薰子頭像，已經幫你戴上！','🌸 Kaoruko avatar unlocked and equipped!','🌸 かおるこアイコンを解除して装備しました！')}
   else if(code===AV_FRIEND_CODE){g.friendFrame=true;g.avatar.frame='friend';S.avCode='';
    S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！')}
   else{S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
@@ -10263,7 +10265,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='045893e2c382';
+const CHAMP_BUILD='189817cb93cf';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
