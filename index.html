@@ -3000,19 +3000,24 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .btabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.btabs button{font-size:13px}.main-tabs button{font-size:14px;padding:4px 2px}}
 
-.homepanel{margin-top:10px}.homenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.homenav button{position:relative;min-height:44px;padding:6px 2px;font-size:13px;font-weight:900;border-radius:12px}
+.homepanel{margin-top:8px}.homenav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;margin-top:0;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.homenav::-webkit-scrollbar{display:none}
+.homenav button{position:relative;flex:0 0 auto;min-height:42px;padding:6px 13px;font-size:13.5px;font-weight:900;border-radius:12px;white-space:nowrap}
 .homenav button.on{background:linear-gradient(180deg,var(--lime2,#d4f542),var(--lime,#b7e62e));color:var(--limeink,#1a2e05);border-color:#fff}
-.gmlobby.compact{height:auto;min-height:0}
-.gmlobby.compact .gmseason{display:none}
-.gmlobby.compact .gmshowcase{flex:none;padding:6px 8px}
-.gmlobby.compact .gmshowgrid{--gm-mon-h:46px;grid-template-rows:calc(var(--gm-mon-h) + 16px)}
-.gmlobby.compact .gmfeat{grid-template-rows:var(--gm-mon-h) 16px}
-.gmlobby.compact .gmfeat img.spr{max-width:64px}
-.gmlobby.compact .gmfeat-nm{font-size:11px}
-.gmlobby.compact .gmhome-main{flex:none}
+/* Panel open: no duplicate team showcase (panel has the team),
+   just a compact trainer bar + one scrollable nav row. */
+.gmlobby.compact{height:auto;min-height:0;gap:6px;padding:12px 8px 8px}
+.gmlobby.compact .gmseason,.gmlobby.compact .gmshowcase,.gmlobby.compact .gmhome-main{display:none}
+.gmlobby.compact .gmhome-top{padding:6px 8px;gap:7px;border-radius:13px}
+.gmlobby.compact .gmhome-top .avbtn{margin:0 4px 0 0}
+.gmlobby.compact .av-sm{width:40px;height:40px}
+.gmlobby.compact .gmhome-id .gmname{font-size:16px;gap:5px;flex-wrap:nowrap}
+.gmlobby.compact .gmhome-lv{margin-top:2px;font-size:11.5px;gap:5px}
+.gmlobby.compact .gmhome-lv .gmxp{height:7px}
+.gmlobby.compact .gmhome-vp{padding:3px 8px;font-size:13px;border-radius:10px}
+.gmlobby.compact .gmhome-top .fsbtn-home{width:34px;height:34px;min-height:34px;border-radius:10px}
 .homesetsum{margin-top:10px}
-@media (max-height:560px){.gmlobby.compact{height:auto;min-height:0}.gmlobby.compact .gmshowgrid{--gm-mon-h:40px}.homenav{grid-template-columns:repeat(8,minmax(0,1fr))}.homenav button{min-height:40px;font-size:12px}}
+@media (max-height:560px){.gmlobby.compact{height:auto;min-height:0}.homenav button{min-height:38px;font-size:12.5px;padding:5px 11px}}
 
 /* Screenshot fix 2: the 1fr rows collapsed (img height:100% of an
    auto-sized row is circular, so the six shrank to dots). Give the
@@ -3029,9 +3034,16 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .gmempty{max-height:var(--gm-mon-h)}
 @media (max-height:560px){.gmshowgrid{--gm-mon-h:clamp(44px,17dvh,72px)}}
 @media (min-width:760px) and (min-height:561px){.gmshowgrid{--gm-mon-h:clamp(84px,15dvh,118px)}}
-.gmlobby.compact .gmshowgrid{--gm-mon-h:40px;height:calc(var(--gm-mon-h)*2 + 36px);margin-top:0;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 16px))}
-.gmlobby.compact .gmfeat{grid-template-rows:var(--gm-mon-h) 16px}
-.gmlobby.compact .gmfeat .sprwrap,.gmlobby.compact .gmfeat img.spr{height:var(--gm-mon-h)}
+.gmlobby.compact .gmshowcase{display:none}
+/* Battle panel keeps a compact one-row team showcase (lobby + battle
+   only; team/records/missions/badges/shop/settings hide it). */
+.gmlobby.compact .gmshowcase.gmshow-mini{display:flex;flex:none;min-height:0;padding:7px 8px;gap:4px}
+.gmshow-mini .gmshowgrid{--gm-mon-h:clamp(42px,13vw,58px);grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:calc(var(--gm-mon-h) + 16px);height:calc(var(--gm-mon-h) + 16px);margin-top:0;gap:2px}
+.gmshow-mini .gmfeat{grid-template-rows:var(--gm-mon-h) 16px}
+.gmshow-mini .gmfeat .sprwrap{height:var(--gm-mon-h)}
+.gmshow-mini .gmfeat img.spr{height:var(--gm-mon-h);max-width:100%}
+.gmshow-mini .gmfeat .gmfeat-nm{height:16px;line-height:16px;font-size:11px}
+.gmshow-mini .gmempty{width:34px;height:34px;max-height:var(--gm-mon-h)}
 /* Solid bright name: gradient background-clip:text rendered dark
    brown on Xavier's phone, so no clip, plain #fff2b0. */
 .adminname,.gmhome-id .adminname{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff2b0;filter:none;text-shadow:0 2px 6px rgba(0,0,0,.75)}
@@ -5039,7 +5051,7 @@ function gmHomeNavHTML(){const p=homePanelOf(),claim=gmClaimable();
  +item('ach','🏅 '+gmT('成就','Badges','バッジ'))
  +item('shop','🛍️ '+gmT('商店','Shop','ショップ'))
  +item('settings','⚙️ '+gmT('設定','Settings','設定'))+`</nav>`}
-function gmLobbyHTML(compact){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
+function gmLobbyHTML(compact,panel){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
  const ms=members(),err=ms.length<6||teamErrors(ms).length,claim=gmClaimable();
  const last=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
  const mon=m=>m?`<span class="gmfeat">${sprite(formID(m),'spr-home',shinyOf(m))}<span class="gmfeat-nm">${esc(nickOf(m)||D.species[m.sp].zh)}</span></span>`
@@ -5047,11 +5059,11 @@ function gmLobbyHTML(compact){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=r
  const show=[0,1,2,3,4,5].map(i=>ms[i]||null);
  return`<section class="gmlobby${compact?' compact':''}${avOf().frame==='admin'?' gmhub-admin':''}" aria-label="${esc(gmT('主頁','Home','ホーム'))}">
  ${S.msg?`<p class="card msgcard" role="status" style="white-space:pre-line;margin:0">${esc(S.msg)}</p>`:''}
- <div class="gmhome-top">${gmAvatarBtnHTML('md')}
+ <div class="gmhome-top">${gmAvatarBtnHTML(compact?'sm':'md')}
   <div class="gmhome-id"><div class="gmname">${gmNameHTML()}</div>
   <div class="gmhome-lv"><span>Lv.${lp.lv}</span><span class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></span><span>XP ${lp.cur}/${lp.need}</span></div></div>
   <div class="gmhome-vp"><small>VP</small>${R.vp}</div>${fsBtnHTML('modebtn fsbtn-home')}</div>
- <div class="gmseason"><span>🏆 ${esc(gmT('賽季 {s}','Season {s}','シーズン {s}').replace('{s}',R.season))}</span>
+ ${compact?'':`<div class="gmseason"><span>🏆 ${esc(gmT('賽季 {s}','Season {s}','シーズン {s}').replace('{s}',R.season))}</span>
   <span>${rkBadgeHTML(lad)}</span>${rkGaugeHTML(lad)}
   <span>🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</span>
   <span class="gmnews">${claim?esc(gmT('📜 有 {n} 個任務獎勵領得','📜 {n} mission rewards to claim','📜 ミッション報酬 {n} 件').replace('{n}',claim)):gmT('📜 每日任務更新咗','📜 Daily missions refreshed','📜 デイリーミッション更新')}</span></div>
@@ -5062,12 +5074,18 @@ function gmLobbyHTML(compact){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=r
    <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></span></div>
    <div class="gmshowgrid">${show.map(mon).join('')}</div>
   </div>
-  ${compact?'':`<nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
+  <nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
    <button class="gmbattle" data-a="homepanel" data-v="battle">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
    <button data-a="homepanel" data-v="team">🎒 ${gmT('隊伍','TEAM','チーム')}<small>${gmT('組隊・現成隊・弱點','Build · Ready teams · Weakness','構築・レンタル・弱点')}</small></button>
    <button data-a="homepanel" data-v="records">🏆 ${gmT('紀錄','RECORDS','きろく')}<small>${gmT('戰績・排位・重播','Stats · Ranked · Replays','戦績・ランク・リプレイ')}</small></button>
-  </nav>`}
- </div>
+  </nav>
+ </div>`}
+ ${compact&&panel==='battle'?`<div class="gmshowcase gmshow-mini">
+   <div class="gmshow-head"><span class="gmshow-team">${esc(slotName(syncTeamSlot(),S.slotIdx))}</span>
+   <span class="gmshow-row"><span class="gmshow-ready">${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>
+   <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></span></div>
+   <div class="gmshowgrid">${show.map(mon).join('')}</div>
+  </div>`:''}
  ${compact?gmHomeNavHTML():gmMenuHTML()}
  </section>${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
 function gmHomeHTML(){const p=homePanelOf();
@@ -5075,8 +5093,7 @@ function gmHomeHTML(){const p=homePanelOf();
  let body='';
  if(p==='battle'){const bt=BATTLE_SUBTABS.includes(S.homeBattleTab)?S.homeBattleTab:(BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank');
   const ms=members(),err=ms.length<6||teamErrors(ms).length;
-  body=`<div class="card setuptop"><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span></div>`
-  +`<div class="btabs" role="tablist">${[['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${bt===k}" class="${bt===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`
+  body=`<div class="btabs" role="tablist">${[['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${bt===k}" class="${bt===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`
   +battlePanelHTML(bt)}
  else if(p==='team')body=teamView();
  else if(p==='records')body=recordsView();
@@ -5084,7 +5101,7 @@ function gmHomeHTML(){const p=homePanelOf();
  else if(p==='ach')body=gmAchHTML();
  else if(p==='shop')body=gmShopHTML();
  else if(p==='settings')body=`<section class="card homesetsum"><h2>⚙️ ${gmT('設定','Settings','設定')}</h2><p class="dim">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · ${TT('語言')} ${esc({hk:'香港名',off:'官方中文',en:'English',ja:'日本語'}[S.names]||S.names)} · ${gmT('音樂','Music','音楽')} ${S.musOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')} · ${gmT('音效','SFX','効果音')} ${S.sndOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')}</p></section>`+settingsView();
- return gmLobbyHTML(true)+`<section class="homepanel" data-homepanel="${p}">${body}</section>`}
+ return gmLobbyHTML(true,p)+`<section class="homepanel" data-homepanel="${p}">${body}</section>`}
 function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
@@ -5335,7 +5352,7 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
  if(fight){vsMaybe();app.innerHTML=battleView()+opHTML()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
- if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true)+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML();return}
+ if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true,'battle')+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML();return}
  const homeLobby=S.tab==='battle'&&S.battleTab==='home'&&!S.b&&!S.mp;
  app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
@@ -9308,7 +9325,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='e769d968e4aa';
+const CHAMP_BUILD='690a3850ccca';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
