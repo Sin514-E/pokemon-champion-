@@ -1211,6 +1211,77 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
  button,select,input,textarea{transition:none}
  button:not(:disabled):active{transform:none}
 }
+
+/* opening title + VS (original CSS) */
+.opening{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;overflow:hidden;background:radial-gradient(ellipse 90% 55% at 50% 108%,rgba(34,197,94,.5),transparent 60%),radial-gradient(circle at 50% 32%,#4338ca,#0b0620 72%)}
+.opening:before,.opening:after{content:"";position:absolute;top:-12%;width:34vw;height:80vh;background:linear-gradient(rgba(255,255,210,.5),transparent 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);animation:opbeam 3.2s ease-in-out infinite alternate;pointer-events:none}
+.opening:before{left:2%;transform-origin:top center}.opening:after{right:2%;animation-delay:-1.6s}
+@keyframes opbeam{from{transform:rotate(-13deg);opacity:.55}to{transform:rotate(13deg);opacity:1}}
+.opcrowd{position:absolute;left:0;right:0;bottom:0;height:15vh;background:radial-gradient(circle 5px at 12px 12px,#fbbf24 98%,transparent),radial-gradient(circle 5px at 36px 26px,#38bdf8 98%,transparent),radial-gradient(circle 5px at 60px 10px,#f472b6 98%,transparent),radial-gradient(circle 5px at 84px 30px,#a3e635 98%,transparent);background-size:96px 44px;opacity:.75;animation:opcrowd .5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes opcrowd{from{transform:translateY(3px)}to{transform:translateY(-3px)}}
+.oplogo{position:relative;font-size:clamp(38px,10vw,84px);font-weight:1000;letter-spacing:.04em;line-height:1.02;background:linear-gradient(180deg,#fff7cc,#ffd84d 45%,#f59e0b 70%,#fff1a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7c2d12) drop-shadow(0 10px 22px rgba(0,0,0,.6));animation:oplogo 1.1s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes oplogo{from{transform:scale(2.4);opacity:0;letter-spacing:.3em}to{transform:scale(1);opacity:1}}
+.opsub{position:relative;color:#e0e7ff;font-weight:800;letter-spacing:.35em;animation:opfade 1s .5s both}
+@keyframes opfade{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.opmons{position:relative;display:flex;gap:6px;align-items:flex-end;min-height:96px}
+.opmons img{width:clamp(64px,17vw,118px);height:auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.55));animation:opmon .8s cubic-bezier(.2,1.6,.4,1) both}
+.opmons img:nth-child(2){animation-delay:.15s}.opmons img:nth-child(3){animation-delay:.3s}
+.opmons img.sil{filter:brightness(0) opacity(.55)}
+@keyframes opmon{from{transform:translateY(70px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.opstart{position:relative;font-size:clamp(19px,5vw,27px);font-weight:1000;letter-spacing:.12em;padding:15px 42px;border-radius:999px;border:3px solid #fff7cc;background:linear-gradient(180deg,#b7e62e,#65a30d);color:#14240a;box-shadow:0 0 34px rgba(183,230,46,.65),0 8px 0 #365314;animation:opblink 1.15s ease-in-out 1s infinite}
+@keyframes opblink{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.opskip{position:absolute;top:14px;right:14px;z-index:2;background:rgba(10,6,32,.65);color:#e0e7ff;border:1px solid #818cf8;border-radius:999px;padding:8px 16px;font-weight:800}
+.opening.short .oplogo,.opening.short .opmons img{animation-duration:.35s}
+.opening.short .opsub{animation-delay:.1s}.opening.short .opstart{animation-delay:.25s}
+.vsopen{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;gap:12px;padding:18px;background:linear-gradient(105deg,rgba(30,64,175,.96) 49.6%,rgba(153,27,27,.96) 50.4%);overflow:hidden}
+.vscard{flex:1;max-width:400px;text-align:center;background:rgba(8,4,28,.72);border:2px solid #e0e7ff;border-radius:20px;padding:16px 8px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.vscard.me{animation:vsl .55s cubic-bezier(.2,1.4,.4,1) both}.vscard.them{animation:vsr .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes vsl{from{transform:translateX(-110%) rotate(-4deg)}to{transform:none}}
+@keyframes vsr{from{transform:translateX(110%) rotate(4deg)}to{transform:none}}
+.vscard img{width:clamp(76px,20vw,140px);height:auto;filter:drop-shadow(0 10px 10px rgba(0,0,0,.55))}
+.vsname{font-size:clamp(18px,5vw,30px);font-weight:1000;color:#fff;overflow-wrap:anywhere}
+.vsbadge{font-size:clamp(44px,13vw,96px);font-weight:1000;font-style:italic;color:#ffd84d;text-shadow:0 4px 0 #7c2d12,0 0 34px rgba(255,216,77,.8);animation:vszoom .5s .45s cubic-bezier(.2,2,.4,1) both}
+@keyframes vszoom{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
+.vscount{position:absolute;bottom:7vh;left:0;right:0;text-align:center;font-size:30px;font-weight:1000;color:#fff;letter-spacing:.5em}
+.vscount i{font-style:normal;opacity:0;animation:vscount .55s both}.vscount i:nth-child(2){animation-delay:.55s}.vscount i:nth-child(3){animation-delay:1.1s}
+@keyframes vscount{0%{opacity:0;transform:scale(2)}35%{opacity:1;transform:scale(1)}100%{opacity:.95}}
+.fighter.turn .hud{border-bottom-color:var(--gm-plate,var(--lime));box-shadow:inset 0 0 0 2px var(--gm-plate,var(--lime)),0 0 20px rgba(183,230,46,.55),0 8px 20px rgba(2,0,18,.55)}
+@media (prefers-reduced-motion:reduce){.opening:before,.opening:after,.opcrowd,.oplogo,.opsub,.opmons img,.opstart,.vscard,.vsbadge,.vscount i{animation:none!important;opacity:1}}
+
+.gmmenu{display:grid;gap:8px;margin-top:12px}
+.gmmenu button{display:flex;align-items:center;gap:12px;text-align:left;min-height:62px;padding:10px 16px;border-radius:16px;border:2px solid #8b5cf6;background:linear-gradient(100deg,#3b2a7d,#241657 70%);color:#fff;font-size:21px;font-weight:1000;font-style:italic;letter-spacing:.03em;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+.gmmenu button.big{min-height:84px;font-size:30px;background:linear-gradient(100deg,#65a30d,#b7e62e 75%);color:#14240a;border-color:#fff7cc}
+.gmmenu button small{display:block;font-size:13px;font-style:normal;font-weight:800;opacity:.85}
+.gmmenu .gmico{font-size:30px;font-style:normal}
+.gmdock{display:flex;gap:8px;margin-top:10px}
+.gmdock button{flex:1;position:relative;min-height:56px;border-radius:16px;border:1px solid #6d5bb5;background:rgba(20,12,56,.85);color:#f2f5ff;font-weight:950}
+.gmbadge{position:absolute;top:-7px;right:-4px;min-width:24px;height:24px;border-radius:99px;background:#ef4444;color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff}
+.vsteam{display:flex;gap:2px;justify-content:center;margin-top:6px}.vsteam img{width:38px}
+.vsmode{position:absolute;top:5vh;left:0;right:0;text-align:center;color:#fff;font-weight:1000;letter-spacing:.25em;text-shadow:0 2px 8px #000}
+/* game hub */
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 20%,rgba(56,189,248,.22),transparent 28%),radial-gradient(circle at 85% 15%,rgba(236,72,153,.18),transparent 25%),radial-gradient(circle at 50% 90%,rgba(183,230,46,.12),transparent 30%);animation:gmdrift 14s ease-in-out infinite alternate}
+@keyframes gmdrift{to{transform:translate3d(2%,-2%,0) scale(1.06) rotate(2deg)}}
+html[data-gm-theme=sunset] body{background:linear-gradient(180deg,#431407,#7c2d12 45%,#1c0a2e)}
+html[data-gm-theme=neon] body{background:linear-gradient(180deg,#020617,#082f49 50%,#2e1065)}
+html[data-gm-theme=aurora] body{background:linear-gradient(180deg,#022c22,#164e63 55%,#312e81)}
+#app{animation:gmpage .28s ease-out}
+@keyframes gmpage{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{transition:transform .08s,filter .12s,box-shadow .12s}button:hover{filter:brightness(1.08)}button:active{transform:translateY(2px) scale(.985);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.gmhub{position:relative;overflow:hidden;margin-top:10px;padding:16px;border-radius:20px;border:1px solid #8b5cf6;background:linear-gradient(125deg,rgba(76,29,149,.96),rgba(29,78,216,.92) 58%,rgba(12,74,110,.96));box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.gmhub:before{content:"";position:absolute;inset:auto -10% -55% -10%;height:75%;background:radial-gradient(ellipse,rgba(183,230,46,.35),transparent 65%);animation:gmpulse 3.5s ease-in-out infinite alternate}
+@keyframes gmpulse{to{transform:scale(1.12);opacity:.65}}
+.gmprofile{position:relative;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.gmavatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:950;background:radial-gradient(circle at 35% 30%,#fff,#ffd84d 35%,#f97316 75%);color:#431407;border:3px solid #fff;box-shadow:0 0 24px rgba(255,216,77,.65)}
+.gmname{font-size:23px;font-weight:950}.gmstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.gmstat{background:rgba(7,13,38,.68);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 10px;font-weight:850}
+.gmxp{height:12px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden;margin-top:10px;position:relative}.gmxp i{display:block;height:100%;background:linear-gradient(90deg,#b7e62e,#38bdf8,#ec4899);transition:width .5s}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.gmcard{padding:13px}.gmmission,.gmshopitem,.gmach{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:rgba(7,13,38,.45)}
+.gmmission .grow,.gmshopitem .grow,.gmach .grow{flex:1;min-width:0}.gmbar{height:8px;background:#0b153c;border-radius:99px;overflow:hidden;margin-top:5px}.gmbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#b7e62e)}
+.gmswatch{width:52px;height:52px;border-radius:14px;flex:none;border:2px solid rgba(255,255,255,.55)}
+.gmach.locked{opacity:.48;filter:grayscale(.7)}.gmtoast{border-color:var(--gold2)!important;background:linear-gradient(180deg,#713f12,#422006)!important}
+.scene.gm-bg-sunset{background:linear-gradient(180deg,#431407,#9a3412 45%,#312e81)} .scene.gm-bg-neon{background:linear-gradient(180deg,#020617,#164e63 50%,#581c87)} .scene.gm-bg-aurora{background:linear-gradient(180deg,#022c22,#0f766e 45%,#312e81)} .scene.gm-bg-star{background:radial-gradient(circle at 20% 20%,#fff 0 2px,transparent 3px),linear-gradient(180deg,#111827,#312e81 60%,#0b1747);background-size:90px 70px,100% 100%}
+html[data-gm-plate=gold] .hud{border-color:#ffd84d;box-shadow:0 0 14px rgba(255,216,77,.55)}html[data-gm-plate=pink] .hud{border-color:#f9a8d4;box-shadow:0 0 14px rgba(236,72,153,.55)}html[data-gm-plate=lime] .hud{border-color:#b7e62e;box-shadow:0 0 14px rgba(183,230,46,.5)}
+.resultconfetti.gm-victory-stars i{border-radius:50%;box-shadow:0 0 12px #fff}.resultconfetti.gm-victory-rain i{width:3px;height:22px;border-radius:99px}
+#boot{padding:28px;text-align:center}.bootring{width:72px;height:72px;margin:18px auto;border-radius:50%;border:8px solid #312e81;border-top-color:#b7e62e;animation:gmspin .8s linear infinite}@keyframes gmspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body:before,.gmhub:before,#app,.bootring{animation:none}button{transition:none}}
 @media (orientation:landscape) and (max-height:560px){
  #app{padding-block:8px 28px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
  html.fight #app{max-width:none;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(4px,env(safe-area-inset-bottom,0px));padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
@@ -1621,9 +1692,10 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
 .setsearch{margin-top:10px}
 .btabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.btabs button{font-size:13px}.main-tabs button{font-size:14px;padding:4px 2px}}
+
 </style>
 
-<div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
+<div id="app"><h1>Champions 組隊室</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
 <script>
 /* Battle engine, split only for hosting: fetch the text chunks,
    join them back into the exact original engine.js and run it as
@@ -1644,7 +1716,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'home',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -2991,7 +3063,7 @@ function statsRecord(){const b=S.b;
   if(c&&c!==frCleanCode(S.friendCode)&&
    (st.vs[c]||Object.keys(st.vs).length<STAT_VS_MAX))
    (st.vs[c]=st.vs[c]||{w:0,l:0,d:0})[r]++}
- S.stats=st;try{rkRecord(r)}catch(e){}save();try{rpCapture(r)}catch(e){}return true}
+ S.stats=st;try{rkRecord(r)}catch(e){}try{gmRecord(r)}catch(e){}save();try{rpCapture(r)}catch(e){}return true}
 /* ---------- ranked （排位賽）: Champions-style ball tiers ----------
    Beginner (optional tutorial) -> Poke/Great/Ultra/Master Ball ranks
    4..1 -> Champion. Each rank has a 4-quarter gauge: win +1 quarter
@@ -3217,7 +3289,154 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+
+/* ---------- game hub: missions / achievements / VP shop / trainer level ---------- */
+const GM_DAILY=[['play','打 1 場對戰','Play 1 battle','1戦する',1,150,40],['win','贏 1 場','Win 1 battle','1勝する',1,250,60],['doubles','打 1 場雙打','Play 1 doubles battle','ダブルを1戦する',1,200,50],['mega','Mega 進化 1 次','Mega Evolve once','メガシンカ1回',1,250,60],['ranked','打 1 場排位','Play 1 ranked battle','ランク戦を1戦する',1,300,70]];
+const GM_WEEKLY=[['play','打 10 場對戰','Play 10 battles','10戦する',10,1000,250],['win','贏 5 場','Win 5 battles','5勝する',5,1500,350],['doubles','打 5 場雙打','Play 5 doubles battles','ダブルを5戦する',5,1200,300],['mega','Mega 進化 3 次','Mega Evolve 3 times','メガシンカ3回',3,1200,300],['ranked','打 3 場排位','Play 3 ranked battles','ランク戦を3戦する',3,1500,350]];
+const GM_SHOP=[
+ ['theme-sunset','theme','sunset','黃昏競技場主題','Sunset arena theme','夕焼けアリーナテーマ',1200,'linear-gradient(135deg,#f97316,#7c2d12,#312e81)'],
+ ['theme-neon','theme','neon','霓虹競技場主題','Neon arena theme','ネオンアリーナテーマ',1800,'linear-gradient(135deg,#38bdf8,#082f49,#ec4899)'],
+ ['theme-aurora','theme','aurora','極光競技場主題','Aurora arena theme','オーロラアリーナテーマ',2400,'linear-gradient(135deg,#34d399,#164e63,#8b5cf6)'],
+ ['bg-sunset','bg','sunset','黃昏戰場背景','Sunset battle background','夕焼けバトル背景',1000,'linear-gradient(180deg,#f97316,#312e81)'],
+ ['bg-neon','bg','neon','霓虹戰場背景','Neon battle background','ネオンバトル背景',1500,'linear-gradient(180deg,#164e63,#ec4899)'],
+ ['bg-aurora','bg','aurora','極光戰場背景','Aurora battle background','オーロラバトル背景',2000,'linear-gradient(180deg,#0f766e,#312e81)'],
+ ['bg-star','bg','star','星空戰場背景','Starry battle background','星空バトル背景',2600,'radial-gradient(circle,#fff 0 2px,transparent 3px),linear-gradient(#111827,#312e81)'],
+ ['plate-gold','plate','gold','金色名牌','Gold nameplate','ゴールドネームプレート',800,'linear-gradient(135deg,#fff7cc,#f5b301)'],
+ ['plate-pink','plate','pink','粉紅名牌','Pink nameplate','ピンクネームプレート',800,'linear-gradient(135deg,#fbcfe8,#ec4899)'],
+ ['plate-lime','plate','lime','青檸名牌','Lime nameplate','ライムネームプレート',800,'linear-gradient(135deg,#ecfccb,#65a30d)'],
+ ['victory-stars','victory','stars','勝利星光特效','Victory star effect','勝利スターエフェクト',1400,'radial-gradient(circle,#fff,#ffd84d 45%,#7c3aed)'],
+ ['victory-rain','victory','rain','勝利彩帶雨','Victory ribbon rain','勝利リボンレイン',1800,'repeating-linear-gradient(90deg,#38bdf8 0 6px,#ec4899 6px 12px,#b7e62e 12px 18px)']];
+const GM_ACH=[
+ ['firstwin','🏅','第一場勝利','First win','初勝利',300],['win10','🔥','累積贏 10 場','Win 10 battles total','通算10勝',800],['battle50','⚔️','累積打 50 場','Play 50 battles total','通算50戦',1000],['streak3','🌟','3 連勝','3-win streak','3連勝',600],['great','🔵','升上超級球級','Reach Great Ball tier','スーパーボール級到達',800],['master','🟣','升上大師球級','Reach Master Ball tier','マスターボール級到達',2000],['champion','👑','升上冠軍級','Reach Champion tier','チャンピオン級到達',5000],['collector','🛍️','買第一件外觀','Buy your first cosmetic','最初の着せ替えを購入',500],['missions10','📜','完成 10 個任務','Claim 10 missions','ミッション10個達成',1000],['level10','🎓','訓練家等級 10','Trainer level 10','トレーナーレベル10',1500]];
+const gmT=(zh,en,ja)=>uiLang()==='en'?en:uiLang()==='ja'?ja:zh;
+const gmDayKey=(d=new Date())=>rkDayKey(d);
+function gmWeekKey(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return rkDayKey(x)}
+function gmBlankPeriod(key,defs){const prog={};for(const d of defs||[])prog[d[0]]=0;return{key,prog,claimed:[]}}
+function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+ const num=(v,max)=>Math.max(0,Math.min(max,Math.floor(Number(v))||0));
+ const period=(v,defs)=>{const q=v&&typeof v==='object'?v:{},prog={};
+  for(const d of defs)prog[d[0]]=num(q.prog&&q.prog[d[0]],9999);
+  return{key:typeof q.key==='string'?q.key:'',prog,
+   claimed:[...new Set(Array.isArray(q.claimed)?q.claimed:[])].filter(k=>defs.some(d=>d[0]===k))}};
+ const owned=[...new Set(Array.isArray(o.owned)?o.owned:[])].filter(id=>GM_SHOP.some(i=>i[0]===id));
+ const cos=o.cos&&typeof o.cos==='object'?o.cos:{};
+ const pick=(type,fallback)=>{const it=GM_SHOP.find(i=>i[1]===type&&i[2]===cos[type]&&owned.includes(i[0]));return it?it[2]:fallback};
+ return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
+  ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
+  owned,opening:['full','short','off'].includes(o.opening)?o.opening:'full',cos:{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default')},
+  totals:{play:num(o.totals&&o.totals.play,999999),win:num(o.totals&&o.totals.win,999999),mega:num(o.totals&&o.totals.mega,999999),claims:num(o.totals&&o.totals.claims,999999),streak:num(o.totals&&o.totals.streak,9999),bestStreak:num(o.totals&&o.totals.bestStreak,9999)}}}
+const GM_CLEANED=new WeakSet();
+function gmOf(){if(!S.game||!GM_CLEANED.has(S.game)){S.game=gmClean(S.game);GM_CLEANED.add(S.game)}const g=S.game,dk=gmDayKey(),wk=gmWeekKey();
+ if(g.daily.key!==dk)g.daily=gmBlankPeriod(dk,GM_DAILY);
+ if(g.weekly.key!==wk)g.weekly=gmBlankPeriod(wk,GM_WEEKLY);return g}
+const gmLevel=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/100))+1;
+const gmLevelProg=xp=>{const lv=gmLevel(xp),cur=(lv-1)*(lv-1)*100,next=lv*lv*100;return{lv,cur:xp-cur,need:next-cur,pct:Math.round((xp-cur)*100/(next-cur))}};
+function gmBestRankStep(){try{const R=rkOf();return Math.max(R.cpu.s.step,R.cpu.d.step,R.pvp.s.step,R.pvp.d.step)}catch(e){return -1}}
+function gmAchMet(id,g){const st=typeof statsOf==='function'?statsOf():{cpu:{w:0,l:0,d:0},pvp:{w:0,l:0,d:0}};
+ const wins=Math.max(st.cpu.w+st.pvp.w,g.totals.win),battles=Math.max(wins+st.cpu.l+st.cpu.d+st.pvp.l+st.pvp.d,g.totals.play),step=gmBestRankStep();
+ return{firstwin:wins>=1,win10:wins>=10,battle50:battles>=50,streak3:g.totals.bestStreak>=3,
+  great:step>=4,master:step>=12,champion:step>=16,collector:g.owned.length>=1,
+  missions10:g.totals.claims>=10,level10:gmLevel(g.xp)>=10}[id]}
+function gmCheckAch(){const g=gmOf(),newOnes=[];
+ for(const a of GM_ACH)if(!g.ach.includes(a[0])&&gmAchMet(a[0],g)){
+  g.ach.push(a[0]);newOnes.push(a);try{rkOf().vp+=a[5]}catch(e){}g.xp+=100}
+ if(newOnes.length)S.gmToast=newOnes.map(a=>gmT('成就解鎖：','Achievement unlocked: ','実績解除：')+gmT(a[2],a[3],a[4])+' +'+a[5]+' VP').join('\n');
+ return newOnes}
+function gmRecord(result){const g=gmOf(),log=(S.b&&S.b.log)||[],me=ME();
+ const mega=log.some(l=>new RegExp('^\\|-mega\\|'+me+'[a-d]?:').test(l))?1:0;
+ const inc={play:1,win:result==='w'?1:0,doubles:S.mode==='d'?1:0,mega,ranked:S.rankCtx?1:0};
+ for(const per of[g.daily,g.weekly])for(const k in inc)per.prog[k]=(per.prog[k]||0)+inc[k];
+ g.totals.play++;if(result==='w'){g.totals.win++;g.totals.streak++;g.totals.bestStreak=Math.max(g.totals.bestStreak,g.totals.streak)}else if(result==='l')g.totals.streak=0;
+ g.totals.mega+=mega;g.xp+=30+(result==='w'?70:result==='d'?30:10)+(S.rankCtx?30:0);
+ gmCheckAch();S.game=g;return g}
+function gmClaim(v){const[kind,id]=String(v||'').split(':');const g=gmOf();
+ const defs=kind==='daily'?GM_DAILY:kind==='weekly'?GM_WEEKLY:null;if(!defs)return false;
+ const d=defs.find(x=>x[0]===id),per=g[kind];if(!d||per.claimed.includes(id)||(per.prog[id]||0)<d[4])return false;
+ per.claimed.push(id);g.totals.claims++;rkOf().vp+=d[5];g.xp+=d[6];
+ S.msg=gmT('任務完成！','Mission complete! ','ミッション達成！')+' +'+d[5]+' VP · +'+d[6]+' XP';
+ gmCheckAch();S.game=g;save();return true}
+function gmBuy(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);if(!it)return false;
+ if(g.owned.includes(id))return gmEquip(id);
+ const R=rkOf();if(R.vp<it[6]){S.msg=gmT('VP 唔夠，打排位或者做任務賺 VP 啦。','Not enough VP. Earn VP from ranked battles and missions.','VPが足りません。ランク戦やミッションで稼ぎましょう。');return false}
+ R.vp-=it[6];g.owned.push(id);g.cos[it[1]]=it[2];
+ S.msg=gmT('買咗同裝備咗：','Bought and equipped: ','購入して装備：')+gmT(it[3],it[4],it[5]);
+ gmCheckAch();S.game=g;save();return true}
+function gmEquip(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);
+ if(!it||!g.owned.includes(id))return false;g.cos[it[1]]=it[2];S.game=g;save();return true}
+function gmApply(){const g=gmOf(),el=document.documentElement;if(!el)return;
+ el.dataset=el.dataset||{};el.dataset.gmTheme=g.cos.theme;el.dataset.gmPlate=g.cos.plate}
+const gmSceneClass=()=>{const bg=gmOf().cos.bg;return bg==='stadium'?'':'gm-bg-'+bg};
+const gmVictoryClass=()=>{const v=gmOf().cos.victory;return v==='default'?'':'gm-victory-'+v};
+
+/* opening title + battle VS */
+const OP={show:false,vsUntil:0,vsTimer:0,marked:false},VS_SEEN=new WeakSet();
+function opSeen(){if(OP.marked)return true;try{return typeof sessionStorage!=='undefined'&&sessionStorage.getItem('champOpeningSeen')==='1'}catch(e){return false}}
+function opMark(){OP.marked=true;try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('champOpeningSeen','1')}catch(e){}}
+function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
+function opHTML(){if(!OP.show)return'';const team=(S.team||[]).filter(Boolean).slice(0,3);
+ const mons=team.length?team.map((m,i)=>sprite(m.sp,i===1?'':'sil',shinyOf(m))).join(''):'';
+ return`<div class="opening ${gmOf().opening==='short'?'short':''}" role="dialog" aria-label="${esc(gmT('開場','Opening','オープニング'))}"><button class="opskip" data-a="opskip">${gmT('跳過 ⏭','Skip ⏭','スキップ ⏭')}</button><div class="oplogo">${gmT('冠軍組隊室','CHAMPIONS<br>TEAM ROOM','チャンピオンズ<br>チームルーム')}</div><div class="opsub">${gmT('REG M-D · 排位對戰','REG M-D · RANKED BATTLES','REG M-D · ランクバトル')}</div><div class="opmons">${mons}</div><button class="opstart" data-a="opstart">▶ ${gmT('撳嚟開始','PRESS START','スタート')}</button><div class="opsub" style="letter-spacing:.1em">${esc(ownName())} · ${esc(gmT('訓練家 Lv','Trainer Lv','トレーナー Lv'))}${gmLevel(gmOf().xp)} · ${rkOf().vp} VP</div><div class="opcrowd" aria-hidden="true"></div></div>`}
+function vsMaybe(){const b=S.b;if(!b||S.replay||VS_SEEN.has(b))return;
+ const req=b[ME()]&&b[ME()].activeRequest;if(!req||req.teamPreview)return;
+ if((b.turn||0)>1){VS_SEEN.add(b);return}
+ VS_SEEN.add(b);if(gmOf().opening==='off')return;
+ OP.vsUntil=Date.now()+(gmOf().opening==='short'?1200:2300);
+ clearTimeout(OP.vsTimer);OP.vsTimer=setTimeout(()=>{OP.vsUntil=0;render()},OP.vsUntil-Date.now()+60)}
+function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
+ const lead=(arr)=>{const m=(arr||[]).filter(Boolean)[0];return m?sprite(m.sp,'',shinyOf(m)):''};const minis=arr=>`<div class="vsteam">${(arr||[]).filter(Boolean).slice(0,6).map(m=>sprite(m.sp,'',shinyOf(m))).join('')}</div>`;const mode=(S.rankCtx?gmT('排位賽','RANKED BATTLES','ランクバトル'):S.mp?gmT('朋友對戰','PRIVATE BATTLE','プライベートバトル'):gmT('電腦對戰','CPU BATTLE','CPUバトル'))+' · '+(S.mode==='d'?gmT('雙打','DOUBLE','ダブル'):gmT('單打','SINGLE','シングル'));
+ return`<div class="vsopen" data-a="vsskip" role="dialog" aria-label="VS"><div class="vsmode">${esc(mode)}</div><div class="vscard me">${lead(S.mine)}<div class="vsname">${esc(playerLabel(ME()))}</div><div class="dim">${esc(gmT('藍方','Blue','ブルー'))}</div>${minis(S.mine)}</div><div class="vsbadge">VS</div><div class="vscard them">${lead(S.opp)}<div class="vsname">${esc(S.mp?playerLabel(THEM()):gmT('電腦','CPU','CPU'))}</div><div class="dim">${esc(gmT('紅方','Red','レッド'))}</div>${minis(S.opp)}</div><div class="vscount"><i>3</i><i>2</i><i>1</i></div></div>`}
+function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
+ const lad=rkLadder('cpu',S.mode),name=ownName()||gmT('訓練家','Trainer','トレーナー');
+ return`<section class="gmhub" aria-label="${esc(gmT('玩家主頁','Player hub','プレイヤーホーム'))}"><div class="gmprofile">
+ <div class="gmavatar" aria-hidden="true">${esc(name.slice(0,1).toUpperCase())}</div>
+ <div style="flex:1;min-width:200px"><div class="gmname">${esc(name)}</div>
+ <div class="gmstats"><span class="gmstat">${rkBadgeHTML(lad)}</span>
+ <span class="gmstat">Lv.${lp.lv}</span><span class="gmstat">VP ${R.vp}</span>
+ <span class="gmstat">🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</span></div>
+ <div class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></div>
+ <div class="dim" style="color:#dbeafe">XP ${lp.cur}/${lp.need}</div></div>
+ <button class="go" data-a="btab" data-v="rank">🏆 ${gmT('打排位','Play ranked','ランク戦')}</button></div></section>
+ ${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
+function gmMissionHTML(kind,defs,title){const g=gmOf(),per=g[kind];
+ return`<section class="card gmcard"><h2>${title}</h2>${defs.map(d=>{
+  const cur=Math.min(per.prog[d[0]]||0,d[4]),done=cur>=d[4],claimed=per.claimed.includes(d[0]);
+  return`<div class="gmmission"><div class="grow"><b>${esc(gmT(d[1],d[2],d[3]))}</b>
+  <div class="dim">${cur}/${d[4]} · +${d[5]} VP · +${d[6]} XP</div>
+  <div class="gmbar"><i style="width:${Math.round(cur*100/d[4])}%"></i></div></div>
+  <button data-a="gmclaim" data-v="${kind}:${d[0]}" ${done&&!claimed?'':'disabled'}>${claimed?gmT('已領','Claimed','受取済'):gmT('領獎','Claim','受け取る')}</button></div>`}).join('')}</section>`}
+function gmAchHTML(){const g=gmOf();return`<section class="card gmcard"><h2>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</h2>
+ ${GM_ACH.map(a=>{const got=g.ach.includes(a[0]);
+ return`<div class="gmach ${got?'':'locked'}"><span style="font-size:26px">${a[1]}</span><div class="grow"><b>${esc(gmT(a[2],a[3],a[4]))}</b><div class="dim">${got?gmT('已解鎖','Unlocked','解除済'):gmT('未解鎖','Locked','未解除')} · +${a[5]} VP</div></div></div>`}).join('')}</section>`}
+function gmShopHTML(){const g=gmOf(),R=rkOf();
+ const types=[['theme',gmT('競技場主題','Arena themes','アリーナテーマ')],['bg',gmT('戰場背景','Battle backgrounds','バトル背景')],['plate',gmT('名牌顏色','Nameplate colours','ネームプレート')],['victory',gmT('勝利特效','Victory effects','勝利エフェクト')]];
+ return`<section class="card gmcard"><h2>🛍️ ${gmT('VP 商店','VP Shop','VPショップ')} · VP ${R.vp}</h2>
+ <p class="dim">${gmT('淨係用遊戲入面賺嘅 VP，冇得課金。','Only VP earned in game. No real-money purchases.','ゲーム内VPのみ。課金はありません。')}</p>
+ ${types.map(([type,label])=>`<h3>${label}</h3>${GM_SHOP.filter(i=>i[1]===type).map(it=>{
+  const owned=g.owned.includes(it[0]),equipped=g.cos[type]===it[2];
+  return`<div class="gmshopitem"><span class="gmswatch" style="background:${it[7]}" aria-hidden="true"></span>
+  <div class="grow"><b>${esc(gmT(it[3],it[4],it[5]))}</b><div class="dim">${it[6]} VP</div></div>
+  <button data-a="${owned?'gmequip':'gmbuy'}" data-v="${it[0]}" ${equipped||(!owned&&R.vp<it[6])?'disabled':''}>${equipped?gmT('用緊','Equipped','装備中'):owned?gmT('裝備','Equip','装備'):gmT('購買','Buy','購入')}</button></div>`}).join('')}`).join('')}</section>`}
+
+function gmClaimable(){const g=gmOf();let n=0;
+ for(const [defs,per] of [[GM_DAILY,g.daily],[GM_WEEKLY,g.weekly]])
+  for(const d of defs)if((per.prog[d[0]]||0)>=d[4]&&!per.claimed.includes(d[0]))n++;
+ return n}
+function gmMenuHTML(){const claim=gmClaimable();
+ const tile=(a,v,ico,name,sub,big)=>`<button class="${big?'big':''}" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="gmico">${ico}</span><span>${name}<small>${sub}</small></span></button>`;
+ return`<nav class="gmmenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">`
+ +tile('battletab','rank','⚔️',gmT('對戰','BATTLE','バトル'),gmT('排位 · 電腦 · 朋友房','Ranked · CPU · Private','ランク · CPU · プライベート'),1)
+ +tile('tab','team','🎒',gmT('隊伍','TEAM','チーム'),gmT('組隊 · 現成隊 · 弱點分析','Build · Ready teams · Weakness','構築 · レンタル · 弱点'))
+ +tile('tab','records','🏆',gmT('紀錄','RECORDS','レコード'),gmT('戰績 · 排位 · 重播','Record · Rank · Replays','戦績 · ランク · リプレイ'))
+ +`</nav><div class="gmdock">`
+ +`<button data-a="gmtab" data-v="missions">📜 ${gmT('任務','Missions','ミッション')}${claim?`<span class="gmbadge">${claim}</span>`:''}</button>`
+ +`<button data-a="gmtab" data-v="ach">🏅 ${gmT('成就','Badges','バッジ')}</button>`
+ +`<button data-a="gmtab" data-v="shop">🛍️ ${gmT('商店','Shop','ショップ')}</button>`
+ +`<button data-a="tab" data-v="settings">⚙️ ${gmT('設定','Settings','設定')}</button></div>`}
+function gmHomeHTML(){const menu=gmMenuHTML();const t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
+ return menu+subNavHTML('gmtab',t,[['missions','📜 任務'],['ach','🏅 成就'],['shop','🛍️ 商店']].map(([k,n])=>[k,n.replace(/^[📜🏅🛍️ ]+/,'')]))
+ +(t==='missions'?`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`
+  :t==='ach'?gmAchHTML():gmShopHTML())}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -3331,8 +3550,8 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  if(['hk','off','en','ja'].includes(j.names)){S.names=j.names;S.langManual=j.langManual===1}
  S.playerName=cleanPlayerName(j.playerName);
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
- S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);
- if(['rank','cpu','room','friends','chaos'].includes(j.battleTab))S.battleTab=j.battleTab;
+ S.stats=cleanStats(j.stats,S.friendCode);S.rank=rkClean(j.rank);S.game=gmClean(j.game);
+ if(['home','rank','cpu','room','friends','chaos'].includes(j.battleTab))S.battleTab=j.battleTab;
   S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
@@ -3452,7 +3671,7 @@ function proView(){const f=S.pf||'all',ck=f+'|'+S.names;if(PRO_CACHE.k===ck)retu
   <div class="mons">${ms.map(m=>`<span class="promon" title="${esc(D.species[formID(m)].zh)}${m.item?' · '+esc(D.items[m.item].zh):''}">${sprite(formID(m),'spr-pro',shinyOf(m))}${itemIcon(m.item)}</span>`).join('')}</div>
   <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(TT(t.src))}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(TT(t.desc))}`:''}${ms.filter(m=>tatForm(m.sp)).map(m=>`<br>🍣 ${esc(tatBoostText(m.sp))} · ${esc(TT('發號施令：入吃吼霸口時，吃吼霸全能力+2'))}`).join('')}</div></details></div>`}).join('')}</div></div>`;PRO_CACHE={k:ck,v:out};return out}
 /* ---------- views ---------- */
-function render(){statsRecord();if(typeof musicSync==='function')try{musicSync()}catch(e){}if(S.replay){app.innerHTML=rpView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;document.documentElement.classList.toggle('fight',true);return}
+function render(){statsRecord();try{gmApply()}catch(e){}if(typeof musicSync==='function')try{musicSync()}catch(e){}if(S.replay){app.innerHTML=rpView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;document.documentElement.classList.toggle('fight',true);return}
  const head=`<div class="topbar"><div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span>${fsBtnHTML('modebtn fsbtn-head')}<select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
  <button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
 <div class="main-tabs" role="tablist" aria-label="${esc(TT('全部功能'))}">${[['battle','⚔️ 對戰'],['team','隊伍'],['records','紀錄'],['settings','⚙️ 設定']].map(([k,n])=>`<button data-a="tab" data-v="${k}" role="tab" aria-selected="${S.tab===k}" aria-pressed="${S.tab===k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n.replace(/^[⚔️⚙️ ]+/,''))}</button>`).join('')}</div></div>
@@ -3463,9 +3682,9 @@ function render(){statsRecord();if(typeof musicSync==='function')try{musicSync()
  document.documentElement.classList.toggle('chaos',!!S.gim);
  wlSync(!!S.b);
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
- if(fight){app.innerHTML=battleView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
+ if(fight){vsMaybe();app.innerHTML=battleView()+vsHTML()+opHTML()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
- app.innerHTML=head+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML();
+ app.innerHTML=head+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
@@ -3885,11 +4104,12 @@ function mon(u,foe,turn,fx,fxd,slot){if(!u)return'<div class="fighter empty"></d
    panel open, the last tab remembered in localStorage. Every control
    that was on the long page still lives in one of the panels. */
 function battleSetupView(){
- const tab=['rank','cpu','room','friends','chaos'].includes(S.battleTab)?S.battleTab:'cpu',
+ const tab=['home','rank','cpu','room','friends','chaos'].includes(S.battleTab)?S.battleTab:'home',
   ms=members(),err=ms.length<6||teamErrors(ms).length;
- const top=`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span><p class="modehelp">${TT({rank:'排位賽：打電腦升段，或者同朋友約排位。',cpu:'同電腦打：揀難度同電腦用邊隊，即刻開波。',room:'朋友房：開房俾房號朋友，或者入朋友間房；2 對 1 都喺呢度。',friends:'朋友：睇邊個在線，一撳邀請對打，唔使打房號。',chaos:'混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。'}[tab])}</p></div>`;
- const tabs=`<div class="btabs" role="tablist">${[['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`;
- if(tab==='rank')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}${rkPanelHTML('pvp')}<div class="row"><button data-a="btab" data-v="friends">${TT('去朋友頁約排位')}</button></div></div></div>`;
+ const top=gmHubHTML()+`<div class="card setuptop"><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span><p class="modehelp">${TT({home:'主頁：睇任務、成就、VP 同商店。',rank:'排位賽：打電腦升段，或者同朋友約排位。',cpu:'同電腦打：揀難度同電腦用邊隊，即刻開波。',room:'朋友房：開房俾房號朋友，或者入朋友間房；2 對 1 都喺呢度。',friends:'朋友：睇邊個在線，一撳邀請對打，唔使打房號。',chaos:'混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。'}[tab])}</p></div>`;
+ const tabs=`<div class="btabs" role="tablist">${[['home','🏠 主頁'],['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`;
+ if(tab==='home')return`<div class="setuppage">${top}${tabs}${gmHomeHTML()}</div>`;
+  if(tab==='rank')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}${rkPanelHTML('pvp')}<div class="row"><button data-a="btab" data-v="friends">${TT('去朋友頁約排位')}</button></div></div></div>`;
  if(tab==='chaos')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="chaos">${gimNavHTML()}<div class="row"><button data-a="tab" data-v="team">${TT('去組隊')}</button><button class="go" data-a="btab" data-v="cpu">${TT('去打電腦')}</button></div></div></div>`;
  if(tab==='room')return`<div class="setuppage">${top}${tabs}${mpLobby()}</div>`;
  if(tab==='friends')return`<div class="setuppage">${top}${tabs}${frView()}</div>`;
@@ -3995,7 +4215,7 @@ function resultHTML(){
  const sub=ff?(ff.own?TT('你投降咗。'):ff.teammate?TT('隊友投降咗，呢邊當輸。')
   :ff.left?TT('對方離開咗，當佢投降，你贏！'):TT('對方投降咗，你贏！'))
   :res==='win'?TT('打得好！'):res==='lose'?TT('下一場再嚟過。'):TT('勢均力敵。');
- const confetti=res==='win'?`<span class="resultconfetti" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b7e62e','#ffd84d','#38bdf8','#ec4899','#a78bfa'][i%5]};animation-delay:${(i%13)*0.14}s"></i>`).join('')}</span>`:'';
+ const confetti=res==='win'?`<span class="resultconfetti ${gmVictoryClass()}" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b7e62e','#ffd84d','#38bdf8','#ec4899','#a78bfa'][i%5]};animation-delay:${(i%13)*0.14}s"></i>`).join('')}</span>`:'';
  const team=side=>{const own=side===me;
   const mons=(b[side].pokemon||[]).map(p=>{const sp=(p.illusion||p).species;
    const ash=isAsh(p),id=ash?'greninjaash':D.species[sp.id]?sp.id:toID(sp.baseSpecies);
@@ -5796,12 +6016,12 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),musPick:musPickClean(j.musPick,'battle'),musMenuPick:musPickClean(j.musMenuPick,'menu'),musFull:j.musFull!==false,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
   playerName:cleanPlayerName(j.playerName),friendCode:code,
-  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank)}}
+  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank),game:gmClean(j.game)}}
 function trExportData(){frOwnCode();
  return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
   ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,names:S.names,
   playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
-  stats:S.stats,rank:S.rank})}
+  stats:S.stats,rank:S.rank,game:S.game})}
 function trMakeCode(data){
  const body=trEncode(MP_ENC.encode(JSON.stringify({v:1,app:'champions',data})));
  return TR_PREFIX+'1.'+body+'.'+mpHash('champ-transfer-1|'+body)}
@@ -6112,7 +6332,7 @@ const fsHint=()=>TT('呢部機個瀏覽器唔俾網頁全螢幕（iPhone Safari 
 function fsBtnHTML(cls){const on=fsOn(),label=TT(on?(fsEl()?'退出全螢幕':'已經全螢幕'):'全螢幕');
  return`<button type="button" data-a="fullscreen" class="fsbtn ${cls||''}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${fsIcon(on)} <span class="fslabel">${esc(label)}</span></button>`}
 const fsIcon=on=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg>`;
-function fsDisplayHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span></div>`}
+function fsDisplayHTML(){return`<div class="fssettings"><label>${gmT('開場動畫','Opening','オープニング')}<select data-c="opening">${[['full',gmT('完整','Full','フル')],['short',gmT('簡短','Short','ショート')],['off',gmT('關閉','Off','オフ')]].map(([k,n])=>`<option value="${k}" ${gmOf().opening===k?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span></div>`}
 function fsSoundHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="snd" ${S.sndOn!==false?'checked':''}>${TT('音效')}</label><label class="sndvol">${TT('音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.sndVol))?Math.max(0,Math.min(1,Number(S.sndVol))):.5)*100)}" data-c="sndvol" aria-label="${esc(TT('音量'))}"></label><button type="button" data-a="sndtest">${TT('試聽')}</button><label><input type="checkbox" data-c="mus" ${S.musOn!==false?'checked':''}>${TT('音樂')}</label><label class="sndvol">${TT('音樂音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.musVol))?Math.max(0,Math.min(1,Number(S.musVol))):.35)*100)}" data-c="musvol" aria-label="${esc(TT('音樂音量'))}"></label>${typeof musSettingsHTML==='function'?musSettingsHTML():''}${typeof cmusSettingsHTML==='function'?cmusSettingsHTML():''}<span class="dim fshint">${TT('原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。')}</span></div>`}
 function fsUpdateHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="autoupd" ${S.autoUpd!==false?'checked':''}>${TT('自動更新')}</label><span class="dim fshint">${esc(TT('開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。'))}</span></div>`}
 function fsSettingsHTML(){return fsDisplayHTML()+fsSoundHTML()+fsUpdateHTML()}
@@ -7119,7 +7339,7 @@ function rpView(){
  const pct=R.ev.length?Math.round(R.i/R.ev.length*100):100;
  return`<div class="arena replaywrap${d.gim?' gim':''}">
  <div class="bar top battlehead">${head(THEM())}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:view.turn||1}))}</span><span class="dim">${TT('對戰重播')} · ${R.done?TT('重播完咗'):esc(TT('共 {n} 回合',{n:d.turns}))} · ${esc(rpKindText(d))}</span></span>${head(ME())}${fsBtnHTML('fsbtn-battle')}</div>
- <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div>
+ <div class="scene ${gmSceneClass()}">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div>
  <div class="condbar">${condChipsHTML(view)}</div>
  <div class="log" aria-live="polite">${logHTML(R.i)}</div>
  <div class="rpprog" aria-hidden="true"><i style="width:${pct}%"></i></div>
@@ -7203,7 +7423,7 @@ const A={
  monclose(){S.monInfo=null},
  mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.teamTab='build';S.msg=''},tab(v){if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.tab='team';S.ov=null}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;S.tab='records'}},
- slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
+ gmclaim(v){gmClaim(v)},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},battletab(v){S.tab='battle';S.battleTab=v;S.msg=''},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;musicUnlock();sfx('super');render()},opskip(){OP.show=false;musicUnlock();render()},vsskip(){OP.vsUntil=0;clearTimeout(OP.vsTimer);render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
@@ -7311,7 +7531,7 @@ const A={
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
- btab(v){if(['rank','cpu','room','friends','chaos'].includes(v)){S.battleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
+ btab(v){if(['home','rank','cpu','room','friends','chaos'].includes(v)){S.battleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
  fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
@@ -7366,7 +7586,7 @@ app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.targ
 if(c==='muspick'){S.musPick=musPickClean(e.target.value,'battle');save();musicSync();render();return}
 if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();musicSync();render();return}
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
-if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='opening'){gmOf().opening=['full','short','off'].includes(e.target.value)?e.target.value:'full';if(gmOf().opening==='off')OP.show=false;save();render();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='setq'){const q=t.value.trim().toLowerCase();let any=false;document.querySelectorAll('.setsec').forEach(el=>{const hit=!q||el.dataset.search.includes(q)||el.textContent.toLowerCase().includes(q);el.style.display=hit?'':'none';if(hit){any=true;if(q)el.open=true}});const none=document.getElementById('setqnone');if(none)none.hidden=any;return}
@@ -7402,7 +7622,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='e596eea4aa59';
+const CHAMP_BUILD='e2e420fda6da';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -7470,7 +7690,7 @@ function updStart(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0)return;
 /* upd-check:end */
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- gimInit();prepareNames();load();rpLoad();cmusInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
+ gimInit();prepareNames();load();opInit();rpLoad();cmusInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-010e3b3353f7.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
