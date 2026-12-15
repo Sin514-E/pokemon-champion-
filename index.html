@@ -4022,6 +4022,12 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "大堂微風":["Lobby Breeze","ロビーのそよ風"],
 "咖啡店爵士":["Café Jazz","カフェ・ジャズ"],
 "小鎮晶片":["Chip Town","チップタウン"],
+"雨夜都市爵士":["Rainy City Jazz","雨の街ジャズ"],
+"熔岩重金屬":["Magma Metal","マグマ・メタル"],
+"決戰華爾茲":["Showdown Waltz","決戦ワルツ"],
+"霓虹夜驅":["Neon Night Drive","ネオン・ナイトドライブ"],
+"海邊午後":["Seaside Afternoon","海辺の午後"],
+"森林晨光":["Forest Morning","森の朝"],
 "新手":["Beginner", "ビギナー"],
 "精靈球級":["Poké Ball Tier", "モンスターボール級"],
 "超級球級":["Great Ball Tier", "スーパーボール級"],
@@ -8552,7 +8558,7 @@ function cmusSettingsHTML(){
    horizon, see MUS_HORIZON) so loops are seamless and a move's
    render cannot starve the scheduler; scene changes crossfade between
    decks; SFX duck the music bus; hidden tab pauses. */
-/* Track catalogue: 5 battle + 3 menu, all original. The DS track
+/* Track catalogue: 9 battle + 5 menu, all original. The DS track
    Xavier liked stays as track 1; chaos is a tempo/drive modifier on
    whichever battle track is playing, not a separate song. */
 const MUS_BATTLE_TRACKS=[
@@ -8580,7 +8586,27 @@ const MUS_BATTLE_TRACKS=[
   leadType:'triangle',gtr:.07,brass:.085,arp:.7,swing:.16,
   chords:[[0,3,7,10],[5,9,0,3],[10,2,5,8],[7,11,2,5]],
   lead:[12,0,15,0,18,15,0,12, 17,0,12,0,15,0,0,0, 14,0,17,0,22,17,14,0, 19,0,15,11,12,0,0,0],
-  bass:[0,0,10,0,12,0,10,7, 5,0,12,0,17,12,9,5, 10,0,17,0,22,17,14,10, 7,0,14,0,19,14,11,12]}];
+  bass:[0,0,10,0,12,0,10,7, 5,0,12,0,17,12,9,5, 10,0,17,0,22,17,14,10, 7,0,14,0,19,14,11,12]},
+ {id:'rain',name:'雨夜都市爵士',bpm:138,root:44,style:'jazz',drive:.88,crowd:.45,
+  leadType:'triangle',gtr:.055,brass:.075,arp:.85,swing:.13,
+  chords:[[0,3,7,10],[8,0,3,7],[10,2,5,8],[7,11,2,5]],
+  lead:[15,0,12,0,18,0,15,12, 20,0,15,0,12,0,10,0, 14,0,17,0,22,0,17,14, 19,0,15,0,11,0,12,0],
+  bass:[0,0,7,10,12,0,10,7, 8,0,15,0,20,15,12,8, 10,0,17,0,22,17,14,10, 7,0,14,11,19,14,11,12]},
+ {id:'magma',name:'熔岩重金屬',bpm:152,root:40,style:'rock',drive:1.3,crowd:.8,
+  leadType:'sawtooth',gtr:.19,brass:.04,arp:.4,
+  chords:[[0,3,7],[0,3,7],[8,0,3],[10,2,5]],
+  lead:[12,12,0,15,12,0,10,12, 19,0,15,12,0,10,12,0, 20,0,15,12,20,0,24,20, 22,0,17,14,15,12,10,12],
+  bass:[0,0,0,12,0,0,10,0, 0,0,0,12,15,0,12,10, 8,8,0,8,20,0,15,12, 10,10,0,10,22,17,14,12]},
+ {id:'waltz',name:'決戰華爾茲',bpm:144,root:46,style:'orch',drive:.72,crowd:.5,
+  leadType:'triangle',gtr:.02,brass:.105,arp:.65,
+  chords:[[0,3,7],[5,8,0],[3,7,10],[7,11,2]],
+  lead:[19,15,12,15,19,0,22,19, 17,12,8,12,17,20,17,12, 15,19,22,19,15,12,10,12, 19,14,11,14,19,0,12,0],
+  bass:[0,7,12,7,0,7,12,15, 5,12,17,12,5,12,8,12, 3,10,15,10,3,10,19,15, 7,14,19,14,11,14,12,0]},
+ {id:'neon',name:'霓虹夜驅',bpm:134,root:42,style:'ds',drive:.98,crowd:.55,
+  leadType:'square',gtr:.065,brass:.055,arp:1.25,
+  chords:[[0,3,7],[10,2,5],[8,0,3],[5,8,0]],
+  lead:[24,0,19,15,12,0,15,19, 22,0,17,14,10,0,14,17, 20,0,15,12,8,0,12,15, 17,0,20,17,24,20,17,12],
+  bass:[0,12,0,12,7,12,10,12, 10,22,10,22,17,22,14,22, 8,20,8,20,15,20,12,20, 5,17,5,17,12,17,20,17]}];
 const MUS_MENU_TRACKS=[
  {id:'lobby',name:'大堂微風',bpm:92,root:48,style:'lobby',drive:0,crowd:.35,
   leadType:'sine',gtr:0,brass:0,arp:0,
@@ -8596,7 +8622,17 @@ const MUS_MENU_TRACKS=[
   leadType:'square',gtr:0,brass:0,arp:1,
   chords:[[0,4,7],[7,11,2],[9,0,4],[5,9,0]],
   lead:[12,16,19,16,24,19,16,12, 14,19,23,19,26,23,19,14, 16,21,24,21,28,24,21,16, 17,21,24,21,19,16,12,0],
-  bass:[0,0,12,0,7,0,12,0, 7,0,19,0,14,0,19,0, 9,0,21,0,16,0,21,0, 5,0,17,0,12,0,7,12]}];
+  bass:[0,0,12,0,7,0,12,0, 7,0,19,0,14,0,19,0, 9,0,21,0,16,0,21,0, 5,0,17,0,12,0,7,12]},
+ {id:'seaside',name:'海邊午後',bpm:84,root:47,style:'lobby',drive:0,crowd:.2,
+  leadType:'sine',gtr:0,brass:0,arp:0,
+  chords:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],
+  lead:[19,0,16,0,12,0,16,0, 21,0,16,0,12,0,9,0, 17,0,21,0,24,0,21,17, 19,0,14,0,12,0,0,0],
+  bass:[0,0,7,0,12,0,7,0, 9,0,16,0,12,0,4,0, 5,0,12,0,17,0,12,9, 7,0,14,0,11,0,7,0]},
+ {id:'forest',name:'森林晨光',bpm:98,root:49,style:'cafe',drive:0,crowd:.18,
+  leadType:'triangle',gtr:0,brass:0,arp:0,swing:.1,
+  chords:[[0,4,7,11],[5,9,0,4],[2,5,9,0],[7,11,2,5]],
+  lead:[12,0,16,19,16,0,12,0, 17,0,12,9,12,0,0,0, 14,0,17,21,17,0,14,0, 19,0,14,11,12,0,0,0],
+  bass:[0,7,12,7, 5,12,17,12, 2,9,14,9, 7,14,19,14, 0,7,12,16, 5,12,9,5, 2,5,9,14, 7,11,12,0]}];
 const MUS_TRACK_LISTS={battle:MUS_BATTLE_TRACKS,menu:MUS_MENU_TRACKS};
 const MUS_TRACKS={menu:MUS_MENU_TRACKS[0],battle:MUS_BATTLE_TRACKS[0],
  chaos:{...MUS_BATTLE_TRACKS[0],bpm:160,drive:1.25,crowd:1.25}};
@@ -9495,7 +9531,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='931e0d069ebc';
+const CHAMP_BUILD='c869a86d1d28';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
