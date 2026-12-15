@@ -546,6 +546,52 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .frinvite{width:min(360px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:16px}
 .frinvite h2{overflow-wrap:anywhere}.frinvite .row button{flex:1}
 .frafter{margin-top:8px}.frafter .row{margin-top:6px}
+
+/* Victory / defeat result screen (original CSS, Champions-shell purple +
+   lime, no official assets). Fixed overlay shown by commands() only once
+   playback has finished, so the final turn is never covered. Win gets
+   confetti + gold/lime, defeat stays muted purple/grey and respectful,
+   draw sits in between. Opponent HP is percentage only and no items are
+   drawn, same privacy rule as the plates / info popup. */
+.resultwrap{position:fixed;inset:0;z-index:80;overflow-y:auto;display:flex;padding:max(14px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:radial-gradient(120% 90% at 50% 0%,rgba(76,29,149,.88),rgba(10,6,32,.94) 70%)}
+.resultwrap.lose{background:radial-gradient(120% 90% at 50% 0%,rgba(51,45,84,.9),rgba(12,10,26,.95) 70%)}
+.resultcard{position:relative;margin:auto;width:min(760px,100%);overflow:hidden;border-radius:22px;padding:22px 20px 18px;color:#f2f5ff;background:linear-gradient(165deg,#2e1065,#1b1445 55%,#141033);border:2px solid #8b5cf6;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center;animation:resultin .45s ease-out}
+.resultwrap.win .resultcard{border-color:var(--lime,#b7e62e);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 44px rgba(183,230,46,.35)}
+.resultwrap.lose .resultcard{background:linear-gradient(165deg,#2a2547,#1c1933 55%,#151226);border-color:#5b5478}
+@keyframes resultin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.resultconfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.resultconfetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:confettifall 2.6s ease-in forwards}
+@keyframes confettifall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(560px) rotate(560deg)}}
+.resulttitle{margin:2px 0 0;font-size:clamp(44px,11vw,76px);line-height:1.08;font-weight:950;letter-spacing:.06em;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.resultwrap.win .resulttitle{color:var(--lime2,#d9f99d);text-shadow:0 4px 0 rgba(28,42,5,.55),0 0 34px rgba(183,230,46,.65)}
+.resultwrap.lose .resulttitle{color:#c9c4e4}
+.resultsub{margin:4px 0 0;font-size:16px;font-weight:800;color:#d6dcff}
+.resultwrap.lose .resultsub{color:#a49ec4}
+.resultwinner{margin:12px 0 0;font-size:19px;font-weight:950;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.resultmeta{margin:6px 0 0;color:#b3bde0;font-weight:800;font-variant-numeric:tabular-nums}
+.resrecord{margin:10px auto 0;width:fit-content;max-width:100%;padding:5px 16px;border-radius:99px;background:rgba(7,13,38,.72);border:1px solid #55449e;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.resultteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;text-align:left}
+.resultteam{background:rgba(7,13,38,.55);border:1px solid #55449e;border-radius:16px;padding:10px;min-width:0}
+.resultteam.winnerside{border-color:var(--lime,#b7e62e);box-shadow:inset 0 0 0 1px rgba(183,230,46,.5)}
+.resultteam h3{margin:0 0 8px;font-size:15px;display:flex;gap:6px;align-items:center;min-width:0}
+.resultteam h3 .pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resultmon{display:flex;gap:8px;align-items:center;padding:4px 2px;border-top:1px solid rgba(85,68,158,.45);min-width:0}
+.resultmon:first-of-type{border-top:0}
+.resultmon .spr-result{width:52px;height:52px;object-fit:contain;flex:none}
+.resultmon .rinfo{flex:1;min-width:0}
+.resultmon .rname{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resultmon .rname .spn{font-size:11px;color:#b3bde0;font-weight:700;margin-left:5px}
+.resultmon .rhp{display:flex;gap:7px;align-items:center;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;color:#d6dcff}
+.resultmon .rbar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.resultmon .rbar i{display:block;height:100%;border-radius:99px}
+.resultmon.out{opacity:.48}
+.resultmon.out .spr-result{filter:grayscale(1)}
+.resultbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.resultbtns button{flex:1 1 150px;min-height:54px;border-radius:99px;font-size:17px;font-weight:950;padding:8px 14px}
+.resultbtns .go{background:linear-gradient(180deg,var(--lime2,#d9f99d),var(--lime,#b7e62e));color:var(--limeink,#1c2a05);border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.resultwrap .frafter{text-align:left}
+.resultwrap .frafter .row button{min-height:46px;border-radius:99px;font-weight:900;padding:6px 16px}
+@media (prefers-reduced-motion:reduce){.resultcard,.resultconfetti i{animation:none!important}.resultconfetti{display:none}}
 /* compact battle setup: one summary line, three big tabs, one panel.
    An active room replaces the whole setup, so waiting is never hidden
    behind the tab the player happened to leave selected. */
@@ -1168,7 +1214,14 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  .frinvite-wrap{padding:8px}
  .frinvite{width:min(520px,94vw);max-height:calc(100dvh - 16px);overflow:auto;padding:12px 14px}
  .frinvite p{margin:5px 0}
-}
+ /* result screen: compact on short landscape phones */
+ .resultcard{padding:12px 16px 12px}
+ .resulttitle{font-size:clamp(34px,9vh,48px)}
+ .resultsub{font-size:14px}.resultwinner{margin-top:6px;font-size:16px}
+ .resultmeta{margin-top:2px}.resrecord{margin-top:6px;padding:3px 12px}
+ .resultteams{margin-top:10px;gap:9px}
+ .resultmon{padding:2px}.resultmon .spr-result{width:38px;height:38px}
+ .resultbtns{margin-top:10px}.resultbtns button{min-height:46px;font-size:15px}}
 </style>
 <div id="app"><h1>Champions 組隊室</h1><p id="boot">載入緊對戰引擎…</p></div>
 <script>
@@ -1411,6 +1464,14 @@ const I18N={
 "{name} 贏咗。":["{name} wins.", "{name}の勝ち。"],
 "電腦贏咗。":["The computer wins.", "コンピュータの勝ち。"],
 "打和。":["It’s a tie.", "引き分け。"],
+"勝利！":["VICTORY!","勝利！"],
+"敗北…":["DEFEAT…","敗北…"],
+"和局":["DRAW","引き分け"],
+"打得好！":["Well played!","お見事！"],
+"下一場再嚟過。":["Shake it off — next battle is yours.","次こそ勝とう。"],
+"勢均力敵。":["Evenly matched.","互角の戦いだった。"],
+"共 {n} 回合":["{n} turns","全{n}ターン"],
+"返對戰頁":["Back to battle menu","対戦メニューへ戻る"],
 "連線斷咗。":["Connection lost.", "接続が切れました。"],
 "連線斷咗":["Connection lost", "接続が切れました"],
 "等朋友答應再打…":["Waiting for your friend to agree to a rematch…", "友だちの再戦OKを待っています…"],
@@ -1441,6 +1502,19 @@ const I18N={
 "Mega 進化":["Mega Evolve", "メガシンカ"],
 "✓ Mega 已揀，揀招啦":["✓ Mega! Pick a move", "✓ メガ！技を選ぶ"],
 "換人":["Switch", "交代"],
+"PP 用晒":["Out of PP", "PPが尽きた"],
+"{x}鎖咗招式":["Locked by {x}", "{x}で技が固定"],
+"{x}：變化招用唔到":["{x}: status moves can't be used", "{x}：変化技は使えない"],
+"{x}封住咗":["Blocked by {x}", "{x}で封じられている"],
+"只可以第一回合用":["Only works on the first turn", "最初のターンしか使えない"],
+"其他招用晒先用到":["Use every other move first", "ほかの技を全部使ってから"],
+"未食樹果用唔到":["Needs to have eaten a Berry", "きのみを食べていないと使えない"],
+"呢招變唔到極巨招式":["Can't become a Max Move", "ダイマックス技にならない"],
+"呢招變唔到Z招式":["Can't become a Z-Move", "Z技にならない"],
+"回復封鎖":["Heal Block", "かいふくふうじ"],
+"而家用唔到":["Can't use it now", "今は使えない"],
+"俾人困住，換唔到人":["Trapped: can't switch", "逃げられない：交代できない"],
+"換人（俾人困住）":["Switch (trapped)", "交代（逃げられない）"],
 "呢個指令用唔到，請再揀。":["That command will not work. Please choose again.", "そのコマンドは使えません。もう一度選んでください。"],
 "整唔到對手隊伍，請再撳一次。":["Could not build an opposing team. Please tap again.", "相手チームを作れませんでした。もう一度タップしてください。"],
 "對手嘅{name}":["the opposing {name}", "相手の{name}"],
@@ -2982,12 +3056,61 @@ function gimBarHTML(act,idx){if(!S.battleGim)return '';
  const lab=k=>k==='mega'?TT('Mega 進化'):k==='tera'?TT('太晶化（{type}）',{type:typeName(act.canTerastallize)}):gimLabel(k,act);
  const ico=k=>`<span class="gimico" aria-hidden="true">${k==='tera'?'<b>◆</b>':({mega:'M',dynamax:'☁',zmove:'Z'})[k]||''}</span>`;
  return`<div class="gimbar"${act.canTerastallize?` style="--terac:${(TC[act.canTerastallize]||[])[1]||'#7dd3fc'}"`:''}>${avail.map(k=>`<button type="button" class="gim-${k}${sel===k?' on':''}" data-a="gimsel" data-v="${k}" aria-pressed="${sel===k}">${ico(k)}${esc(sel===k?TT('✓ {x} 已揀，揀招啦',{x:lab(k)}):lab(k))}</button>`).join('')}${foeChip}</div>`}
+/* Why a move button is greyed out, in the player's language. The request
+   only carries disabled:true/false, but our own Pokémon's moveSlots carry
+   disabledSource (e.g. "Choice Scarf", "Taunt") -- own side only, so this
+   can never leak an opponent's hidden item/move. Pivot moves with no
+   reserve are NOT disabled by the engine (they execute and simply do not
+   switch; Baton Pass/Shed Tail fail in-battle), so they never land here. */
+function moveDisabledReason(m,user,sel,trn){
+ if(m.pp===0)return TT('PP 用晒');
+ if((sel==='dynamax'||sel==='zmove')&&!m.disabled&&(!trn||trn.disabled))
+  return TT(sel==='dynamax'?'呢招變唔到極巨招式':'呢招變唔到Z招式');
+ const slot=user&&user.moveSlots&&user.moveSlots.find(s=>s.id===m.id);
+ const src=slot&&slot.disabledSource?toID(slot.disabledSource):'';
+ if(!src)return TT('而家用唔到');
+ if(src==='fakeout'||src==='firstimpression')return TT('只可以第一回合用');
+ if(src==='lastresort')return TT('其他招用晒先用到');
+ if(src==='belch'||src==='stuffcheeks')return TT('未食樹果用唔到');
+ const name=(D.items[src]||D.moves[src]||D.abilities[src]||{}).zh||
+  (src==='healblock'?TT('回復封鎖'):'');
+ if(!name)return TT('而家用唔到');
+ if(['choicescarf','choiceband','choicespecs','gorillatactics'].includes(src))
+  return TT('{x}鎖咗招式',{x:name});
+ if(src==='assaultvest')return TT('{x}：變化招用唔到',{x:name});
+ return TT('{x}封住咗',{x:name})}
+
+/* Victory / defeat / draw result screen. commands() is only rendered
+   once playback (S.play) has finished, so this overlay never covers the
+   final turn. Winner is read from the viewer's side (ME()), which covers
+   vs computer, 1v1 friend rooms (host or guest), 2v1 (blue pair or red
+   solo) and chaos alike. Brought Pokemon come from the engine sides;
+   opponent HP stays percentage-only and no items are drawn. Buttons
+   reuse the existing rematch / start / quit / fraddbattle handlers, so
+   rematch agreement (incl. all-three in 2v1) is untouched. statsRecord
+   is idempotent (WeakSet), so showing this can never double-count. */
+function resultHTML(){
+ statsRecord();
+ const b=S.b,me=ME(),them=THEM();
+ const res=b.winner===b[me].name?'win':b.winner===b[them].name?'lose':'draw';
+ const winSide=res==='win'?me:res==='lose'?them:null;
+ const title=res==='win'?TT('勝利！'):res==='lose'?TT('敗北…'):TT('和局');
+ const sub=res==='win'?TT('打得好！'):res==='lose'?TT('下一場再嚟過。'):TT('勢均力敵。');
+ const confetti=res==='win'?`<span class="resultconfetti" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b7e62e','#ffd84d','#38bdf8','#ec4899','#a78bfa'][i%5]};animation-delay:${(i%13)*0.14}s"></i>`).join('')}</span>`:'';
+ const team=side=>{const own=side===me;
+  const mons=(b[side].pokemon||[]).map(p=>{const sp=(p.illusion||p).species;
+   const id=D.species[sp.id]?sp.id:toID(sp.baseSpecies);
+   const pct=p.maxhp>0?Math.max(0,Math.min(100,Math.floor(p.hp/p.maxhp*100))):0;
+   const out=p.fainted||p.hp<=0;
+   return`<div class="resultmon${out?' out':''}">${sprite(id,'spr-result',!!(p.set&&p.set.shiny)||battleShiny(side,id))}<span class="rinfo"><span class="rname">${nameHTML(battleNick(side,id),zh(sp.name))}</span><span class="rhp"><span class="rbar"><i style="width:${out?0:pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span>${out?TT('倒下'):own?`${p.hp}/${p.maxhp}`:pct+'%'}</span></span></div>`}).join('');
+  return`<section class="resultteam${side===winSide?' winnerside':''}"><h3>${sideBadge(side)}<span class="pname">${esc(playerLabel(side))}</span></h3>${mons}</section>`};
+ const rematch=S.mp?`<button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${TT(S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>`
+  :`<button class="go" data-a="start">${TT('同一隊再打')}</button>`;
+ return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p><div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="resultbtns">${rematch}<button data-a="quit">${TT('返對戰頁')}</button></div>${S.mp?frAfterBattleHTML():''}</section></div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="quit">${TT('離開')}</button>`;
- if(b.ended){const won=S.mp?b.winner===b[ME()].name:b.winner==='你';
-  if(S.mp)return`<h2>${b.winner?sideBadge(won?ME():THEM())+' ':''}${esc(won?TT('{name} 贏咗！',{name:playerLabel(ME())}):b.winner?TT('{name} 贏咗。',{name:playerLabel(THEM())}):TT('打和。'))}</h2>${S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="moves"><button class="go" data-a="rematch" ${S.mp.lost||S.mp.rematchMine?'disabled':''}>${TT(S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>${leave}</div>${frAfterBattleHTML()}`;
-  return`<h2>${b.winner?sideBadge(won?'p1':'p2')+' ':''}${esc(won?TT('{name} 贏咗！',{name:playerLabel('p1')}):b.winner==='電腦'?TT('電腦贏咗。'):TT('打和。'))}</h2><div class="moves"><button class="go" data-a="start">${TT('同一隊再打')}</button>${leave}</div>`}
+ if(b.ended)return resultHTML();
  if(S.mp&&S.mp.lost)return`<h2>${TT('連線斷咗')}</h2><p class="dim">${TT('朋友可能閂咗個頁面，或者網絡唔穩。呢場冇得繼續，開過間房再打啦。')}</p><div class="moves">${leave}</div>`;
  if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>${esc(S.mp.kind==='2v1'?TT('你揀好啦，等其他玩家揀…'):TT('你揀好啦，等 {name} 揀…',{name:playerLabel(THEM())}))}</button><div class="bar">${leave}</div>`;
  if(S.mp&&S.mp.kind==='2v1'&&!mp2MySlots().length)return`<button class="wait" disabled>${TT('等其他玩家揀…')}</button><div class="bar">${leave}</div>`;
@@ -3020,11 +3143,13 @@ function commands(){
   const d=trn?{zh:trn.name,t:trn.t,p:trn.p}:{...base,t:now.t,p:now.p};
   const changed=!trn&&d.t!==base.t;
   const dis=m.disabled||((sel==='dynamax'||sel==='zmove')&&(!trn||trn.disabled));
+  const reason=dis?moveDisabledReason(m,user,sel,trn):'';
   const effOf=f=>trn?eff(trn.t,f.getTypes()):effVs(m.id,f,user,S.mega);
-  const hint=(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,zh((f.illusion||f).species.name)))} ${TT(x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差')}</span>`}).join(''):'';
-  return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
+  const hint=reason?`<span class="eff bad">⛔ ${esc(reason)}</span>`
+   :(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,zh((f.illusion||f).species.name)))} ${TT(x===0?'無效':x>=4?'無比絕佳':x>1?'絕佳':x===1?'有效':x>.25?'不好':'好差')}</span>`}).join(''):'';
+  return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''}${reason?` title="${esc(d.zh+'：'+reason)}" aria-label="${esc(d.zh+'：'+reason)}"`:''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
  return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>
- <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?'disabled':''}>${TT('換人')}</button>${back}${leave}</div>`;
+ <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?`disabled title="${esc(TT('俾人困住，換唔到人'))}"`:''}>${TT(act.trapped?'換人（俾人困住）':'換人')}</button>${back}${leave}</div>`;
 }
 function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='';
  const b=S.b,req=b[ME()].activeRequest,need_=controlSlots(req);
