@@ -82,6 +82,55 @@
 .ovbar i{display:block;height:100%;background:#f0a13c;border-radius:3px}
 .ovpts{opacity:.8;min-width:26px;text-align:right}
 .ovempty{opacity:.65}
+
+/* ===== kids mode （小朋友模式）: big, bright, simple ===== */
+.gmhomemenu .gmkids{grid-column:1/-1;background:linear-gradient(135deg,#f472b6,#fb923c)!important;color:#fff!important}
+.kids{--kid-ink:#3b0764;color:var(--kid-ink);font-size:19px;line-height:1.45}
+.kidshome{max-width:760px;margin:0 auto;padding:14px 12px 30px;background:linear-gradient(180deg,#fdf2f8,#fef9c3 55%,#dcfce7);border-radius:28px;border:4px solid #f9a8d4;box-shadow:0 12px 34px rgba(190,24,93,.25)}
+.kids h1{font-size:40px;margin:6px 0;text-align:center;color:#be185d}
+.kids h2{font-size:27px;margin:14px 0 8px;color:#7c2d12}
+.kidssub{text-align:center;font-size:21px;font-weight:800;margin:4px 0 10px}
+.kidsstars{text-align:center;font-size:24px;font-weight:1000;background:#fff;border:3px dashed #f59e0b;border-radius:99px;padding:8px 14px;margin:10px auto;max-width:560px}
+.kidsstickers{text-align:center;font-size:30px;letter-spacing:6px;min-height:40px}
+.kidsteam{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.kidsteam .kidmon{background:#fff;border:3px solid #93c5fd;border-radius:20px;padding:8px 4px;text-align:center;font-weight:1000;font-size:19px}
+.kidsteam .kidmon img.spr{width:92px;height:92px;object-fit:contain}
+.kidsbig{display:block;width:100%;min-height:84px;font-size:30px;font-weight:1000;border-radius:24px;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.18);margin:14px 0;cursor:pointer;color:#fff}
+.kidsbig:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.kidsbig.friend{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+.kidsbig.cpu{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+.kidsbig.go{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.kidsbig:disabled{opacity:.55}
+.kidscard{background:#fff;border:3px solid #fda4af;border-radius:24px;padding:14px;margin:14px 0}
+.kids input.kidscode{width:100%;box-sizing:border-box;font-size:30px;font-weight:1000;text-align:center;letter-spacing:.12em;text-transform:uppercase;padding:16px;border-radius:18px;border:4px solid #38bdf8;color:var(--kid-ink);background:#f0f9ff}
+.kidssteps{font-size:21px;font-weight:800;background:#fff;border-radius:20px;padding:10px 16px;border:3px solid #86efac}
+.kidsexit{display:block;margin:22px auto 0;background:none;border:0;color:#9d174d;font-size:15px;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px}
+.kidsexitbox{background:#fff;border:3px solid #94a3b8;border-radius:20px;padding:14px;text-align:center;font-size:20px;font-weight:800}
+.kidsexitbox input{font-size:26px;width:90px;text-align:center;padding:8px;border-radius:12px;border:3px solid #94a3b8}
+.kidsexitbox button{font-size:20px;font-weight:1000;min-height:52px;border-radius:16px;padding:8px 20px;margin:6px;cursor:pointer}
+.kidsmsg{background:#fff7ed;border:3px solid #fb923c;border-radius:18px;padding:12px 16px;font-size:21px;font-weight:900;white-space:pre-line}
+.kidspick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
+.kidspick button{min-height:150px;font-size:24px;font-weight:1000;border-radius:24px;border:5px solid #93c5fd;background:#fff;color:var(--kid-ink);cursor:pointer;padding:10px}
+.kidspick button.on{border-color:#22c55e;background:#dcfce7;box-shadow:0 0 0 4px #bbf7d0}
+.kidspick img.spr{width:96px;height:96px;object-fit:contain}
+.kidsopp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kidsopp .kidmon{background:#fff;border:3px solid #c4b5fd;border-radius:18px;padding:6px 10px;text-align:center;font-weight:900}
+.kidsopp img.spr{width:64px;height:64px;object-fit:contain}
+.kidsresult{text-align:center;background:linear-gradient(180deg,#fdf2f8,#fef9c3);border:4px solid #f9a8d4;border-radius:28px;padding:22px 16px;max-width:720px;margin:14px auto}
+.kidsresult .bigemoji{font-size:76px;line-height:1.1}
+.kidsresult h2{font-size:38px;color:#be185d;margin:6px 0}
+.kidsresult p{font-size:23px;font-weight:900}
+.kids .arena{font-size:19px}
+.kids .moves .mv{min-height:92px;font-size:21px;border-radius:20px}
+.kids .moves .mv b{font-size:26px}
+.kids .moves .mv .meta{display:none}
+.kids .moves .mv .eff{font-size:19px;font-weight:1000}
+.kids .swstrip{font-size:19px}
+.kids .swstrip button{min-height:64px;font-size:19px;font-weight:900;border-radius:18px}
+.kids .pad button{min-height:56px;font-size:19px;font-weight:900}
+.kids .log{font-size:17px}
+.kids .tgtbtn{min-height:110px;font-size:21px;border-radius:20px}
+@media (max-width:520px){.kids h1{font-size:34px}.kidsbig{font-size:26px;min-height:76px}.kidsteam .kidmon img.spr{width:72px;height:72px}.kidspick button{min-height:132px;font-size:21px}}
 </style></head><body>
 <title>Pokémon Champions</title>
 <meta name="description" content="Pokémon Champions — Regulation M-D 組隊同對戰。非官方粉絲工具，同任天堂、The Pokémon Company 冇關係。">
@@ -3377,7 +3426,7 @@ const I18N={"排行榜":["Leaderboard","ランキング"],"全螢幕":["Fullscre
 "單打 3揀":["Singles · bring 3", "シングル 3匹"],
 "雙打 4揀":["Doubles · bring 4", "ダブル 4匹"],
 "組隊":["Team", "構築"],
-"紀錄":["Records","記録"],"設定":["Settings","設定"],"畫面":["Display","画面"],"聲音音樂":["Sound & music","音と音楽"],"帳戶轉移":["Account transfer","アカウント移行"],"更新":["Updates","更新"],"現成隊":["Ready teams","レンタルチーム"],"匯入匯出":["Import / export","読み込み／書き出し"],"排位":["Ranked","ランク"],"搜尋設定":["Search settings","設定を検索"],"搜尋設定…":["Search settings…","設定を検索…"],"搵唔到符合嘅設定。":["No matching settings.","一致する設定がありません。"],"戰績同排位":["Record & ranked","戦績とランク"],"全部功能":["All features","すべての機能"],"去組隊":["Build team","構築へ"],"去打電腦":["Vs computer","コンピュータへ"],"去朋友頁約排位":["Invite a friend to ranked","友だちをランク戦に誘う"],"朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。":["Friend ranked: tick Ranked under Friends before inviting, or when hosting a room.","友だちランク戦：「友だち」でランク戦にチェックして招待、または部屋作成時にチェック。"],"入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。":["In chaos mode, build under Team and battle under CPU / Private / Friends.","混沌モードでは「チーム」で構築し、「コンピュータ／プライベート／友だち」で対戦します。"],"朋友之間嘅對戰紀錄喺「對戰 → 朋友」睇到。":["Head-to-head records are under Battle → Friends.","対人戦績は「対戦→友だち」で見られます。"],"排位賽：打電腦升段，或者同朋友約排位。":["Ranked: climb vs the computer, or arrange ranked with friends.","ランク戦：コンピュータで昇格、または友だちとランク戦。"],"混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。":["Chaos: Mega / Dynamax / Tera / Z all available, up to two per side.","混沌：メガ／ダイマックス／テラスタル／Zが使え、各チーム最大2種。"],
+"紀錄":["Records","記録"],"設定":["Settings","設定"],"畫面":["Display","画面"],"聲音音樂":["Sound & music","音と音楽"],"帳戶轉移":["Account transfer","アカウント移行"],"小朋友模式":["Kids mode","こどもモード"],"更新":["Updates","更新"],"現成隊":["Ready teams","レンタルチーム"],"匯入匯出":["Import / export","読み込み／書き出し"],"排位":["Ranked","ランク"],"搜尋設定":["Search settings","設定を検索"],"搜尋設定…":["Search settings…","設定を検索…"],"搵唔到符合嘅設定。":["No matching settings.","一致する設定がありません。"],"戰績同排位":["Record & ranked","戦績とランク"],"全部功能":["All features","すべての機能"],"去組隊":["Build team","構築へ"],"去打電腦":["Vs computer","コンピュータへ"],"去朋友頁約排位":["Invite a friend to ranked","友だちをランク戦に誘う"],"朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。":["Friend ranked: tick Ranked under Friends before inviting, or when hosting a room.","友だちランク戦：「友だち」でランク戦にチェックして招待、または部屋作成時にチェック。"],"入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。":["In chaos mode, build under Team and battle under CPU / Private / Friends.","混沌モードでは「チーム」で構築し、「コンピュータ／プライベート／友だち」で対戦します。"],"朋友之間嘅對戰紀錄喺「對戰 → 朋友」睇到。":["Head-to-head records are under Battle → Friends.","対人戦績は「対戦→友だち」で見られます。"],"排位賽：打電腦升段，或者同朋友約排位。":["Ranked: climb vs the computer, or arrange ranked with friends.","ランク戦：コンピュータで昇格、または友だちとランク戦。"],"混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。":["Chaos: Mega / Dynamax / Tera / Z all available, up to two per side.","混沌：メガ／ダイマックス／テラスタル／Zが使え、各チーム最大2種。"],
 "弱點分析":["Weaknesses", "弱点分析"],
 "對戰":["Battle", "対戦"],
 "對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。":["Battle engine and data: Pokémon Showdown (MIT License). Pokémon images come from Pokémon Showdown sprites and PokéAPI HOME renders and need a connection to show, but the app still works offline. The interface is original CSS with no official logos or assets. An unofficial tool, not affiliated with Nintendo or The Pokémon Company.", "対戦エンジンとデータ：Pokémon Showdown（MIT License）。ポケモンの画像はPokémon ShowdownのスプライトとPokéAPIのHOME画像で、表示には通信が必要ですが、オフラインでも遊べます。画面はオリジナルのCSSで、公式ロゴや素材は使っていません。非公式ツールで、任天堂や株式会社ポケモンとは関係ありません。"],
@@ -4695,6 +4744,7 @@ function mostUsedMon(st){const c={};
  return best?{sp:best,n}:null}
 const statsOf=()=>S.stats=cleanStats(S.stats,frCleanCode(S.friendCode));
 function statsRecord(){const b=S.b;
+ if(S.kidsBattle&&b&&b.ended&&!S.replay)return kidsRecord();
  if(S.replay||!b||!b.ended||STAT_COUNTED.has(b))return false;
  const r=b.winner===b[ME()].name?'w':b.winner===b[THEM()].name?'l':
   b.winner===''?'d':null;
@@ -5135,7 +5185,7 @@ function gmEquip(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);
  g.cos[it[1]]=off?GM_COS_DEFAULT[it[1]]:it[2];
  if(it[1]==='avbg')g.avatar.bg=it[2];if(it[1]==='avframe')g.avatar.frame=it[2];
  if(it[1]==='avbg'||it[1]==='avframe')S.avCustom=false;
- S.game=g;save();return true}
+ S.game=g;save();try{frAnnounce(true);lbPublish(true)}catch(e){}return true}
 function gmApply(){const g=gmOf(),el=document.documentElement;if(!el)return;
  el.dataset=el.dataset||{};el.dataset.gmTheme=g.cos.theme;el.dataset.gmPlate=g.cos.plate}
 const gmSceneClass=()=>{const bg=gmOf().cos.bg;return bg==='stadium'?'':'gm-bg-'+bg};
@@ -5467,6 +5517,7 @@ function gmLobbyHTML(compact,panel){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp)
    <button class="gmbattle" data-a="homepanel" data-v="battle">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
    <button data-a="homepanel" data-v="team">🎒 ${gmT('隊伍','TEAM','チーム')}<small>${gmT('組隊・現成隊・弱點','Build · Ready teams · Weakness','構築・レンタル・弱点')}</small></button>
    <button data-a="homepanel" data-v="records">🏆 ${gmT('紀錄','RECORDS','きろく')}<small>${gmT('戰績・排位・重播','Stats · Ranked · Replays','戦績・ランク・リプレイ')}</small></button>
+   <button class="gmkids" data-a="kidsenter">🧒 ${gmT('小朋友模式','Kids mode','こどもモード')}<small>${gmT('大掣・簡單打・同朋友玩','Big buttons · simple battles','大きなボタン・かんたんバトル')}</small></button>
   </nav>
  </div>`}
  ${compact&&panel==='battle'?`<div class="gmshowcase gmshow-mini">
@@ -5777,7 +5828,7 @@ function gmHomeHTML(){const p=homePanelOf();
  else if(p==='shop')body=gmShopHTML();
  else if(p==='settings')body=`<section class="card homesetsum"><h2>⚙️ ${gmT('設定','Settings','設定')}</h2><p class="dim">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · ${TT('語言')} ${esc({hk:'香港名',off:'官方中文',en:'English',ja:'日本語'}[S.names]||S.names)} · ${gmT('音樂','Music','音楽')} ${S.musOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')} · ${gmT('音效','SFX','効果音')} ${S.sndOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')}</p></section>`+settingsView();
  return gmLobbyHTML(true,p)+`<section class="homepanel" data-homepanel="${p}">${body}</section>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:kidsOn()?kidsOf().prevMode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:kidsOn()?kidsOf().prevGim:!!S.gim,kids:kidsClean(S.kids),gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -5898,7 +5949,9 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  S.homeBattleTab=S.lastBattleTab;
   S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
+ S.kids=kidsClean(j.kids);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
+ if(S.kids.on){if(S.gim)setGim(false);S.mode='s'}
  if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
  }catch(e){}}
 let UNDO=[];
@@ -5947,7 +6000,7 @@ function teamReadyReason(gim,team,invite,mode){
   :'混亂模式隊伍未合規，去混亂模式組隊改好先入得房。')
   :(invite?'正常模式隊伍未合規，改好先邀請得。'
   :'正常模式隊伍未合規，去組隊改好先入得房。')):''}
-const inviteTeamFor=gim=>((!!gim===!!S.gim)?S.team:S.altTeam)||[];
+const inviteTeamFor=gim=>kidsOn()?kidsTeam():((!!gim===!!S.gim)?S.team:S.altTeam)||[];
 const STATEN={HP:'HP',Attack:'攻擊',Defense:'防禦','Special Attack':'特攻','Special Defense':'特防',Speed:'速度'};
 const ERR=[
  [/You are limited to 1 of each item by Item Clause\./,(m,f)=>TT('每款道具只可以用一次。',null,f)],
@@ -6015,7 +6068,180 @@ function proView(){const f=S.pf||'all',ck=f+'|'+S.names;if(PRO_CACHE.k===ck)retu
   <div class="mons">${ms.map(m=>`<span class="promon" title="${esc(D.species[formID(m)].zh)}${m.item?' · '+esc(D.items[m.item].zh):''}">${sprite(formID(m),'spr-pro',shinyOf(m))}${itemIcon(m.item)}</span>`).join('')}</div>
   <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(TT(t.src))}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(TT(t.desc))}`:''}${ms.filter(m=>tatForm(m.sp)).map(m=>`<br>🍣 ${esc(tatBoostText(m.sp))} · ${esc(TT('發號施令：入吃吼霸口時，吃吼霸全能力+2'))}`).join('')}</div></details></div>`}).join('')}</div></div>`;PRO_CACHE={k:ck,v:out};return out}
 /* ---------- views ---------- */
-function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsRecord();try{gmApply()}catch(e){}if(typeof musicSync==='function')try{musicSync()}catch(e){}if(S.replay){app.innerHTML=rpView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;document.documentElement.classList.toggle('fight',true);return}
+
+/* ---------- kids mode （小朋友模式） ----------
+   For Xavier's younger cousin: big buttons, simple words, an auto
+   cute team, easy CPU practice, and friend-room battles against
+   Xavier with a simplified screen on her side only. The wire
+   protocol is unchanged (same room/invite handshake, same choices),
+   so Xavier's normal UI and hers interoperate. Kids battles do not
+   touch normal stats/missions/ranked/replays; stars/stickers are
+   kept separately in S.kids. Chaos, ranked and 2v1 are refused with
+   a simple message; singles is the recommended format, doubles
+   still works with big target buttons. */
+const KIDS_STICKERS=[['first','🌈'],['win','⭐'],['three','🎈'],['stars10','🍓'],['wins3','🏅'],['stars25','👑']];
+function kidsBlank(){return{on:false,stars:0,plays:0,wins:0,stickers:[],prevMode:'d',prevGim:false}}
+function kidsClean(x,forceOff){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+ const num=(v,m)=>Math.max(0,Math.min(m,Math.floor(Number(v))||0));
+ return{on:forceOff?false:o.on===true,stars:num(o.stars,99999),plays:num(o.plays,99999),
+  wins:num(o.wins,99999),
+  stickers:[...new Set(Array.isArray(o.stickers)?o.stickers:[])].filter(id=>KIDS_STICKERS.some(k=>k[0]===id)),
+  prevMode:['s','d'].includes(o.prevMode)?o.prevMode:'d',prevGim:o.prevGim===true}}
+function kidsOf(){if(!S.kids||typeof S.kids!=='object')S.kids=kidsClean(S.kids);return S.kids}
+function kidsOn(){return !!(S.kids&&S.kids.on)}
+const kidsT=(zh,en,ja)=>gmT(zh,en,ja);
+function kidsMon(sp,item,ab,nat,moves,pts){const m=blank(sp);m.item=item;m.ab=ab;m.nat=nat;m.moves=moves;m.pts=pts;return m}
+function kidsTeam(){return[
+ kidsMon('pikachu','lightball','static','timid',['thunderbolt','quickattack','irontail','playrough'],[2,0,0,32,0,32]),
+ kidsMon('charizard','sitrusberry','blaze','modest',['flamethrower','airslash','dragonclaw','earthquake'],[2,0,0,32,0,32]),
+ kidsMon('blastoise','leftovers','torrent','modest',['surf','icebeam','flashcannon','aquajet'],[32,0,2,32,0,0]),
+ kidsMon('venusaur','shellbell','overgrow','modest',['energyball','sludgebomb','earthpower','gigadrain'],[32,0,2,32,0,0]),
+ kidsMon('sylveon','focussash','pixilate','modest',['moonblast','hypervoice','psychic','dazzlinggleam'],[2,0,0,32,0,32]),
+ kidsMon('snorlax','chestoberry','thickfat','adamant',['bodyslam','earthquake','icepunch','crunch'],[32,32,2,0,0,0])]}
+function kidsCpuTeam(){return[
+ kidsMon('azumarill','oranberry','thickfat','adamant',['aquatail','playrough','icepunch','aquajet'],[16,16,0,0,0,0]),
+ kidsMon('ampharos','sitrusberry','static','modest',['thunderbolt','dragonpulse','powergem','dazzlinggleam'],[16,0,0,16,0,0]),
+ kidsMon('clefable','leftovers','cutecharm','modest',['moonblast','psychic','flamethrower','dazzlinggleam'],[16,0,0,16,0,0]),
+ kidsMon('wigglytuff','focussash','cutecharm','modest',['hypervoice','dazzlinggleam','icebeam','flamethrower'],[16,0,0,16,0,0]),
+ kidsMon('mimikyu','lumberry','disguise','adamant',['playrough','shadowclaw','xscissor','woodhammer'],[16,16,0,0,0,0]),
+ kidsMon('dragonite','yacheberry','innerfocus','adamant',['dragonclaw','extremespeed','earthquake','icepunch'],[16,16,0,0,0,0])]}
+function kidsEnter(){if(S.b||S.mp)return false;const k=kidsOf();
+ if(!k.on){k.prevMode=S.mode;k.prevGim=!!S.gim}
+ if(S.gim)setGim(false);
+ k.on=true;S.mode='s';S.tab='battle';S.battleTab='home';S.homePanel='lobby';
+ OP.show=false;S.msg='';S.kidsExitAsk=false;save();return true}
+function kidsExit(){if(S.b||S.mp)return false;const k=kidsOf();
+ k.on=false;S.kidsExitAsk=false;S.mode=k.prevMode||'d';
+ if(k.prevGim&&!S.gim)setGim(true);
+ landHome();S.msg='';save();return true}
+function kidsQuit(){stopPlay();mpCleanup(true);
+ S.rankCtx=null;S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;
+ S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;
+ S.panel='';S.battleGim=false;S.gimSel='';S.mega=false;S.kidsBattle=false;
+ S.mode='s';S.tab='battle';S.battleTab='home';S.homePanel='lobby';S.msg=''}
+function kidsStartCpu(){if(S.mp)return false;mpCleanup(false);S.me='p1';
+ S.mode='s';S.battleGim=false;S.gimSel='';S.mega=false;S.rankCtx=null;S.rankDelta=null;
+ const mine=kidsTeam(),opp=kidsCpuTeam();
+ const b=makeBattle('s',false,null,{name:'你',team:mine},{name:'電腦',team:opp});
+ S.forfeitInfo=null;S.forfeitAsk=false;S.b=b;S.opp=opp;S.oppName='電腦朋友';
+ S.mine=mine;S.battleTeams={p1:mine,p2:opp};S.battleNames={p1:ownName(),p2:''};
+ S.battleAvatars={p1:{own:true},p2:null};S.monInfo=null;S.pick=[];S.cmd=[];
+ S.pending=null;S.panel='';S.msg='';S.kidsBattle=true;S.tab='battle';return true}
+function kidsRecord(){const b=S.b;
+ if(!b||!b.ended||STAT_COUNTED.has(b))return false;
+ const r=b.winner===b[ME()].name?'w':b.winner===b[THEM()].name?'l':b.winner===''?'d':null;
+ if(!r)return false;
+ STAT_COUNTED.add(b);const k=kidsOf();k.plays++;if(r==='w')k.wins++;
+ const got=r==='w'?3:r==='d'?2:1;k.stars+=got;
+ const fresh=[];
+ const award=(id,cond)=>{if(cond&&!k.stickers.includes(id)){k.stickers.push(id);fresh.push(id)}};
+ award('first',k.plays>=1);award('win',k.wins>=1);award('three',k.plays>=3);
+ award('stars10',k.stars>=10);award('wins3',k.wins>=3);award('stars25',k.stars>=25);
+ S.kidsLast={r,stars:got,fresh};save();return true}
+function kidsAiChoice(){const b=S.b,req=b&&b.p2.activeRequest;
+ if(!req||req.wait)return null;
+ if(req.teamPreview)return'team 123';
+ if(req.forceSwitch)return req.forceSwitch.map(f=>{
+   if(!f)return'pass';const c=bench(req)[0];return c?'switch '+(c.i+1):'pass'}).join(', ');
+ const act=req.active&&req.active[0];if(!act)return'default';
+ const legal=act.moves.map((m,i)=>m.disabled?null:i+1).filter(Boolean);
+ if(!legal.length)return'default';
+ /* gentle: mostly a random move, sometimes the normal easy AI */
+ if(Math.random()<.35){const c=aiChoice();if(c)return c}
+ return'move '+legal[Math.floor(Math.random()*legal.length)]}
+function kidsEffText(x){return x===0?kidsT('冇用呀','No effect','きかないよ')
+ :x>1?kidsT('好勁！','Super strong!','すごくきくよ！')
+ :x===1?kidsT('普通','OK','ふつう'):kidsT('唔太勁','Not very strong','あまりきかない')}
+function kidsTeamHTML(team,cls){return`<div class="${cls||'kidsteam'}">${team.map(m=>
+ `<span class="kidmon">${sprite(m.sp,'spr-kids')}<br>${esc(D.species[m.sp].zh)}</span>`).join('')}</div>`}
+function kidsHomeHTML(){const k=kidsOf();
+ const stickers=KIDS_STICKERS.map(([id,e])=>
+  `<span title="${id}" style="${k.stickers.includes(id)?'':'opacity:.22;filter:grayscale(1)'}">${e}</span>`).join('');
+ return`<section class="kids kidshome" aria-label="${esc(kidsT('小朋友模式','Kids mode','こどもモード'))}">
+ <h1>🧒 ${kidsT('小朋友模式','Kids mode','こどもモード')} 🌈</h1>
+ <p class="kidssub">${kidsT('唔使組隊，撳大掣就打得！','No team building — just tap a big button!','チーム作りなし！大きなボタンを押すだけ！')}</p>
+ ${S.msg?`<p class="kidsmsg" role="status">${esc(S.msg)}</p>`:''}
+ <div class="kidsstars">⭐ ${kidsT('星星','Stars','ほし')} ${k.stars} · 🎮 ${kidsT('打咗','Played','あそんだ')} ${k.plays} ${kidsT('場','games','かい')}</div>
+ <div class="kidsstickers" aria-label="${esc(kidsT('貼紙','Stickers','シール'))}">${stickers}</div>
+ <h2>🐾 ${kidsT('你嘅小精靈','Your Pokémon','あなたのポケモン')}</h2>
+ ${kidsTeamHTML(kidsTeam())}
+ <div class="kidscard"><h2>👫 ${kidsT('同朋友打','Play with a friend','友だちとあそぶ')}</h2>
+ <p>${kidsT('叫大人開房，俾房間碼你，入嚟下面：','Ask a grown-up to open a room and give you the room code:','おとなに部屋を作ってもらって、コードを入れてね：')}</p>
+ <input id="kidsroom" class="kidscode" value="${esc(S.roomInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(kidsT('房間碼','ROOM CODE','コード'))}" aria-label="${esc(kidsT('房間碼','Room code','部屋コード'))}">
+ <button class="kidsbig friend" data-a="kidsjoin">💖 ${kidsT('入房同朋友打！','Join and play!','入ってあそぶ！')}</button>
+ <p>${kidsT('大人亦可以加你做朋友，再邀請你，撳一下就入得房。','A grown-up can also add you as a friend and invite you — one tap to join.','おとなが友だち追加して招待することもできるよ。')}</p>
+ <p><b>${kidsT('你嘅朋友碼','Your friend code','フレンドコード')}：${esc(frFmtCode(frOwnCode()))}</b>
+ <button data-a="frcopy" style="font-size:18px;font-weight:900;min-height:48px;border-radius:14px;padding:6px 16px;cursor:pointer">📋 ${kidsT('複製','Copy','コピー')}</button></p></div>
+ <button class="kidsbig cpu" data-a="kidscpu">🤖 ${kidsT('同電腦練習','Practice with the computer','コンピューターと練習')}</button>
+ <div class="kidssteps"><p>1️⃣ ${kidsT('揀 3 隻出戰，或者撳「幫我揀」','Pick 3, or tap “Pick for me”','3匹えらぶか「おまかせ」を押してね')}</p>
+ <p>2️⃣ ${kidsT('撳招式打人，寫住「好勁！」嗰啲最勁','Tap a move — “Super strong!” hits hardest','わざを押してね。「すごくきくよ！」が一番強いよ')}</p>
+ <p>3️⃣ ${kidsT('想換小精靈，撳下面嗰隻就得','To switch, tap a Pokémon below','交代は下のポケモンを押してね')}</p></div>
+ ${S.kidsExitAsk?`<div class="kidsexitbox"><p>🔒 ${kidsT('大人先好退出呀。3 + 4 = ?','Grown-ups only. 3 + 4 = ?','おとなだけ。3 + 4 = ?')}</p>
+ <input id="kidsexitans" inputmode="numeric" autocomplete="off" aria-label="3+4">
+ <button data-a="kidsexit">${kidsT('退出','Exit','出る')}</button>
+ <button data-a="kidsexitno">${kidsT('唔退出','Stay','やめる')}</button></div>`
+ :`<button class="kidsexit" data-a="kidsexitask">🔒 ${kidsT('大人退出小朋友模式','Grown-up: exit kids mode','おとな：こどもモードを出る')}</button>`}
+ </section>`}
+function kidsLobbyHTML(){const m=S.mp;
+ return`<section class="kids kidshome"><h1>⏳ ${kidsT('等緊朋友…','Waiting for your friend…','友だちを待ってるよ…')}</h1>
+ <p class="kidssub">${esc(kidsT('房間碼','Room code','部屋コード'))}：<b>${esc(m&&m.code?mpFmtCode(m.code):'')}</b></p>
+ <p class="kidssub">${esc(TT((m&&m.status)||''))}</p>
+ ${kidsTeamHTML(kidsTeam())}
+ <button class="kidsbig go" data-a="kidsback">🏠 ${kidsT('唔等啦，返去','Go back','もどる')}</button></section>`}
+function kidsPreviewHTML(){const b=S.b,req=b[ME()].activeRequest;
+ if(S.mp&&S.mp.lost)return`<section class="kids kidshome"><h1>💨 ${kidsT('朋友走咗啦','Your friend left','友だちが帰っちゃった')}</h1>
+ <button class="kidsbig go" data-a="kidsback">🏠 ${kidsT('返去','Go back','もどる')}</button></section>`;
+ if(S.mp&&S.mp.waiting)return`<section class="kids kidshome"><h1>⏳ ${kidsT('等朋友揀好…','Waiting for your friend…','友だちがえらんでるよ…')}</h1>
+ ${kidsTeamHTML(S.mine)}<button class="kidsbig go" data-a="kidsback">🏠 ${kidsT('唔打啦','Stop','やめる')}</button></section>`;
+ const n=need();
+ return`<section class="kids kidshome"><h1>🐾 ${kidsT('揀 {n} 隻出戰！','Pick {n} to battle!','{n}匹えらんでね！').replace('{n}',n)}</h1>
+ <p class="kidssub">${kidsT('已經揀咗','Picked','えらんだ')} ${S.pick.length} / ${n}</p>
+ <button class="kidsbig cpu" data-a="kidsauto">✨ ${kidsT('幫我揀，開始！','Pick for me — start!','おまかせでスタート！')}</button>
+ <div class="kidspick">${S.mine.map((m,i)=>{const k=S.pick.indexOf(i);
+  return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}" aria-pressed="${k>=0}">${k>=0?['1️⃣','2️⃣','3️⃣','4️⃣'][k]+' ':''}${sprite(m.sp,'spr-kids')}<br>${esc(D.species[m.sp].zh)}<br>${D.species[m.sp].t.map(t=>badge(t)).join('')}</button>`}).join('')}</div>
+ <button class="kidsbig go" data-a="preview" ${S.pick.length!==n?'disabled':''}>▶️ ${kidsT('開始打！','Start!','スタート！')}</button>
+ <h2>👀 ${kidsT('對手嘅小精靈','Their Pokémon','相手のポケモン')}</h2>
+ ${kidsTeamHTML(S.opp,'kidsopp')}
+ <button class="kidsexit" data-a="kidsback">🏠 ${kidsT('唔打啦，返去','Stop and go back','やめてもどる')}</button></section>`}
+function kidsResultHTML(){statsRecord();const b=S.b,me=ME(),them=THEM();
+ const res=b.winner===b[me].name?'win':b.winner===b[them].name?'lose':'draw';
+ const last=S.kidsLast||{stars:res==='win'?3:res==='draw'?2:1,fresh:[]};
+ const fresh=(last.fresh||[]).map(id=>{const f=KIDS_STICKERS.find(k=>k[0]===id);return f?f[1]:''}).join('');
+ const title=res==='win'?kidsT('你贏咗！好叻呀！','You won! Well done!','勝ったよ！すごい！')
+  :res==='draw'?kidsT('打和咗！好勁！','A draw! Great game!','引き分け！すごい！')
+  :kidsT('打得好好！下次再嚟！','Great try! Play again!','よくがんばったね！もう一回！');
+ const rematch=S.mp
+  ?`<button class="kidsbig friend" data-a="rematch" ${S.mp.lost||S.mp.forfeit||S.forfeitInfo||S.mp.rematchMine?'disabled':''}>🔁 ${esc(S.mp.rematchMine?kidsT('等朋友答應…','Waiting for your friend…','友だちを待ってるよ…'):S.mp.rematchTheirs?kidsT('朋友想再打，嚟啦！','Your friend wants a rematch!','もう一回あそぼう！'):kidsT('再打一場！','Play again!','もう一回！'))}</button>`
+  :`<button class="kidsbig cpu" data-a="kidscpu">🔁 ${kidsT('再打一場！','Play again!','もう一回！')}</button>`;
+ return`<section class="kids kidsresult"><div class="bigemoji">${res==='win'?'🏆🎉':res==='draw'?'🤝🌈':'💪🌟'}</div>
+ <h2>${esc(title)}</h2>
+ <p>⭐ +${last.stars} ${kidsT('星星','stars','ほし')}${fresh?` · ${kidsT('新貼紙','New sticker','新しいシール')} ${fresh}`:''}</p>
+ <p>${kidsT('你而家有','You now have','いま')} ⭐ ${kidsOf().stars}</p>
+ ${rematch}
+ <button class="kidsbig go" data-a="kidsback">🏠 ${kidsT('返小朋友主頁','Back to kids home','こどもホームへ')}</button></section>`}
+function kidsInviteHTML(){const x=FR.invite;if(!x)return'';
+ if(Date.now()>x.expires){FR.invite=null;return''}
+ if(frBusy())return'';
+ const known=S.friends.find(f=>f.code===x.from),
+  name=known?frName(known):cleanPlayerName(x.name)||kidsT('朋友','Friend','友だち');
+ const hard=x.kind==='2v1'||x.gim||x.rk;
+ return`<div class="frinvite-wrap"><section class="kids kidshome" role="dialog" aria-modal="true">
+ <h1>💌 ${esc(kidsT('{name} 邀請你打！','{name} wants to play!','{name} があそびたいって！').replace('{name}',name))}</h1>
+ <div style="text-align:center">${avHTML(x.av,'xl',false,name)}</div>
+ ${hard?`<p class="kidsmsg">${kidsT('呢場太難啦，叫大人開普通單打房啦。','This one is too hard — ask a grown-up for a normal singles room.','これは難しいよ。普通のシングルにしてもらってね。')}</p>`
+ :`<button class="kidsbig friend" data-a="fraccept">💖 ${kidsT('好呀，入房打！','Yes, let’s play!','いいよ、あそぼう！')}</button>`}
+ <button class="kidsbig go" data-a="frdecline">🙈 ${kidsT('唔去啦','No thanks','やめておく')}</button>
+ </section></div>`}
+function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsRecord();
+ if(kidsOn()&&!S.replay){OP.show=false;
+  document.documentElement.classList.toggle('fight',!!S.b);
+  document.documentElement.classList.toggle('chaos',false);
+  wlSync(!!S.b);
+  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
+  if(S.b){vsMaybe();app.innerHTML='<div class="kids">'+battleView()+'</div>'+kidsInviteHTML();vsSync();
+   const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
+  if(S.mp&&S.mp.phase==='lobby'){app.innerHTML=kidsLobbyHTML()+kidsInviteHTML();return}
+  app.innerHTML=kidsHomeHTML()+kidsInviteHTML();return}try{gmApply()}catch(e){}if(typeof musicSync==='function')try{musicSync()}catch(e){}if(S.replay){app.innerHTML=rpView()+frInviteHTML();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;document.documentElement.classList.toggle('fight',true);return}
  const head=`<div class="topbar"><div class="row masthead"><h1>${TT('Pokémon Champions')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span>${fsBtnHTML('modebtn fsbtn-head')}
  <button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
 <div class="main-tabs" role="tablist" aria-label="${esc(TT('全部功能'))}">${[['battle','⚔️ 對戰'],['team','隊伍'],['records','紀錄'],['settings','⚙️ 設定']].map(([k,n])=>`<button data-a="tab" data-v="${k}" role="tab" aria-selected="${S.tab===k}" aria-pressed="${S.tab===k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n.replace(/^[⚔️⚙️ ]+/,''))}</button>`).join('')}</div></div>
@@ -6050,6 +6276,7 @@ function settingsView(){const sec=(icon,title,kw,body,open)=>`<details class="ca
  +sec('🔊','聲音音樂','sound music custom',fsSoundHTML(),false)
  +sec('🌐','語言','language english japanese',`<p><label class="f">${TT('語言')}<select data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select></label></p>`,false)
  +sec('👤','帳戶轉移','account transfer player friend code avatar',`<div class="ownfrrow">${avOwnHTML('md')}<span><b>${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))}</b><br><span class="dim">${gmT('改頭像：對戰主頁撳頭像（有薰子預設）','Change avatar: tap it on the battle home (Kaoruko preset inside)','アイコン変更：バトルホームでタップ（かおるこ入り）')}</span></span></div><p><label class="f namefield">${TT('你個玩家名')}<input id="playername" value="${esc(ownName())}" maxlength="24" autocomplete="off" placeholder="${esc(TT('例如 Xavier'))}"></label></p>${trView()}`,false)
+ +sec('🧒','小朋友模式','kids children simple',`<p class="dim">${gmT('大掣大字、自動隊伍、同電腦練習，或者入朋友房同大人打。退出要大人答啱問題。','Big buttons and text, an auto team, CPU practice, or join a friend room to play a grown-up. Exiting needs a grown-up answer.','大きなボタン、自動チーム、CPU練習、友だちの部屋にも入れます。出る時はおとなの確認が必要です。')}</p><div class="row"><button class="go" data-a="kidsenter">🧒 ${gmT('入小朋友模式','Enter kids mode','こどもモードへ')}</button></div>`,false)
  +sec('✨','更新','update version',fsUpdateHTML(),false)}
 function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
  return`<div class="card teamtabswrap"><h2>${TT(S.gim?'我嘅隊伍（混亂模式）':'我嘅隊伍')}</h2>
@@ -6183,7 +6410,7 @@ function effVsType(t,p){const v=p.illusion||p;
  if((t==='Ground'&&(a==='levitate'||a==='eartheater'))||(t==='Fire'&&a==='flashfire')||(t==='Water'&&['waterabsorb','stormdrain','dryskin'].includes(a))||(t==='Electric'&&['voltabsorb','lightningrod','motordrive'].includes(a))||(t==='Grass'&&a==='sapsipper'))return 0;
  return eff(t,v.getTypes())}
 function effVs(id,p,user,mega){return effVsType(moveNow(id,user,p,mega).t,p)}
-const effTag=x=>`<span class="efftag ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${effText(x)} <small>${effMult(x)}</small></span>`;
+const effTag=x=>`<span class="efftag ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${kidsOn()?kidsEffText(x):effText(x)}${kidsOn()?'':` <small>${effMult(x)}</small>`}</span>`;
 /* super effective only: which move hits whom */
 function seLines(attackers,targets){return attackers.map(a=>{const rows=a.moves.filter(k=>D.moves[k]&&damaging(k)).map(k=>{
    const hit=targets.filter(t=>eff(D.moves[k].t,t.types)>1);
@@ -6216,7 +6443,7 @@ function checkView(){
 }
 
 /* ---------- battle ---------- */
-function startBattle(ranked){mpCleanup(false);S.me='p1';
+function startBattle(ranked){mpCleanup(false);S.me='p1';S.kidsBattle=false;
  if(ranked&&S.gim){S.msg=TT('排位賽唔可以喺混亂模式打。');return}
  const ms=members();const err=validate(ms,!!S.gim);
  if(err){S.msg=TT('呢隊未可以出戰：')+'\n'+err.map(e=>tr(e)).join('\n');return}
@@ -6478,6 +6705,7 @@ function battleView(){
  if(!b)return battleSetupView();
  const req=b[ME()].activeRequest;
  const n=S.mode==='d'?2:1;
+ if(req&&req.teamPreview&&kidsOn())return kidsPreviewHTML();
  if(req&&req.teamPreview){
   if(S.mp&&S.mp.lost)return`<div class="card waitcard" style="margin-top:12px"><h2>${TT('連線斷咗')}</h2><p class="bad">${esc(S.msg||TT('朋友離開咗房間。'))}</p><button data-a="quit">${TT('返朋友頁')}</button></div>`;
   if(S.mp&&S.mp.waiting)return`<div class="card waitcard" style="margin-top:12px"><h2>${esc(TT('等 {name} 揀出戰小精靈…',{name:playerLabel(THEM())}))}</h2><p class="dim">${TT('你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。')}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
@@ -6493,7 +6721,7 @@ function battleView(){
  const row=(side,foe)=>`<div class="field ${n===1?'one':''} ${foe?'far':'near'}">${[0,1].slice(0,n).map(i=>mon(view[side][i],foe,!foe&&i===turnIdx,fxFor(side,i),view.fx&&(view.fx.slot===side+i||view.fx.from===side+i)?view.fx:null,i)).join('')}${guardHTML(side)}</div>`;
  const left=side=>'●'.repeat(b[side].pokemonLeft)+'○'.repeat(Math.max(0,need()-b[side].pokemonLeft));
  const playerHead=(side,own)=>`<span class="playerhead side-${side}${own?' ownhead':''}">${sideBadge(side)}<span class="playername">${esc(playerLabel(side))}</span>${P?'':`<span class="balls" aria-label="${esc(TT('剩低 {n} 隻',{n:b[side].pokemonLeft}))}">${left(side)}</span>`}</span>`;
- return`<div class="arena${S.battleGim?' gim':''}"><div class="bar top battlehead">${playerHead(THEM(),false)}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:P?(view.turn||b.turn):b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button></span>${playerHead(ME(),true)}${fsBtnHTML('fsbtn-battle')}</div>
+ return`<div class="arena${S.battleGim?' gim':''}${kidsOn()?' kidsarena':''}"><div class="bar top battlehead">${playerHead(THEM(),false)}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:P?(view.turn||b.turn):b.turn}))}</span><button class="mini" data-a="speed" aria-label="${esc(TT('對戰播放速度'))}">${S.speed||1}×</button></span>${playerHead(ME(),true)}${fsBtnHTML('fsbtn-battle')}</div>
  <div class="scene${view.fx&&(view.fx.crit||view.fx.kind==='faint')?' shake':''}">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div><div class="condbar" aria-label="${esc(TT('效果剩返幾多回合'))}">${condChipsHTML(view)}</div><div class="log" ${P?'data-a="skip"':''} aria-live="polite">${logHTML(P?P.i:undefined)}${S.msg?`<div role="status" class="bmsg">${esc(S.msg)}</div>`:''}</div>
  <div class="pad">${P?`<button class="wait" data-a="skip">${TT('對戰中…　撳呢度快轉 ≫')}</button>`:commands()}</div>${monInfoHTML(view)}</div>`;
 }
@@ -6557,6 +6785,7 @@ function moveDisabledReason(m,user,sel,trn){
    rematch agreement (incl. all-three in 2v1) is untouched. statsRecord
    is idempotent (WeakSet), so showing this can never double-count. */
 function resultHTML(){
+ if(kidsOn())return kidsResultHTML();
  statsRecord();
  const b=S.b,me=ME(),them=THEM();
  const res=b.winner===b[me].name?'win':b.winner===b[them].name?'lose':'draw';
@@ -6580,8 +6809,9 @@ function resultHTML(){
  return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${avSideHTML(winSide,'md')}${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}${S.mp?frAfterBattleHTML():''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div></section></div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
- const b=S.b;const leave=`<button data-a="forfeitask">${TT('投降／離開')}</button>`;
+ const b=S.b;const leave=kidsOn()?`<button data-a="forfeitask">👋 ${kidsT('唔打啦','Stop playing','やめる')}</button>`:`<button data-a="forfeitask">${TT('投降／離開')}</button>`;
  if(b.ended)return resultHTML();
+ if(S.forfeitAsk&&kidsOn())return`<h2>👋 ${kidsT('真係唔打啦？','Really stop?','本当にやめる？')}</h2><div class="bar"><button class="go" data-a="forfeit">${kidsT('係呀，唔打啦','Yes, stop','うん、やめる')}</button><button data-a="forfeitno">${kidsT('繼續打！','Keep playing!','つづける！')}</button></div>`;
  if(S.forfeitAsk)return`<h2>${TT('投降會當輸，戰績會記一負。確定投降？')}</h2><div class="bar"><button class="go" data-a="forfeit">${TT('確定投降')}</button><button data-a="forfeitno">${TT('唔投降，繼續打')}</button></div>`;
  if(S.mp&&S.mp.lost)return`<h2>${TT('連線斷咗')}</h2><p class="dim">${TT('朋友可能閂咗個頁面，或者網絡唔穩。呢場冇得繼續，開過間房再打啦。')}</p><div class="moves"><button data-a="quit">${TT('離開')}</button></div>`;
  if(S.mp&&S.mp.waiting)return`<button class="wait" disabled>${esc(S.mp.kind==='2v1'?TT('你揀好啦，等其他玩家揀…'):TT('你揀好啦，等 {name} 揀…',{name:playerLabel(THEM())}))}</button><div class="bar">${leave}</div>`;
@@ -6621,7 +6851,7 @@ function commands(){
   const tatAlly=m.id==='orderup'&&!trn?b[ME()].pokemon.find(p=>p&&!p.fainted&&tatForm(p.species.id)&&p.volatiles&&p.volatiles.commanding):null;
   const ouHint=m.id==='orderup'&&!trn&&!reason?`<span class="eff good">🍣 ${esc(tatAlly?TT('{form}：{stat}+1',{form:TT(tatForm(tatAlly.species.id)[1].replace('姿勢','')),stat:statShort(STATS[tatForm(tatAlly.species.id)[2]])}):TT('上弓攻／下垂防／平挺速'))}</span>`:'';
   const hint=(reason?`<span class="eff bad">⛔ ${esc(reason)}</span>`
-   :(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,isAsh(f)?ashName():zh((f.illusion||f).species.name)))} ${effText(x)} <small>${effMult(x)}</small></span>`}).join(''):'')+ouHint;
+   :(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,isAsh(f)?ashName():zh((f.illusion||f).species.name)))} ${kidsOn()?kidsEffText(x):effText(x)}${kidsOn()?'':` <small>${effMult(x)}</small>`}</span>`}).join(''):'')+ouHint;
   return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''}${reason?` title="${esc(d.zh+'：'+reason)}" aria-label="${esc(d.zh+'：'+reason)}"`:''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
  /* Bench is inline under the moves: one tap on the Pokemon switches.
     The old flow (tap 換人 to open a panel, then tap the Pokemon) read
@@ -6645,7 +6875,7 @@ function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='
   const before=snapshot(),from=logEvents().length;
   if(S.battleGim&&!gimChoiceOK(b,'p1',parts.join(', '))){S.msg=TT('每場每邊最多用兩種系統，呢個指令用唔到。');return}
   const rkLvl=S.rankCtx&&S.rankCtx.kind==='cpu'?S.rankCtx.level:(S.level||'hard');
-   let reply=rkLvl==='hard'?smartChoice():aiChoice();
+   let reply=S.kidsBattle?kidsAiChoice():rkLvl==='hard'?smartChoice():aiChoice();
    if(S.rankCtx&&S.rankCtx.weak&&reply&&Math.random()<.3*S.rankCtx.weak){
     const opts2=jointOptions('p2',3,8);if(opts2.length)reply=opts2[Math.floor(Math.random()*opts2.length)]}
   if(S.battleGim&&reply&&!gimChoiceOK(b,'p2',reply))reply='default';
@@ -7471,7 +7701,10 @@ function mpLost(why){const m=S.mp;if(!m)return;
  else if(!battleStarted()){mpDeadRoom(why||TT('朋友離開咗房間。'));return}
  else{m.lost=true;m.waiting=false;S.msg=why||TT('連線斷咗。')}
  render()}
-function mpOwnTeam(check,gim){gim=gim===undefined?!!S.gim:!!gim;const ms=members();if(ms.length<6){S.msg=teamReadyReason(gim,S.team);return null}
+function mpOwnTeam(check,gim){gim=gim===undefined?!!S.gim:!!gim;
+ if(kidsOn()){if(gim){S.msg=kidsT('呢間房太難啦，叫大人開普通房啦。','This room is too hard — ask for a normal room.','この部屋は難しいよ。普通の部屋にしてね。');return null}
+  return JSON.parse(JSON.stringify(kidsTeam()))}
+ const ms=members();if(ms.length<6){S.msg=teamReadyReason(gim,S.team);return null}
  if(check!==false){const err=validate(ms,gim);if(err){S.msg=TT('呢隊未可以出戰：')+'\n'+err.map(e=>tr(e)).join('\n');return null}}
  return JSON.parse(JSON.stringify(ms)).map(m=>({...m,nick:cleanNick(m.nick),shiny:m.shiny===true}))}
 function mpCleanIncoming(t,force,gim){gim=gim===undefined?!!S.gim:!!gim;
@@ -7493,6 +7726,7 @@ function mpPeerError(msg){const m=S.mp;
  S.mode=old;
  return TT('你隊伍喺房主嘅{mode}規則下出唔到戰：',{mode:TT(t[1])})+'\n'+detail+'\n［E-TEAM］'}
 function mpAdoptGim(gim){const m=S.mp;gim=!!gim;
+ if(kidsOn()&&gim){mpLost(kidsT('呢間房太難啦，叫大人開普通單打房啦。','This room is too hard — ask a grown-up for a normal singles room.','この部屋は難しいよ。普通のシングルにしてもらってね。'));return false}
  if(gim===!!S.gim)return true; /* already on the host's mode: keep the joined team */
  setGim(gim);
  if(members().length<6){mpLost(teamReadyReason(gim,S.team));return false}
@@ -7527,9 +7761,9 @@ function mpJoin(codeArg){
  const team=mpOwnTeam(false);if(!team){render();return} /* host validates under the host's rules */
  const m=S.mp={role:'guest',phase:'lobby',code,status:'第 1/3 步：連緊中繼伺服器…',
   team,playerName:ownName(),game:0,seq:0,waiting:false,
-   rankAgree:!!(S.rankJoin||S.rankOpt)};S.rankJoin=false;
+   rankAgree:kidsOn()?false:!!(S.rankJoin||S.rankOpt)};S.rankJoin=false;
  render();mpInitNet(m)}
-function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim,avatars){gim=!!gim;
+function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim,avatars){gim=!!gim;S.kidsBattle=kidsOn();
  const m=S.mp;m.phase='battle';m.game=game;m.seq=0;m.cycle=null;m.waiting=false;
  m.lost=false;m.forfeit=false;S.forfeitInfo=null;S.forfeitAsk=false;m.rematchMine=false;m.rematchTheirs=false;m.hostTeam=hostTeam;m.guestTeam=guestTeam;
  S.mode=mode;S.me=m.role==='host'?'p1':'p2';m.gim=gim;S.battleGim=gim;S.gimSel='';S.mega=false;
@@ -8324,7 +8558,7 @@ function frTeamsHTML(f){const list=statsOf().teams[frCleanCode(f&&f.code)]||[];
 function frRow(f,button){const on=frOnline(f),vs=statsOf().vs[frCleanCode(f&&f.code)];
  const rkf=rkOf().friends[frCleanCode(f&&f.code)];
  const open=S.frProfileOpen===frCleanCode(f&&f.code)||S.frTeamsOpen===frCleanCode(f&&f.code);
- return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'sm',false,frName(f))}<button class="frnamebtn frname" data-a="frprofile" data-v="${f.code}" aria-expanded="${open}">${esc(frName(f))}</button>${f.spec&&f.spec.sp&&D.species[f.spec.sp]?`<span title="${esc(gmT('專精','Specialty','得意'))}">${sprite(f.spec.sp,'spr-teamtab',f.spec.shiny)}</span>`:''}${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${f.cos&&f.cos.title?gmTitleHTML(f.cos.title):''}${f.status?`<span class="dim">💬 ${esc(f.status)}</span>`:''}${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}${open?frProfileHTML(f):''}</div>`}
+ return`<div class="frrow"><span class="frdot ${on?'on':''}" aria-hidden="true"></span>${avHTML(f&&f.av,'md',false,frName(f))}<button class="frnamebtn frname" data-a="frprofile" data-v="${f.code}" aria-expanded="${open}">${esc(frName(f))}</button>${f.spec&&f.spec.sp&&D.species[f.spec.sp]?`<span title="${esc(gmT('專精','Specialty','得意'))}">${sprite(f.spec.sp,'spr-teamtab',f.spec.shiny)}</span>`:''}${rkf?`<span class="dim">${rkBallHTML(rkf[S.mode==='d'?'d':'s'].step)}${esc(rkLabel(rkf[S.mode==='d'?'d':'s'].step))}</span>`:''}<span class="dim">${TT(on?'在線':'未見到在線')}</span>${f.cos&&f.cos.title?gmTitleHTML(f.cos.title):''}${f.status?`<span class="dim">💬 ${esc(f.status)}</span>`:''}${vs?`<span class="dim frh2h">${esc(TT('1對1 {x}',{x:wldText(vs)}))}</span>`:''}${button}${open?frProfileHTML(f):''}</div>`}
 function frView(){
  const notReady=teamReadyReason(!!S.gim,S.team,true,S.mode);
  return`<div class="card setuppanel" data-bpanel="friends"><div class="frlist"><h2>${TT('朋友名單')}</h2>
@@ -8333,7 +8567,8 @@ function frView(){
   ${rkOptHTML()}
   ${notReady?`<p class="bad">${esc(notReady)}</p>`:''}
   ${S.friends.length?S.friends.map(f=>frRow(f,`<button class="go" data-a="frdirect" data-v="${f.code}" ${notReady?'disabled':''}>${TT('邀請對打')}</button><button data-a="frprofile" data-v="${f.code}" aria-expanded="${S.frProfileOpen===f.code}">👤 Profile</button><button data-a="frremove" data-v="${f.code}">${TT('移除')}</button>`)).join('')+
-   `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`
+   `<p class="dim">${TT('未見到在線都邀請得，不過佢可能收唔到。')}</p>`+
+   (S.friends.some(f=>!f.av)?`<p class="dim">🖼️ ${gmT('有朋友未同步頭像（淨係見到字母）：等佢開住遊戲上線，或者更新到最新版，頭像就會自動出現。朋友自己上載嘅相只存喺佢部機，呢度見到嘅係佢揀嘅小精靈／預設頭像。','Some friends have not synced an avatar yet (letter only): once they open the game online or update to the latest version it appears automatically. A photo they uploaded stays on their device; here you see their chosen Pokémon/preset avatar.','まだアイコンが同期されていない友だちがいます（文字だけ）。オンラインになるか最新版に更新すると自動で表示されます。アップロードした写真は本人の端末だけに保存され、ここでは選んだポケモン／プリセットが見えます。')}</p>`:'')
    :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}
   </div><div class="frside"><div class="fraddrow"><label class="f">${TT('輸入朋友碼')}<input id="friendcodein" value="${esc(S.frInput||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button data-a="fradd">${TT('加朋友')}</button></div>
   <details class="frcodebox" id="frcodebox" ${S.frCodeOpen?'open':''}><summary>${TT('我嘅朋友碼')}</summary>
@@ -8348,7 +8583,7 @@ function frHostHTML(){const m=S.mp;
  ${S.friends.length?S.friends.map(f=>frRow(f,`<button data-a="frinvite" data-v="${f.code}" ${m.claimed===false?'disabled':''}>${TT('邀請')}</button>`)).join('')
   :`<p class="dim">${TT('未有朋友。入朋友嘅朋友碼，或者打完一場再加對方。')}</p>`}`}
 const frBusy=()=>!!(S.mp||S.b);
-function frInviteHTML(){const x=FR.invite;if(!x)return'';
+function frInviteHTML(){if(kidsOn())return kidsInviteHTML();const x=FR.invite;if(!x)return'';
  if(Date.now()>x.expires){FR.invite=null;return''}
  if(frBusy())return''; /* never yank anyone out of a battle or a room */
  const known=S.friends.find(f=>f.code===x.from),
@@ -8432,12 +8667,12 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),musPick:musPickClean(j.musPick,'battle'),musMenuPick:musPickClean(j.musMenuPick,'menu'),musFull:j.musFull!==false,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
   playerName:cleanPlayerName(j.playerName),friendCode:code,
-  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank),game:gmClean(j.game)}}
+  friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code),rank:rkClean(j.rank),game:gmClean(j.game),kids:kidsClean(j.kids,true)}}
 function trExportData(){frOwnCode();
  return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
   ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,names:S.names,
   playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
-  stats:S.stats,rank:S.rank,game:S.game})}
+  stats:S.stats,rank:S.rank,game:S.game,kids:S.kids})}
 function trMakeCode(data){
  const body=trEncode(MP_ENC.encode(JSON.stringify({v:1,app:'champions',data})));
  return TR_PREFIX+'1.'+body+'.'+mpHash('champ-transfer-1|'+body)}
@@ -8592,11 +8827,13 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
 function frAcceptInvite(){const x=FR.invite;
  if(!x||frBusy())return;
  if(Date.now()>x.expires){FR.invite=null;return}
+ if(kidsOn()&&(x.kind==='2v1'||x.gim||x.rk)){
+  S.msg=kidsT('呢場太難啦，叫大人開普通單打房啦。','This one is too hard — ask a grown-up for a normal singles room.','これは難しいよ。普通のシングルにしてもらってね。');return}
  const gimInvite=x.kind==='2v1'?false:!!x.gim,
   notReady=teamReadyReason(gimInvite,inviteTeamFor(gimInvite),false,x.mode);
  if(notReady){S.msg=notReady;return} /* keep the invite, name the mode */
- setGim(gimInvite);
- if(members().length<6){S.msg=teamReadyReason(gimInvite,S.team,false,x.mode);return}
+ if(!kidsOn())setGim(gimInvite);
+ if(!kidsOn()&&members().length<6){S.msg=teamReadyReason(gimInvite,S.team,false,x.mode);return}
  FR.invite=null;S.tab='battle';S.roomKind=x.kind;S.mode=x.mode;S.rankJoin=!!x.rk;
  mpJoin(x.room)}
 /* Every relay payload is untrusted: bounded size, exact types, canonical
@@ -9863,6 +10100,15 @@ function weakSummaryHTML(){
 
 /* ---------- events ---------- */
 const A={
+ kidsenter(){kidsEnter()},kidscpu(){kidsStartCpu();if(S.b)fsAuto()},
+ kidsjoin(){const code=document.getElementById('kidsroom')?.value||'';
+  S.roomInput=code;S.rankJoin=false;S.rankOpt=false;mpJoin(code);if(S.mp)fsAuto()},
+ kidsauto(){S.pick=[0,1,2,3].slice(0,need());A.preview()},
+ kidsback(){kidsQuit()},
+ kidsexitask(){S.kidsExitAsk=true},kidsexitno(){S.kidsExitAsk=false},
+ kidsexit(){const v=document.getElementById('kidsexitans')?.value;
+  if(String(v||'').trim()==='7')kidsExit();
+  else S.msg=kidsT('唔啱呀，大人再諗下。','Not quite — grown-up, try again.','ちがうよ。もう一度考えてね。')},
  pro(i){const t=PRO[+i];if(!t)return;if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
   if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
   remember();const where=placeTeam(TT(t.name),proTeam(+i));S.mode=t.mode||'d';S.cur=0;
@@ -9878,27 +10124,27 @@ const A={
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='board')lbOpen();if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','board','replay'].includes(v)){S.recTab=v;if(v==='board'&&homeCtx()){openHomePanel('board');lbOpen()}else if(homeCtx())openHomePanel('records');else{S.tab='records';S.lbOpen=v==='board';if(v==='board')lbOpen()}}},
  gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},gmshoptype(v){S.gmShopType=v},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
- avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
+ avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avbg(v){const d=AV_BGS[v];if(!d)return;
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
-  avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save()},
+  avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avframe(v){const d=AV_FRAMES[v];if(!d)return;
   if(v==='admin'&&!gmOf().adminFrame){S.msg=gmT('👑 ADMIN 專屬框未解鎖，喺下面入碼啦。','👑 The ADMIN frame is locked. Enter the code below.','👑 ADMINフレームは未解除です。下にコードを入力してください。');return}
   if(v==='friend'&&!gmOf().friendFrame){S.msg=gmT('⭐ FRIEND 專屬框未解鎖，喺下面入碼啦。','⭐ The FRIEND frame is locked. Enter the code below.','⭐ FRIENDフレームは未解除です。下にコードを入力してください。');return}
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
-  avOf().frame=v;gmOf().cos.avframe=d[3]?v:'';S.msg='';save()},
+  avOf().frame=v;gmOf().cos.avframe=d[3]?v:'';S.msg='';save();frAnnounce(true);lbPublish(true)},
  avadminunlock(){const el=document.getElementById('avadmincode');
   const code=String(el&&el.value||S.avAdminCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
   S.avAdminCode=code;
   if(code!==AV_ADMIN_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
   const g=gmOf();g.adminFrame=true;g.avatar.frame='admin';S.avAdminCode='';
-  S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！');save()},
+  S.msg=gmT('👑 解鎖咗 ADMIN 專屬框，已經幫你戴上！','👑 ADMIN frame unlocked and equipped!','👑 ADMINフレームを解除して装備しました！');save();frAnnounce(true);lbPublish(true)},
  avfriendunlock(){const el=document.getElementById('avfriendcode');
   const code=String(el&&el.value||S.avCode||'').trim().toUpperCase().replace(/[\s-]/g,'');
   S.avCode=code;
   if(code!==AV_FRIEND_CODE){S.msg=gmT('個碼唔啱，再試下啦。','That code is not right. Try again.','コードが違います。もう一度試してください。');return}
   const g=gmOf();g.friendFrame=true;g.avatar.frame='friend';S.avCode='';
-  S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！');save()},
+  S.msg=gmT('⭐ 解鎖咗 FRIEND 專屬框，已經幫你戴上！','⭐ FRIEND frame unlocked and equipped!','⭐ FRIENDフレームを解除して装備しました！');save();frAnnounce(true);lbPublish(true)},
  avusemon(){S.avCustom=false;save()},
  avusecustom(){if(AV_BLOB){S.avCustom=true;save()}},
  avremovecustom(){avRemoveCustom()},battletab(v){A.btab(v)},gmtab(v){if(['missions','ach','shop'].includes(v)){S.gmTab=v;if(homeCtx())openHomePanel(v)}},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
@@ -9983,8 +10229,8 @@ const A={
  forfeitask(){if(battleStarted()&&!S.b.ended)S.forfeitAsk=true},
  forfeitno(){S.forfeitAsk=false},
  forfeit(){ownForfeit()},
- quit(){stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';else if(S.battleTab==='home'){openHomePanel('battle');S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
- host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
+ quit(){if(kidsOn()){kidsQuit();return}stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';else if(S.battleTab==='home'){openHomePanel('battle');S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
+ host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){if(kidsOn()){kidsQuit();return}mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
    navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製房間碼。');render()},fallback);
@@ -10108,7 +10354,7 @@ if(c==='muspick'){S.musPick=musPickClean(e.target.value,'battle');save();musicSy
 if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();musicSync();render();return}
 if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
 if(c==='avfile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)avUpload(f);return}
-if(c==='avshiny'){avOf().shiny=e.target.checked===true;save();render();return}
+if(c==='avshiny'){avOf().shiny=e.target.checked===true;save();frAnnounce(true);lbPublish(true);render();return}
 if(c==='pfspecshiny'){gmOf().spec.shiny=e.target.checked===true&&!!gmOf().spec.sp;save();frAnnounce(true);render();return}
 if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='opening'){gmOf().opening=['full','short','off'].includes(e.target.value)?e.target.value:'full';if(gmOf().opening==='off')OP.show=false;save();render();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='rankopt'){S.rankOpt=e.target.checked===true;render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
@@ -10149,7 +10395,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='eb9b64c8ed5c';
+const CHAMP_BUILD='b68b41da275e';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
