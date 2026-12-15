@@ -149,6 +149,7 @@ html.fight #app>.kids{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-act
 .kids .pad button{min-height:56px;font-size:19px;font-weight:900}
 .kids .log{font-size:17px}
 .kids .tgtbtn{min-height:110px;font-size:21px;border-radius:20px}
+.kids .tgtbtn.kidstgt-ally{opacity:.75;filter:none;background:#fdf2f8;border:3px dashed #f472b6;cursor:not-allowed}
 @media (max-width:520px){.kidsteams{grid-template-columns:1fr}.kidsteamcard .kidminis img.spr{width:44px;height:44px}.kids h1{font-size:34px}.kidsbig{font-size:26px;min-height:76px}.kidsteam .kidmon img.spr{width:72px;height:72px}.kidspick button{min-height:132px;font-size:21px}}
 </style></head><body>
 <title>Pokémon Champions</title>
@@ -6224,21 +6225,21 @@ function kidsTeam(id){id=id||kidsOf().team;
   kidsMon('sylveon','leftovers','pixilate','modest',['hypervoice','moonblast','psyshock','shadowball'],[32,0,2,32,0,0]),
   kidsMon('mimikyu','lumberry','disguise','adamant',['playrough','shadowclaw','shadowsneak','woodhammer'],[2,32,0,0,0,32]),
   kidsMon('azumarill','assaultvest','hugepower','adamant',['liquidation','playrough','aquajet','icepunch'],[32,32,2,0,0,0]),
-  kidsMon('snorlax','chestoberry','thickfat','adamant',['bodyslam','earthquake','crunch','icepunch'],[32,32,2,0,0,0])];
+  kidsMon('snorlax','chestoberry','thickfat','adamant',['bodyslam','stompingtantrum','crunch','icepunch'],[32,32,2,0,0,0])];
  if(id==='dragon')return[
-  kidsMon('charizard','charizarditex','blaze','jolly',['flareblitz','dragonclaw','earthquake','thunderpunch'],[2,32,0,0,0,32]),
-  kidsMon('garchomp','sitrusberry','roughskin','jolly',['earthquake','dragonclaw','rockslide','ironhead'],[2,32,0,0,0,32]),
-  kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','earthquake','firepunch'],[32,32,2,0,0,0]),
-  kidsMon('salamence','expertbelt','intimidate','jolly',['dragonclaw','dualwingbeat','earthquake','rockslide'],[2,32,0,0,0,32]),
+  kidsMon('charizard','charizarditex','blaze','jolly',['flareblitz','dragonclaw','rockslide','thunderpunch'],[2,32,0,0,0,32]),
+  kidsMon('garchomp','sitrusberry','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','ironhead'],[2,32,0,0,0,32]),
+  kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','icepunch','firepunch'],[32,32,2,0,0,0]),
+  kidsMon('salamence','expertbelt','intimidate','jolly',['dragonclaw','dualwingbeat','firefang','rockslide'],[2,32,0,0,0,32]),
   kidsMon('hydreigon','leftovers','levitate','modest',['darkpulse','dragonpulse','flashcannon','earthpower'],[2,0,0,32,0,32]),
   kidsMon('dragapult','focussash','clearbody','timid',['shadowball','dragonpulse','flamethrower','thunderbolt'],[2,0,0,32,0,32])];
  return[
   kidsMon('charizard','charizarditey','blaze','modest',['flamethrower','solarbeam','airslash','scorchingsands'],[2,0,0,32,0,32]),
-  kidsMon('garchomp','sitrusberry','roughskin','jolly',['earthquake','dragonclaw','rockslide','firefang'],[2,32,0,0,0,32]),
-  kidsMon('greninja','expertbelt','protean','timid',['surf','icebeam','darkpulse','grassknot'],[2,0,0,32,0,32]),
+  kidsMon('garchomp','sitrusberry','roughskin','jolly',['stompingtantrum','dragonclaw','rockslide','firefang'],[2,32,0,0,0,32]),
+  kidsMon('greninja','expertbelt','protean','timid',['hydropump','icebeam','darkpulse','grassknot'],[2,0,0,32,0,32]),
   kidsMon('lucario','focussash','innerfocus','jolly',['closecombat','bulletpunch','meteormash','crunch'],[2,32,0,0,0,32]),
   kidsMon('gardevoir','leftovers','trace','modest',['moonblast','psychic','shadowball','dazzlinggleam'],[32,0,2,32,0,0]),
-  kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','earthquake','firepunch'],[32,32,2,0,0,0])]}
+  kidsMon('dragonite','weaknesspolicy','multiscale','adamant',['dragonclaw','extremespeed','icepunch','firepunch'],[32,32,2,0,0,0])]}
 function kidsCpuTeam(){return[
  kidsMon('azumarill','oranberry','thickfat','adamant',['aquatail','playrough','icepunch','aquajet'],[16,16,0,0,0,0]),
  kidsMon('ampharos','sitrusberry','static','modest',['thunderbolt','dragonpulse','powergem','dazzlinggleam'],[16,0,0,16,0,0]),
@@ -6971,8 +6972,12 @@ function commands(){
  if(req.forceSwitch)return`<h2>${sideBadge(ME())} ${esc(TT('{name}：揀邊隻上場？',{name}))}</h2><div class="moves">${sw||`<button data-a="pass">${TT('冇得換')}</button>`}</div><div class="bar">${back}${leave}</div>`;
  const act=req.active[idx];
  if(S.pending){const t=S.pending.target,mid=act.moves[S.pending.j-1].id;const foes=[0,1].map(i=>[i+1,b[THEM()].active[i]]);const ally=[[-(2-idx),b[ME()].active[1-idx]]];const self=[[-(idx+1),b[ME()].active[idx]]];
+  /* Kids doubles: never let her hit her own ally. Damaging moves list
+     foes first (default) and the ally card is disabled + labelled;
+     beneficial ally-target moves stay selectable. Normal mode same. */
+  const kidsDmg=kidsOn()&&(S.pending.dmg!==undefined?S.pending.dmg:damaging(mid));
   const list=(t==='adjacentAlly'?ally:t==='adjacentAllyOrSelf'?ally.concat(self):t==='adjacentFoe'?foes:foes.concat(ally)).filter(([,p])=>p&&!p.fainted);
-  return`<h2>${esc(TT('{move}：打邊個？',{move:S.pending.zh}))}</h2><div class="moves">${list.map(([v,p])=>{const cmd=isCmd(p);return`<button class="tgtbtn" ${cmd?'disabled aria-disabled="true"':`data-a="target" data-v="${v}"`}><span class="tgttop">${sprite(isAsh(p)?'greninjaash':(p.illusion||p).species.id,'spr-pick',p.illusion?shinyOf(battleMember(v>0?THEM():ME(),(p.illusion||p).species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(v>0?THEM():ME(),p.set?toID(p.set.species):p.species.id)))}${sideBadge(v>0?THEM():ME())}<span class="tgtwho">${TT(v>0?'對手':'自己人')}</span></span><span class="tgtname">${nameHTML(battleNick(v>0?THEM():ME(),(p.illusion||p).species.id),isAsh(p)?ashName():zh((p.illusion||p).species.name))}</span>${cmd?`<span class="efftag">🍣 ${TT('合體中無法選中')}</span>`:S.pending.gt?effTag(effVsType(S.pending.gt,p)):damaging(mid)?effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`}).join('')}</div><div class="bar"><button data-a="cancel">${TT('返去揀招')}</button></div>`}
+  return`<h2>${esc(kidsOn()?kidsT('{move}：打邊個對手？','{move}: which opponent?','{move}：どの相手をこうげきする？').replace('{move}',S.pending.zh):TT('{move}：打邊個？',{move:S.pending.zh}))}</h2><div class="moves">${list.map(([v,p])=>{const cmd=isCmd(p),kidsAlly=kidsDmg&&v<0;return`<button class="tgtbtn${kidsAlly?' kidstgt-ally':''}" ${cmd||kidsAlly?'disabled aria-disabled="true"':`data-a="target" data-v="${v}"`}><span class="tgttop">${sprite(isAsh(p)?'greninjaash':(p.illusion||p).species.id,'spr-pick',p.illusion?shinyOf(battleMember(v>0?THEM():ME(),(p.illusion||p).species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(v>0?THEM():ME(),p.set?toID(p.set.species):p.species.id)))}${sideBadge(v>0?THEM():ME())}<span class="tgtwho">${kidsOn()&&v<0?kidsT('自己友','Your friend','なかま'):TT(v>0?'對手':'自己人')}</span></span><span class="tgtname">${nameHTML(battleNick(v>0?THEM():ME(),(p.illusion||p).species.id),isAsh(p)?ashName():zh((p.illusion||p).species.name))}</span>${kidsAlly?`<span class="efftag">💖 ${kidsT('自己友，唔好打','Your friend — don’t hit!','なかまだよ、こうげきしないでね')}</span>`:cmd?`<span class="efftag">🍣 ${TT('合體中無法選中')}</span>`:S.pending.gt?effTag(effVsType(S.pending.gt,p)):damaging(mid)?effTag(effVs(mid,p,b[ME()].active[idx],S.pending.mega)):''}</button>`}).join('')}</div><div class="bar"><button data-a="cancel">${TT('返去揀招')}</button></div>`}
  if(S.panel==='switch')return`<h2>${sideBadge(ME())} ${esc(TT('{name}：換邊隻？',{name}))}</h2><div class="moves">${sw||`<span class="dim">${TT('冇得換。')}</span>`}</div><div class="bar"><button data-a="panel" data-v="">${TT('返去揀招')}</button></div>`;
  const canMega=!S.battleGim&&act.canMegaEvo&&!S.cmd.some(c=>c.mega);
  const foes=b[THEM()].active.filter(p=>p&&!p.fainted&&!isCmd(p));
@@ -6990,8 +6995,12 @@ function commands(){
   const d=trn?{zh:trn.name,t:trn.t,p:trn.p}:{...base,t:now.t,p:now.p};
   const changed=!trn&&d.t!==base.t;
   const cmdDis=S.mode==='d'&&(trn?trn.target:m.target)==='adjacentAlly'&&isCmd(b[ME()].active[1-idx]);
-  const dis=m.disabled||cmdDis||((sel==='dynamax'||sel==='zmove')&&(!trn||trn.disabled));
-  const reason=cmdDis?TT('合體中無法選中'):dis?moveDisabledReason(m,user,sel,trn):'';
+  /* Kids doubles: damaging moves that would hit her ally (spread
+     allAdjacent, or ally-only targets) are disabled outright. */
+  const kidsAllyHit=kidsOn()&&S.mode==='d'&&(trn?trn.p>0:damaging(m.id))
+   &&['allAdjacent','adjacentAlly','adjacentAllyOrSelf'].includes(trn?trn.target:m.target);
+  const dis=m.disabled||cmdDis||kidsAllyHit||((sel==='dynamax'||sel==='zmove')&&(!trn||trn.disabled));
+  const reason=kidsAllyHit?kidsT('會打埋自己友，唔用啦','Would hit your friend','なかまにも当たっちゃう'):cmdDis?TT('合體中無法選中'):dis?moveDisabledReason(m,user,sel,trn):'';
   const effOf=f=>trn?effVsType(trn.t,f):effVs(m.id,f,user,S.mega);
   const tatAlly=m.id==='orderup'&&!trn?b[ME()].pokemon.find(p=>p&&!p.fainted&&tatForm(p.species.id)&&p.volatiles&&p.volatiles.commanding):null;
   const ouHint=m.id==='orderup'&&!trn&&!reason?`<span class="eff good">🍣 ${esc(tatAlly?TT('{form}：{stat}+1',{form:TT(tatForm(tatAlly.species.id)[1].replace('姿勢','')),stat:statShort(STATS[tatForm(tatAlly.species.id)[2]])}):TT('上弓攻／下垂防／平挺速'))}</span>`:'';
@@ -10479,11 +10488,14 @@ const A={
    mega=S.battleGim?sel==='mega':!!S.mega,
    suffix=S.battleGim?(sel&&!dyn?' '+GIM_SUFFIX[sel]:''):(mega?' mega':''),
    gim=suffix&&S.battleGim?sel:'',target=trn?trn.target:m.target;
+  if(kidsOn()&&S.mode==='d'&&(trn?trn.p>0:damaging(m.id))
+   &&['allAdjacent','adjacentAlly','adjacentAllyOrSelf'].includes(target))return;
   if(S.mode==='d'&&['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf'].includes(target)){
-   S.pending={j:+v+1,target,zh:trn?trn.name:D.moves[m.id]?.zh||m.move,mega,gim,suffix,gt:trn&&trn.p?trn.t:''};return}
+   S.pending={j:+v+1,target,zh:trn?trn.name:D.moves[m.id]?.zh||m.move,mega,gim,suffix,gt:trn&&trn.p?trn.t:'',dmg:trn?trn.p>0:damaging(m.id)};return}
   push({s:`move ${+v+1}${suffix}`,mega,gim})},
  target(v){const p=S.pending,b=S.b,tgt=+v>0?b[THEM()].active[+v-1]:b[ME()].active[-v-1];
   if(!p||isCmd(tgt))return;
+  if(kidsOn()&&+v<0&&p.dmg)return; /* kids: never hit own ally */
   push({s:`move ${p.j} ${+v>0?'+'+v:v}${p.suffix!==undefined?p.suffix:p.mega?' mega':''}`,mega:p.mega,gim:p.gim||''})},
  mega(){S.mega=!S.mega},
  gimsel(v){S.gimSel=S.gimSel===v?'':v;S.mega=S.gimSel==='mega'},
@@ -10548,7 +10560,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='7195da7d3118';
+const CHAMP_BUILD='09938c5dc216';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
