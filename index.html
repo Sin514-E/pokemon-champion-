@@ -1560,7 +1560,7 @@ const I18N={
 "　{mon}嘅招式失敗咗！":["　{mon}’s move failed!", "　{mon}の技は失敗した！"],
 "　{mon}嘅招式冇目標！":["　{mon}’s move had no target!", "　{mon}の技は相手がいなかった！"],
 "　招式冇目標！":["　The move had no target!", "　技の相手がいなかった！"],
-"混亂隊伍同正常模式分開儲；每邊每場只揀一種：Mega／極巨／太晶／Z":["Chaos teams are stored separately; each side picks one per battle: Mega / Dynamax / Tera / Z", "混沌チームは通常と別保存。各サイド1戦に1つだけ：メガ／ダイマックス／テラ／Z"],
+"混亂隊伍同正常模式分開儲；每邊每場最多用兩種：Mega／極巨／太晶／Z":["Chaos teams are stored separately; each side may use up to two per battle: Mega / Dynamax / Tera / Z", "混沌チームは通常と別保存。各サイド1戦に最大2種類まで：メガ／ダイマックス／テラ／Z"],
 "儲唔到資料：瀏覽器儲存可能滿咗或者俾人封鎖。請去朋友頁製作轉移碼做備份。":["Could not save: browser storage may be full or blocked. Make a transfer code on the Friends page as a backup.", "保存できません。ブラウザの保存領域が満杯かブロックされているかもしれません。友だちページで引き継ぎコードを作ってバックアップしてください。"],
 "之前儲低嘅資料損壞咗，已經另外留低一份，今次由空白開始。":["The saved data was damaged. A copy was kept aside, and this start is blank.", "保存データが壊れていました。コピーを別に残し、今回は空の状態で始めます。"],
 "自動複製唔到，請自己抄房間碼：{code}":["Could not copy automatically. Please copy the room code yourself: {code}", "自動コピーできませんでした。部屋コードを自分で写してください：{code}"],
@@ -1821,8 +1821,8 @@ const I18N={
 "混亂模式（全系統）":["Chaos mode (all systems)", "全システムモード"],
 "混亂模式（全系統）：開":["Chaos mode (all systems): ON", "混沌モード（全システム）：オン"],
 "混亂模式（全系統）：關":["Chaos mode (all systems): OFF", "混沌モード（全システム）：オフ"],
-"Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。閂咗就係正常 REG M-D。":["Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle. Off is the normal REG M-D.", "メガシンカ／ダイマックス／テラスタル／Zワザ。各チーム1戦に1種類だけ。オフは通常のREG M-D。"],
-"混亂模式（全系統）：每場每邊只可以揀一種（Mega／極巨化／太晶化／Z招式），用咗一種，其他三種即刻鎖。":["All-systems mode: each side picks only one per battle (Mega / Dynamax / Terastallize / Z-Move); using one locks the other three.", "全システムモード：各チーム1戦に1種類だけ（メガシンカ／ダイマックス／テラスタル／Zワザ）。1つ使うと残り3つはロックされます。"],
+"Mega／極巨化／太晶化／Z招式，每場每邊最多用兩種。閂咗就係正常 REG M-D。":["Mega / Dynamax / Terastallize / Z-Move — each side may use up to two per battle. Off is the normal REG M-D.", "メガシンカ／ダイマックス／テラスタル／Zワザ。各チーム1戦に最大2種類まで。オフは通常のREG M-D。"],
+"混亂模式（全系統）：每場每邊最多用兩種（Mega／極巨化／太晶化／Z招式），每種用一次，用咗兩種其他即刻鎖。":["All-systems mode: each side may use up to two per battle (Mega / Dynamax / Terastallize / Z-Move), each once; after two, the rest lock.", "全システムモード：各チーム1戦に最大2種類まで（メガシンカ／ダイマックス／テラスタル／Zワザ）。各1回まで、2種類使うと残りはロックされます。"],
 "太晶屬性":["Tera type", "テラスタイプ"],
 "超極巨化（極巨化嗰陣變超極巨形態）":["Gigantamax (Gigantamax form when Dynamaxing)", "キョダイマックス（ダイマックス時にキョダイのすがた）"],
 "極巨化":["Dynamax", "ダイマックス"],
@@ -1832,9 +1832,14 @@ const I18N={
 "Mega":["Mega", "メガシンカ"],
 "太晶化（{type}）":["Terastallize ({type})", "テラスタル（{type}）"],
 "✓ {x} 已揀，揀招啦":["✓ {x} selected — pick a move", "✓ {x} 選択中、技を選んで"],
-"已用{x}，其他系統鎖咗":["Used {x} — the other systems are locked", "{x} 使用済み、他はロック中"],
+"已用{x}，機制 {n}/2":["Used {x} — systems {n}/2", "{x} 使用済み、システム {n}/2"],
 "今回合已揀{x}":["{x} already picked this turn", "このターンは{x}を選択済み"],
 "對手已用{x}":["Opponent used {x}", "相手は{x}使用済み"],
+"機制 {n}/2":["Systems {n}/2", "システム {n}/2"],
+"每邊每場最多用兩種系統":["up to two systems per side", "各サイド最大2種類まで"],
+"已用{x}，其他系統鎖咗（機制 2/2）":["Used {x} — the other systems are locked (systems 2/2)", "{x} 使用済み、他はロック中（システム 2/2）"],
+"朋友個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。":["Your friend is on the old rule (one system per side), so a second system may be rejected on their side. Ask them to update to the latest version.", "友だちは旧ルール（各サイド1種類だけ）のバージョンです。2種類目は相手側で拒否されるかもしれません。最新版に更新してもらってください。"],
+"房主個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。":["The host is on the old rule (one system per side), so a second system may be rejected on their side. Ask them to update to the latest version.", "ホストは旧ルール（各サイド1種類だけ）のバージョンです。2種類目は相手側で拒否されるかもしれません。最新版に更新してもらってください。"],
 "極巨化中":["Dynamaxed", "ダイマックス中"],
 "超極巨化中":["Gigantamaxed", "キョダイマックス中"],
 "太晶 {type}":["Tera {type}", "テラ {type}"],
@@ -1845,7 +1850,7 @@ const I18N={
 "{mon}太晶化成{type}屬性！":["{mon} Terastallized into the {type} type!", "{mon}は{type}タイプにテラスタルした！"],
 "{mon}嘅Z力量爆發！":["{mon} unleashed its Z-Power!", "{mon}のZパワーがほとばしる！"],
 "　{mon}擋唔晒，照樣受傷！":["  {mon} couldn't fully protect itself!", "　{mon}は守りきれずダメージを受けた！"],
-"每場每邊只可以揀一種系統，呢個指令用唔到。":["Each side can pick only one system per battle, so that command won't work.", "各チーム1戦に1種類だけなので、その指令は使えません。"],
+"每場每邊最多用兩種系統，呢個指令用唔到。":["Each side may use at most two systems per battle, so that command won't work.", "各チーム1戦に最大2種類までなので、その指令は使えません。"],
 "2 對 1 暫時只限正常規則；全系統模式請打電腦或者 1 對 1 朋友房。":["2 vs 1 is normal rules only for now; for all-systems mode, play the computer or a 1 vs 1 friend room.", "2対1は今は通常ルールのみ。全システムモードはコンピュータ戦か1対1の友だち部屋で。"],
 "朋友個版本未有全系統模式。請叫佢更新到最新版再入房。［E-GIM］":["Your friend's version has no all-systems mode yet. Ask them to update to the latest version and rejoin. [E-GIM]", "友だちのバージョンには全システムモードがありません。最新版に更新して入り直してもらってください。［E-GIM］"],
 "呢間房係全系統模式，你個版本太舊。請更新到最新版再入房。［E-GIM］":["This room is all-systems mode and your version is too old. Update to the latest version and rejoin. [E-GIM]", "この部屋は全システムモードで、あなたのバージョンが古すぎます。最新版に更新して入り直してください。［E-GIM］"],
@@ -1860,7 +1865,7 @@ const I18N={
 "混亂隊伍 {t} 隊":["{t} chaos teams", "混沌チーム{t}件"],
 "正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。":["Normal and chaos teams are stored separately; switching mode never overwrites the other side.", "通常と混沌のチームは別々に保存され、切り替えても上書きされません。"],
 "← 返正常模式":["← Back to normal mode", "← 通常モードに戻る"],
-"呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side picks only one per battle. Holding a Mega Stone or Z-Crystal still lets you choose Dynamax or Terastallize instead; a Z-Move needs the Z-Crystal, and each Pokemon has one item slot.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に1種類だけ。メガストーンやZクリスタルを持っていても、代わりにダイマックスやテラスタルを選べます。ZワザにはZクリスタルが必要で、道具は1つだけです。"],
+"呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊最多用兩種，每種用一次。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。":["This is chaos mode's own page: its teams are completely separate from normal mode and never use your normal team. Mega / Dynamax / Terastallize / Z-Move — each side may use up to two per battle, each once. Holding a Mega Stone or Z-Crystal still lets you choose Dynamax or Terastallize instead; a Z-Move needs the Z-Crystal, and each Pokemon has one item slot.", "ここは混沌モード専用ページ：チームは通常モードと完全に別で、通常チームは使いません。メガシンカ／ダイマックス／テラスタル／Zワザは、各チーム1戦に最大2種類まで、各1回まで。メガストーンやZクリスタルを持っていても、代わりにダイマックスやテラスタルを選べます。ZワザにはZクリスタルが必要で、道具は1つだけです。"],
 "＋ 新隊伍":["＋ New team", "＋ 新しいチーム"],
 "改名":["Rename", "名前変更"],
 "複製呢隊":["Duplicate", "複製"],
@@ -2247,8 +2252,8 @@ function itemPickerHTML(m){const v=D.items[m.item];
    legality and battle paths are untouched. Xavier's rule: each side may
    use only ONE special mechanic in total per battle -- Mega OR
    Dynamax/Gigantamax OR Terastallize OR a Z-Move -- and the first one
-   used locks the other three for that side (the two sides may pick
-   different ones). The bundled engine already implements all four for
+   two distinct systems may be used per side (the two sides may pick
+   different ones); a third distinct system locks. The bundled engine already implements all four for
    real (Z crystals/moves, Max/G-Max moves and formes, Tera types); the
    Champions mod only gates them: its actions.canTerastallize() returns
    null, and Side.canDynamaxNow() is false outside gen 8 with dynamaxUsed
@@ -2261,7 +2266,7 @@ function itemPickerHTML(m){const v=D.items[m.item];
    requests are regenerated inside fromJSON() before any patch can run,
    so gimClone() puts the full format id back, reapplies the method
    patches (never resetting used flags, which are serialised) and then
-   regenerates the current requests. The one-per-side lockout is an
+   regenerates the current requests. The two-per-side lockout is an
    app-level gate the engine does not know about, enforced in three
    places from the same functions: the battle UI only offers what is
    still allowed, vs-computer and multiplayer choices are parsed and
@@ -2374,39 +2379,47 @@ function makeBattle(mode,gim,seed,p1,p2){
  b.setPlayer('p2',{name:p2.name,team:PS.Teams.pack(p2.team.map(m=>toSet(m,false,!!gim)))});
  if(gim)gimPatch(b,true);
  return b}
-/* the one mechanic a side has actually used, from engine state (all of
+/* the mechanics a side has actually used, from engine state (all of
    it serialised): a Mega forme that is not a Transform copy, the side's
    dynamax/Z flags, or a Terastallized Pokemon. A Z-Move whose user
    fainted before moving never fired, so the engine flag is still false
-   and the side honestly has not used its one system yet. */
-function gimUsed(b,side){const s=b&&b[side];if(!s)return '';
- if(s.pokemon.some(p=>p.species.isMega&&!p.transformed))return 'mega';
- if(s.dynamaxUsed)return 'dynamax';
- if(s.zMoveUsed)return 'zmove';
- if(s.pokemon.some(p=>p.terastallized))return 'tera';
- return ''}
-function gimAvail(b,side,act){if(!act||gimUsed(b,side))return [];
- const out=[];if(act.canMegaEvo)out.push('mega');
- if(act.canDynamax)out.push('dynamax');
- if(act.canTerastallize)out.push('tera');
- if(act.canZMove&&act.canZMove.some(Boolean))out.push('zmove');
+   and the side honestly has not used that system yet. Chaos rule
+   (Xavier, 2026-12-15): at most TWO distinct systems per side per
+   battle, each once; a third distinct system is locked. */
+const GIM_MAX=2;
+function gimUsedList(b,side){const s=b&&b[side];if(!s)return [];
+ const out=[];
+ if(s.pokemon.some(p=>p.species.isMega&&!p.transformed))out.push('mega');
+ if(s.dynamaxUsed)out.push('dynamax');
+ if(s.zMoveUsed)out.push('zmove');
+ if(s.pokemon.some(p=>p.terastallized))out.push('tera');
+ return out}
+const gimUsed=(b,side)=>gimUsedList(b,side)[0]||'';
+function gimAvail(b,side,act){if(!act)return [];
+ const used=gimUsedList(b,side);if(used.length>=GIM_MAX)return [];
+ const out=[];if(act.canMegaEvo&&!used.includes('mega'))out.push('mega');
+ if(act.canDynamax&&!used.includes('dynamax'))out.push('dynamax');
+ if(act.canTerastallize&&!used.includes('tera'))out.push('tera');
+ if(act.canZMove&&act.canZMove.some(Boolean)&&!used.includes('zmove'))out.push('zmove');
  return out}
 const gimChoiceParts=c=>String(c||'').split(', ').map(x=>x.trim()).filter(Boolean);
 function gimChoiceKinds(choice){const out=[];
  for(const p of gimChoiceParts(choice)){const m=/^move \d+( [+-]?\d+)? (mega|dynamax|terastallize|zmove)$/.exec(p);
   if(m)out.push(m[2]==='terastallize'?'tera':m[2])}
  return out}
-/* the lockout gate for a whole side choice: at most one gimmick suffix in
-   the turn (so doubles can never pick two, or the same one twice), and
-   none at all once the side has used its one system. Team preview must
-   name exactly the picked size, because the engine silently fills a
-   short list. Plain Max moves while Dynamaxed carry no suffix and pass. */
+/* the lockout gate for a whole side choice: distinct systems only
+   (never the same one twice, same turn or later), and used + new must
+   stay within two -- so doubles may fire two different systems in one
+   turn, but never a third. Team preview must name exactly the picked
+   size, because the engine silently fills a short list. Plain Max
+   moves while Dynamaxed carry no suffix and pass. */
 function gimChoiceOK(b,side,choice){if(typeof choice!=='string')return false;
  const t=/^team ([1-6]+)$/.exec(choice);
  if(t){const n=b.gameType==='doubles'?4:3;
   return t[1].length===n&&new Set(t[1]).size===n}
- const kinds=gimChoiceKinds(choice);
- return kinds.length<=1&&(!kinds.length||!gimUsed(b,side))}
+ const kinds=gimChoiceKinds(choice),used=gimUsedList(b,side);
+ return new Set(kinds).size===kinds.length&&
+  kinds.every(k=>!used.includes(k))&&used.length+kinds.length<=GIM_MAX}
 /* what a base move becomes under Dynamax / a Z-Crystal, straight from the
    engine request (targets and disabled state included) with the real
    Max/Z power from the dex; null when that move cannot transform */
@@ -2436,8 +2449,8 @@ function gimTransformed(kind,act,j,user){const base=act&&act.moves[j];if(!base)r
    banner, its own teams and a clear button back to normal. */
 function gimNavHTML(){
  if(!S.gim)return`<div class="gimnav"><button class="gimenter" data-a="gim" data-v="1">🌀 ${TT('混亂模式（全系統）')} ›</button></div>`;
- return`<section class="gimpage"><h2>🌀 ${TT('混亂模式（全系統）')}</h2><p>${TT('呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊只可以揀一種。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。')}</p><button data-a="gim" data-v="0">${TT('← 返正常模式')}</button></section>`}
-const gimBannerHTML=()=>S.battleGim?`<p class="gimbanner">${TT('混亂模式（全系統）：每場每邊只可以揀一種（Mega／極巨化／太晶化／Z招式），用咗一種，其他三種即刻鎖。')}</p>`:'';
+ return`<section class="gimpage"><h2>🌀 ${TT('混亂模式（全系統）')}</h2><p>${TT('呢度係混亂模式自己一頁：隊伍同正常模式完全分開，唔會用正常隊。Mega／極巨化／太晶化／Z招式，每場每邊最多用兩種，每種用一次。帶 Mega 石或者Z純晶都仲可以改揀極巨化或太晶化；Z招式就要帶Z純晶，一隻得一個道具位。')}</p><button data-a="gim" data-v="0">${TT('← 返正常模式')}</button></section>`}
+const gimBannerHTML=()=>S.battleGim?`<p class="gimbanner">${TT('混亂模式（全系統）：每場每邊最多用兩種（Mega／極巨化／太晶化／Z招式），每種用一次，用咗兩種其他即刻鎖。')}</p>`:'';
 /* ---------- win/loss record (local only, starting now) ----------
    Only a battle the engine has actually ended counts: the winner is one
    of the two fixed side names, or '' for an engine tie. A disconnect,
@@ -2747,7 +2760,7 @@ function render(){statsRecord();
  <button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
  <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-pressed="${S.tab===k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
  ${gimNavHTML()}</div>
- ${S.gim?`<p class="gimshort">${TT('混亂隊伍同正常模式分開儲；每邊每場只揀一種：Mega／極巨／太晶／Z')}</p>`:''}
+ ${S.gim?`<p class="gimshort">${TT('混亂隊伍同正常模式分開儲；每邊每場最多用兩種：Mega／極巨／太晶／Z')}</p>`:''}
  ${(()=>{const n=[S.loadErr?TT('之前儲低嘅資料損壞咗，已經另外留低一份，今次由空白開始。'):'',S.saveErr?TT('儲唔到資料：瀏覽器儲存可能滿咗或者俾人封鎖。請去朋友頁製作轉移碼做備份。'):'',S.msg].filter(Boolean).join('\n');return n?`<p role="status" class="card msgcard" style="white-space:pre-line;margin-top:10px">${esc(n)}</p>`:''})()}`;
  const fight=S.tab==='battle'&&S.b&&!(S.b[ME()].activeRequest&&S.b[ME()].activeRequest.teamPreview);
  document.documentElement.classList.toggle('fight',!!fight);
@@ -3121,18 +3134,25 @@ function bench(req){const n=S.mode==='d'?2:1;return req.side.pokemon.map((p,i)=>
 function gimSelFor(act,idx){if(!S.battleGim||!act)return '';
  const u=S.b[ME()].active[idx];
  if(u&&u.volatiles.dynamax)return 'dynamax';
- if(S.cmd.some(c=>c.gim))return '';
+ const partner=(S.cmd.find(c=>c.gim)||{}).gim;
+ if(partner&&S.gimSel===partner)return '';
+ if(gimUsedList(S.b,ME()).length+(partner?1:0)>=GIM_MAX)return '';
  return gimAvail(S.b,ME(),act).includes(S.gimSel)?S.gimSel:''}
 function gimBarHTML(act,idx){if(!S.battleGim)return '';
- const used=gimUsed(S.b,ME()),foe=gimUsed(S.b,THEM()),
-  partner=(S.cmd.find(c=>c.gim)||{}).gim,sel=gimSelFor(act,idx);
- const foeChip=foe?`<span class="gimfoe">${esc(TT('對手已用{x}',{x:gimLabel(foe)}))}</span>`:'';
- if(used)return`<div class="gimbar"><span class="gimlock">🔒 ${esc(TT('已用{x}，其他系統鎖咗',{x:gimLabel(used,act)}))}</span>${foeChip}</div>`;
- if(partner)return`<div class="gimbar"><span class="gimlock">${esc(TT('今回合已揀{x}',{x:gimLabel(partner)}))}</span>${foeChip}</div>`;
- const avail=gimAvail(S.b,ME(),act);if(!avail.length&&!foe)return '';
+ const used=gimUsedList(S.b,ME()),foe=gimUsedList(S.b,THEM()),
+  partner=(S.cmd.find(c=>c.gim)||{}).gim,sel=gimSelFor(act,idx),
+  count=used.length+(partner?1:0),
+  names=list=>list.map(k=>gimLabel(k,act)).join(uiLang()==='en'?' + ':'＋');
+ const foeChip=foe.length?`<span class="gimfoe">${esc(TT('對手已用{x}',{x:names(foe)}))} · ${esc(TT('機制 {n}/2',{n:foe.length}))}</span>`:'';
+ const countChip=`<span class="gimfoe">${esc(TT('機制 {n}/2',{n:count}))}</span>`;
+ if(used.length>=GIM_MAX)return`<div class="gimbar"><span class="gimlock">🔒 ${esc(TT('已用{x}，其他系統鎖咗（機制 2/2）',{x:names(used)}))}</span>${foeChip}</div>`;
+ if(partner&&count>=GIM_MAX)return`<div class="gimbar"><span class="gimlock">🔒 ${esc(TT('今回合已揀{x}',{x:gimLabel(partner)}))} · ${esc(TT('機制 {n}/2',{n:count}))}</span>${foeChip}</div>`;
+ const avail=gimAvail(S.b,ME(),act).filter(k=>k!==partner);
+ if(!avail.length&&!foe.length&&!used.length&&!partner)return '';
  const lab=k=>k==='mega'?TT('Mega 進化'):k==='tera'?TT('太晶化（{type}）',{type:typeName(act.canTerastallize)}):gimLabel(k,act);
  const ico=k=>`<span class="gimico" aria-hidden="true">${k==='tera'?'<b>◆</b>':({mega:'M',dynamax:'☁',zmove:'Z'})[k]||''}</span>`;
- return`<div class="gimbar"${act.canTerastallize?` style="--terac:${(TC[act.canTerastallize]||[])[1]||'#7dd3fc'}"`:''}>${avail.map(k=>`<button type="button" class="gim-${k}${sel===k?' on':''}" data-a="gimsel" data-v="${k}" aria-pressed="${sel===k}">${ico(k)}${esc(sel===k?TT('✓ {x} 已揀，揀招啦',{x:lab(k)}):lab(k))}</button>`).join('')}${foeChip}</div>`}
+ const usedChip=used.length?`<span class="gimlock">${esc(TT('已用{x}，機制 {n}/2',{x:names(used),n:count}))}</span>`:countChip;
+ return`<div class="gimbar"${act.canTerastallize?` style="--terac:${(TC[act.canTerastallize]||[])[1]||'#7dd3fc'}"`:''}>${avail.map(k=>`<button type="button" class="gim-${k}${sel===k?' on':''}" data-a="gimsel" data-v="${k}" aria-pressed="${sel===k}">${ico(k)}${esc(sel===k?TT('✓ {x} 已揀，揀招啦',{x:lab(k)}):lab(k))}</button>`).join('')}${usedChip}${foeChip}</div>`}
 /* Why a move button is greyed out, in the player's language. The request
    only carries disabled:true/false, but our own Pokémon's moveSlots carry
    disabledSource (e.g. "Choice Scarf", "Taunt") -- own side only, so this
@@ -3244,7 +3264,7 @@ function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='
  if(S.mp){mpSubmit(parts.join(', '));return}
  const run=()=>{S.think=false;if(S.b!==b)return;
   const before=snapshot(),from=logEvents().length;
-  if(S.battleGim&&!gimChoiceOK(b,'p1',parts.join(', '))){S.msg=TT('每場每邊只可以揀一種系統，呢個指令用唔到。');return}
+  if(S.battleGim&&!gimChoiceOK(b,'p1',parts.join(', '))){S.msg=TT('每場每邊最多用兩種系統，呢個指令用唔到。');return}
   let reply=(S.level||'hard')==='hard'?smartChoice():aiChoice();
   if(S.battleGim&&reply&&!gimChoiceOK(b,'p2',reply))reply='default';
   if(!b.choose('p1',parts.join(', '))){S.msg=TT('呢個指令用唔到，請再揀。')+(b.p1.choice.error?'\n'+b.p1.choice.error:'');return}
@@ -3414,12 +3434,16 @@ function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req
  const here=matchup(p,foes.map(x=>x.f));
  if(!act.trapped)bench(req).forEach(x=>out.push({s:'switch '+(x.i+1),sw:x.i,v:.25+(matchup(side.pokemon[x.i],foes.map(y=>y.f))-here)*.25}));
  out.sort((a,c)=>c.v-a.v);return out.length?out:[{s:'default',v:0}]}
-function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest;let list=[{s:[],v:0,used:new Set(),mega:false,gim:''}];
+function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest,
+ budget=S.battleGim?Math.max(0,GIM_MAX-gimUsedList(S.b,me).length):1;
+ let list=[{s:[],v:0,used:new Set(),mega:false,gim:[]}];
  req.active.forEach((_,i)=>{const all=slotOptions(me,i),top=all.slice(0,perSlot);
   /* always consider protecting and switching once */
   for(const extra of [all.find(o=>o.sw!==undefined),all.find(o=>o.prot)])if(extra&&!top.includes(extra))top.push(extra);
-  const next=[];for(const c of list)for(const o of top){if(o.sw!==undefined&&c.used.has(o.sw))continue;if(o.mega&&c.mega)continue;if(o.gim&&c.gim)continue;
-   const used=new Set(c.used);if(o.sw!==undefined)used.add(o.sw);next.push({s:[...c.s,o.s],v:c.v+o.v,used,mega:c.mega||!!o.mega,gim:c.gim||o.gim||''})}
+  const next=[];for(const c of list)for(const o of top){if(o.sw!==undefined&&c.used.has(o.sw))continue;if(o.mega&&c.mega)continue;
+   if(o.gim&&(c.gim.includes(o.gim)||c.gim.length>=budget))continue;
+   const used=new Set(c.used);if(o.sw!==undefined)used.add(o.sw);
+   next.push({s:[...c.s,o.s],v:c.v+o.v,used,mega:c.mega||!!o.mega,gim:o.gim?[...c.gim,o.gim]:c.gim})}
   list=next});
  return list.sort((a,c)=>c.v-a.v).slice(0,limit).map(c=>c.s.join(', '))}
 function worth(b,me){const you=me==='p2'?'p1':'p2';if(b.ended)return b.winner===b[me].name?50:b.winner===b[you].name?-50:0;
@@ -3726,7 +3750,7 @@ function mpLobby(){
  if(m&&m.phase==='lobby'&&m.kind==='2v1')return mp2LobbyView(m);
  if(m&&m.phase==='lobby'){const d=m.direct,
    f=d?S.friends.find(x=>x.code===d.code):null;
-  return`<div class="card setuppanel lobbypage" data-active-room="1v1"><div class="lobbyinfo"><h2>${TT('真人對戰房間')}</h2>${m.gim?`<p class="gimbanner">${TT('混亂模式（全系統）')}</p>`:''}
+  return`<div class="card setuppanel lobbypage" data-active-room="1v1"><div class="lobbyinfo"><h2>${TT('真人對戰房間')}</h2>${m.gim?`<p class="gimbanner">${TT('混亂模式（全系統）')} · ${TT('每邊每場最多用兩種系統')}</p>`:''}
   ${d?`<p><b>${esc(TT('邀請 {name}：1 對 1 {mode}',{name:frName(f||d),mode:TT((m.mode||S.mode)==='d'?'雙打':'單打')}))}</b></p>${d.offline?`<p class="dim">${TT('呢位朋友未見到在線，可能收唔到邀請。')}</p>`:''}`:''}
   ${m.code&&m.role==='host'?`<p>${TT('房間碼')}</p><p style="font-size:28px;font-weight:800;letter-spacing:.1em;margin:4px 0;overflow-wrap:anywhere">${esc(m.custom?m.code:mpFmtCode(m.code))}</p><p class="dim">${esc(TT('{mode}。開住呢個頁面等朋友入嚟。',{mode:TT((m.mode||S.mode)==='d'?'雙打':'單打')}))}</p><div class="row"><button data-a="copycode">${TT('複製房間碼')}</button></div>`:''}
   <p role="status">${esc(TT(m.status||''))}</p><p class="dim">${esc(mpDiag(m))}</p></div><div class="lobbyinvites">${frHostHTML()}</div><button class="lobbycancel" data-a="mpcancel">${TT('取消')}</button></div>`}
@@ -3912,7 +3936,7 @@ function mpPresence(m,force){const now=Date.now();
  if(m.phase!=='lobby')return;
  if(m.role==='host'&&(!m.peerId||m.kind==='2v1')){
   if(m.claimed===false)mpSendEph({type:'hostprobe',v:MP_VERSION,since:m.started});
-  else mpSendEph({type:'ready',v:MP_VERSION,mode:m.mode,since:m.started,...(m.kind==='2v1'?{kind:'2v1'}:{gim:m.gim?1:0})})}
+  else mpSendEph({type:'ready',v:MP_VERSION,mode:m.mode,since:m.started,...(m.kind==='2v1'?{kind:'2v1'}:{gim:m.gim?1:0,gim2:1})})}
  else if(m.role==='guest'&&m.peerId&&!m.helloSent)mpSendEph({type:'joinreq',v:MP_VERSION},m.peerId);
  else if(m.role==='guest'&&!m.peerId)mpSendEph({type:'looking',v:MP_VERSION})}
 function mpCodeTaken(m){ /* never kill a battle already under way */
@@ -3957,13 +3981,13 @@ function mpControl(e){const m=S.mp,d=e.d;
  if(d.type==='ready'&&m.role==='guest'&&m.phase==='lobby'&&!m.peerId){
   m.peerId=e.from;m.stageAt=Date.now();
   if(d.kind==='2v1'){m.kind='2v1';m.mode='d';S.mode='d';m.hostId=e.from;m.seats={a:null,b:null,r:null};m.guests={};m.hostGim=false;if(!mpAdoptGim(false))return}
-  else{m.hostGim=d.gim===1;if(!mpAdoptGim(m.hostGim))return}
+  else{m.hostGim=d.gim===1;m.peerGim2=d.gim2===1;if(!mpAdoptGim(m.hostGim))return}
   mpStatus(m,'第 3/3 步：搵到房主啦，等佢確認…');mpPresence(m,true);return}
  if(d.type==='joinreq'&&m.role==='host'&&m.kind==='2v1'){mp2JoinReq(e);return}
  if(d.type==='joinreq'&&m.role==='host'){
   if(m.phase==='lobby'&&!m.peerId){m.peerId=e.from;m.stageAt=Date.now();
    mpStatus(m,'第 3/3 步：朋友入緊嚟，交換緊隊伍…');
-   mpSend({type:'accept',v:MP_VERSION,gim:m.gim?1:0})}
+   mpSend({type:'accept',v:MP_VERSION,gim:m.gim?1:0,gim2:1})}
   else if(e.from!==m.peerId&&!m.rejected[e.from]){m.rejected[e.from]=1;
    mpSend({type:'error',v:MP_VERSION,msg:'間房已經有人打緊啦。［E-FULL］'},e.from)}}
  if(d.type==='looking'&&m.role==='host'&&m.phase==='lobby'&&(!m.peerId||m.kind==='2v1')){
@@ -4082,13 +4106,13 @@ function mpStartBattle(hostTeam,guestTeam,mode,seed,game,names={},gim){gim=!!gim
  const b=makeBattle(mode,gim,seed,{name:'房主',team:hostTeam},{name:'朋友',team:guestTeam});
  S.b=b;S.mine=m.role==='host'?hostTeam:guestTeam;S.opp=m.role==='host'?guestTeam:hostTeam;
  S.battleTeams={p1:hostTeam,p2:guestTeam};S.battleNames={p1:cleanPlayerName(names.p1),p2:cleanPlayerName(names.p2)};
- S.oppName=playerLabel(THEM());S.monInfo=null;S.pick=[];S.cmd=[];S.pending=null;S.panel='';S.msg='';S.tab='battle';stopPlay();
+ S.oppName=playerLabel(THEM());S.monInfo=null;S.pick=[];S.cmd=[];S.pending=null;S.panel='';if(!(gim&&m.peerGim2===false))S.msg='';S.tab='battle';stopPlay();
 }
 function mpHostStart(){const m=S.mp;
  const seed=[0,0,0,0].map(()=>{const a=mpRandom(2);return a[0]*256+a[1]}).join(',');
  const game=(m.game||0)+1;S.mode=m.mode||S.mode;
  m.hostName=cleanPlayerName(m.hostName??m.playerName??ownName());m.guestName=cleanPlayerName(m.guestName);
- mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),gim:m.gim?1:0});
+ mpSend({type:'start',v:MP_VERSION,game,mode:S.mode,seed,hostTeam:m.hostTeam||m.team,guestTeam:m.guestTeam,hostName:m.hostName,guestName:m.guestName,hostFriendCode:frOwnCode(),gim:m.gim?1:0,gim2:1});
  mpStartBattle(m.hostTeam||m.team,m.guestTeam,S.mode,seed,game,{p1:m.hostName,p2:m.guestName},!!m.gim);render()}
 function mpNeeded(){const b=S.b;if(!b||b.ended)return[];
  return['p1','p2'].filter(s=>{const r=b[s].activeRequest;return r&&!r.wait&&!b[s].isChoiceDone()})}
@@ -4136,8 +4160,8 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
  if(d.type==='error'){if(m.phase==='lobby')mpLost(typeof d.msg==='string'?mpPeerError(d.msg.slice(0,300)):TT('入唔到房。［E-ROOM］'));return}
  if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
-  if(d.gim!==undefined){m.hostGim=d.gim===1;if(!mpAdoptGim(m.hostGim))return}
-  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),gim:1});return}
+  if(d.gim!==undefined){m.hostGim=d.gim===1;m.peerGim2=d.gim2===1;if(!mpAdoptGim(m.hostGim))return}
+  mpSend({type:'hello',v:MP_VERSION,team:m.team,playerName:cleanPlayerName(m.playerName??ownName()),friendCode:frOwnCode(),gim:1,gim2:1});return}
  if(d.type==='hello'){if(m.role!=='host'||m.phase!=='lobby'||m.guestTeam)return;
   S.mode=m.mode||S.mode;
   if(m.gim&&d.gim!==1){mpSend({type:'error',v:MP_VERSION,msg:'呢間房係全系統模式，你個版本太舊。請更新到最新版再入房。［E-GIM］'});
@@ -4145,6 +4169,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const r=mpCleanIncoming(d.team,uiLang()==='zh'?undefined:'zh',!!m.gim); /* wire text stays Cantonese */
   if(r.err){mpSend({type:'error',v:MP_VERSION,msg:'你隊伍喺房主嘅'+(S.mode==='d'?'雙打':'單打')+'規則下出唔到戰：\n'+r.err+'\n［E-TEAM］'});
    m.peerId=null;m.stageAt=Date.now();mpStatus(m,'朋友隊伍唔合規，間房開返，等佢改好再入過…［E-TEAM］');return}
+  m.peerGim2=d.gim2===1;if(m.gim&&!m.peerGim2)S.msg=TT('朋友個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.guestTeam=r.team;m.hostTeam=m.team;m.guestName=cleanPlayerName(d.playerName);m.hostName=cleanPlayerName(m.playerName??ownName());
   m.peerFriend=frPeer(d.friendCode,m.guestName);frMarkSeen(d.friendCode,m.guestName);mpHostStart();return}
  if(d.type==='start'){if(m.role!=='guest')return;
@@ -4156,6 +4181,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
   const old=S.mode;S.mode=d.mode;
   const a=mpCleanIncoming(d.hostTeam,undefined,gim),g=mpCleanIncoming(d.guestTeam,undefined,gim);
   if(a.err||g.err){S.mode=old;mpLost(TT('房主送嚟嘅隊伍有問題，開過間房再試。'));return}
+  m.peerGim2=d.gim2===1;if(gim&&!m.peerGim2)S.msg=TT('房主個版本仲係舊規則（每邊只用一種機制），第二種機制可能會俾佢嗰邊拒絕。請叫佢更新到最新版再打。');
   m.peerFriend=frPeer(d.hostFriendCode,cleanPlayerName(d.hostName));frMarkSeen(d.hostFriendCode,d.hostName);
   clearTimeout(m.timer);mpStartBattle(a.team,g.team,d.mode,d.seed,d.game,
    {p1:cleanPlayerName(d.hostName),p2:d.guestName===undefined?cleanPlayerName(m.playerName??ownName()):cleanPlayerName(d.guestName)},gim);render();return}
@@ -4687,7 +4713,7 @@ function frInviteHTML(){const x=FR.invite;if(!x)return'';
   short=!!notReady;
  return`<div class="frinvite-wrap"><section class="frinvite" role="dialog" aria-modal="true" aria-label="${esc(TT('{name} 邀請你對戰',{name}))}">
  <h2>${esc(TT('{name} 邀請你對戰',{name}))}</h2>
- <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打')+(x.gim?' · '+TT('混亂模式（全系統）'):''))}</p>
+ <p>${esc(x.kind==='2v1'?TT('2 對 1 雙打（三個人）'):TT('1 對 1')+' · '+TT(x.mode==='d'?'雙打':'單打')+(x.gim?' · '+TT('混亂模式（全系統）')+' · '+TT('每邊每場最多用兩種系統'):''))}</p>
  <p class="dim">${TT('邀請好快過期，撳一下就入得房，唔使打房間碼。')}</p>
  ${short?`<p class="bad">${esc(notReady)}</p>`:''}
  <div class="row"><button class="go" data-a="fraccept" ${short?'disabled':''}>${TT('入房對戰')}</button><button data-a="frdecline">${TT('唔去')}</button></div></section></div>`}
@@ -4894,7 +4920,7 @@ function frInviteFriend(code){const m=S.mp,f=S.friends.find(x=>x.code===frCleanC
  if(now-(FR.sentAt[f.code]||0)<FR_COOLDOWN_MS){S.msg=TT('啱啱先邀請過，等等先再試。');return}
  frAnnounce(true); /* we are plainly online: say so before the invite */
  const d={t:'fri',v:1,id:mpId(),from:frOwnCode(),name:ownName(),room:m.code,
-   kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1}:{}),at:now},
+   kind:m.kind==='2v1'?'2v1':'1v1',mode:m.kind==='2v1'?'d':(m.mode||S.mode),...(m.kind!=='2v1'&&m.gim?{gim:1,gim2:1}:{}),at:now},
   text=JSON.stringify(d),topic=frInboxTopic(f.code),
   done=ok=>{if(ok)FR.sentAt[f.code]=now;else delete FR.sentAt[f.code];
    S.msg=ok?TT('已邀請 {name}。朋友要開住遊戲先收到。',{name:frName(f)})
