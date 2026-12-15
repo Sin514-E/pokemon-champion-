@@ -3000,6 +3000,32 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .btabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.btabs button{font-size:13px}.main-tabs button{font-size:14px;padding:4px 2px}}
 
+.homepanel{margin-top:10px}.homenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.homenav button{position:relative;min-height:44px;padding:6px 2px;font-size:13px;font-weight:900;border-radius:12px}
+.homenav button.on{background:linear-gradient(180deg,var(--lime2,#d4f542),var(--lime,#b7e62e));color:var(--limeink,#1a2e05);border-color:#fff}
+.gmlobby.compact{height:auto;min-height:0}
+.gmlobby.compact .gmseason{display:none}
+.gmlobby.compact .gmshowcase{flex:none;padding:6px 8px}
+.gmlobby.compact .gmshowgrid{--gm-mon-h:46px;grid-template-rows:calc(var(--gm-mon-h) + 16px)}
+.gmlobby.compact .gmfeat{grid-template-rows:var(--gm-mon-h) 16px}
+.gmlobby.compact .gmfeat img.spr{max-width:64px}
+.gmlobby.compact .gmfeat-nm{font-size:11px}
+.gmlobby.compact .gmhome-main{flex:none}
+.homesetsum{margin-top:10px}
+@media (max-height:560px){.gmlobby.compact{height:auto;min-height:0}.gmlobby.compact .gmshowgrid{--gm-mon-h:40px}.homenav{grid-template-columns:repeat(8,minmax(0,1fr))}.homenav button{min-height:40px;font-size:12px}}
+
+/* Screenshot fix: showcase grid rows share the available height
+   (1fr each) so the top row can never overflow up behind the team
+   title/mode buttons; bright name; one ADMIN badge on home. */
+.gmshowgrid{grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch}
+.gmfeat{grid-template-rows:minmax(0,1fr) 18px;height:100%}
+.gmfeat .sprwrap{height:100%}
+.gmempty{max-height:100%}
+.gmlobby.compact .gmshowgrid{--gm-mon-h:40px;grid-template-rows:repeat(2,calc(var(--gm-mon-h) + 16px))}
+.adminname{background:linear-gradient(180deg,#ffffff 0,#fff3c4 45%,#ffd84d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gmhome-top .avadminbadge{display:none}
+.gmhome-top .avbtn{margin-right:8px}
+.gmhome-top .avedit{right:-6px;bottom:-6px;width:22px;height:22px;font-size:11px}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -3023,7 +3049,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'home',lastBattleTab:'rank',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'home',lastBattleTab:'rank',homePanel:'lobby',homeBattleTab:'rank',teamTab:'build',recTab:'stats',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',rankOpt:false,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -4854,10 +4880,18 @@ function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
    the home lobby. The big 對戰 button still returns to the last
    battle subtab used (ranked by default). */
 const BATTLE_SUBTABS=['rank','cpu','room','friends','chaos'];
+const HOME_PANELS=['lobby','battle','team','records','missions','ach','shop','settings'];
+const homeCtx=()=>S.tab==='battle'&&S.battleTab==='home'&&!S.b;
+const homePanelOf=()=>HOME_PANELS.includes(S.homePanel)?S.homePanel:'lobby';
+function openHomePanel(v){if(!HOME_PANELS.includes(v))v='lobby';
+ S.tab='battle';S.battleTab='home';S.homePanel=v;
+ if(v==='battle'&&!BATTLE_SUBTABS.includes(S.homeBattleTab))
+  S.homeBattleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
+ if(['missions','ach','shop'].includes(v))S.gmTab=v;S.msg=''}
 function landHome(){S.tab='battle';
  if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
  if(!BATTLE_SUBTABS.includes(S.lastBattleTab))S.lastBattleTab='rank';
- S.battleTab='home'}
+ S.battleTab='home';S.homePanel='lobby';S.homeBattleTab=S.lastBattleTab}
 function opHTML(){if(!OP.show)return'';const team=(S.team||[]).filter(Boolean).slice(0,3);
  const mons=team.length?team.map((m,i)=>`<span class="opmon ${team.length===1||i===1?'centre':'side'}">${sprite(m.sp,'',shinyOf(m))}</span>`).join(''):'';
  return`<div class="opening ${gmOf().opening==='short'?'short':''}" role="dialog" aria-label="${esc(gmT('開場','Opening','オープニング'))}"><button class="opskip" data-a="opskip">${gmT('跳過 ⏭','Skip ⏭','スキップ ⏭')}</button><div class="oplogo">Pokémon<br>Champions</div><div class="opsub">${gmT('REG M-D · 排位對戰','REG M-D · RANKED BATTLES','REG M-D · ランクバトル')}</div><div class="opmons">${mons}</div><button class="opstart" data-a="opstart">▶ ${gmT('撳嚟開始','PRESS START','スタート')}</button><div class="opplayer">${avOwnHTML('sm')}<span>${esc(ownName())} · ${esc(gmT('訓練家 Lv','Trainer Lv','トレーナー Lv'))}${gmLevel(gmOf().xp)} · ${rkOf().vp} VP</span></div><div class="opconfetti" aria-hidden="true"></div><div class="oparena" aria-hidden="true"></div></div>`}
@@ -4951,17 +4985,28 @@ function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].incl
     category tabs are hidden and the big menu navigates, so every
     destination still appears exactly once. */
  return`<div class="gmdock" role="tablist">`
- +`<button data-a="gmtab" data-v="missions" role="tab" aria-selected="${t==='missions'}" class="${t==='missions'?'on':''}">📜 ${gmT('任務','Missions','ミッション')}${claim?`<span class="gmbadge">${claim}</span>`:''}</button>`
- +`<button data-a="gmtab" data-v="ach" role="tab" aria-selected="${t==='ach'}" class="${t==='ach'?'on':''}">🏅 ${gmT('成就','Badges','バッジ')}</button>`
- +`<button data-a="gmtab" data-v="shop" role="tab" aria-selected="${t==='shop'}" class="${t==='shop'?'on':''}">🛍️ ${gmT('商店','Shop','ショップ')}</button>`
- +`<button data-a="tab" data-v="settings">⚙️ ${gmT('設定','Settings','設定')}</button></div>`}
-function gmLobbyHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
+ +`<button data-a="homepanel" data-v="missions" role="tab" aria-selected="${homePanelOf()==='missions'}" class="${homePanelOf()==='missions'?'on':''}">📜 ${gmT('任務','Missions','ミッション')}${claim?`<span class="gmbadge">${claim}</span>`:''}</button>`
+ +`<button data-a="homepanel" data-v="ach" role="tab" aria-selected="${homePanelOf()==='ach'}" class="${homePanelOf()==='ach'?'on':''}">🏅 ${gmT('成就','Badges','バッジ')}</button>`
+ +`<button data-a="homepanel" data-v="shop" role="tab" aria-selected="${homePanelOf()==='shop'}" class="${homePanelOf()==='shop'?'on':''}">🛍️ ${gmT('商店','Shop','ショップ')}</button>`
+ +`<button data-a="homepanel" data-v="settings" role="tab" aria-selected="${homePanelOf()==='settings'}" class="${homePanelOf()==='settings'?'on':''}">⚙️ ${gmT('設定','Settings','設定')}</button></div>`}
+function gmHomeNavHTML(){const p=homePanelOf(),claim=gmClaimable();
+ const item=(k,label)=>`<button data-a="homepanel" data-v="${k}" role="tab" aria-selected="${p===k}" class="${p===k?'on':''}">${label}${k==='missions'&&claim?`<span class="gmbadge">${claim}</span>`:''}</button>`;
+ return`<nav class="homenav" role="tablist" aria-label="${esc(gmT('主頁功能','Home','ホーム'))}">`
+ +item('lobby','🏠 '+gmT('大堂','Lobby','ロビー'))
+ +item('battle','⚔️ '+gmT('對戰','Battle','バトル'))
+ +item('team','🎒 '+gmT('隊伍','Team','チーム'))
+ +item('records','🏆 '+gmT('紀錄','Records','きろく'))
+ +item('missions','📜 '+gmT('任務','Missions','ミッション'))
+ +item('ach','🏅 '+gmT('成就','Badges','バッジ'))
+ +item('shop','🛍️ '+gmT('商店','Shop','ショップ'))
+ +item('settings','⚙️ '+gmT('設定','Settings','設定'))+`</nav>`}
+function gmLobbyHTML(compact){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
  const ms=members(),err=ms.length<6||teamErrors(ms).length,claim=gmClaimable();
  const last=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
  const mon=m=>m?`<span class="gmfeat">${sprite(formID(m),'spr-home',shinyOf(m))}<span class="gmfeat-nm">${esc(nickOf(m)||D.species[m.sp].zh)}</span></span>`
   :`<span class="gmfeat"><span class="gmempty">?</span><span class="gmfeat-nm">${gmT('空位','Empty','空き')}</span></span>`;
  const show=[0,1,2,3,4,5].map(i=>ms[i]||null);
- return`<section class="gmlobby${avOf().frame==='admin'?' gmhub-admin':''}" aria-label="${esc(gmT('主頁','Home','ホーム'))}">
+ return`<section class="gmlobby${compact?' compact':''}${avOf().frame==='admin'?' gmhub-admin':''}" aria-label="${esc(gmT('主頁','Home','ホーム'))}">
  ${S.msg?`<p class="card msgcard" role="status" style="white-space:pre-line;margin:0">${esc(S.msg)}</p>`:''}
  <div class="gmhome-top">${gmAvatarBtnHTML('md')}
   <div class="gmhome-id"><div class="gmname">${gmNameHTML()}</div>
@@ -4978,18 +5023,29 @@ function gmLobbyHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder
    <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></span></div>
    <div class="gmshowgrid">${show.map(mon).join('')}</div>
   </div>
-  <nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
-   <button class="gmbattle" data-a="btab" data-v="${last}">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
-   <button data-a="tab" data-v="team">🎒 ${gmT('隊伍','TEAM','チーム')}<small>${gmT('組隊・現成隊・弱點','Build · Ready teams · Weakness','構築・レンタル・弱点')}</small></button>
-   <button data-a="tab" data-v="records">🏆 ${gmT('紀錄','RECORDS','きろく')}<small>${gmT('戰績・排位・重播','Stats · Ranked · Replays','戦績・ランク・リプレイ')}</small></button>
-  </nav>
+  ${compact?'':`<nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
+   <button class="gmbattle" data-a="homepanel" data-v="battle">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
+   <button data-a="homepanel" data-v="team">🎒 ${gmT('隊伍','TEAM','チーム')}<small>${gmT('組隊・現成隊・弱點','Build · Ready teams · Weakness','構築・レンタル・弱点')}</small></button>
+   <button data-a="homepanel" data-v="records">🏆 ${gmT('紀錄','RECORDS','きろく')}<small>${gmT('戰績・排位・重播','Stats · Ranked · Replays','戦績・ランク・リプレイ')}</small></button>
+  </nav>`}
  </div>
- ${gmMenuHTML()}
+ ${compact?gmHomeNavHTML():gmMenuHTML()}
  </section>${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
-function gmHomeHTML(){const t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
- return gmLobbyHTML()
- +(t==='missions'?`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`
-  :t==='ach'?gmAchHTML():gmShopHTML())}
+function gmHomeHTML(){const p=homePanelOf();
+ if(p==='lobby')return gmLobbyHTML();
+ let body='';
+ if(p==='battle'){const bt=BATTLE_SUBTABS.includes(S.homeBattleTab)?S.homeBattleTab:(BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank');
+  const ms=members(),err=ms.length<6||teamErrors(ms).length;
+  body=`<div class="card setuptop"><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span></div>`
+  +`<div class="btabs" role="tablist">${[['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${bt===k}" class="${bt===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`
+  +battlePanelHTML(bt)}
+ else if(p==='team')body=teamView();
+ else if(p==='records')body=recordsView();
+ else if(p==='missions')body=`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`;
+ else if(p==='ach')body=gmAchHTML();
+ else if(p==='shop')body=gmShopHTML();
+ else if(p==='settings')body=`<section class="card homesetsum"><h2>⚙️ ${gmT('設定','Settings','設定')}</h2><p class="dim">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · ${TT('語言')} ${esc({hk:'香港名',off:'官方中文',en:'English',ja:'日本語'}[S.names]||S.names)} · ${gmT('音樂','Music','音楽')} ${S.musOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')} · ${gmT('音效','SFX','効果音')} ${S.sndOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')}</p></section>`+settingsView();
+ return gmLobbyHTML(true)+`<section class="homepanel" data-homepanel="${p}">${body}</section>`}
 function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
@@ -5240,6 +5296,7 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
  if(fight){vsMaybe();app.innerHTML=battleView()+opHTML()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
+ if(S.tab==='battle'&&!S.b&&S.mp&&S.mp.phase==='lobby'&&homePanelOf()==='battle'){app.innerHTML=gmLobbyHTML(true)+`<section class="homepanel" data-homepanel="battle">${battleView()}</section>`+opHTML()+frInviteHTML()+avModalHTML();return}
  const homeLobby=S.tab==='battle'&&S.battleTab==='home'&&!S.b&&!S.mp;
  app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
@@ -5666,15 +5723,17 @@ function battleSetupView(){
  const top=gmHubHTML()+`<div class="card setuptop"><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span><p class="modehelp">${TT({home:'主頁：睇任務、成就、VP 同商店。',rank:'排位賽：打電腦升段，或者同朋友約排位。',cpu:'同電腦打：揀難度同電腦用邊隊，即刻開波。',room:'朋友房：開房俾房號朋友，或者入朋友間房；2 對 1 都喺呢度。',friends:'朋友：睇邊個在線，一撳邀請對打，唔使打房號。',chaos:'混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。'}[tab])}</p></div>`;
  const tabs=`<div class="btabs" role="tablist">${[['home','🏠 主頁'],['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`;
  if(tab==='home')return gmHomeHTML();
-  if(tab==='rank')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}<p class="dim">${TT('朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。')}</p></div></div>`;
- if(tab==='chaos')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="chaos">${gimNavHTML()}<p class="dim">${TT('入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。')}</p></div></div>`;
- if(tab==='room')return`<div class="setuppage">${top}${tabs}${mpLobby()}</div>`;
- if(tab==='friends')return`<div class="setuppage">${top}${tabs}${frView()}</div>`;
- return`<div class="setuppage">${top}${tabs}`+`<div class="card setuppanel" data-bpanel="cpu">
+ return`<div class="setuppage">${top}${tabs}${battlePanelHTML(tab)}</div>`}
+function battlePanelHTML(tab){const ms=members();
+  if(tab==='rank')return`<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}<p class="dim">${TT('朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。')}</p></div>`;
+ if(tab==='chaos')return`<div class="card setuppanel" data-bpanel="chaos">${gimNavHTML()}<p class="dim">${TT('入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。')}</p></div>`;
+ if(tab==='room')return mpLobby();
+ if(tab==='friends')return frView();
+ return`<div class="card setuppanel" data-bpanel="cpu">
   <p><label class="f">${TT('難度')}<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>TT(k==='hard'?'強（會諗下一步）':'普通'))}</select></label></p>
   <p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):TT(PRO[+k].name))}</select></label></p>
   <button class="go biggo" data-a="start" ${ms.length<6?'disabled':''}>${TT('開始對戰')}</button>
-  ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div></div>`;
+  ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div>`;
 }
 function battleView(){
  const b=S.b;
@@ -8990,7 +9049,7 @@ const A={
  moninfo(v){const m=/^(p[12]):([01])$/.exec(v||'');S.monInfo=m?{side:m[1],i:+m[2]}:null},
  monclose(){S.monInfo=null},
  mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
- gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.teamTab='build';S.msg=''},tab(v){if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.tab='team';S.ov=null}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;S.tab='records'}},
+ gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;if(homeCtx())openHomePanel('records');else S.tab='records'}},
  gmclaim(v){gmClaim(v)},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
  avpick(v){if(!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
@@ -9002,7 +9061,7 @@ const A={
   avOf().frame=v;save()},
  avusemon(){S.avCustom=false;save()},
  avusecustom(){if(AV_BLOB){S.avCustom=true;save()}},
- avremovecustom(){avRemoveCustom()},battletab(v){if(!['home',...BATTLE_SUBTABS].includes(v))return;S.tab='battle';if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;S.msg='';save()},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
+ avremovecustom(){avRemoveCustom()},battletab(v){A.btab(v)},gmtab(v){if(['missions','ach','shop'].includes(v)){S.gmTab=v;if(homeCtx())openHomePanel(v)}},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
@@ -9011,7 +9070,7 @@ const A={
    else MUS_PREVIEW={kind:m[1],id:m[2]};
    musicUnlock()},
   cmusremove(v){cmusRemove(v)},
-  weaksuggest(v){if(!own(D.species,v))return;S.ov=null;S.tab='team';S.teamTab='build';
+  weaksuggest(v){if(!own(D.species,v))return;S.ov=null;S.teamTab='build';if(homeCtx())openHomePanel('team');else S.tab='team';
    const empty=S.team.indexOf(null);if(empty>=0)S.cur=empty;
    S.q=D.species[v].zh;S.itemQ=''},
   replaylast(){rpLoad();const d=S.replays.find(x=>x.id===S.rpLast)||S.replays[0];
@@ -9084,7 +9143,7 @@ const A={
  forfeitask(){if(battleStarted()&&!S.b.ended)S.forfeitAsk=true},
  forfeitno(){S.forfeitAsk=false},
  forfeit(){ownForfeit()},
- quit(){stopPlay();S.rankCtx=null;if(S.mp)S.battleTab='friends';mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
+ quit(){stopPlay();S.rankCtx=null;if(S.mp&&homePanelOf()==='battle'){S.battleTab='home';S.homeBattleTab='friends'}else if(S.mp)S.battleTab='friends';mpCleanup(true);S.forfeitInfo=null;S.forfeitAsk=false;S.me='p1';S.b=null;S.battleTeams=null;S.battleNames=null;S.monInfo=null;S.cmd=[];S.pending=null;S.battleGim=false;S.gimSel='';S.mega=false},
  host(){mpHost();if(S.mp)fsAuto()},join(){mpJoin();if(S.mp)fsAuto()},claim2(v){mp2Claim(v)},pick2(v){mp2Pick(+v)},pickdone2(){mp2SubmitPicks()},mpcancel(){mpCleanup(true);S.msg=''},copycode(){if(!S.mp)return;const code=S.mp.code;
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -9110,7 +9169,13 @@ const A={
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
- btab(v){if(['home','rank','cpu','room','friends','chaos'].includes(v)){if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
+ btab(v){if(!['home','rank','cpu','room','friends','chaos'].includes(v))return;
+   if(v==='home'){landHome();save();return}
+   if(homeCtx()){openHomePanel('battle');S.homeBattleTab=v;S.lastBattleTab=v;save();
+    if(v==='friends'){frAnnounce(true);frQueryPresence()}return}
+   S.tab='battle';if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
+   S.battleTab=v;S.lastBattleTab=v;S.msg='';save();
+   if(v==='friends'){frAnnounce(true);frQueryPresence()}},
  fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
@@ -9204,7 +9269,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='5e44d406c933';
+const CHAMP_BUILD='e8decda4e67b';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
