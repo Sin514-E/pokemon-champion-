@@ -2862,40 +2862,50 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
    subtabs are hidden on home (the menu IS the navigation, so nothing
    duplicates); entry still lands on 對戰, home is one tap away.
    Static gradients only -- no ambient animation (perf pass). */
-.gmlobby{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 34px);margin-top:2px;padding:14px;border-radius:24px;border:1px solid #8b5cf6;color:#f2f5ff;background:linear-gradient(180deg,#1e1b4b 0,#312e81 34%,#0c4a6e 72%,#14532d 130%);box-shadow:0 16px 38px rgba(0,0,0,.42)}
+/* Compact home (screenshot fix): one portrait screen incl. dock.
+   Top bar: small avatar, full name (plate under it, never squeezing
+   the gold-gradient name to "X"), VP/XP on separate lines. Showcase
+   is a plain 3+3 grid -- names under sprites, mode toggle on its own
+   row, no shiny/mega badges floating over the team. */
+.gmlobby{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:7px;height:calc(100dvh - 64px);min-height:540px;margin-top:2px;padding:10px;border-radius:22px;border:1px solid #8b5cf6;color:#f2f5ff;background:linear-gradient(180deg,#1e1b4b 0,#312e81 34%,#0c4a6e 72%,#14532d 130%);box-shadow:0 16px 38px rgba(0,0,0,.42)}
+.gmlobby.gmhub-admin{padding-top:16px}
 .gmlobby:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 42% at 50% 62%,rgba(183,230,46,.20),transparent 65%),radial-gradient(circle at 18% 8%,rgba(56,189,248,.25),transparent 34%),radial-gradient(circle at 86% 10%,rgba(236,72,153,.18),transparent 32%)}
 .gmlobby>*{position:relative}
-.gmhome-top{display:flex;align-items:center;gap:12px;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:9px 12px}
-.gmhome-id{flex:1;min-width:0}.gmhome-id .gmname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gmhome-lv{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:900;font-size:13px}
-.gmhome-lv .gmxp{flex:1;margin-top:0;height:10px}
-.gmhome-vp{flex:none;text-align:center;background:linear-gradient(180deg,#713f12,#422006);border:1px solid #ffd84d;border-radius:14px;padding:5px 12px;font-weight:950;color:#ffe58a}
-.gmhome-vp small{display:block;font-size:10px;letter-spacing:.18em;color:#fde68a}
-.gmseason{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(127,29,29,.92),rgba(76,29,149,.92));border:1px solid rgba(255,216,77,.65);border-radius:14px;padding:8px 12px;font-weight:900}
-.gmseason .gmnews{margin-left:auto;color:#d9f99d;font-size:13px}
-.gmhome-main{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.gmshowcase{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;border-radius:20px;border:1px solid rgba(255,255,255,.25);padding:12px;overflow:hidden;background:linear-gradient(180deg,rgba(30,27,75,.25),rgba(7,13,38,.08) 45%,rgba(20,83,45,.55))}
-.gmshowcase:before{content:"";position:absolute;left:6%;right:6%;bottom:9%;height:34%;border-radius:50%;background:radial-gradient(ellipse,rgba(183,230,46,.42),rgba(22,101,52,.55) 58%,transparent 72%);border:2px solid rgba(255,255,255,.35)}
-.gmshowcase:after{content:"";position:absolute;left:50%;bottom:9%;width:2px;height:34%;background:rgba(255,255,255,.30)}
-.gmshow-head{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;z-index:2}
-.gmshow-team{font-size:19px;font-weight:950;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
-.gmshow-ready{font-size:12.5px;font-weight:900;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 10px}
-.gmmode{margin-left:auto;display:flex;gap:5px}.gmmode button{min-height:36px;border-radius:99px;padding:4px 12px;font-weight:950;border:1px solid rgba(255,255,255,.45);background:rgba(7,13,38,.72);color:#f2f5ff}
+.gmhome-top{display:flex;align-items:center;gap:9px;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:14px 10px 8px}
+.gmhome-top .avbtn{flex:none;margin-top:2px}
+.gmhome-id{flex:1;min-width:0}
+.gmhome-id .gmname{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:19px;line-height:1.15}
+.gmhome-id .adminname{white-space:nowrap}
+.gmhome-id .adminplate{margin-left:0;padding:1px 7px;font-size:9.5px;letter-spacing:.1em}
+.gmhome-lv{display:flex;align-items:center;gap:7px;margin-top:5px;font-weight:900;font-size:12.5px;white-space:nowrap}
+.gmhome-lv .gmxp{flex:1;min-width:28px;margin-top:0;height:9px}
+.gmhome-vp{flex:none;text-align:center;background:linear-gradient(180deg,#713f12,#422006);border:1px solid #ffd84d;border-radius:12px;padding:5px 9px;font-weight:950;color:#ffe58a;font-size:15px;line-height:1.15}
+.gmhome-vp small{display:block;font-size:9px;letter-spacing:.18em;color:#fde68a}
+.gmhome-top .fsbtn-home{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px}
+.gmhome-top .fsbtn-home .fslabel{display:none}
+.gmseason{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(127,29,29,.92),rgba(76,29,149,.92));border:1px solid rgba(255,216,77,.65);border-radius:13px;padding:6px 10px;font-weight:900;font-size:13.5px;line-height:1.3}
+.gmseason .gmnews{margin-left:auto;color:#d9f99d;font-size:12.5px}
+.gmhome-main{flex:1;display:flex;flex-direction:column;gap:7px;min-height:0}
+.gmshowcase{flex:1;position:relative;display:flex;flex-direction:column;gap:6px;min-height:0;border-radius:18px;border:1px solid rgba(255,255,255,.25);padding:9px 10px;overflow:hidden;background:linear-gradient(180deg,rgba(30,27,75,.25),rgba(7,13,38,.08) 45%,rgba(20,83,45,.55))}
+.gmshowcase:before{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(183,230,46,.35),rgba(22,101,52,.5) 58%,transparent 72%);border:2px solid rgba(255,255,255,.28)}
+.gmshow-head{position:relative;z-index:2;display:flex;flex-direction:column;gap:5px}
+.gmshow-team{font-size:17px;font-weight:950;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmshow-row{display:flex;align-items:center;gap:8px}
+.gmshow-ready{font-size:12px;font-weight:900;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmmode{margin-left:auto;display:flex;gap:5px;flex:none}.gmmode button{min-height:32px;border-radius:99px;padding:3px 11px;font-weight:950;border:1px solid rgba(255,255,255,.45);background:rgba(7,13,38,.72);color:#f2f5ff}
 .gmmode button.on{background:linear-gradient(180deg,#d9f99d,#b7e62e);color:#1c2a05;border-color:#fff}
-.gmfeatured{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
-.gmfeat{text-align:center;min-width:0}.gmfeat img.spr{width:min(29vw,190px);height:min(29vw,190px);object-fit:contain}
-.gmfeat.centre img.spr{width:min(40vw,260px);height:min(40vw,260px)}
-.gmfeat .gmfeat-nm{display:block;font-weight:950;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:31vw}
-.gmfeat.centre .gmfeat-nm{max-width:42vw;font-size:18px}
-.gmbench{position:relative;z-index:1;display:flex;justify-content:center;gap:14px;margin-top:2px}
-.gmbench .gmfeat img.spr{width:min(17vw,92px);height:min(17vw,92px)}
-.gmbench .gmfeat-nm{font-size:12px;max-width:20vw}
-.gmempty{width:min(17vw,92px);height:min(17vw,92px);border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;color:rgba(255,255,255,.75);font-weight:950}
-.gmhomemenu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gmhomemenu button{min-height:66px;border-radius:18px;border:1px solid #6d5bb5;background:linear-gradient(180deg,#3b2a7d,#241657);color:#f2f5ff;font-size:21px;font-weight:950;letter-spacing:.06em}
-.gmhomemenu button small{display:block;font-size:12px;font-weight:800;opacity:.85;letter-spacing:0}
-.gmhomemenu .gmbattle{grid-column:1/-1;min-height:96px;font-size:38px;background:linear-gradient(100deg,#65a30d,#b7e62e 72%);color:#14240a;border:2px solid #fff7cc;box-shadow:0 8px 0 #365314}
-.gmlobby .gmdock{margin-top:0}.gmlobby .gmdock button{min-height:60px;font-size:15px}
+.gmshowgrid{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px 6px}
+.gmfeat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:0;text-align:center}
+.gmfeat .sprwrap{display:flex;align-items:flex-end;justify-content:center;flex:1;min-height:0;width:100%}
+.gmfeat img.spr{width:min(26vw,120px);height:100%;max-height:min(15dvh,120px);object-fit:contain}
+.gmshowcase .shinybadge,.gmshowcase .megabadge{display:none!important}
+.gmfeat .gmfeat-nm{display:block;width:100%;font-size:12.5px;font-weight:900;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmempty{width:min(18vw,76px);height:min(18vw,76px);max-height:100%;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;color:rgba(255,255,255,.75);font-weight:950}
+.gmhomemenu{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gmhomemenu button{min-height:50px;border-radius:15px;border:1px solid #6d5bb5;background:linear-gradient(180deg,#3b2a7d,#241657);color:#f2f5ff;font-size:18px;font-weight:950;letter-spacing:.04em;padding:4px 6px}
+.gmhomemenu button small{display:block;font-size:11px;font-weight:800;opacity:.85;letter-spacing:0}
+.gmhomemenu .gmbattle{grid-column:1/-1;min-height:68px;font-size:31px;background:linear-gradient(100deg,#65a30d,#b7e62e 72%);color:#14240a;border:2px solid #fff7cc;box-shadow:0 6px 0 #365314}
+.gmlobby .gmdock{margin-top:0}.gmlobby .gmdock button{min-height:48px;font-size:14px}
 @media (min-width:760px) and (min-height:561px){
  .gmhome-main{flex-direction:row;align-items:stretch}
  .gmshowcase{flex:1.55}
@@ -2912,17 +2922,15 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
  .rpcontrols button{flex:1 1 0;min-height:34px;font-size:12.5px;padding:3px 4px}
  .btabs{grid-template-columns:1fr}.subnav button{min-height:38px}
 
- .gmlobby{min-height:calc(100dvh - 22px);gap:7px;padding:9px 12px;border-radius:18px}
+ .gmlobby{height:calc(100dvh - 22px);min-height:0;gap:6px;padding:8px 11px;border-radius:18px}
  .gmhome-top{padding:5px 10px}.gmhome-vp{padding:3px 10px}
  .gmseason{padding:5px 10px;font-size:13.5px}
  .gmhome-main{flex-direction:row;align-items:stretch;gap:9px}
  .gmshowcase{flex:1.6;min-height:0;padding:8px}
- .gmfeat img.spr{width:min(20vw,118px);height:min(20vw,118px)}
- .gmfeat.centre img.spr{width:min(27vw,168px);height:min(27vw,168px)}
- .gmbench{gap:8px}.gmbench .gmfeat img.spr,.gmempty{width:min(11vw,58px);height:min(11vw,58px)}
+ .gmfeat img.spr{width:min(15vw,110px);max-height:24dvh}
  .gmhomemenu{flex:1;display:flex;flex-direction:column;gap:7px}
- .gmhomemenu button{flex:1;min-height:0;font-size:17px;border-radius:14px}
- .gmhomemenu .gmbattle{flex:1.8;font-size:29px;box-shadow:0 5px 0 #365314}
+ .gmhomemenu button{flex:1;min-height:0;font-size:16px;border-radius:14px}
+ .gmhomemenu .gmbattle{flex:1.6;min-height:0;font-size:27px;box-shadow:0 5px 0 #365314}
  .gmlobby .gmdock{gap:7px}.gmlobby .gmdock button{min-height:44px;font-size:13.5px}
 }
 @media (min-width:900px) and (min-height:561px){
@@ -4823,13 +4831,14 @@ const OP={show:false,vsUntil:0,vsTimer:0,marked:false,vsNode:null},VS_SEEN=new W
 function opSeen(){if(OP.marked)return true;try{return typeof sessionStorage!=='undefined'&&sessionStorage.getItem('champOpeningSeen')==='1'}catch(e){return false}}
 function opMark(){OP.marked=true;try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('champOpeningSeen','1')}catch(e){}}
 function opInit(){OP.show=gmOf().opening!=='off'&&!opSeen();if(OP.show)opMark()}
-/* 一入去就去對戰: press start / skip / no-opening boot all land on the
-   對戰 category, on the last battle subtab used (ranked by default),
-   never the home hub. Hub stays one tap away on the 主頁 subtab. */
+/* 一入去先去主頁: press start / skip / no-opening boot all land on
+   the home lobby. The big 對戰 button still returns to the last
+   battle subtab used (ranked by default). */
 const BATTLE_SUBTABS=['rank','cpu','room','friends','chaos'];
-function landBattle(){S.tab='battle';
+function landHome(){S.tab='battle';
  if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;
- else S.battleTab=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank'}
+ if(!BATTLE_SUBTABS.includes(S.lastBattleTab))S.lastBattleTab='rank';
+ S.battleTab='home'}
 function opHTML(){if(!OP.show)return'';const team=(S.team||[]).filter(Boolean).slice(0,3);
  const mons=team.length?team.map((m,i)=>`<span class="opmon ${team.length===1||i===1?'centre':'side'}">${sprite(m.sp,'',shinyOf(m))}</span>`).join(''):'';
  return`<div class="opening ${gmOf().opening==='short'?'short':''}" role="dialog" aria-label="${esc(gmT('開場','Opening','オープニング'))}"><button class="opskip" data-a="opskip">${gmT('跳過 ⏭','Skip ⏭','スキップ ⏭')}</button><div class="oplogo">Pokémon<br>Champions</div><div class="opsub">${gmT('REG M-D · 排位對戰','REG M-D · RANKED BATTLES','REG M-D · ランクバトル')}</div><div class="opmons">${mons}</div><button class="opstart" data-a="opstart">▶ ${gmT('撳嚟開始','PRESS START','スタート')}</button><div class="opplayer">${avOwnHTML('sm')}<span>${esc(ownName())} · ${esc(gmT('訓練家 Lv','Trainer Lv','トレーナー Lv'))}${gmLevel(gmOf().xp)} · ${rkOf().vp} VP</span></div><div class="opconfetti" aria-hidden="true"></div><div class="oparena" aria-hidden="true"></div></div>`}
@@ -4878,7 +4887,7 @@ function vsInnerHTML(){
   +card('them',THEM(),S.mp?playerLabel(THEM()):gmT('電腦','CPU','CPU'),'紅方','Red','レッド',false)}
 function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
-const gmAvatarBtnHTML=()=>`<button class="avbtn" data-a="avopen" aria-label="${esc(gmT('改頭像','Change avatar','アイコン変更'))}" title="${esc(gmT('改頭像','Change avatar','アイコン変更'))}">${avOwnHTML('lg')}<span class="avedit" aria-hidden="true">✏️</span></button>`;
+const gmAvatarBtnHTML=(size='lg')=>`<button class="avbtn" data-a="avopen" aria-label="${esc(gmT('改頭像','Change avatar','アイコン変更'))}" title="${esc(gmT('改頭像','Change avatar','アイコン変更'))}">${avOwnHTML(size)}<span class="avedit" aria-hidden="true">✏️</span></button>`;
 const gmNameHTML=()=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
  return avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name)};
 function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
@@ -4930,12 +4939,12 @@ function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].incl
 function gmLobbyHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
  const ms=members(),err=ms.length<6||teamErrors(ms).length,claim=gmClaimable();
  const last=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
- const mon=(m,cls)=>m?`<span class="gmfeat ${cls}">${sprite(formID(m),'spr-home',shinyOf(m))}<span class="gmfeat-nm">${esc(nickOf(m)||D.species[m.sp].zh)}</span></span>`
-  :`<span class="gmfeat ${cls}"><span class="gmempty">?</span><span class="gmfeat-nm">${gmT('空位','Empty','空き')}</span></span>`;
- const front=[ms[1],ms[0],ms[2]],bench=[ms[3],ms[4],ms[5]];
+ const mon=m=>m?`<span class="gmfeat">${sprite(formID(m),'spr-home',shinyOf(m))}<span class="gmfeat-nm">${esc(nickOf(m)||D.species[m.sp].zh)}</span></span>`
+  :`<span class="gmfeat"><span class="gmempty">?</span><span class="gmfeat-nm">${gmT('空位','Empty','空き')}</span></span>`;
+ const show=[0,1,2,3,4,5].map(i=>ms[i]||null);
  return`<section class="gmlobby${avOf().frame==='admin'?' gmhub-admin':''}" aria-label="${esc(gmT('主頁','Home','ホーム'))}">
  ${S.msg?`<p class="card msgcard" role="status" style="white-space:pre-line;margin:0">${esc(S.msg)}</p>`:''}
- <div class="gmhome-top">${gmAvatarBtnHTML()}
+ <div class="gmhome-top">${gmAvatarBtnHTML('md')}
   <div class="gmhome-id"><div class="gmname">${gmNameHTML()}</div>
   <div class="gmhome-lv"><span>Lv.${lp.lv}</span><span class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></span><span>XP ${lp.cur}/${lp.need}</span></div></div>
   <div class="gmhome-vp"><small>VP</small>${R.vp}</div>${fsBtnHTML('modebtn fsbtn-home')}</div>
@@ -4946,10 +4955,9 @@ function gmLobbyHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder
  <div class="gmhome-main">
   <div class="gmshowcase">
    <div class="gmshow-head"><span class="gmshow-team">${esc(slotName(syncTeamSlot(),S.slotIdx))}</span>
-   <span class="gmshow-ready">${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>
-   <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></div>
-   <div class="gmfeatured">${mon(front[0],'side')}${mon(front[1],'centre')}${mon(front[2],'side')}</div>
-   <div class="gmbench">${bench.map(m=>mon(m,'bench')).join('')}</div>
+   <span class="gmshow-row"><span class="gmshow-ready">${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>
+   <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></span></div>
+   <div class="gmshowgrid">${show.map(mon).join('')}</div>
   </div>
   <nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
    <button class="gmbattle" data-a="btab" data-v="${last}">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
@@ -8975,7 +8983,7 @@ const A={
   avOf().frame=v;save()},
  avusemon(){S.avCustom=false;save()},
  avusecustom(){if(AV_BLOB){S.avCustom=true;save()}},
- avremovecustom(){avRemoveCustom()},battletab(v){if(!['home',...BATTLE_SUBTABS].includes(v))return;S.tab='battle';if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;S.msg='';save()},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;landBattle();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landBattle();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
+ avremovecustom(){avRemoveCustom()},battletab(v){if(!['home',...BATTLE_SUBTABS].includes(v))return;S.tab='battle';if(BATTLE_SUBTABS.includes(S.battleTab))S.lastBattleTab=S.battleTab;S.battleTab=v;if(v!=='home')S.lastBattleTab=v;S.msg='';save()},gmtab(v){if(['missions','ach','shop'].includes(v))S.gmTab=v},opstart(){OP.show=false;landHome();musicUnlock();sfx('super');render()},opskip(){OP.show=false;landHome();musicUnlock();render()},vsskip(){vsHide();render()},slot(v){S.cur=+v;S.q='';S.itemQ=''},tatform(v){if(editLocked())return;const m=S.team[S.cur];if(!m||!tatForm(m.sp)||!tatForm(v)||m.sp===v)return;remember();m.sp=v;S.msg=tatBoostText(v)},overview(){S.ov='moves'},ovtab(v){S.ov=v==='stats'?'stats':'moves'},ovclose(){S.ov=null},ovpick(v){S.cur=+v;S.ov=null;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
@@ -9177,7 +9185,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='2ed11271666e';
+const CHAMP_BUILD='9711f698f102';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -9245,7 +9253,7 @@ function updStart(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0)return;
 /* upd-check:end */
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- gimInit();prepareNames();load();opInit();if(!OP.show)landBattle();rpLoad();cmusInit();avInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
+ gimInit();prepareNames();load();opInit();if(!OP.show)landHome();rpLoad();cmusInit();avInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-010e3b3353f7.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
