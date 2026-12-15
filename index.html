@@ -756,7 +756,7 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .resultbtns button{flex:1 1 150px;min-height:54px;border-radius:99px;font-size:17px;font-weight:950;padding:8px 14px}
 .resultbtns .go{background:linear-gradient(180deg,var(--lime2,#d9f99d),var(--lime,#b7e62e));color:var(--limeink,#1c2a05);border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .resultwrap .frafter{text-align:left}
-.resultwrap .frafter .row button{min-height:46px;border-radius:99px;font-weight:900;padding:6px 16px}
+.resultwrap .frafter .row button{width:100%;min-height:50px;border-radius:99px;font-weight:950;font-size:16px;padding:8px 16px}
 @media (prefers-reduced-motion:reduce){.resultcard,.resultconfetti i{animation:none!important}.resultconfetti{display:none}}
 /* compact battle setup: one summary line, three big tabs, one panel.
    An active room replaces the whole setup, so waiting is never hidden
@@ -1846,7 +1846,7 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .resultbtns button{flex:1 1 150px;min-height:54px;border-radius:99px;font-size:17px;font-weight:950;padding:8px 14px}
 .resultbtns .go{background:linear-gradient(180deg,var(--lime2,#d9f99d),var(--lime,#b7e62e));color:var(--limeink,#1c2a05);border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .resultwrap .frafter{text-align:left}
-.resultwrap .frafter .row button{min-height:46px;border-radius:99px;font-weight:900;padding:6px 16px}
+.resultwrap .frafter .row button{width:100%;min-height:50px;border-radius:99px;font-weight:950;font-size:16px;padding:8px 16px}
 @media (prefers-reduced-motion:reduce){.resultcard,.resultconfetti i{animation:none!important}.resultconfetti{display:none}}
 /* compact battle setup: one summary line, three big tabs, one panel.
    An active room replaces the whole setup, so waiting is never hidden
@@ -3680,6 +3680,9 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "打完可以加朋友":["Add friends from this battle", "この対戦の相手をフレンド追加"],
 "加 {name} 做朋友":["Add {name} as a friend", "{name}をフレンド追加"],
 "已加 {name} 做朋友。":["Added {name} as a friend.", "{name}をフレンドに追加しました。"],
+"已加 {name} 做朋友":["{name} is already your friend", "{name}はフレンド追加済み"],
+"連線斷咗，唔可以再打一場":["Connection lost — rematch unavailable", "接続が切れたため再戦できません"],
+"對方未提供朋友碼，加唔到好友。叫佢更新到最新版再打啦。":["Your opponent did not share a friend code, so they cannot be added. Ask them to update to the latest version and battle again.", "相手のフレンドコードがないため追加できません。最新版に更新してもらって、もう一度対戦してください。"],
 "打電腦":["Vs computer", "コンピュータ"],
 "朋友房":["Friend room", "友だち部屋"],
 "你個玩家名":["Your player name", "プレイヤー名"],
@@ -5970,10 +5973,10 @@ function resultHTML(){
    const out=p.fainted||p.hp<=0;
    return`<div class="resultmon${out?' out':''}">${sprite(id,'spr-result',!!(p.set&&p.set.shiny)||battleShiny(side,id))}<span class="rinfo"><span class="rname">${nameHTML(battleNick(side,ash?'greninja':id),ash?ashName():zh(sp.name))}</span><span class="rhp"><span class="rbar"><i style="width:${out?0:pct}%;background:${pct>50?'#22c55e':pct>20?'#f59e0b':'#ef4444'}"></i></span>${out?TT('倒下'):own?`${p.hp}/${p.maxhp}`:pct+'%'}</span></span></div>`}).join('');
   return`<section class="resultteam${side===winSide?' winnerside':''}"><h3>${avSideHTML(side,'sm')}${sideBadge(side)}<span class="pname">${esc(playerLabel(side))}</span></h3>${mons}</section>`};
- const rematch=S.mp?`<button class="go" data-a="rematch" ${S.mp.lost||S.mp.forfeit||S.forfeitInfo||S.mp.rematchMine?'disabled':''}>${TT(S.forfeitInfo?(S.forfeitInfo.own?'已投降，唔可以再打一場。開過間房啦。':'對方已離開，唔可以再打一場。'):S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>`
+ const rematch=S.mp?`<button class="go" data-a="rematch" ${S.mp.lost||S.mp.forfeit||S.forfeitInfo||S.mp.rematchMine?'disabled':''}>${TT(S.forfeitInfo?(S.forfeitInfo.own?'已投降，唔可以再打一場。開過間房啦。':'對方已離開，唔可以再打一場。'):S.mp.lost?'連線斷咗，唔可以再打一場':S.mp.rematchMine?'等朋友答應再打…':S.mp.rematchTheirs?'朋友想再打，嚟啦':'再打一場')}</button>`
   :S.rankCtx&&S.rankCtx.kind==='cpu'?`<button class="go" data-a="rankstart">${TT('再打一場排位')}</button>`
   :`<button class="go" data-a="start">${TT('同一隊再打')}</button>`;
- return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${avSideHTML(winSide,'md')}${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.lost?`<p class="bad">${TT('連線斷咗。')}</p>`:''}${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div>${S.mp?frAfterBattleHTML():''}</section></div>`}
+ return`<div class="resultwrap ${res}"><section class="resultcard" role="dialog" aria-modal="true" aria-label="${esc(title)}">${confetti}<h2 class="resulttitle">${esc(title)}</h2><p class="resultsub">${esc(sub)}</p>${winSide?`<p class="resultwinner">${avSideHTML(winSide,'md')}${sideBadge(winSide)}<span>${esc(TT('{name} 贏咗！',{name:playerLabel(winSide)}))}</span></p>`:''}<p class="resultmeta">${esc(TT('共 {n} 回合',{n:b.turn}))}</p><p class="resrecord">${esc(statsText(statsOf()))}</p>${rkDeltaHTML()}<div class="resultteams">${team(me)}${team(them)}</div>${S.mp&&S.mp.kind==='2v1'?`<p class="dim">${TT('三個人都答應先再打到。')}</p>`:''}${S.mp?frAfterBattleHTML():''}<div class="resultbtns">${rematch}<button data-a="replaylast">${TT('睇重播')}</button><button data-a="quit">${TT('返對戰頁')}</button></div></section></div>`}
 function commands(){
  if(S.think)return`<button class="wait" disabled>${TT('電腦諗緊…')}</button>`;
  const b=S.b;const leave=`<button data-a="forfeitask">${TT('投降／離開')}</button>`;
@@ -7653,12 +7656,12 @@ function frMarkSeen(code,name,av){code=frCleanCode(code);
  /* no render mid-handshake: the 5 s tick refreshes lobby/list dots */
  if((!was||learned)&&S.tab==='battle'&&!S.b&&!S.mp)render();
  return true}
-function frAdd(code,name){code=frCleanCode(code);
+function frAdd(code,name,av){code=frCleanCode(code);
  if(!code)return'bad';
  if(code===frOwnCode())return'own';
- if(S.friends.some(f=>f.code===code)){frLearn(code,name);return'have'}
+ if(S.friends.some(f=>f.code===code)){frLearn(code,name,av);return'have'}
  if(S.friends.length>=FR_MAX)return'full';
- S.friends.push({code,name:cleanPlayerName(name)});save();frNetRefresh();
+ const clean=avCleanPeer(av);S.friends.push({code,name:cleanPlayerName(name),...(clean?{av:clean}:{})});save();frNetRefresh();
  frAnnounce(true);frQueryPresence(); /* if they already added us, they see us online now */
  return'ok'}
 const frName=f=>cleanPlayerName(f&&f.name)||TT('朋友 …{code}',{code:String(f&&f.code||'').slice(-4)});
@@ -7707,18 +7710,23 @@ function frInviteHTML(){const x=FR.invite;if(!x)return'';
  <div class="row"><button class="go" data-a="fraccept" ${short?'disabled':''}>${TT('入房對戰')}</button><button data-a="frdecline">${TT('唔去')}</button></div></section></div>`}
 function frBattlePeers(){const m=S.mp;if(!m)return[];
  const raw=m.kind==='2v1'?MP2_SEATS.filter(s=>s!==m.seat&&m.seats&&m.seats[s])
-   .map(s=>frPeer(m.seats[s].friendCode,m.seats[s].name))
+   .map(s=>frPeer(m.seats[s].friendCode,m.seats[s].name,m.seats[s].av))
   :[m.peerFriend||null];
  const out=[],seen=new Set();
  for(const x of raw)if(x&&x.code&&!seen.has(x.code)){seen.add(x.code);out.push(x)}
  return out}
 function frAfterBattleHTML(){
- const peers=frBattlePeers().filter(x=>!S.friends.some(f=>f.code===x.code));
- if(!peers.length)return'';
+ /* Shown above the result buttons so it is visible without scrolling,
+    and kept after a disconnect: peerFriend/seats still hold the code,
+    name and avatar exchanged at hello/start. Already-friends get a
+    disabled confirmation instead of vanishing. */
+ const peers=frBattlePeers();
+ if(!peers.length)return S.b&&S.b.ended?`<div class="frafter"><p class="dim">${TT('對方未提供朋友碼，加唔到好友。叫佢更新到最新版再打啦。')}</p></div>`:'';
  const full=S.friends.length>=FR_MAX;
  return`<div class="frafter"><p class="dim">${TT('打完可以加朋友')}</p>
  ${full?`<p class="dim">${esc(TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}))}</p>`:''}
- ${peers.map(x=>`<div class="row"><button data-a="fraddbattle" data-v="${x.code}" ${full?'disabled':''}>${esc(TT('加 {name} 做朋友',{name:frName(x)}))}</button></div>`).join('')}</div>`}
+ ${peers.map(x=>{const have=S.friends.some(f=>f.code===x.code);
+  return`<div class="row"><button ${have?'disabled':`class="go" data-a="fraddbattle" data-v="${x.code}" ${full?'disabled':''}`}>${have?'✓ ':''}${esc(TT(have?'已加 {name} 做朋友':'加 {name} 做朋友',{name:frName(x)}))}</button></div>`}).join('')}</div>`}
 /* ---------- account transfer (搬帳戶), no account server ----------
    CHAMP-TRANSFER-1.<base64url UTF-8 JSON>.<mpHash checksum of the body>
    The checksum catches a truncated or mistyped paste; it is NOT
@@ -9310,7 +9318,7 @@ const A={
  fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
-  const r=frAdd(x.code,x.name);frMarkSeen(x.code,x.name);
+  const r=frAdd(x.code,x.name,x.av);frMarkSeen(x.code,x.name,x.av);
   S.msg=r==='ok'?TT('已加 {name} 做朋友。',{name:frName(x)}):
    r==='full'?TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX}):
    TT('呢位朋友已經喺名單入面。')},
@@ -9400,7 +9408,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='8a39f2bfd26e';
+const CHAMP_BUILD='78e595b685ea';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
