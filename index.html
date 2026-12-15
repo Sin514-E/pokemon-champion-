@@ -1115,6 +1115,12 @@ html.fs .fsbtn-battle{color:#b7e62e;border-color:#b7e62e}
 .fssettings input[type=checkbox]{width:22px;height:22px;accent-color:var(--lime,#b7e62e);flex:none}
 .fssettings .fsbtn-set{min-height:40px;border-radius:99px}
 .fssettings .fshint{flex:1 1 220px}
+.fssettings .cmus{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fssettings .cmuslab{font-weight:850}
+.fssettings .cmusname{flex:1 1 140px;overflow-wrap:anywhere}
+.fssettings .cmusbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-weight:850}
+.fssettings .cmusbtn input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.fssettings .cmusrm{min-height:40px;border-radius:99px}
 html:fullscreen,html:-webkit-full-screen{background:#070d28}
 html:fullscreen body,html:-webkit-full-screen body{min-height:100dvh;background:#070d28}
 html:fullscreen #app,html:-webkit-full-screen #app{max-width:min(1240px,100%);min-height:100dvh}
@@ -2383,6 +2389,20 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "音效":["Sound effects","効果音"],"音量":["Volume","音量"],"試聽":["Test","試聴"],
 "音樂":["Music","音楽"],"音樂音量":["Music volume","音楽の音量"],
 "原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。":["Original synthesized sounds and music, not game audio. Sound starts after your first tap.","オリジナルの合成音と音楽です。最初のタップで音が有効になります。"],
+"自備音樂":["Your own music","自分の音楽"],"主頁音樂":["Menu music","メニュー音楽"],"對戰音樂":["Battle music","バトル音楽"],
+"揀檔案":["Choose file","ファイルを選ぶ"],"換檔案":["Replace file","ファイルを変更"],
+"移除，返去合成音樂":["Remove, back to synthesized music","削除して合成音楽に戻す"],
+"未揀，用緊合成音樂":["None chosen — synthesized music plays","未選択 — 合成音楽を再生中"],
+"自備音樂只存喺呢部機，唔會上傳、唔會分享、唔入轉移碼。支援 mp3／m4a／ogg／wav，每首最多 30MB，會循環播，取代嗰個場景嘅合成音樂。":["Your own music is stored only on this device — never uploaded, shared, or put in a transfer code. mp3 / m4a / ogg / wav, up to 30MB each; it loops and replaces the synthesized music for that scene.","自分の音楽はこの端末にのみ保存され、アップロード・共有・転送コードへの収録はされません。mp3／m4a／ogg／wav、各30MBまで。ループ再生し、その場面の合成音楽の代わりになります。"],
+"呢個檔案唔係支援嘅音樂格式，要 mp3／m4a／ogg／wav。":["That file isn't a supported music format — use mp3 / m4a / ogg / wav.","対応していない音楽形式です。mp3／m4a／ogg／wavを使ってください。"],
+"呢個檔案太大，每首最多 30MB。":["That file is too big — 30MB max per track.","ファイルが大きすぎます。各30MBまでです。"],
+"呢個檔案係空嘅。":["That file is empty.","空のファイルです。"],
+"呢部機個瀏覽器播唔到呢個格式（iPhone Safari 播唔到 ogg），試下 mp3 或者 m4a。":["This browser can't play that format (iPhone Safari can't play ogg) — try mp3 or m4a.","このブラウザでは再生できない形式です（iPhone Safariはogg不可）。mp3かm4aを試してください。"],
+"儲唔到自備音樂，可能部機冇位。呢次開住先播到，閂咗再開就冇。":["Couldn't store your music (device may be out of space). It will play this session only.","音楽を保存できませんでした（空き容量不足かも）。今回だけ再生できます。"],
+"已儲低「{name}」，只喺呢部機播。":["Saved “{name}” — it plays only on this device.","「{name}」を保存しました。この端末でのみ再生されます。"],
+"已移除自備音樂，返去合成音樂。":["Your music was removed; back to synthesized music.","自分の音楽を削除し、合成音楽に戻りました。"],
+"呢個檔案播唔到，已經返去合成音樂。":["That file couldn't be played; back to synthesized music.","そのファイルは再生できず、合成音楽に戻りました。"],
+"讀唔到自備音樂，用返合成音樂。":["Couldn't read your music; using synthesized music.","自分の音楽を読み込めず、合成音楽を使います。"],
 "睇弱點分析":["View weakness analysis","弱点分析を見る"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){if(typeof s!=='string')return s==null?'':String(s);const l=force||uiLang();
@@ -5725,7 +5745,7 @@ const fsHint=()=>TT('呢部機個瀏覽器唔俾網頁全螢幕（iPhone Safari 
 function fsBtnHTML(cls){const on=fsOn(),label=TT(on?(fsEl()?'退出全螢幕':'已經全螢幕'):'全螢幕');
  return`<button type="button" data-a="fullscreen" class="fsbtn ${cls||''}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${fsIcon(on)} <span class="fslabel">${esc(label)}</span></button>`}
 const fsIcon=on=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg>`;
-function fsSettingsHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="autoupd" ${S.autoUpd!==false?'checked':''}>${TT('自動更新')}</label><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<label><input type="checkbox" data-c="snd" ${S.sndOn!==false?'checked':''}>${TT('音效')}</label><label class="sndvol">${TT('音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.sndVol))?Math.max(0,Math.min(1,Number(S.sndVol))):.5)*100)}" data-c="sndvol" aria-label="${esc(TT('音量'))}"></label><button type="button" data-a="sndtest">${TT('試聽')}</button><label><input type="checkbox" data-c="mus" ${S.musOn!==false?'checked':''}>${TT('音樂')}</label><label class="sndvol">${TT('音樂音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.musVol))?Math.max(0,Math.min(1,Number(S.musVol))):.35)*100)}" data-c="musvol" aria-label="${esc(TT('音樂音量'))}"></label><span class="dim fshint">${TT('原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。')}</span><span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span><span class="dim fshint">${esc(TT('開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。'))}</span></div>`}
+function fsSettingsHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="autoupd" ${S.autoUpd!==false?'checked':''}>${TT('自動更新')}</label><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<label><input type="checkbox" data-c="snd" ${S.sndOn!==false?'checked':''}>${TT('音效')}</label><label class="sndvol">${TT('音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.sndVol))?Math.max(0,Math.min(1,Number(S.sndVol))):.5)*100)}" data-c="sndvol" aria-label="${esc(TT('音量'))}"></label><button type="button" data-a="sndtest">${TT('試聽')}</button><label><input type="checkbox" data-c="mus" ${S.musOn!==false?'checked':''}>${TT('音樂')}</label><label class="sndvol">${TT('音樂音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.musVol))?Math.max(0,Math.min(1,Number(S.musVol))):.35)*100)}" data-c="musvol" aria-label="${esc(TT('音樂音量'))}"></label>${typeof cmusSettingsHTML==='function'?cmusSettingsHTML():''}<span class="dim fshint">${TT('原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。')}</span><span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span><span class="dim fshint">${esc(TT('開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。'))}</span></div>`}
 function fsSync(){const el=fsDocEl();if(!el)return;
  try{if(el.classList&&el.classList.toggle)el.classList.toggle('fs',fsOn())}catch(e){}
  try{if(el.style&&el.style.setProperty&&typeof innerHeight==='number'&&innerHeight>0)
@@ -5802,7 +5822,7 @@ function audioUnlock(){
    MUS_BUS=SND.createGain();MUS_GAIN=SND.createGain();
    MUS_BUS.connect(MUS_GAIN);MUS_GAIN.connect(SND.destination)}
   if(SND_GAIN)SND_GAIN.gain.value=sndVolClean(S.sndVol)*.45;
-  if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.32;
+  if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.29;
   if(SND.state==='suspended'&&SND.resume)SND.resume();
   return SND}catch(e){return null}}
 function sfxUnlock(){return audioUnlock()}
@@ -5891,10 +5911,206 @@ function sfxEvent(a,fx){
  if(c==='-start'&&a[2]==='Dynamax')return sfx(a[3]==='Gmax'?'gmax':'dynamax');
  return false}
 
-/* ---------- music: original stadium-style synth loops ----------
-   Sword/Shield-inspired *vibe* only (crowd claps/chant, driving drums,
-   guitar-ish saw riff, brass stabs) -- every melody/rhythm here is
-   original, no game notes. Lookahead scheduler (25ms timer, 0.14s
+
+/* ---------- custom local music (user's own files) ----------
+   Xavier wants the official game music; we cannot host or copy it,
+   so he can bring his own file. Tracks live ONLY in this device's
+   IndexedDB: never uploaded, never shared, never in champ1 save or
+   the account transfer code. A custom track loops and replaces the
+   synthesized music for its scene (menu / battle; chaos uses the
+   battle track). Volume follows the music slider; SFX duck it;
+   hidden tab pauses it. iOS: playback starts from a tap (upload or
+   any button), playsInline is set, ogg cannot play in Safari. */
+const CMUS_MAX=30*1024*1024,CMUS_EXT={mp3:'audio/mpeg',m4a:'audio/mp4',
+ ogg:'audio/ogg',wav:'audio/wav'};
+const CMUS_MIMES={mp3:['audio/mpeg','audio/mp3'],m4a:['audio/mp4','audio/x-m4a','audio/m4a'],
+ ogg:['audio/ogg'],wav:['audio/wav','audio/x-wav','audio/wave','audio/vnd.wave']};
+let CMUS_META={menu:null,battle:null},CMUS_BLOB={menu:null,battle:null},
+ CMUS_URL={menu:null,battle:null},CMUS_EL={menu:null,battle:null},
+ CMUS_BROKEN={menu:false,battle:false},CMUS_CUR=null,CMUS_DUCK=1,
+ CMUS_DUCK_T=0,CMUS_DB_P=null,CMUS_INITED=false,CMUS_LOADED=false;
+const cmusSlotForScene=scene=>scene==='menu'?'menu':'battle';
+const cmusHas=slot=>!!(CMUS_META[slot]&&CMUS_BLOB[slot]&&!CMUS_BROKEN[slot]);
+function cmusValidate(file){
+ if(!file||!(file.size>0))return'empty';
+ if(file.size>CMUS_MAX)return'big';
+ const ext=String(file.name||'').toLowerCase().split('.').pop();
+ if(!CMUS_EXT[ext])return'type';
+ const mime=String(file.type||'').toLowerCase();
+ if(mime&&mime!=='application/octet-stream'&&!CMUS_MIMES[ext].includes(mime))
+  return'type';
+ return''}
+function cmusCanPlay(file){
+ try{const ext=String(file.name||'').toLowerCase().split('.').pop();
+  const el=typeof document!=='undefined'&&document.createElement?
+   document.createElement('audio'):null;
+  if(!el||typeof el.canPlayType!=='function')return true;
+  return el.canPlayType(CMUS_EXT[ext])!==''}catch(e){return true}}
+function cmusDb(){
+ if(CMUS_DB_P)return CMUS_DB_P;
+ CMUS_DB_P=new Promise(res=>{
+  try{
+   if(typeof indexedDB==='undefined'||!indexedDB.open)return res(null);
+   const rq=indexedDB.open('champCustomMusic',1);
+   rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('tracks',{keyPath:'slot'})}catch(e){}};
+   rq.onsuccess=()=>res(rq.result);
+   rq.onerror=()=>res(null);rq.onblocked=()=>res(null);
+  }catch(e){res(null)}});
+ return CMUS_DB_P}
+function cmusIdb(mode,run){
+ return cmusDb().then(db=>new Promise(res=>{
+  if(!db)return res(null);
+  try{const tx=db.transaction('tracks',mode),st=tx.objectStore('tracks');
+   const rq=run(st);let out=null,done=false;
+   const fin=v=>{if(!done){done=true;res(v)}};
+   if(rq){rq.onsuccess=()=>{out=rq.result;if(mode==='readonly')fin(out)};
+    rq.onerror=()=>fin(null)}
+   tx.oncomplete=()=>fin(mode==='readonly'?out:true);
+   tx.onerror=()=>fin(null);tx.onabort=()=>fin(null);
+  }catch(e){res(null)}}))}
+const cmusIdbPut=rec=>cmusIdb('readwrite',st=>st.put(rec));
+const cmusIdbDel=slot=>cmusIdb('readwrite',st=>st.delete(slot));
+function cmusSetTrack(slot,rec){
+ CMUS_META[slot]={name:String(rec.name||'').slice(0,120),
+  size:Number(rec.size)||0,type:String(rec.type||'')};
+ CMUS_BLOB[slot]=rec.blob;CMUS_BROKEN[slot]=false;
+ if(CMUS_URL[slot]&&typeof URL!=='undefined'&&URL.revokeObjectURL)
+  try{URL.revokeObjectURL(CMUS_URL[slot])}catch(e){}
+ CMUS_URL[slot]=null;
+ const el=CMUS_EL[slot];
+ if(el){try{el.pause()}catch(e){}el._level=0;
+  if(el.removeAttribute)el.removeAttribute('src');else el.src='';
+  if(el.load)try{el.load()}catch(e){}}
+ if(CMUS_CUR===slot)CMUS_CUR=null}
+function cmusClearTrack(slot){
+ CMUS_META[slot]=null;CMUS_BLOB[slot]=null;CMUS_BROKEN[slot]=false;
+ if(CMUS_URL[slot]&&typeof URL!=='undefined'&&URL.revokeObjectURL)
+  try{URL.revokeObjectURL(CMUS_URL[slot])}catch(e){}
+ CMUS_URL[slot]=null;
+ const el=CMUS_EL[slot];
+ if(el){try{el.pause()}catch(e){}el._level=0;
+  if(el.removeAttribute)el.removeAttribute('src');else el.src=''}
+ if(CMUS_CUR===slot)CMUS_CUR=null}
+function cmusInit(force){
+ if(CMUS_INITED&&!force)return Promise.resolve(CMUS_LOADED);
+ CMUS_INITED=true;if(force)CMUS_DB_P=null;
+ return cmusIdb('readonly',st=>st.getAll()).then(rows=>{
+  CMUS_LOADED=true;
+  if(Array.isArray(rows))for(const rec of rows){
+   if(rec&&(rec.slot==='menu'||rec.slot==='battle')&&rec.blob)
+    cmusSetTrack(rec.slot,rec)}
+  if(MUS_UNLOCKED)musicSync();
+  if(typeof S!=='undefined'&&S.tab==='battle'&&!S.b&&!S.replay&&
+   typeof render==='function')try{render()}catch(e){}
+  return true}).catch(()=>{CMUS_LOADED=true;return false})}
+function cmusEl(slot){
+ let el=CMUS_EL[slot];if(el)return el;
+ try{el=typeof Audio!=='undefined'?new Audio():
+  document.createElement('audio')}catch(e){return null}
+ if(!el)return null;
+ el.loop=true;el.preload='auto';el.playsInline=true;el._level=0;el.volume=0;
+ if(el.setAttribute){el.setAttribute('playsinline','');
+  el.setAttribute('webkit-playsinline','')}
+ if(el.addEventListener){
+  el.addEventListener('error',()=>cmusBroken(slot));
+  el.addEventListener('ended',()=>{ /* loop attr ignored: restart */
+   if(CMUS_CUR===slot&&!MUS_HIDDEN&&S.musOn!==false){
+    try{el.currentTime=0;const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}})}
+ CMUS_EL[slot]=el;return el}
+function cmusBroken(slot){
+ if(CMUS_BROKEN[slot])return;CMUS_BROKEN[slot]=true;
+ const el=CMUS_EL[slot];if(el)try{el.pause()}catch(e){}
+ if(CMUS_CUR===slot)CMUS_CUR=null;
+ S.msg=TT('呢個檔案播唔到，已經返去合成音樂。');
+ musicSync();if(typeof render==='function')try{render()}catch(e){}}
+const cmusVol=()=>musVolClean(S.musVol)*.9*CMUS_DUCK;
+function cmusApplyVol(){
+ for(const slot of['menu','battle']){const el=CMUS_EL[slot];
+  if(el)el.volume=Math.max(0,Math.min(1,cmusVol()*(el._level||0)))}}
+function cmusFade(slot,target,dur,done){
+ const el=CMUS_EL[slot];if(!el)return;
+ if(el._fadeT){clearInterval(el._fadeT);el._fadeT=0}
+ const from=el._level||0,steps=Math.max(1,Math.round((dur||.8)*20));
+ let i=0;
+ const step=()=>{i++;el._level=from+(target-from)*Math.min(1,i/steps);
+  cmusApplyVol();
+  if(i>=steps){if(el._fadeT){clearInterval(el._fadeT);el._fadeT=0}
+   if(done)done()}};
+ if(typeof setInterval==='function')el._fadeT=setInterval(step,50);
+ else{el._level=target;cmusApplyVol();if(done)done()}}
+function cmusPlay(slot){
+ const el=cmusEl(slot);if(!el||!cmusHas(slot))return false;
+ if(!CMUS_URL[slot]){
+  if(typeof URL==='undefined'||!URL.createObjectURL)return false;
+  CMUS_URL[slot]=URL.createObjectURL(CMUS_BLOB[slot])}
+ if(el.src!==CMUS_URL[slot]){el.src=CMUS_URL[slot];
+  if(el.load)try{el.load()}catch(e){}}
+ for(const other of['menu','battle'])if(other!==slot&&CMUS_EL[other]){
+  const o=CMUS_EL[other];
+  if((o._level||0)>0||!o.paused)
+   cmusFade(other,0,.8,()=>{try{o.pause()}catch(e){}})}
+ const already=CMUS_CUR===slot&&!el.paused;
+ CMUS_CUR=slot;
+ if(!already||((el._level||0)<1&&!el._fadeT))cmusFade(slot,1,.8);
+ else cmusApplyVol();
+ if(already)return true
+ try{const pr=el.play();
+  if(pr&&pr.catch)pr.catch(err=>{
+   /* autoplay policy: stays pending until the next tap unlocks */
+   if(err&&err.name!=='NotAllowedError')cmusBroken(slot)})}
+ catch(e){cmusBroken(slot);return false}
+ return true}
+function cmusStopAll(){
+ CMUS_CUR=null;
+ for(const slot of['menu','battle']){const el=CMUS_EL[slot];if(!el)continue;
+  cmusFade(slot,0,.5,()=>{try{el.pause()}catch(e){}})}}
+function cmusPauseHidden(){
+ const el=CMUS_CUR&&CMUS_EL[CMUS_CUR];
+ if(el)try{el.pause()}catch(e){}}
+async function cmusUpload(slot,file){
+ if(slot!=='menu'&&slot!=='battle')return false;
+ const bad=cmusValidate(file);
+ if(bad){S.msg=TT(bad==='big'?'呢個檔案太大，每首最多 30MB。':
+   bad==='empty'?'呢個檔案係空嘅。':
+   '呢個檔案唔係支援嘅音樂格式，要 mp3／m4a／ogg／wav。');
+  try{render()}catch(e){}return false}
+ if(!cmusCanPlay(file)){
+  S.msg=TT('呢部機個瀏覽器播唔到呢個格式（iPhone Safari 播唔到 ogg），試下 mp3 或者 m4a。');
+  try{render()}catch(e){}return false}
+ const ext=String(file.name||'').toLowerCase().split('.').pop();
+ const rec={slot,name:String(file.name||'music.'+ext).slice(0,120),
+  size:file.size,type:file.type||CMUS_EXT[ext],blob:file,
+  updated:Date.now()};
+ const stored=await cmusIdbPut(rec);
+ cmusSetTrack(slot,rec);
+ MUS_UNLOCKED=true; /* the file picker tap is the unlock gesture */
+ S.msg=stored?TT('已儲低「{name}」，只喺呢部機播。',{name:rec.name}):
+  TT('儲唔到自備音樂，可能部機冇位。呢次開住先播到，閂咗再開就冇。');
+ musicSync();try{render()}catch(e){}return true}
+async function cmusRemove(slot){
+ if(slot!=='menu'&&slot!=='battle')return false;
+ await cmusIdbDel(slot);cmusClearTrack(slot);
+ S.msg=TT('已移除自備音樂，返去合成音樂。');
+ musicSync();try{render()}catch(e){}return true}
+function cmusSettingsHTML(){
+ const row=slot=>{const m=CMUS_META[slot];
+  const name=m?esc(m.name)+'（'+(m.size/1048576).toFixed(1)+' MB）':
+   esc(TT('未揀，用緊合成音樂'));
+  return`<div class="cmus"><span class="cmuslab">${TT(slot==='menu'?'主頁音樂':'對戰音樂')}</span>`+
+   `<span class="dim cmusname">${name}</span>`+
+   `<label class="cmusbtn">${TT(m?'換檔案':'揀檔案')}`+
+   `<input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav" data-c="cmus${slot}"></label>`+
+   (m?`<button type="button" class="cmusrm" data-a="cmusremove" data-v="${slot}">${TT('移除，返去合成音樂')}</button>`:'')+
+   `</div>`};
+ return`<div class="cmus"><span class="cmuslab">🎵 ${TT('自備音樂')}</span>`+
+  `<span class="dim fshint">${TT('自備音樂只存喺呢部機，唔會上傳、唔會分享、唔入轉移碼。支援 mp3／m4a／ogg／wav，每首最多 30MB，會循環播，取代嗰個場景嘅合成音樂。')}</span></div>`+
+  row('menu')+row('battle')}
+
+/* ---------- music: original DS-era battle synth loops ----------
+   Generic older-Pokemon *vibe* only (Black/White-era: driving synth
+   bass, square lead arpeggios, punchy drums, orchestral stabs,
+   minor-key urgency, low-HP beep layer; subtle crowd in final phase
+   only) -- every melody/rhythm here is original, no game notes. Lookahead scheduler (25ms timer, 0.14s
    horizon, see MUS_HORIZON) so loops are seamless and a move's
    render cannot starve the scheduler; scene changes crossfade between
    decks; SFX duck the music bus; hidden tab pauses. */
@@ -5902,10 +6118,10 @@ const MUS_TRACKS={
  menu:{bpm:92,root:48,chords:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],
   lead:[12,0,16,0,19,0,16,0, 12,0,9,0,12,0,0,0, 17,0,12,0,9,0,12,0, 14,0,11,0,12,0,0,0],
   bass:[0,0,7,0, 9,0,4,0, 5,0,0,0, 7,0,2,0, 0,0,7,0, 9,0,4,0, 5,0,9,0, 7,0,11,0],crowd:.35,drive:0},
- battle:{bpm:140,root:45,chords:[[0,3,7],[8,0,3],[3,7,10],[10,2,5]],
+ battle:{bpm:148,root:45,chords:[[0,3,7],[8,0,3],[3,7,10],[10,2,5]],
   lead:[12,0,12,15,0,12,0,10, 12,0,12,15,19,0,15,0, 17,0,15,12,0,10,12,0, 15,0,19,0,22,19,15,12],
   bass:[0,0,12,0,0,0,10,0, 8,0,8,0,15,0,8,0, 3,0,3,0,10,0,3,0, 10,0,10,0,17,0,10,12],crowd:1,drive:1},
- chaos:{bpm:152,root:50,chords:[[0,3,7],[10,2,5],[8,0,3],[7,11,2]],
+ chaos:{bpm:160,root:50,chords:[[0,3,7],[10,2,5],[8,0,3],[7,11,2]],
   lead:[12,15,0,12,18,0,15,12, 22,0,19,15,0,12,0,10, 20,0,17,12,0,15,18,0, 19,0,23,0,19,15,12,0],
   bass:[0,0,0,12,0,0,6,0, 10,0,10,0,22,0,10,0, 8,0,8,0,20,0,8,0, 7,0,7,0,19,0,14,12],crowd:1.25,drive:1.25}};
 let MUS_DECKS=[],MUS_TIMER=0,MUS_WANT='menu',MUS_UNLOCKED=false,MUS_HIDDEN=false,
@@ -5929,6 +6145,14 @@ function musicTension(){
    const alive=ps.filter(p=>!p.fainted&&p.hp>0);
    return (ps.length>1&&alive.length===1)||(b[sd].active||[])
     .some(p=>p&&!p.fainted&&(p.volatiles&&p.volatiles.dynamax||p.hp/p.maxhp<=.25))});
+ }catch(e){return false}}
+function musicLowHP(){
+ try{
+  if(S.replay){const v=S.replay.view;return (v[ME()]||[])
+   .some(u=>u&&!u.out&&u.max>0&&u.hp>0&&u.hp/u.max<=.25)}
+  const b=S.b;if(!b||b.ended)return false;
+  return ((b[ME()]||{}).active||[])
+   .some(x=>x&&!x.fainted&&x.hp>0&&x.hp/x.maxhp<=.25);
  }catch(e){return false}}
 function musFaintedNet(events){
  const out={p1:new Set(),p2:new Set()};
@@ -6006,7 +6230,8 @@ function musNoise(deck,t,dur,vol,freq,type){
   dest=f}
  src.connect(g);g.connect(dest);
  src.start(t,Math.random()*.5);if(src.stop)src.stop(t+dur+.03)}
-/* crowd chant: formant-ish vocal burst ("hey!") + clap noise */
+/* subtle crowd only: final phase, low in the mix (fake chant
+   everywhere sounded weird -- Xavier 2026-12-15) */
 function musChant(deck,t,vol){
  const ac=SND;if(!ac)return;
  [730,1090].forEach((ff,i)=>{
@@ -6044,7 +6269,7 @@ function musStep(deck){
  const chord=tr.chords[bar];
  const phase=deck.scene==='menu'?'menu':(deck.phase||'intro');
  if(beat===0)chord.forEach(iv=>musNote(deck,root+12+iv,t,spb*7.6,'triangle',
-  phase==='disadvantage'?.06:.045));
+  phase==='disadvantage'?.06:(tr.drive?.032:.045)));
  const bass=tr.bass[step];
  if(phase==='intro'){
   const ib=((deck.step%16)/8)|0; /* 2-bar build, loops while previewing */
@@ -6055,47 +6280,53 @@ function musStep(deck){
    if(beat>=4)musNoise(deck,t,.12,.12+(beat-4)*.07,520); /* tom build */
    if(beat===6||beat===7)musNoise(deck,t,.1,.2,1700);
    if(beat===6)musBrass(deck,chord,root,t,spb*1.6,.05)}
-  if(beat===4)musChant(deck,t,.1*tr.crowd);
-  if(ib&&beat===6)musChant(deck,t,.13*tr.crowd);
+  if(beat===4)musBrass(deck,chord,root,t,spb*1.2,.05);
+  if(ib&&beat===6)musBrass(deck,chord,root,t,spb*1.4,.062);
  }else if(tr.drive){
   const dark=phase==='disadvantage',fin=phase==='final',adv=phase==='advantage';
   if(tr.lead[step]&&(!dark||beat%2===0)){
-   musNote(deck,root+(dark?12:24)+tr.lead[step],t,spb*.92,'square',dark?.035:.05);
+   musNote(deck,root+(dark?12:24)+tr.lead[step],t,spb*.92,'square',dark?.035:.058);
    if(fin)musNote(deck,root+36+tr.lead[step],t,spb*.8,'triangle',.026)}
-  if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',dark?.18:.16);
-  if(beat%2===0&&(!dark||beat===0||beat===4))musKick(deck,t);
-  if(fin&&beat===7)musKick(deck,t,.36);
-  if(beat===2||beat===6)musNoise(deck,t,.13,dark?.17:.32,1700); /* snare+clap */
-  if(fin&&(beat===2||beat===6))musNoise(deck,t,.08,.2,2100); /* crowd claps */
-  if(!dark||beat%2===0)musNoise(deck,t,.04,beat%2?.07:.11,7000,'highpass');
+  if(bass||beat%2===0){ /* DS-era driving synth bass */
+   musNote(deck,root-12+(bass||chord[0]),t,spb*.82,'square',dark?.1:.13);
+   musNote(deck,root-24+(bass||chord[0]),t,spb*.85,'sine',dark?.12:.16)}
+  if(!dark){ /* square lead arpeggio, 16ths, chord tones */
+   const arp=[0,1,2,1][beat%4];
+   musNote(deck,root+36+chord[arp%chord.length],t+spb/2,spb*.42,'square',fin?.034:.027)}
+  if(beat%2===0&&(!dark||beat===0||beat===4))musKick(deck,t,dark?.5:.62);
+  if(!dark&&(beat===3||beat===7))musKick(deck,t,.4); /* syncopation */
+  if(fin&&beat===5)musKick(deck,t,.44);
+  if(beat===2||beat===6){musNoise(deck,t,.12,dark?.16:.38,1800);if(!dark){musNoise(deck,t+.012,.08,.22,2600);musNote(deck,55,t,.09,'triangle',.2)}} /* punchy sampled-style snare */
+  if(fin&&(beat===2||beat===6))musNoise(deck,t,.09,.3,2100); /* crowd claps */
+  if(!dark||beat%2===0){musNoise(deck,t,.04,beat%2?.08:.13,7000,'highpass');
+   if(!dark)musNoise(deck,t+spb/2,.03,fin?.1:.07,8200,'highpass')} /* double-time hats */
   if(dark){if(beat===0){musGuitar(deck,root+chord[0],t,spb*1.8,.05*tr.drive);
     musBrass(deck,chord,root,t,spb*6,.026,12)} /* low dark brass */
    if(beat===4)musNoise(deck,t,.18,.16,420)} /* heartbeat tom */
   else{
-   if(beat===0||beat===3||beat===6||(fin&&beat===2))
-    musGuitar(deck,root+chord[0],t,spb*.95,.09*tr.drive);
-   if(beat===0&&(fin||bar===1||bar===3))musBrass(deck,chord,root,t,spb*1.4,.055);
-   if(fin&&beat===4&&(bar===1||bar===3))musBrass(deck,chord,root,t,spb*1.2,.048);
-   if(adv){ /* bright sparkle arp + extra chant */
-    musNote(deck,root+36+chord[beat%chord.length],t,spb*.7,'triangle',.03);
-    if(beat===0)musChant(deck,t,.09*tr.crowd)}
-   if(fin){if(beat%2===0)musChant(deck,t,(beat===4?.13:.1)*tr.crowd);
-    if(beat===0)musNote(deck,root+36+chord[0],t,spb*3,'sawtooth',.024)}
-   else if(beat===4&&(bar%2===0))musChant(deck,t,.11*tr.crowd);
-   if(!fin&&beat===6&&bar===3)musChant(deck,t,.13*tr.crowd);
+   if(beat===0||beat===2||beat===3||beat===5||beat===6||(fin&&beat===7))
+    musGuitar(deck,root+chord[0]+(beat===5?7:0),t,spb*.8,.115*tr.drive);
+   if(beat===0&&(fin||bar!==2))musBrass(deck,chord,root,t,spb*1.2,.068);
+   if((fin||adv)&&beat===4&&(fin||bar===3))musBrass(deck,chord,root,t,spb*1.1,.06);
+   if(adv)musNote(deck,root+36+chord[beat%chord.length],t,spb*.7,'triangle',.03);
+   if(fin){if(beat===0||beat===4)musChant(deck,t,.05*tr.crowd); /* subtle */
+    if(beat===2||beat===6)musNoise(deck,t+.02,.08,.18,1900); /* claps */
+    if(beat===0)musNote(deck,root+36+chord[0],t,spb*3,'sawtooth',.03)}
   }
  }else{
   if(tr.lead[step])musNote(deck,root+24+tr.lead[step],t,spb*.92,'sine',.07);
   if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',.16);
   if(beat===2||beat===6)musNoise(deck,t,.08,.07,1900); /* soft lobby claps */
-  if(beat===0&&bar===2)musChant(deck,t,.035);
  }
  if(deck.scene!=='menu'&&phase!=='intro'&&phase!=='final'&&musicTension()){
   musNoise(deck,t+spb/2,.035,.09,8000,'highpass');
   if(beat%2===0)musNote(deck,root+36+chord[0],t,spb*.8,'sawtooth',.028);
-  if(beat===0)musChant(deck,t,.09);
   if(beat===4)musNoise(deck,t,.16,.2,500); /* tom */
  }
+ if(deck.scene!=='menu'&&phase!=='intro'&&musicLowHP()&&(beat===0||beat===4)){
+  /* low-HP beep homage (original pattern): two short square beeps */
+  musNote(deck,93,t,.09,'square',.035);
+  musNote(deck,93,t+spb/2,.09,'square',.035)}
  deck.step++;deck.nextTime+=spb}
 const MUS_HORIZON=.85; /* schedule ~0.85s ahead: a move's playback
    render/FX can block the main thread well past the old 0.14s
@@ -6120,13 +6351,22 @@ function musFadeOut(deck){
   if(g.cancelScheduledValues)g.cancelScheduledValues(t);
   g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.8)}catch(e){}}
 function musicStop(){
+ cmusStopAll();
  MUS_DECKS.forEach(musFadeOut);MUS_DECKS=[];
  if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}}
 function musicSync(){
  MUS_WANT=musicScene();
  if(S.musOn===false||!MUS_UNLOCKED||MUS_HIDDEN){if(S.musOn===false)musicStop();return false}
+ const cmusSlot=cmusSlotForScene(MUS_WANT);
+ if(cmusHas(cmusSlot)){
+  /* custom track replaces the synth for this scene: fade decks out */
+  MUS_DECKS.filter(d=>!d.dead).forEach(musFadeOut);
+  MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
+  if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}
+  cmusApplyVol();return cmusPlay(cmusSlot)}
+ if(CMUS_CUR)cmusStopAll();
  if(!audioUnlock())return false;
- if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.32;
+ if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.29;
  let active=MUS_DECKS.find(d=>!d.dead);
  if(MUS_WANT!=='menu'){
   const key=S.replay||S.b,started=musicStarted();
@@ -6144,6 +6384,9 @@ function musicSync(){
   MUS_TIMER=setInterval(musTick,50);
  musTick();return true}
 function musicDuck(level){
+ if(S.musOn!==false&&CMUS_CUR){CMUS_DUCK=level;cmusApplyVol();
+  if(CMUS_DUCK_T)clearTimeout(CMUS_DUCK_T);
+  CMUS_DUCK_T=setTimeout(()=>{CMUS_DUCK=1;CMUS_DUCK_T=0;cmusApplyVol()},420)}
  if(!SND||!MUS_BUS||S.musOn===false)return;
  try{const t=SND.currentTime,g=MUS_BUS.gain;
   if(g.setTargetAtTime){ /* smooth exponential duck + release, no zipper */
@@ -6153,7 +6396,7 @@ function musicDuck(level){
 function musicUnlock(){MUS_UNLOCKED=true;audioUnlock();return musicSync()}
 function musicVisibility(){
  MUS_HIDDEN=typeof document!=='undefined'&&!!document.hidden;
- if(MUS_HIDDEN){
+ if(MUS_HIDDEN){cmusPauseHidden();
   if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}
   if(SND&&SND.suspend)try{SND.suspend()}catch(e){}
  }else if(MUS_UNLOCKED){
@@ -6405,6 +6648,7 @@ const A={
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
+  cmusremove(v){cmusRemove(v)},
   weaksuggest(v){if(!own(D.species,v))return;S.ov=null;S.tab='team';
    const empty=S.team.indexOf(null);if(empty>=0)S.cur=empty;
    S.q=D.species[v].zh;S.itemQ=''},
@@ -6552,7 +6796,7 @@ app.addEventListener('toggle',e=>{if(e.target.open){const lz=e.target.querySelec
  if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
-app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='io'){S.io=t.value;return}
@@ -6560,7 +6804,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='roomcode'){S.roomInput=t.value;return}
  if(t.id==='friendcodein'){S.frInput=t.value;return}
  if(t.id==='replayin'){S.rpInput=t.value;return}
- if(t.dataset.c==='sndvol'){S.sndVol=sndVolClean(Number(t.value)/100);audioUnlock();save();return}if(t.dataset.c==='musvol'){S.musVol=musVolClean(Number(t.value)/100);musicUnlock();save();return}
+ if(t.dataset.c==='sndvol'){S.sndVol=sndVolClean(Number(t.value)/100);audioUnlock();save();return}if(t.dataset.c==='musvol'){S.musVol=musVolClean(Number(t.value)/100);cmusApplyVol();musicUnlock();save();return}
  if(t.id==='transferin'){S.trInput=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
  if(t.id==='tname'){syncTeamSlot();S.slots[S.slotIdx].name=t.value.slice(0,60);save();return}
@@ -6587,7 +6831,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='939816d7e060';
+const CHAMP_BUILD='c9ab971f5565';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -6655,7 +6899,7 @@ function updStart(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0)return;
 /* upd-check:end */
 
 function boot(d){if(!d||!d.species||!d.moves)throw new Error('資料格式唔啱');D=d;
- gimInit();prepareNames();load();rpLoad();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
+ gimInit();prepareNames();load();rpLoad();cmusInit();frOwnCode();applyNames();trBootNotice();render();rpBootHash();fsInit();frNetStart();updStart()}
 Promise.all([window.__champEngineReady,
   fetch('assets/data-010e3b3353f7.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})])
  .then(x=>boot(x[1])).catch(e=>{
