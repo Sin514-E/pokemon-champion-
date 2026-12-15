@@ -2855,6 +2855,53 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
  font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpcontrols .go{background:linear-gradient(180deg,var(--lime2,#d9f99d),var(--lime,#b7e62e));color:var(--limeink,#1c2a05)}
 .rpprog{grid-area:prog;height:6px;border-radius:99px;background:rgba(127,140,190,.28);overflow:hidden}.rpprog i{display:block;height:100%;background:var(--lime,#b7e62e);transition:width .2s}
+/* ===== Game home lobby (Xavier: 主頁都唔似主頁) =====
+   A real game home, Champions-structure: player top bar, season/news
+   banner, arena team showcase in the centre, big BATTLE-led menu and
+   a missions/badges/shop/settings dock. The category tabs and battle
+   subtabs are hidden on home (the menu IS the navigation, so nothing
+   duplicates); entry still lands on 對戰, home is one tap away.
+   Static gradients only -- no ambient animation (perf pass). */
+.gmlobby{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 34px);margin-top:2px;padding:14px;border-radius:24px;border:1px solid #8b5cf6;color:#f2f5ff;background:linear-gradient(180deg,#1e1b4b 0,#312e81 34%,#0c4a6e 72%,#14532d 130%);box-shadow:0 16px 38px rgba(0,0,0,.42)}
+.gmlobby:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 42% at 50% 62%,rgba(183,230,46,.20),transparent 65%),radial-gradient(circle at 18% 8%,rgba(56,189,248,.25),transparent 34%),radial-gradient(circle at 86% 10%,rgba(236,72,153,.18),transparent 32%)}
+.gmlobby>*{position:relative}
+.gmhome-top{display:flex;align-items:center;gap:12px;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:9px 12px}
+.gmhome-id{flex:1;min-width:0}.gmhome-id .gmname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmhome-lv{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:900;font-size:13px}
+.gmhome-lv .gmxp{flex:1;margin-top:0;height:10px}
+.gmhome-vp{flex:none;text-align:center;background:linear-gradient(180deg,#713f12,#422006);border:1px solid #ffd84d;border-radius:14px;padding:5px 12px;font-weight:950;color:#ffe58a}
+.gmhome-vp small{display:block;font-size:10px;letter-spacing:.18em;color:#fde68a}
+.gmseason{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(127,29,29,.92),rgba(76,29,149,.92));border:1px solid rgba(255,216,77,.65);border-radius:14px;padding:8px 12px;font-weight:900}
+.gmseason .gmnews{margin-left:auto;color:#d9f99d;font-size:13px}
+.gmhome-main{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.gmshowcase{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;border-radius:20px;border:1px solid rgba(255,255,255,.25);padding:12px;overflow:hidden;background:linear-gradient(180deg,rgba(30,27,75,.25),rgba(7,13,38,.08) 45%,rgba(20,83,45,.55))}
+.gmshowcase:before{content:"";position:absolute;left:6%;right:6%;bottom:9%;height:34%;border-radius:50%;background:radial-gradient(ellipse,rgba(183,230,46,.42),rgba(22,101,52,.55) 58%,transparent 72%);border:2px solid rgba(255,255,255,.35)}
+.gmshowcase:after{content:"";position:absolute;left:50%;bottom:9%;width:2px;height:34%;background:rgba(255,255,255,.30)}
+.gmshow-head{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;z-index:2}
+.gmshow-team{font-size:19px;font-weight:950;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+.gmshow-ready{font-size:12.5px;font-weight:900;background:rgba(7,13,38,.72);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 10px}
+.gmmode{margin-left:auto;display:flex;gap:5px}.gmmode button{min-height:36px;border-radius:99px;padding:4px 12px;font-weight:950;border:1px solid rgba(255,255,255,.45);background:rgba(7,13,38,.72);color:#f2f5ff}
+.gmmode button.on{background:linear-gradient(180deg,#d9f99d,#b7e62e);color:#1c2a05;border-color:#fff}
+.gmfeatured{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.gmfeat{text-align:center;min-width:0}.gmfeat img.spr{width:min(29vw,190px);height:min(29vw,190px);object-fit:contain}
+.gmfeat.centre img.spr{width:min(40vw,260px);height:min(40vw,260px)}
+.gmfeat .gmfeat-nm{display:block;font-weight:950;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:31vw}
+.gmfeat.centre .gmfeat-nm{max-width:42vw;font-size:18px}
+.gmbench{position:relative;z-index:1;display:flex;justify-content:center;gap:14px;margin-top:2px}
+.gmbench .gmfeat img.spr{width:min(17vw,92px);height:min(17vw,92px)}
+.gmbench .gmfeat-nm{font-size:12px;max-width:20vw}
+.gmempty{width:min(17vw,92px);height:min(17vw,92px);border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;color:rgba(255,255,255,.75);font-weight:950}
+.gmhomemenu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gmhomemenu button{min-height:66px;border-radius:18px;border:1px solid #6d5bb5;background:linear-gradient(180deg,#3b2a7d,#241657);color:#f2f5ff;font-size:21px;font-weight:950;letter-spacing:.06em}
+.gmhomemenu button small{display:block;font-size:12px;font-weight:800;opacity:.85;letter-spacing:0}
+.gmhomemenu .gmbattle{grid-column:1/-1;min-height:96px;font-size:38px;background:linear-gradient(100deg,#65a30d,#b7e62e 72%);color:#14240a;border:2px solid #fff7cc;box-shadow:0 8px 0 #365314}
+.gmlobby .gmdock{margin-top:0}.gmlobby .gmdock button{min-height:60px;font-size:15px}
+@media (min-width:760px) and (min-height:561px){
+ .gmhome-main{flex-direction:row;align-items:stretch}
+ .gmshowcase{flex:1.55}
+ .gmhomemenu{flex:1;display:flex;flex-direction:column}
+ .gmhomemenu button{flex:1}.gmhomemenu .gmbattle{flex:1.7}
+}
 @media (orientation:landscape) and (max-height:560px){
  /* log fills the command column beside the field, controls under it */
  .replaywrap{grid-template-columns:minmax(0,1fr) clamp(262px,34%,316px);
@@ -2864,6 +2911,19 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
  .rpcontrols{flex-wrap:nowrap}
  .rpcontrols button{flex:1 1 0;min-height:34px;font-size:12.5px;padding:3px 4px}
  .btabs{grid-template-columns:1fr}.subnav button{min-height:38px}
+
+ .gmlobby{min-height:calc(100dvh - 22px);gap:7px;padding:9px 12px;border-radius:18px}
+ .gmhome-top{padding:5px 10px}.gmhome-vp{padding:3px 10px}
+ .gmseason{padding:5px 10px;font-size:13.5px}
+ .gmhome-main{flex-direction:row;align-items:stretch;gap:9px}
+ .gmshowcase{flex:1.6;min-height:0;padding:8px}
+ .gmfeat img.spr{width:min(20vw,118px);height:min(20vw,118px)}
+ .gmfeat.centre img.spr{width:min(27vw,168px);height:min(27vw,168px)}
+ .gmbench{gap:8px}.gmbench .gmfeat img.spr,.gmempty{width:min(11vw,58px);height:min(11vw,58px)}
+ .gmhomemenu{flex:1;display:flex;flex-direction:column;gap:7px}
+ .gmhomemenu button{flex:1;min-height:0;font-size:17px;border-radius:14px}
+ .gmhomemenu .gmbattle{flex:1.8;font-size:29px;box-shadow:0 5px 0 #365314}
+ .gmlobby .gmdock{gap:7px}.gmlobby .gmdock button{min-height:44px;font-size:13.5px}
 }
 @media (min-width:900px) and (min-height:561px){
  .replaywrap{grid-template-columns:minmax(0,1fr) 384px;
@@ -2924,7 +2984,6 @@ html.perf-hidden *,html.perf-hidden *:before,html.perf-hidden *:after{animation-
 .setsearch{margin-top:10px}
 .btabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.btabs button{font-size:13px}.main-tabs button{font-size:14px;padding:4px 2px}}
-
 
 </style>
 
@@ -4819,12 +4878,15 @@ function vsInnerHTML(){
   +card('them',THEM(),S.mp?playerLabel(THEM()):gmT('電腦','CPU','CPU'),'紅方','Red','レッド',false)}
 function vsHTML(){if(!OP.vsUntil||Date.now()>OP.vsUntil||!S.b)return'';
  return`<div class="vsopen${gmOf().opening==='short'?' short':''}" data-a="vsskip" role="dialog" aria-label="VS">${vsInnerHTML()}</div>`}
+const gmAvatarBtnHTML=()=>`<button class="avbtn" data-a="avopen" aria-label="${esc(gmT('改頭像','Change avatar','アイコン変更'))}" title="${esc(gmT('改頭像','Change avatar','アイコン変更'))}">${avOwnHTML('lg')}<span class="avedit" aria-hidden="true">✏️</span></button>`;
+const gmNameHTML=()=>{const name=ownName()||gmT('訓練家','Trainer','トレーナー');
+ return avOf().frame==='admin'?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name)};
 function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
  const lad=rkLadder('cpu',S.mode),name=ownName()||gmT('訓練家','Trainer','トレーナー');
  const adm=avOf().frame==='admin';
  return`<section class="gmhub${adm?' gmhub-admin':''}" aria-label="${esc(gmT('玩家主頁','Player hub','プレイヤーホーム'))}"><div class="gmprofile">
- <button class="avbtn" data-a="avopen" aria-label="${esc(gmT('改頭像','Change avatar','アイコン変更'))}" title="${esc(gmT('改頭像','Change avatar','アイコン変更'))}">${avOwnHTML('lg')}<span class="avedit" aria-hidden="true">✏️</span></button>
- <div style="flex:1;min-width:200px"><div class="gmname">${adm?`<span class="adminname">${esc(name)}</span><span class="adminplate">◆ ADMIN ◆</span>`:esc(name)}</div>
+ ${gmAvatarBtnHTML()}
+ <div style="flex:1;min-width:200px"><div class="gmname">${gmNameHTML()}</div>
  <div class="gmstats"><span class="gmstat">${rkBadgeHTML(lad)}</span>
  <span class="gmstat">Lv.${lp.lv}</span><span class="gmstat">VP ${R.vp}</span>
  <span class="gmstat">🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</span></div>
@@ -4857,15 +4919,48 @@ function gmClaimable(){const g=gmOf();let n=0;
   for(const d of defs)if((per.prog[d[0]]||0)>=d[4]&&!per.claimed.includes(d[0]))n++;
  return n}
 function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
- /* One nav only: the main category tabs above already go to
-    對戰/隊伍/紀錄/設定, so no duplicate tiles/dock here; this row is
-    the sole 任務/成就/商店 switch (claim badge lives here). */
+ /* Home dock: missions/badges/shop switch + settings. On home the
+    category tabs are hidden and the big menu navigates, so every
+    destination still appears exactly once. */
  return`<div class="gmdock" role="tablist">`
  +`<button data-a="gmtab" data-v="missions" role="tab" aria-selected="${t==='missions'}" class="${t==='missions'?'on':''}">📜 ${gmT('任務','Missions','ミッション')}${claim?`<span class="gmbadge">${claim}</span>`:''}</button>`
  +`<button data-a="gmtab" data-v="ach" role="tab" aria-selected="${t==='ach'}" class="${t==='ach'?'on':''}">🏅 ${gmT('成就','Badges','バッジ')}</button>`
- +`<button data-a="gmtab" data-v="shop" role="tab" aria-selected="${t==='shop'}" class="${t==='shop'?'on':''}">🛍️ ${gmT('商店','Shop','ショップ')}</button></div>`}
+ +`<button data-a="gmtab" data-v="shop" role="tab" aria-selected="${t==='shop'}" class="${t==='shop'?'on':''}">🛍️ ${gmT('商店','Shop','ショップ')}</button>`
+ +`<button data-a="tab" data-v="settings">⚙️ ${gmT('設定','Settings','設定')}</button></div>`}
+function gmLobbyHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),lad=rkLadder('cpu',S.mode);
+ const ms=members(),err=ms.length<6||teamErrors(ms).length,claim=gmClaimable();
+ const last=BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank';
+ const mon=(m,cls)=>m?`<span class="gmfeat ${cls}">${sprite(formID(m),'spr-home',shinyOf(m))}<span class="gmfeat-nm">${esc(nickOf(m)||D.species[m.sp].zh)}</span></span>`
+  :`<span class="gmfeat ${cls}"><span class="gmempty">?</span><span class="gmfeat-nm">${gmT('空位','Empty','空き')}</span></span>`;
+ const front=[ms[1],ms[0],ms[2]],bench=[ms[3],ms[4],ms[5]];
+ return`<section class="gmlobby${avOf().frame==='admin'?' gmhub-admin':''}" aria-label="${esc(gmT('主頁','Home','ホーム'))}">
+ ${S.msg?`<p class="card msgcard" role="status" style="white-space:pre-line;margin:0">${esc(S.msg)}</p>`:''}
+ <div class="gmhome-top">${gmAvatarBtnHTML()}
+  <div class="gmhome-id"><div class="gmname">${gmNameHTML()}</div>
+  <div class="gmhome-lv"><span>Lv.${lp.lv}</span><span class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></span><span>XP ${lp.cur}/${lp.need}</span></div></div>
+  <div class="gmhome-vp"><small>VP</small>${R.vp}</div>${fsBtnHTML('modebtn fsbtn-home')}</div>
+ <div class="gmseason"><span>🏆 ${esc(gmT('賽季 {s}','Season {s}','シーズン {s}').replace('{s}',R.season))}</span>
+  <span>${rkBadgeHTML(lad)}</span>${rkGaugeHTML(lad)}
+  <span>🔥 ${g.totals.streak} ${gmT('連勝','win streak','連勝')}</span>
+  <span class="gmnews">${claim?esc(gmT('📜 有 {n} 個任務獎勵領得','📜 {n} mission rewards to claim','📜 ミッション報酬 {n} 件').replace('{n}',claim)):gmT('📜 每日任務更新咗','📜 Daily missions refreshed','📜 デイリーミッション更新')}</span></div>
+ <div class="gmhome-main">
+  <div class="gmshowcase">
+   <div class="gmshow-head"><span class="gmshow-team">${esc(slotName(syncTeamSlot(),S.slotIdx))}</span>
+   <span class="gmshow-ready">${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span>
+   <span class="gmmode"><button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></span></div>
+   <div class="gmfeatured">${mon(front[0],'side')}${mon(front[1],'centre')}${mon(front[2],'side')}</div>
+   <div class="gmbench">${bench.map(m=>mon(m,'bench')).join('')}</div>
+  </div>
+  <nav class="gmhomemenu" aria-label="${esc(gmT('主選單','Main menu','メインメニュー'))}">
+   <button class="gmbattle" data-a="btab" data-v="${last}">⚔️ ${gmT('對戰','BATTLE','バトル')}<small>${gmT('排位・朋友・電腦','Ranked · Friends · CPU','ランク・フレンド・CPU')}</small></button>
+   <button data-a="tab" data-v="team">🎒 ${gmT('隊伍','TEAM','チーム')}<small>${gmT('組隊・現成隊・弱點','Build · Ready teams · Weakness','構築・レンタル・弱点')}</small></button>
+   <button data-a="tab" data-v="records">🏆 ${gmT('紀錄','RECORDS','きろく')}<small>${gmT('戰績・排位・重播','Stats · Ranked · Replays','戦績・ランク・リプレイ')}</small></button>
+  </nav>
+ </div>
+ ${gmMenuHTML()}
+ </section>${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
 function gmHomeHTML(){const t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
- return gmMenuHTML()
+ return gmLobbyHTML()
  +(t==='missions'?`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`
   :t==='ach'?gmAchHTML():gmShopHTML())}
 function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),rank:rkClean(S.rank),game:gmClean(S.game),avCustom:!!S.avCustom,battleTab:S.battleTab,lastBattleTab:BATTLE_SUBTABS.includes(S.lastBattleTab)?S.lastBattleTab:'rank',fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
@@ -5118,7 +5213,8 @@ function render(){if(typeof vsSync==='function')try{vsSync()}catch(e){}statsReco
  if(typeof updMaybe==='function')try{updMaybe()}catch(e){}
  if(fight){vsMaybe();app.innerHTML=battleView()+opHTML()+frInviteHTML();vsSync();const g=app.querySelector('.log');if(g)g.scrollTop=g.scrollHeight;return}
  if(S.tab==='battle'&&S.b&&S.b[ME()].activeRequest?.teamPreview){app.innerHTML=(S.msg?`<p class="bad">${esc(S.msg)}</p>`:'')+battleView()+frInviteHTML();return}
- app.innerHTML=head+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
+ const homeLobby=S.tab==='battle'&&S.battleTab==='home'&&!S.b&&!S.mp;
+ app.innerHTML=(homeLobby?'':head)+opHTML()+(S.tab==='team'||S.tab==='chk'?teamView():S.tab==='records'?recordsView():S.tab==='settings'?settingsView():battleView())+`<p class="dim">${TT('對戰引擎同資料：Pokémon Showdown（MIT License）；小精靈圖片嚟自 Pokémon Showdown sprites 同 PokéAPI HOME renders，要上網先睇到，冇網都照玩得。介面係原創 CSS，冇用官方標誌或素材。非官方工具，同任天堂、The Pokémon Company 冇關係。')}</p>`+frInviteHTML()+avModalHTML();
  const l=document.querySelector('.log');if(l)l.scrollTop=l.scrollHeight;
 }
 const opts=(list,sel,label,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${esc(label(k))}</option>`).join('');
@@ -5542,7 +5638,7 @@ function battleSetupView(){
   ms=members(),err=ms.length<6||teamErrors(ms).length;
  const top=gmHubHTML()+`<div class="card setuptop"><span class="teamsum">${esc(TT('而家用緊：{name}',{name:slotName(syncTeamSlot(),S.slotIdx)}))} · ${esc(TT(S.mode==='d'?'雙打：帶 6 揀 4':'單打：帶 6 揀 3'))} · ${esc(TT('{n}/6 隻・{state}',{n:ms.length,state:TT(err?'未出得戰':'✓ 合規，可以出戰')}))}</span><p class="modehelp">${TT({home:'主頁：睇任務、成就、VP 同商店。',rank:'排位賽：打電腦升段，或者同朋友約排位。',cpu:'同電腦打：揀難度同電腦用邊隊，即刻開波。',room:'朋友房：開房俾房號朋友，或者入朋友間房；2 對 1 都喺呢度。',friends:'朋友：睇邊個在線，一撳邀請對打，唔使打房號。',chaos:'混亂模式：Mega／極巨／太晶／Z 全部用得，每邊最多兩種。'}[tab])}</p></div>`;
  const tabs=`<div class="btabs" role="tablist">${[['home','🏠 主頁'],['rank','🏆 排位'],['cpu','打電腦'],['room','朋友房'],['friends','朋友'],['chaos','🌀 混亂']].map(([k,n])=>`<button data-a="btab" data-v="${k}" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}">${TT(n.replace(/^[🏆🌀 ]+/,''))}</button>`).join('')}</div>`;
- if(tab==='home')return`<div class="setuppage">${top}${tabs}${gmHomeHTML()}</div>`;
+ if(tab==='home')return gmHomeHTML();
   if(tab==='rank')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="rank">${rkPanelHTML('cpu')}<p class="dim">${TT('朋友排位：去「朋友」剔「排位賽」再邀請，或者開房嗰陣剔。')}</p></div></div>`;
  if(tab==='chaos')return`<div class="setuppage">${top}${tabs}<div class="card setuppanel" data-bpanel="chaos">${gimNavHTML()}<p class="dim">${TT('入咗混亂模式之後，隊伍喺「隊伍」整，對戰喺「打電腦／朋友房／朋友」開。')}</p></div></div>`;
  if(tab==='room')return`<div class="setuppage">${top}${tabs}${mpLobby()}</div>`;
@@ -9081,7 +9177,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='4d75c896c1b7';
+const CHAMP_BUILD='2ed11271666e';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
