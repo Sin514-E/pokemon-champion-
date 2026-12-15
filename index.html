@@ -6227,13 +6227,13 @@ function proView(){const f=S.pf||'all',ck=f+'|'+S.names;if(PRO_CACHE.k===ck)retu
    a simple message; singles is the recommended format, doubles
    still works with big target buttons. */
 const KIDS_STICKERS=[['first','🌈'],['win','⭐'],['three','🎈'],['stars10','🍓'],['wins3','🏅'],['stars25','👑']];
-function kidsBlank(){return{on:false,stars:0,plays:0,wins:0,stickers:[],team:'strong',prevMode:'d',prevGim:false,help:true}}
+function kidsBlank(){return{on:false,stars:0,plays:0,wins:0,stickers:[],team:'pro2',prevMode:'d',prevGim:false,help:true}}
 function kidsClean(x,forceOff){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  const num=(v,m)=>Math.max(0,Math.min(m,Math.floor(Number(v))||0));
  return{on:forceOff?false:o.on===true,stars:num(o.stars,99999),plays:num(o.plays,99999),
   wins:num(o.wins,99999),
   stickers:[...new Set(Array.isArray(o.stickers)?o.stickers:[])].filter(id=>KIDS_STICKERS.some(k=>k[0]===id)),
-  team:KIDS_TEAMS.some(t=>t[0]===o.team)?o.team:'strong',
+  team:kidsTeamOK(o.team)?o.team:'pro2',
   prevMode:['s','d'].includes(o.prevMode)?o.prevMode:'d',prevGim:o.prevGim===true,help:o.help!==false}}
 function kidsOf(){if(!S.kids||typeof S.kids!=='object')S.kids=kidsClean(S.kids);return S.kids}
 function kidsOn(){return !!(S.kids&&S.kids.on)}
@@ -6243,7 +6243,14 @@ const KIDS_TEAMS=[
  ['strong','💪','冠軍勁隊','Champion Team','つよいチーム','比賽級核心，最勁！','Tournament core — strongest!','いちばん強いよ！'],
  ['cute','🎀','可愛強隊','Cute & Strong','かわいいチーム','可愛又勁！','Cute and strong!','かわいくて強いよ！'],
  ['dragon','🐉','龍龍強隊','Dragon Power','ドラゴンチーム','全部都係龍！','All dragons!','みんなドラゴン！']];
-function kidsTeam(id){id=id||kidsOf().team;
+/* 🏆 strongest ready-made tournament teams (from PRO, the app's 36
+   ready teams): doubles champions + singles ladder #1, selectable in
+   kids mode; AI helper handles the complex moves. Ally-hitting
+   spread moves stay disabled in kids doubles (existing guard). */
+const KIDS_PRO=[['pro2',2],['pro9',9],['pro15',15],['pro24',24],['pro29',29],['pro35',35]];
+const kidsProIdx=id=>{const x=KIDS_PRO.find(t=>t[0]===id);return x?x[1]:-1};
+const kidsTeamOK=id=>KIDS_TEAMS.some(t=>t[0]===id)||kidsProIdx(id)>=0;
+function kidsTeam(id){id=id||kidsOf().team;const pi=kidsProIdx(id);if(pi>=0)return proTeam(pi);
  /* Near-meta Regulation M-D cores (adapted from the app's tournament
     ready teams: LpZ Charizard sun, Wolfey/Rillaboom/Incineroar cores,
     Floette/Indeedee fairy-psychic, Salamence/Garchomp dragons), but
@@ -6499,6 +6506,8 @@ function kidsHomeHTML(){const k=kidsOf();
  <div class="kidsstars">⭐ ${kidsT('星星','Stars','ほし')} ${k.stars} · 🎮 ${kidsT('打咗','Played','あそんだ')} ${k.plays} ${kidsT('場','games','かい')}</div>
  <div class="kidsstickers" aria-label="${esc(kidsT('貼紙','Stickers','シール'))}">${stickers}</div>
  <h2>🐾 ${kidsT('揀你嘅隊伍','Pick your team','チームをえらんでね')}</h2>
+ <h2>🏆 ${kidsT('最勁現成隊（比賽冠軍隊）','Strongest ready teams (champions!)','いちばん強いレンタルチーム')}</h2>
+ <div class="kidsteams kidspro">${KIDS_PRO.map(([id,i])=>{const t=PRO[i];return`<button class="kidsteamcard ${k.team===id?'on':''}" data-a="kidsteam" data-v="${id}" aria-pressed="${k.team===id}"><b>🏆 ${esc(TT(t.name))}${k.team===id?' ✅':''}</b><small>${(t.mode||'d')==='d'?kidsT('雙打','Doubles','ダブル'):kidsT('單打','Singles','シングル')} · ${esc(TT(t.src))}</small><span class="kidminis">${kidsTeam(id).map(m=>sprite(formID(m),'spr-kids')).join('')}</span></button>`}).join('')}</div>
  <div class="kidsteams">${KIDS_TEAMS.map(([id,e,zh,en,ja,dz,de,dj])=>`<button class="kidsteamcard ${k.team===id?'on':''}" data-a="kidsteam" data-v="${id}" aria-pressed="${k.team===id}"><b>${e} ${esc(kidsT(zh,en,ja))}${k.team===id?' ✅':''}</b><small>${esc(kidsT(dz,de,dj))}</small><span class="kidminis">${kidsTeam(id).map(m=>sprite(formID(m),'spr-kids')).join('')}</span></button>`).join('')}</div>
  ${kidsTeamHTML(kidsTeam())}
  <p class="kidssub">🌈 ${kidsT('打嗰陣撳「Mega 進化」大掣，會變到好勁！','In battle, tap the big “Mega” button to get super strong!','バトルで「メガシンカ」ボタンを押すと強くなるよ！')}</p>
@@ -10457,7 +10466,7 @@ function weakSummaryHTML(){
 /* ---------- events ---------- */
 const A={
  kidsenter(){kidsEnter()},kidscpu(){kidsStartCpu();if(S.b)fsAuto()},
- kidsteam(v){if(KIDS_TEAMS.some(t=>t[0]===v)){kidsOf().team=v;save()}},
+ kidsteam(v){if(kidsTeamOK(v)){kidsOf().team=v;save()}},
  kidsjoin(){const code=document.getElementById('kidsroom')?.value||'';
   S.roomInput=code;S.rankJoin=false;S.rankOpt=false;mpJoin(code);if(S.mp)fsAuto()},
  kidsauto(){S.pick=kidsAutoPick();A.preview()},
@@ -10762,7 +10771,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='25996fa5b60b';
+const CHAMP_BUILD='db185eb4c683';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
