@@ -3146,6 +3146,15 @@ label.f.rkchk input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none
 .arena .log{line-height:1.3;padding-top:3px;padding-bottom:3px;scroll-behavior:auto}
 .arena .log>div{overflow-wrap:break-word}
 .arena .log>div:last-child{font-size:13.5px;line-height:1.3}
+/* inline bench strip: one tap switches, no separate switch panel */
+.swstrip{display:flex;align-items:center;gap:6px;background:rgba(7,13,38,.92);border:1px solid #34447e;border-radius:11px;padding:4px 6px;min-height:46px}
+.swlabel{flex:none;font-weight:950;font-size:13px;color:var(--gold2,#ffd84d)}
+.swrow{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.swrow::-webkit-scrollbar{display:none}
+.swrow button{flex:1 0 auto;min-width:104px;max-width:190px;min-height:38px;padding:2px 7px;display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.swrow .spr-pick{width:32px;height:32px;flex:none}
+.swrow .namewrap{overflow:hidden;text-overflow:ellipsis}
+.swstrip .dim{font-size:12px}
 </style>
 
 <div id="app"><h1>Pokémon Champions</h1><div id="boot"><div class="bootring" aria-hidden="true"></div><p>載入緊對戰引擎…</p></div></div>
@@ -6086,8 +6095,13 @@ function commands(){
   const hint=(reason?`<span class="eff bad">⛔ ${esc(reason)}</span>`
    :(trn?trn.p>0:damaging(m.id)&&D.moves[m.id])?foes.map(f=>{const x=effOf(f);return`<span class="eff ${x>1?'good':x<1?'bad':'dim'}">${x>1?'◎':x===0?'✕':x<1?'△':'○'} ${esc(battleMonName(THEM(),(f.illusion||f).species.id,isAsh(f)?ashName():zh((f.illusion||f).species.name)))} ${effText(x)} <small>${effMult(x)}</small></span>`}).join(''):'')+ouHint;
   return`<button class="mv" data-a="move" data-v="${i}" ${dis?'disabled':''}${reason?` title="${esc(d.zh+'：'+reason)}" aria-label="${esc(d.zh+'：'+reason)}"`:''} style="--tc:${TC[d.t]?.[1]||'#777'}"><span class="head"><span class="ty">${esc(typeName(d.t))}</span><b>${esc(d.zh)}</b></span><span class="meta">${esc(d.p?TT('威力 {n}',{n:d.p}):TT(!trn&&damaging(m.id)?'威力可變':'變化'))} · PP ${m.pp??'—'}${changed?' · '+TT('屬性已變'):''}${trn?' · '+esc(TT('原招 {x}',{x:base.zh})):''}</span>${hint?`<span class="effs">${hint}</span>`:''}</button>`}).join('');
- return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>
- <div class="bar"><button data-a="panel" data-v="switch" ${act.trapped?`disabled title="${esc(TT('俾人困住，換唔到人'))}"`:''}>${TT(act.trapped?'換人（俾人困住）':'換人')}</button>${back}${leave}</div>`;
+ /* Bench is inline under the moves: one tap on the Pokemon switches.
+    The old flow (tap 換人 to open a panel, then tap the Pokemon) read
+    as 'need to tap twice' to Xavier (2026-12-15). */
+ const swStrip=act.trapped?`<div class="swstrip"><span class="swlabel">${TT('換人（俾人困住）')}</span><span class="dim">${TT('俾人困住，換唔到人')}</span></div>`
+  :sw?`<div class="swstrip"><span class="swlabel">${TT('換人')}</span><div class="swrow">${sw}</div></div>`:'';
+ return`<div class="bar ask">${sideBadge(ME())}<b>${esc(TT('{name} 要做咩？',{name}))}</b>${canMega?`<button type="button" class="megatoggle ${S.mega?'on':''}" data-a="mega" aria-pressed="${!!S.mega}"><span class="megaring">MEGA</span><span>${TT(S.mega?'✓ Mega 已揀，揀招啦':'Mega 進化')}</span></button>`:''}</div>${gimBarHTML(act,idx)}<div class="moves list4${theme?' mv-'+theme:''}${themeGmax?' mv-gmax':''}"${themeStyle}>${mv}</div>${swStrip}
+ <div class="bar">${back}${leave}</div>`;
 }
 function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='';
  const b=S.b,req=b[ME()].activeRequest,need_=controlSlots(req);
@@ -9481,7 +9495,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='98ba6f2e7cb9';
+const CHAMP_BUILD='931e0d069ebc';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
