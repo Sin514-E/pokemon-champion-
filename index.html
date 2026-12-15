@@ -1161,19 +1161,17 @@ html.fs .arena{height:100%}
 .avframe-gold{border:4px solid #ffd84d;box-shadow:0 0 0 2px #92400e,0 0 20px rgba(255,216,77,.9)}
 .avframe-rainbow{border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 0 3px #ef4444,0 0 0 6px #f59e0b,0 0 18px rgba(236,72,153,.85)}
 .avframe-neon{border:3px solid #22d3ee;box-shadow:0 0 6px #22d3ee,0 0 20px #e879f9,inset 0 0 12px rgba(34,211,238,.6)}
-/* ADMIN premium frame: original layered gold wings/laurels (inline SVG),
-   detailed crown, gems, shine sweep, sparkle particles, ribbon badge */
+/* ADMIN premium frame: detailed crown with gems, gold ring, ribbon badge.
+   No wings (Xavier: 唔要對翼). */
 @keyframes adminspin{to{transform:rotate(360deg)}}
 @keyframes adminglow{0%,100%{box-shadow:0 0 0 2px #7f1d1d,0 0 0 4px rgba(255,216,77,.55),0 0 16px rgba(255,216,77,.95),0 0 34px rgba(220,38,38,.5)}50%{box-shadow:0 0 0 2px #991b1b,0 0 0 5px rgba(255,240,180,.8),0 0 26px rgba(255,216,77,1),0 0 48px rgba(220,38,38,.85)}}
 @keyframes admincrown{0%,100%{transform:translate(-50%,0) rotate(-3deg)}50%{transform:translate(-50%,-3px) rotate(3deg)}}
 @keyframes adminshine{0%,55%{transform:translateX(-130%) skewX(-18deg);opacity:0}68%{opacity:.85}82%,100%{transform:translateX(230%) skewX(-18deg);opacity:0}}
 @keyframes adminspark{0%,100%{opacity:0;transform:translateY(2px) scale(.4) rotate(0deg)}35%{opacity:1}60%{opacity:.9;transform:translateY(-5px) scale(1) rotate(35deg)}}
-@keyframes adminwing{0%,100%{transform:translate(-50%,-52%) scale(1)}50%{transform:translate(-50%,-54%) scale(1.025)}}
 .avframe-admin{border:4px solid #f6c453;animation:adminglow 2.2s ease-in-out infinite;isolation:isolate}
 .avframe-admin .avin{z-index:2;box-shadow:inset 0 0 0 2px rgba(255,247,204,.75),inset 0 -14px 24px rgba(69,26,3,.28)}
 .avframe-admin:before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,#fff7cc,#f6c453 12%,#b45309 25%,#dc2626 38%,#ffd84d 52%,#fff7cc 64%,#92400e 78%,#f6c453);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));animation:adminspin 5s linear infinite;pointer-events:none;z-index:3}
 .avframe-admin:after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:42%;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,216,77,.28),transparent);filter:blur(1px);animation:adminshine 3.4s ease-in-out infinite;pointer-events:none;z-index:4}
-.av .avwings{position:absolute;left:50%;top:50%;width:196%;height:auto;transform:translate(-50%,-52%);z-index:0;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,193,37,.45));animation:adminwing 3.2s ease-in-out infinite}
 .av .avcrown{position:absolute;top:-24px;left:50%;width:46px;height:auto;transform:translateX(-50%);z-index:6;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65)) drop-shadow(0 0 6px rgba(255,216,77,.8));animation:admincrown 2.4s ease-in-out infinite;pointer-events:none}
 .av .avadminbadge{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(180deg,#f87171 0,#dc2626 42%,#7f1d1d 100%);color:#fff3c4;border:1.5px solid #ffd84d;border-radius:4px 4px 7px 7px;padding:2px 10px 3px;font-size:9.5px;font-weight:1000;letter-spacing:.16em;text-indent:.16em;line-height:1.25;white-space:nowrap;box-shadow:0 3px 9px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55),0 0 12px rgba(255,193,37,.55);pointer-events:none}
 .av .avadminbadge:before,.av .avadminbadge:after{content:"";position:absolute;top:3px;z-index:-1;border-style:solid}
@@ -1183,22 +1181,22 @@ html.fs .arena{height:100%}
 .av .avsparks i{position:absolute;width:7px;height:7px;background:radial-gradient(circle,#fff 0 18%,#ffd84d 42%,transparent 72%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:adminspark 2.6s ease-in-out infinite}
 .av .avsparks i:nth-child(1){left:4%;top:18%}.av .avsparks i:nth-child(2){right:5%;top:12%;animation-delay:.55s;width:6px;height:6px}.av .avsparks i:nth-child(3){left:12%;bottom:8%;animation-delay:1.05s;width:5px;height:5px}.av .avsparks i:nth-child(4){right:13%;bottom:14%;animation-delay:1.5s}.av .avsparks i:nth-child(5){left:46%;top:-3%;animation-delay:.85s;width:5px;height:5px}.av .avsparks i:nth-child(6){right:38%;bottom:-2%;animation-delay:1.9s;width:5px;height:5px}
 /* small avatars (friends/ranked/opening): crown + ribbon only, no clutter */
-.av-sm .avwings,.av-sm .avsparks{display:none}
+.av-sm .avsparks{display:none}
 .av-sm .avcrown{top:-13px;width:26px}.av-sm .avadminbadge{bottom:-6px;font-size:6.5px;padding:1px 5px 1px 6px;letter-spacing:.1em}
 .av-sm .avadminbadge:before{left:-6px;border-width:4px 6px 4px 0}.av-sm .avadminbadge:after{right:-6px;border-width:4px 0 4px 6px}
-.av-md .avcrown{top:-19px;width:37px}.av-md .avwings{width:178%}
+.av-md .avcrown{top:-19px;width:37px}
 .av-lg .avcrown{top:-25px;width:50px}.av-lg .avadminbadge{font-size:10.5px;padding:2px 12px 3px}
 .av-xl .avcrown{top:-31px;width:62px}.av-xl .avadminbadge{font-size:12px;padding:3px 14px 4px;bottom:-11px}
-.avswatch.adminswatch{color:#ffe9a8;padding-inline:24px}.avswatch.adminswatch .av{margin-top:16px;margin-bottom:9px}
-.avhead .av-xl{margin-inline:42px}
-.vsavrow{padding-top:18px}.vscard .av-lg{margin-inline:30px}
+.avswatch.adminswatch{color:#ffe9a8;padding-inline:12px}.avswatch.adminswatch .av{margin-top:16px;margin-bottom:9px}
+.avhead .av-xl{margin-inline:10px}
+.vsavrow{padding-top:18px}.vscard .av-lg{margin-inline:12px}
 .adminplate{position:relative;display:inline-block;vertical-align:middle;margin-left:10px;background:linear-gradient(180deg,#f87171,#b91c1c 55%,#7f1d1d);color:#fff3c4;border:1.5px solid #ffd84d;border-radius:5px 5px 8px 8px;padding:3px 12px;font-size:12px;font-weight:1000;letter-spacing:.14em;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55),0 0 16px rgba(255,216,77,.65)}
 .adminname{background:linear-gradient(180deg,#fffbe6 0,#ffe9a8 34%,#f6c453 58%,#b45309 82%,#ffd84d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
 .gmhub-admin{overflow:visible;border:2px solid #f6c453;background:linear-gradient(125deg,rgba(69,26,3,.97),rgba(127,29,29,.94) 46%,rgba(76,29,149,.96));box-shadow:0 0 0 2px rgba(255,216,77,.35),0 0 28px rgba(255,193,37,.5),0 16px 38px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,247,204,.55);padding-top:30px}
-.gmhub-admin .gmprofile{padding-inline:30px}
-.ownfrrow .av-md,.resultwinner .av-md{margin-inline:24px}
-@media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:22px}.vscard .av-lg{margin-inline:22px}}
-@media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avwings,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
+.gmhub-admin .gmprofile{padding-inline:14px}
+.ownfrrow .av-md,.resultwinner .av-md{margin-inline:10px}
+@media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:10px}.vscard .av-lg{margin-inline:10px}}
+@media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
 button.avbtn{position:relative;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;line-height:0}
 button.avbtn .avedit{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#b7e62e;color:#14240a;border:2px solid #fff;display:grid;place-items:center;font-size:13px;z-index:3}
 .avwrap{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px}
@@ -2248,19 +2246,17 @@ html.fs .arena{height:100%}
 .avframe-gold{border:4px solid #ffd84d;box-shadow:0 0 0 2px #92400e,0 0 20px rgba(255,216,77,.9)}
 .avframe-rainbow{border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 0 3px #ef4444,0 0 0 6px #f59e0b,0 0 18px rgba(236,72,153,.85)}
 .avframe-neon{border:3px solid #22d3ee;box-shadow:0 0 6px #22d3ee,0 0 20px #e879f9,inset 0 0 12px rgba(34,211,238,.6)}
-/* ADMIN premium frame: original layered gold wings/laurels (inline SVG),
-   detailed crown, gems, shine sweep, sparkle particles, ribbon badge */
+/* ADMIN premium frame: detailed crown with gems, gold ring, ribbon badge.
+   No wings (Xavier: 唔要對翼). */
 @keyframes adminspin{to{transform:rotate(360deg)}}
 @keyframes adminglow{0%,100%{box-shadow:0 0 0 2px #7f1d1d,0 0 0 4px rgba(255,216,77,.55),0 0 16px rgba(255,216,77,.95),0 0 34px rgba(220,38,38,.5)}50%{box-shadow:0 0 0 2px #991b1b,0 0 0 5px rgba(255,240,180,.8),0 0 26px rgba(255,216,77,1),0 0 48px rgba(220,38,38,.85)}}
 @keyframes admincrown{0%,100%{transform:translate(-50%,0) rotate(-3deg)}50%{transform:translate(-50%,-3px) rotate(3deg)}}
 @keyframes adminshine{0%,55%{transform:translateX(-130%) skewX(-18deg);opacity:0}68%{opacity:.85}82%,100%{transform:translateX(230%) skewX(-18deg);opacity:0}}
 @keyframes adminspark{0%,100%{opacity:0;transform:translateY(2px) scale(.4) rotate(0deg)}35%{opacity:1}60%{opacity:.9;transform:translateY(-5px) scale(1) rotate(35deg)}}
-@keyframes adminwing{0%,100%{transform:translate(-50%,-52%) scale(1)}50%{transform:translate(-50%,-54%) scale(1.025)}}
 .avframe-admin{border:4px solid #f6c453;animation:adminglow 2.2s ease-in-out infinite;isolation:isolate}
 .avframe-admin .avin{z-index:2;box-shadow:inset 0 0 0 2px rgba(255,247,204,.75),inset 0 -14px 24px rgba(69,26,3,.28)}
 .avframe-admin:before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,#fff7cc,#f6c453 12%,#b45309 25%,#dc2626 38%,#ffd84d 52%,#fff7cc 64%,#92400e 78%,#f6c453);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));animation:adminspin 5s linear infinite;pointer-events:none;z-index:3}
 .avframe-admin:after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:42%;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,216,77,.28),transparent);filter:blur(1px);animation:adminshine 3.4s ease-in-out infinite;pointer-events:none;z-index:4}
-.av .avwings{position:absolute;left:50%;top:50%;width:196%;height:auto;transform:translate(-50%,-52%);z-index:0;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,193,37,.45));animation:adminwing 3.2s ease-in-out infinite}
 .av .avcrown{position:absolute;top:-24px;left:50%;width:46px;height:auto;transform:translateX(-50%);z-index:6;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65)) drop-shadow(0 0 6px rgba(255,216,77,.8));animation:admincrown 2.4s ease-in-out infinite;pointer-events:none}
 .av .avadminbadge{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(180deg,#f87171 0,#dc2626 42%,#7f1d1d 100%);color:#fff3c4;border:1.5px solid #ffd84d;border-radius:4px 4px 7px 7px;padding:2px 10px 3px;font-size:9.5px;font-weight:1000;letter-spacing:.16em;text-indent:.16em;line-height:1.25;white-space:nowrap;box-shadow:0 3px 9px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55),0 0 12px rgba(255,193,37,.55);pointer-events:none}
 .av .avadminbadge:before,.av .avadminbadge:after{content:"";position:absolute;top:3px;z-index:-1;border-style:solid}
@@ -2270,22 +2266,22 @@ html.fs .arena{height:100%}
 .av .avsparks i{position:absolute;width:7px;height:7px;background:radial-gradient(circle,#fff 0 18%,#ffd84d 42%,transparent 72%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:adminspark 2.6s ease-in-out infinite}
 .av .avsparks i:nth-child(1){left:4%;top:18%}.av .avsparks i:nth-child(2){right:5%;top:12%;animation-delay:.55s;width:6px;height:6px}.av .avsparks i:nth-child(3){left:12%;bottom:8%;animation-delay:1.05s;width:5px;height:5px}.av .avsparks i:nth-child(4){right:13%;bottom:14%;animation-delay:1.5s}.av .avsparks i:nth-child(5){left:46%;top:-3%;animation-delay:.85s;width:5px;height:5px}.av .avsparks i:nth-child(6){right:38%;bottom:-2%;animation-delay:1.9s;width:5px;height:5px}
 /* small avatars (friends/ranked/opening): crown + ribbon only, no clutter */
-.av-sm .avwings,.av-sm .avsparks{display:none}
+.av-sm .avsparks{display:none}
 .av-sm .avcrown{top:-13px;width:26px}.av-sm .avadminbadge{bottom:-6px;font-size:6.5px;padding:1px 5px 1px 6px;letter-spacing:.1em}
 .av-sm .avadminbadge:before{left:-6px;border-width:4px 6px 4px 0}.av-sm .avadminbadge:after{right:-6px;border-width:4px 0 4px 6px}
-.av-md .avcrown{top:-19px;width:37px}.av-md .avwings{width:178%}
+.av-md .avcrown{top:-19px;width:37px}
 .av-lg .avcrown{top:-25px;width:50px}.av-lg .avadminbadge{font-size:10.5px;padding:2px 12px 3px}
 .av-xl .avcrown{top:-31px;width:62px}.av-xl .avadminbadge{font-size:12px;padding:3px 14px 4px;bottom:-11px}
-.avswatch.adminswatch{color:#ffe9a8;padding-inline:24px}.avswatch.adminswatch .av{margin-top:16px;margin-bottom:9px}
-.avhead .av-xl{margin-inline:42px}
-.vsavrow{padding-top:18px}.vscard .av-lg{margin-inline:30px}
+.avswatch.adminswatch{color:#ffe9a8;padding-inline:12px}.avswatch.adminswatch .av{margin-top:16px;margin-bottom:9px}
+.avhead .av-xl{margin-inline:10px}
+.vsavrow{padding-top:18px}.vscard .av-lg{margin-inline:12px}
 .adminplate{position:relative;display:inline-block;vertical-align:middle;margin-left:10px;background:linear-gradient(180deg,#f87171,#b91c1c 55%,#7f1d1d);color:#fff3c4;border:1.5px solid #ffd84d;border-radius:5px 5px 8px 8px;padding:3px 12px;font-size:12px;font-weight:1000;letter-spacing:.14em;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55),0 0 16px rgba(255,216,77,.65)}
 .adminname{background:linear-gradient(180deg,#fffbe6 0,#ffe9a8 34%,#f6c453 58%,#b45309 82%,#ffd84d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
 .gmhub-admin{overflow:visible;border:2px solid #f6c453;background:linear-gradient(125deg,rgba(69,26,3,.97),rgba(127,29,29,.94) 46%,rgba(76,29,149,.96));box-shadow:0 0 0 2px rgba(255,216,77,.35),0 0 28px rgba(255,193,37,.5),0 16px 38px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,247,204,.55);padding-top:30px}
-.gmhub-admin .gmprofile{padding-inline:30px}
-.ownfrrow .av-md,.resultwinner .av-md{margin-inline:24px}
-@media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:22px}.vscard .av-lg{margin-inline:22px}}
-@media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avwings,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
+.gmhub-admin .gmprofile{padding-inline:14px}
+.ownfrrow .av-md,.resultwinner .av-md{margin-inline:10px}
+@media (max-width:520px){.gmhub-admin .gmprofile{padding-inline:10px}.vscard .av-lg{margin-inline:10px}}
+@media (prefers-reduced-motion:reduce){.avframe-admin,.avframe-admin:before,.avframe-admin:after,.av .avcrown,.av .avsparks i{animation:none!important}.avframe-admin:after,.av .avsparks{display:none}}
 button.avbtn{position:relative;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;line-height:0}
 button.avbtn .avedit{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#b7e62e;color:#14240a;border:2px solid #fff;display:grid;place-items:center;font-size:13px;z-index:3}
 .avwrap{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:14px}
@@ -2470,16 +2466,15 @@ html[data-gm-plate=gold] .hud{border-color:#ffd84d;box-shadow:0 0 14px rgba(255,
 #boot{padding:28px;text-align:center}.bootring{width:72px;height:72px;margin:18px auto;border-radius:50%;border:8px solid #312e81;border-top-color:#b7e62e;animation:gmspin .8s linear infinite}@keyframes gmspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){body:before,.gmhub:before,#app,.bootring{animation:none}button{transition:none}}
 /* ===== Performance pass (Xavier: 搞到好卡) =====
-   Premium ADMIN look is now STATIC: gold wings/crown/gems/ribbon and a
-   fixed conic ring, but no rotation, glow pulse, shine sweep, sparkle
-   particles or wing/crown bobbing. Those infinite animations each
+   Premium ADMIN look is now STATIC: crown/gems/ribbon and a fixed
+   conic gold ring, but no rotation, glow pulse, shine sweep, sparkle
+   particles or crown bobbing. Those infinite animations each
    forced repaint of large blurred/shadowed layers every frame on a
    phone. Ambient home/opening loops are static too; remaining motion
    is short transform/opacity only and pauses when the tab is hidden. */
 .avframe-admin{animation:none;box-shadow:0 0 0 2px #7f1d1d,0 0 0 4px rgba(255,216,77,.55),0 6px 14px rgba(0,0,0,.45)}
 .avframe-admin:before{animation:none}
 .avframe-admin:after{display:none}
-.av .avwings{animation:none;filter:none}
 .av .avcrown{animation:none;filter:none}
 .av .avsparks{display:none}
 .av .avadminbadge{box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
@@ -4647,9 +4642,8 @@ function avResolvedSp(av){if(av&&av.sp&&D.species[av.sp])return av.sp;
 /* what friends see, even when a local photo is in use here */
 const avWire=()=>{const a=avOf();return{sp:avResolvedSp(a),sh:a.shiny?1:0,bg:a.bg,fr:a.frame}};
 let AV_URL=null,AV_BLOB=null,AV_DB_P=null;
-const AV_ADMIN_WINGS=`<svg class="avwings" viewBox="0 0 220 132" aria-hidden="true" focusable="false"><g stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"><path d="M104 58C76 34 42 20 6 24c18 8 30 18 38 32C30 48 16 48 4 54c16 6 28 15 36 27-11-3-22-2-31 3 24 12 58 10 90-8Z" fill="#d97706"/><path d="M116 58c28-24 62-38 98-34-18 8-30 18-38 32 14-8 28-8 40-2-16 6-28 15-36 27 11-3 22-2 31 3-24 12-58 10-90-8Z" fill="#d97706"/><path d="M105 62C82 42 54 31 24 32c15 7 26 16 33 28-12-6-24-7-34-3 14 5 24 13 31 23-9-2-18-1-25 3 20 9 48 6 72-8Z" fill="#f6c453"/><path d="M115 62c23-20 51-31 81-30-15 7-26 16-33 28 12-6 24-7 34-3-14 5-24 13-31 23 9-2 18-1 25 3-20 9-48 6-72-8Z" fill="#f6c453"/><path d="M106 68C89 53 68 45 45 45c11 6 19 13 25 22-9-4-18-5-26-2 10 4 18 10 23 18-7-1-13 0-18 3 15 6 36 3 54-7Z" fill="#ffe9a8"/><path d="M114 68c17-15 38-23 61-23-11 6-19 13-25 22 9-4 18-5 26-2-10 4-18 10-23 18 7-1 13 0 18 3-15 6-36 3-54-7Z" fill="#ffe9a8"/></g><g fill="#b45309" stroke="#7c2d12" stroke-width="1.6"><path d="M52 96c10 2 17 8 20 16-10-1-17-7-20-16Z"/><path d="M72 106c9 4 14 11 15 19-9-3-14-10-15-19Z"/><path d="M168 96c-10 2-17 8-20 16 10-1 17-7 20-16Z"/><path d="M148 106c-9 4-14 11-15 19 9-3 14-10 15-19Z"/></g><g stroke="#fff7cc" stroke-width="1.4"><path d="M110 104l9 12-9 12-9-12Z" fill="#dc2626"/><circle cx="58" cy="88" r="5" fill="#2563eb"/><circle cx="162" cy="88" r="5" fill="#059669"/></g></svg>`;
 const AV_ADMIN_CROWN=`<svg class="avcrown" viewBox="0 0 72 46" aria-hidden="true" focusable="false"><g stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"><path d="M8 38 4 12l16 12L36 6l16 18 16-12-4 26Z" fill="#f6c453"/><path d="M10 34 8 18l11 8L36 12l17 14 11-8-2 16Z" fill="#ffd84d" stroke="none"/><rect x="7" y="36" width="58" height="7" rx="3" fill="#b45309"/></g><g stroke="#fff7cc" stroke-width="1.3"><circle cx="5" cy="10" r="4" fill="#dc2626"/><circle cx="36" cy="5" r="4.5" fill="#f8fafc"/><circle cx="67" cy="10" r="4" fill="#2563eb"/><path d="M36 20l6 8-6 8-6-8Z" fill="#dc2626"/><circle cx="19" cy="31" r="3.4" fill="#059669"/><circle cx="53" cy="31" r="3.4" fill="#7c3aed"/></g></svg>`;
-const AV_ADMIN_FX=AV_ADMIN_WINGS+AV_ADMIN_CROWN+'<span class="avadminbadge" aria-hidden="true">ADMIN</span>';
+const AV_ADMIN_FX=AV_ADMIN_CROWN+'<span class="avadminbadge" aria-hidden="true">ADMIN</span>';
 function avHTML(av,size,ownAv,name){const a=ownAv?avOf():(avCleanPeer(av)||{sp:'',shiny:false,bg:'sky',frame:'plain'});
  const sp=ownAv?avResolvedSp(a):a.sp;
  const inner=ownAv&&S.avCustom&&AV_URL
@@ -9070,7 +9064,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='b2232ba8c73c';
+const CHAMP_BUILD='178862428050';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
