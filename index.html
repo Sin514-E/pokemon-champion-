@@ -1121,6 +1121,10 @@ html.fs .fsbtn-battle{color:#b7e62e;border-color:#b7e62e}
 .fssettings .cmusbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-weight:850}
 .fssettings .cmusbtn input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
 .fssettings .cmusrm{min-height:40px;border-radius:99px}
+.fssettings .mustracks{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fssettings .mustracks select{min-height:40px;border-radius:10px;font-weight:800;max-width:100%}
+.fssettings .musprev{min-height:38px;border-radius:99px;padding:0 12px}
+.fssettings .musprev.on{outline:2px solid var(--lime,#b7e62e)}
 html:fullscreen,html:-webkit-full-screen{background:#070d28}
 html:fullscreen body,html:-webkit-full-screen body{min-height:100dvh;background:#070d28}
 html:fullscreen #app,html:-webkit-full-screen #app{max-width:min(1240px,100%);min-height:100dvh}
@@ -1600,7 +1604,7 @@ const NZ={hardy:'勤奮',lonely:'怕寂寞',brave:'勇敢',adamant:'固執',naug
 const STATUS={brn:'灼傷',par:'麻痺',slp:'睡眠',frz:'冰凍',psn:'中毒',tox:'劇毒'};
 const WEATHER={RainDance:'下雨',SunnyDay:'大晴天',Sandstorm:'沙暴',Snowscape:'下雪',Snow:'下雪'};
 const FMT={d:'gen9championsvgc2026regmd',s:'gen9championsbssregmd'};
-let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
+let D,EN={},ENZH={},S={mode:'d',team:[null,null,null,null,null,null],cur:0,tab:'team',slots:[{name:'',team:[null,null,null,null,null,null]}],slotIdx:0,q:'',msg:'',opp:null,b:null,pick:[],cmd:[],io:'',speed:1,me:'p1',mp:null,names:'hk',playerName:'',friendCode:'',friends:[],battleTab:'cpu',fsAuto:false,autoUpd:true,sndOn:true,sndVol:.5,musOn:true,musVol:.35,musPick:'random',musMenuPick:'random',musFull:true,musLast:'',musMenuLast:'',gim:false,gimSeeded:false,altTeam:[null,null,null,null,null,null],altSlots:[{name:'',team:[null,null,null,null,null,null]}],altSlotIdx:0};
 const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -2403,7 +2407,24 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "已移除自備音樂，返去合成音樂。":["Your music was removed; back to synthesized music.","自分の音楽を削除し、合成音楽に戻りました。"],
 "呢個檔案播唔到，已經返去合成音樂。":["That file couldn't be played; back to synthesized music.","そのファイルは再生できず、合成音楽に戻りました。"],
 "讀唔到自備音樂，用返合成音樂。":["Couldn't read your music; using synthesized music.","自分の音楽を読み込めず、合成音楽を使います。"],
-"睇弱點分析":["View weakness analysis","弱点分析を見る"]};
+"睇弱點分析":["View weakness analysis","弱点分析を見る"],
+"對戰曲目":["Battle track","バトル曲"],"主頁曲目":["Menu track","メニュー曲"],
+"隨機（每場唔同）":["Random (different each battle)","ランダム（毎回違う）"],
+"輪住播":["Rotate in order","順番に再生"],
+"音樂強度":["Music intensity","音楽の強さ"],
+"全程熱血":["Full intensity all battle","最初から最後まで熱く"],
+"跟戰況":["Follow the battle","戦況に合わせる"],
+"而家播緊：{name}":["Now playing: {name}","再生中：{name}"],
+"停止試聽":["Stop preview","試聴を止める"],
+"自備音樂開咗嗰陣會取代合成曲目。":["Your own music replaces the synthesized tracks when set.","自分の音楽を設定すると合成曲の代わりになります。"],
+"黑白疾走":["Black & White Rush","ブラックホワイト・ラッシュ"],
+"體育館搖滾":["Stadium Rock","スタジアム・ロック"],
+"管弦決戰":["Orchestral Showdown","管弦楽の決戦"],
+"8-bit 疾風":["8-Bit Gale","8ビット疾風"],
+"爵士放克訓練家":["Jazz-Funk Trainer","ジャズファンク・トレーナー"],
+"大堂微風":["Lobby Breeze","ロビーのそよ風"],
+"咖啡店爵士":["Café Jazz","カフェ・ジャズ"],
+"小鎮晶片":["Chip Town","チップタウン"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){if(typeof s!=='string')return s==null?'':String(s);const l=force||uiLang();
  let r=l==='zh'?s:(I18N[s]&&I18N[s][l==='en'?0:1])||s;
@@ -2929,7 +2950,7 @@ const statsText=st=>TT('戰績')+' '+statsPart(TT('電腦'),st.cpu)+' · '+
  statsPart(TT('真人'),st.pvp);
 function statsHTML(){const st=statsOf();
  return`<div class="recordline"><b>${TT('戰績')}</b><span>${esc(statsPart(TT('電腦'),st.cpu))}</span><span>${esc(statsPart(TT('真人'),st.pvp))}</span><span class="dim">${TT('由而家開始計，之前打嘅冇記低。')}</span></div>`}
-function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
+function save(){try{localStorage.setItem('champ1',JSON.stringify({level:S.level,foes:S.foes,foe:S.foe,mode:S.replay?S.replay.prev.mode:S.mode,...currentTeamSets(),speed:S.speed,names:S.names,langManual:S.langManual?1:0,playerName:ownName(),friendCode:frCleanCode(S.friendCode),friends:frCleanFriends(S.friends),stats:cleanStats(S.stats,frCleanCode(S.friendCode)),battleTab:S.battleTab,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,musLast:musLastClean(S.musLast,'battle'),musMenuLast:musLastClean(S.musMenuLast,'menu'),gim:!!S.gim,gimPage:1}));return true}catch(e){S.saveErr=true;return false}}
 /* stored data may be old, hand-edited or half-written: rebuild every member from known-good fields */
 /* own(): 'constructor' and friends must not walk the prototype chain */
 const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined;
@@ -3045,7 +3066,7 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  S.friendCode=frCleanCode(j.friendCode);S.friends=frCleanFriends(j.friends);
  S.stats=cleanStats(j.stats,S.friendCode);
  if(['cpu','room','friends'].includes(j.battleTab))S.battleTab=j.battleTab;
-  S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);
+  S.fsAuto=j.fsAuto===true;S.autoUpd=j.autoUpd!==false;S.sndOn=j.sndOn!==false;S.sndVol=sndVolClean(j.sndVol);S.musOn=j.musOn!==false;S.musVol=musVolClean(j.musVol);S.musPick=musPickClean(j.musPick,'battle');S.musMenuPick=musPickClean(j.musMenuPick,'menu');S.musFull=j.musFull!==false;S.musLast=musLastClean(j.musLast,'battle');S.musMenuLast=musLastClean(j.musMenuLast,'menu');
  S.foes=[...new Set(Array.isArray(j.foes)?j.foes:[])].filter(k=>own(D.species,k)).slice(0,6);
  applyTeamSets(teamSetsFrom(j,j.gimPage!==1),j.gim===true);
  if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
@@ -5426,13 +5447,13 @@ function trCleanData(j){if(!j||typeof j!=='object'||Array.isArray(j))return null
   ...teamSetFields(false,sets.slots.slice(0,TR_SAVED_MAX),Math.min(sets.slotIdx,Math.min(sets.slots.length,TR_SAVED_MAX)-1)),
    ...(sets.gimSeeded?teamSetFields(true,sets.gimSlots.slice(0,TR_SAVED_MAX),Math.min(sets.gimSlotIdx,Math.min(sets.gimSlots.length,TR_SAVED_MAX)-1)):{}),
   ...(j.gim===true?{gim:true}:{}),
-  speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),
+  speed:[1,2].includes(j.speed)?j.speed:1,fsAuto:j.fsAuto===true,autoUpd:j.autoUpd!==false,sndOn:j.sndOn!==false,sndVol:sndVolClean(j.sndVol),musOn:j.musOn!==false,musVol:musVolClean(j.musVol),musPick:musPickClean(j.musPick,'battle'),musMenuPick:musPickClean(j.musMenuPick,'menu'),musFull:j.musFull!==false,
   names:['hk','off','en','ja'].includes(j.names)?j.names:'hk',
   playerName:cleanPlayerName(j.playerName),friendCode:code,
   friends:frCleanFriends(j.friends,code),stats:cleanStats(j.stats,code)}}
 function trExportData(){frOwnCode();
  return trCleanData({level:S.level,foes:S.foes,foe:S.foe,mode:S.mode,
-  ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),names:S.names,
+  ...currentTeamSets(),gim:!!S.gim,speed:S.speed,fsAuto:!!S.fsAuto,autoUpd:S.autoUpd!==false,sndOn:S.sndOn!==false,sndVol:sndVolClean(S.sndVol),musOn:S.musOn!==false,musVol:musVolClean(S.musVol),musPick:musPickClean(S.musPick,'battle'),musMenuPick:musPickClean(S.musMenuPick,'menu'),musFull:S.musFull!==false,names:S.names,
   playerName:ownName(),friendCode:S.friendCode,friends:S.friends,
   stats:S.stats})}
 function trMakeCode(data){
@@ -5745,7 +5766,7 @@ const fsHint=()=>TT('呢部機個瀏覽器唔俾網頁全螢幕（iPhone Safari 
 function fsBtnHTML(cls){const on=fsOn(),label=TT(on?(fsEl()?'退出全螢幕':'已經全螢幕'):'全螢幕');
  return`<button type="button" data-a="fullscreen" class="fsbtn ${cls||''}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}">${fsIcon(on)} <span class="fslabel">${esc(label)}</span></button>`}
 const fsIcon=on=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg>`;
-function fsSettingsHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="autoupd" ${S.autoUpd!==false?'checked':''}>${TT('自動更新')}</label><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<label><input type="checkbox" data-c="snd" ${S.sndOn!==false?'checked':''}>${TT('音效')}</label><label class="sndvol">${TT('音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.sndVol))?Math.max(0,Math.min(1,Number(S.sndVol))):.5)*100)}" data-c="sndvol" aria-label="${esc(TT('音量'))}"></label><button type="button" data-a="sndtest">${TT('試聽')}</button><label><input type="checkbox" data-c="mus" ${S.musOn!==false?'checked':''}>${TT('音樂')}</label><label class="sndvol">${TT('音樂音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.musVol))?Math.max(0,Math.min(1,Number(S.musVol))):.35)*100)}" data-c="musvol" aria-label="${esc(TT('音樂音量'))}"></label>${typeof cmusSettingsHTML==='function'?cmusSettingsHTML():''}<span class="dim fshint">${TT('原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。')}</span><span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span><span class="dim fshint">${esc(TT('開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。'))}</span></div>`}
+function fsSettingsHTML(){return`<div class="fssettings"><label><input type="checkbox" data-c="autoupd" ${S.autoUpd!==false?'checked':''}>${TT('自動更新')}</label><label><input type="checkbox" data-c="fsauto" ${S.fsAuto?'checked':''}>${TT('入對戰自動全螢幕')}</label>${fsBtnHTML('fsbtn-set')}<label><input type="checkbox" data-c="snd" ${S.sndOn!==false?'checked':''}>${TT('音效')}</label><label class="sndvol">${TT('音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.sndVol))?Math.max(0,Math.min(1,Number(S.sndVol))):.5)*100)}" data-c="sndvol" aria-label="${esc(TT('音量'))}"></label><button type="button" data-a="sndtest">${TT('試聽')}</button><label><input type="checkbox" data-c="mus" ${S.musOn!==false?'checked':''}>${TT('音樂')}</label><label class="sndvol">${TT('音樂音量')}<input type="range" min="0" max="100" step="5" value="${Math.round((Number.isFinite(Number(S.musVol))?Math.max(0,Math.min(1,Number(S.musVol))):.35)*100)}" data-c="musvol" aria-label="${esc(TT('音樂音量'))}"></label>${typeof musSettingsHTML==='function'?musSettingsHTML():''}${typeof cmusSettingsHTML==='function'?cmusSettingsHTML():''}<span class="dim fshint">${TT('原創合成音效同音樂，唔係遊戲原聲。第一次撳掣先會開聲。')}</span><span class="dim fshint">${esc(fsSupported()||fsStandalone()?TT('開咗之後，撳開始對戰／出戰嗰下會自動入全螢幕（瀏覽器唔俾自己彈入去，要你撳嗰下先得）。打緊嗰陣畫面唔會瞓。'):fsHint())}</span><span class="dim fshint">${esc(TT('開咗之後，有新版會自己更新成版，唔使撳。打緊或者開咗房嗰陣唔會打斷你，完場返去先更新。閂咗就出掣俾你自己撳。'))}</span></div>`}
 function fsSync(){const el=fsDocEl();if(!el)return;
  try{if(el.classList&&el.classList.toggle)el.classList.toggle('fs',fsOn())}catch(e){}
  try{if(el.style&&el.style.setProperty&&typeof innerHeight==='number'&&innerHeight>0)
@@ -5794,7 +5815,7 @@ function fsInit(){if(fsInited)return;fsInited=true;fsSync();
    events as the visual FX, in live battles and replays alike. */
 const sndVolClean=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.5};
 const musVolClean=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.35};
-let SND=null,SND_GAIN=null,MUS_GAIN=null,MUS_BUS=null,SND_NOISE=null,SND_NOISE_RATE=0;
+let SND=null,SND_GAIN=null,MUS_GAIN=null,MUS_BUS=null,SND_NOISE=null,SND_NOISE_RATE=0,MASTER_COMP=null;
 const SND_FILT={};
 /* One shared 1s white-noise buffer for every noise voice (SFX, crowd,
    drums, hats, claps): allocating a fresh buffer per hit was a main-
@@ -5818,9 +5839,17 @@ function audioUnlock(){
   if(!SND){const AC=typeof AudioContext!=='undefined'?AudioContext:
     (typeof webkitAudioContext!=='undefined'?webkitAudioContext:null);
    if(!AC)return null;SND=new AC();
-   SND_GAIN=SND.createGain();SND_GAIN.connect(SND.destination);
+   /* master limiter/compressor: music + SFX share one bus so
+      stacked layers duck together instead of clipping harshly */
+   let master=SND.destination;
+   if(SND.createDynamicsCompressor){MASTER_COMP=SND.createDynamicsCompressor();
+    try{MASTER_COMP.threshold.value=-14;MASTER_COMP.knee.value=18;
+     MASTER_COMP.ratio.value=8;MASTER_COMP.attack.value=.004;
+     MASTER_COMP.release.value=.18}catch(e){}
+    MASTER_COMP.connect(SND.destination);master=MASTER_COMP}
+   SND_GAIN=SND.createGain();SND_GAIN.connect(master);
    MUS_BUS=SND.createGain();MUS_GAIN=SND.createGain();
-   MUS_BUS.connect(MUS_GAIN);MUS_GAIN.connect(SND.destination)}
+   MUS_BUS.connect(MUS_GAIN);MUS_GAIN.connect(master)}
   if(SND_GAIN)SND_GAIN.gain.value=sndVolClean(S.sndVol)*.45;
   if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.29;
   if(SND.state==='suspended'&&SND.resume)SND.resume();
@@ -6114,16 +6143,96 @@ function cmusSettingsHTML(){
    horizon, see MUS_HORIZON) so loops are seamless and a move's
    render cannot starve the scheduler; scene changes crossfade between
    decks; SFX duck the music bus; hidden tab pauses. */
-const MUS_TRACKS={
- menu:{bpm:92,root:48,chords:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],
-  lead:[12,0,16,0,19,0,16,0, 12,0,9,0,12,0,0,0, 17,0,12,0,9,0,12,0, 14,0,11,0,12,0,0,0],
-  bass:[0,0,7,0, 9,0,4,0, 5,0,0,0, 7,0,2,0, 0,0,7,0, 9,0,4,0, 5,0,9,0, 7,0,11,0],crowd:.35,drive:0},
- battle:{bpm:148,root:45,chords:[[0,3,7],[8,0,3],[3,7,10],[10,2,5]],
+/* Track catalogue: 5 battle + 3 menu, all original. The DS track
+   Xavier liked stays as track 1; chaos is a tempo/drive modifier on
+   whichever battle track is playing, not a separate song. */
+const MUS_BATTLE_TRACKS=[
+ {id:'ds',name:'黑白疾走',bpm:148,root:45,style:'ds',drive:1,crowd:1,
+  leadType:'square',gtr:.115,brass:.068,arp:1,
+  chords:[[0,3,7],[8,0,3],[3,7,10],[10,2,5]],
   lead:[12,0,12,15,0,12,0,10, 12,0,12,15,19,0,15,0, 17,0,15,12,0,10,12,0, 15,0,19,0,22,19,15,12],
-  bass:[0,0,12,0,0,0,10,0, 8,0,8,0,15,0,8,0, 3,0,3,0,10,0,3,0, 10,0,10,0,17,0,10,12],crowd:1,drive:1},
- chaos:{bpm:160,root:50,chords:[[0,3,7],[10,2,5],[8,0,3],[7,11,2]],
-  lead:[12,15,0,12,18,0,15,12, 22,0,19,15,0,12,0,10, 20,0,17,12,0,15,18,0, 19,0,23,0,19,15,12,0],
-  bass:[0,0,0,12,0,0,6,0, 10,0,10,0,22,0,10,0, 8,0,8,0,20,0,8,0, 7,0,7,0,19,0,14,12],crowd:1.25,drive:1.25}};
+  bass:[0,0,12,0,0,0,10,0, 8,0,8,0,15,0,8,0, 3,0,3,0,10,0,3,0, 10,0,10,0,17,0,10,12]},
+ {id:'stadium',name:'體育館搖滾',bpm:140,root:43,style:'rock',drive:1.2,crowd:1.3,
+  leadType:'sawtooth',gtr:.17,brass:.05,arp:.55,
+  chords:[[0,3,7],[8,0,3],[10,2,5],[7,11,2]],
+  lead:[15,0,0,12,0,0,19,0, 15,0,12,0,0,10,12,0, 17,0,0,15,19,0,22,19, 15,12,0,10,12,0,0,0],
+  bass:[0,0,0,0,12,0,0,10, 8,0,8,0,0,0,15,0, 10,0,10,0,17,0,10,0, 7,0,7,12,14,0,11,12]},
+ {id:'orch',name:'管弦決戰',bpm:132,root:41,style:'orch',drive:.55,crowd:.6,
+  leadType:'triangle',gtr:.025,brass:.115,arp:.5,
+  chords:[[0,3,7],[5,8,0],[8,0,3],[7,11,2]],
+  lead:[12,15,19,0,22,19,15,0, 17,15,12,0,15,0,0,0, 20,19,15,12,15,19,0,0, 19,15,11,14,12,0,0,0],
+  bass:[0,0,7,0,12,0,7,0, 5,0,12,0,17,0,12,0, 8,0,15,0,20,0,15,0, 7,0,14,0,11,0,12,0]},
+ {id:'chip',name:'8-bit 疾風',bpm:168,root:47,style:'chip',drive:.8,crowd:.4,
+  leadType:'square',gtr:0,brass:.03,arp:1.7,
+  chords:[[0,3,7],[10,2,5],[8,0,3],[3,7,10]],
+  lead:[24,19,15,19,24,0,19,15, 22,17,14,17,22,26,22,17, 20,15,12,15,20,24,20,15, 19,15,10,15,19,22,27,24],
+  bass:[0,12,0,12,0,12,10,12, 10,22,10,22,10,22,17,22, 8,20,8,20,8,20,15,20, 3,15,3,15,10,15,19,15]},
+ {id:'jazz',name:'爵士放克訓練家',bpm:126,root:45,style:'jazz',drive:.7,crowd:.5,
+  leadType:'triangle',gtr:.07,brass:.085,arp:.7,swing:.16,
+  chords:[[0,3,7,10],[5,9,0,3],[10,2,5,8],[7,11,2,5]],
+  lead:[12,0,15,0,18,15,0,12, 17,0,12,0,15,0,0,0, 14,0,17,0,22,17,14,0, 19,0,15,11,12,0,0,0],
+  bass:[0,0,10,0,12,0,10,7, 5,0,12,0,17,12,9,5, 10,0,17,0,22,17,14,10, 7,0,14,0,19,14,11,12]}];
+const MUS_MENU_TRACKS=[
+ {id:'lobby',name:'大堂微風',bpm:92,root:48,style:'lobby',drive:0,crowd:.35,
+  leadType:'sine',gtr:0,brass:0,arp:0,
+  chords:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],
+  lead:[12,0,16,0,19,0,16,0, 12,0,9,0,12,0,0,0, 17,0,12,0,9,0,12,0, 14,0,11,0,12,0,0,0],
+  bass:[0,0,7,0, 9,0,4,0, 5,0,0,0, 7,0,2,0, 0,0,7,0, 9,0,4,0, 5,0,9,0, 7,0,11,0]},
+ {id:'cafe',name:'咖啡店爵士',bpm:104,root:46,style:'cafe',drive:0,crowd:.2,
+  leadType:'triangle',gtr:0,brass:0,arp:0,swing:.18,
+  chords:[[0,4,7,11],[2,5,9,0],[7,11,2,5],[9,0,4,7]],
+  lead:[16,0,12,0,19,0,16,0, 17,0,14,0,12,0,0,0, 19,0,14,0,11,0,14,0, 16,0,12,9,12,0,0,0],
+  bass:[0,4,7,11, 2,5,9,12, 7,11,14,11, 9,12,16,12, 0,4,7,11, 2,5,9,5, 7,4,2,11, 0,0,7,0]},
+ {id:'town',name:'小鎮晶片',bpm:132,root:50,style:'town',drive:0,crowd:.25,
+  leadType:'square',gtr:0,brass:0,arp:1,
+  chords:[[0,4,7],[7,11,2],[9,0,4],[5,9,0]],
+  lead:[12,16,19,16,24,19,16,12, 14,19,23,19,26,23,19,14, 16,21,24,21,28,24,21,16, 17,21,24,21,19,16,12,0],
+  bass:[0,0,12,0,7,0,12,0, 7,0,19,0,14,0,19,0, 9,0,21,0,16,0,21,0, 5,0,17,0,12,0,7,12]}];
+const MUS_TRACK_LISTS={battle:MUS_BATTLE_TRACKS,menu:MUS_MENU_TRACKS};
+const MUS_TRACKS={menu:MUS_MENU_TRACKS[0],battle:MUS_BATTLE_TRACKS[0],
+ chaos:{...MUS_BATTLE_TRACKS[0],bpm:160,drive:1.25,crowd:1.25}};
+const musPickClean=(v,kind)=>v==='random'||v==='rotate'||MUS_TRACK_LISTS[kind].some(t=>t.id===v)?v:'random';
+const musLastClean=(v,kind)=>MUS_TRACK_LISTS[kind].some(t=>t.id===v)?v:'';
+const musTrackById=(kind,id)=>MUS_TRACK_LISTS[kind].find(t=>t.id===id)||MUS_TRACK_LISTS[kind][0];
+let MUS_PREVIEW=null; /* {kind,id} while auditioning in settings */
+/* Pick the next track for a scene. Random never repeats the last
+   track; rotate walks the list in order; a fixed pick always wins.
+   The last-played id persists so rotation/random survive reloads. */
+function musChooseTrack(kind){
+ const list=MUS_TRACK_LISTS[kind];
+ const pick=musPickClean(kind==='menu'?S.musMenuPick:S.musPick,kind);
+ const last=musLastClean(kind==='menu'?S.musMenuLast:S.musLast,kind);
+ let tr;
+ if(pick!=='random'&&pick!=='rotate')tr=musTrackById(kind,pick);
+ else if(pick==='rotate'){
+  const i=list.findIndex(t=>t.id===last);
+  tr=list[(i+1)%list.length]}
+ else{const pool=list.filter(t=>t.id!==last);
+  tr=pool[Math.floor(Math.random()*pool.length)]||list[0]}
+ if(kind==='menu')S.musMenuLast=tr.id;else S.musLast=tr.id;
+ return tr}
+function musNowPlaying(){
+ const d=MUS_DECKS.find(x=>!x.dead);
+ return d&&d.track?d.track:null}
+function musSettingsHTML(){
+ const sel=(kind,pick,c,label)=>`<label>${TT(label)}<select data-c="${c}" aria-label="${esc(TT(label))}">`+
+  `<option value="random" ${pick==='random'?'selected':''}>${TT('隨機（每場唔同）')}</option>`+
+  `<option value="rotate" ${pick==='rotate'?'selected':''}>${TT('輪住播')}</option>`+
+  MUS_TRACK_LISTS[kind].map(t=>`<option value="${t.id}" ${pick===t.id?'selected':''}>${esc(TT(t.name))}</option>`).join('')+
+  `</select></label>`;
+ const prev=(kind)=>MUS_TRACK_LISTS[kind].map(t=>{
+  const on=MUS_PREVIEW&&MUS_PREVIEW.kind===kind&&MUS_PREVIEW.id===t.id;
+  return `<button type="button" class="musprev${on?' on':''}" data-a="muspreview" data-v="${kind}:${t.id}" aria-pressed="${!!on}">${on?'■':'▶'} ${esc(TT(t.name))}</button>`}).join('');
+ const now=musNowPlaying();
+ return `<div class="mustracks">`+
+  sel('battle',musPickClean(S.musPick,'battle'),'muspick','對戰曲目')+
+  sel('menu',musPickClean(S.musMenuPick,'menu'),'musmenupick','主頁曲目')+
+  `<label>${TT('音樂強度')}<select data-c="musfull" aria-label="${esc(TT('音樂強度'))}">`+
+  `<option value="full" ${S.musFull!==false?'selected':''}>${TT('全程熱血')}</option>`+
+  `<option value="follow" ${S.musFull===false?'selected':''}>${TT('跟戰況')}</option></select></label>`+
+  (now?`<span class="dim">${esc(TT('而家播緊：{name}',{name:TT(now.name)}))}</span>`:'')+
+  `<span class="dim fshint">${TT('自備音樂開咗嗰陣會取代合成曲目。')}</span>`+
+  prev('battle')+prev('menu')+`</div>`}
 let MUS_DECKS=[],MUS_TIMER=0,MUS_WANT='menu',MUS_UNLOCKED=false,MUS_HIDDEN=false,
  MUS_BATTLE_KEY=null,MUS_BATTLE_STARTED=false;
 /* Phase structure (generic stadium-battle shape, original notes):
@@ -6190,19 +6299,66 @@ function musicStarted(){
 /* desired phase right now (deck applies it on the next bar line) */
 function musicPhase(deck){
  if(!deck||deck.scene==='menu')return'menu';
+ const full=S.musFull!==false;
+ if(deck.preview)return deck.step<8?'intro':(full?'full':'main');
+ if(full){
+  /* Xavier: short punchy intro (1 bar), then full intensity for the
+     whole battle -- no calm buffer, no disadvantage dip. Final
+     (last Pokemon / Dynamax) still piles on extra. */
+  if(!musicStarted()||deck.step<8)return'intro';
+  const c=musicCounts(),mine=c[ME()],theirs=c[THEM()];
+  if(musicDynamax()||mine<=1||theirs<=1)return'final';
+  return'full'}
  if(!musicStarted()||deck.step<16)return'intro';
  const c=musicCounts(),mine=c[ME()],theirs=c[THEM()];
  if(musicDynamax()||mine<=1||theirs<=1)return'final';
  if(mine>theirs)return'advantage';
  if(mine<theirs)return'disadvantage';
  return'main'}
+function musLowpass(deck,freq){
+ const ac=SND;if(!ac||!ac.createBiquadFilter)return deck.gain;
+ deck._lp=deck._lp||{};let f=deck._lp[freq];
+ if(!f){f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+  f.Q.value=.5;f.connect(deck.gain);deck._lp[freq]=f}
+ return f}
 function musNote(deck,midi,t,dur,type,vol,detune){
  const ac=SND;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
  o.type=type||'triangle';o.frequency.setValueAtTime(musFreq(midi),t);
  if(detune&&o.detune)o.detune.value=detune;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.022);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+dur+.03)}
+ o.connect(g);
+ /* square/saw leads through a lowpass: DS warmth, not harsh buzz */
+ g.connect(o.type==='square'?musLowpass(deck,2600):
+  o.type==='sawtooth'?musLowpass(deck,3200):deck.gain);
+ o.start(t);o.stop(t+dur+.03)}
+/* --- varied instruments, all synthesized, original parts --- */
+function musPiano(deck,midi,t,vol){
+ musNote(deck,midi,t,.55,'triangle',vol);
+ musNote(deck,midi+12,t,.28,'sine',vol*.45);
+ musNote(deck,midi+19,t,.16,'sine',vol*.16)}
+function musStrings(deck,chord,root,t,dur,vol){
+ chord.forEach(iv=>{musNote(deck,root+12+iv,t,dur,'sawtooth',vol,-7);
+  musNote(deck,root+12+iv,t,dur,'sawtooth',vol,7)})}
+function musChoir(deck,chord,root,t,dur,vol){
+ const ac=SND;if(!ac)return;
+ chord.forEach(iv=>{[620,930].forEach((ff,i)=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(musFreq(root+12+iv),t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*(i?.5:.8),t+dur*.3);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  let dest=deck.gain;
+  if(ac.createBiquadFilter){deck._chf=deck._chf||{};let f=deck._chf[ff];
+   if(!f){f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=ff;
+    f.Q.value=2.2;f.connect(deck.gain);deck._chf[ff]=f}
+   dest=f}
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.03)})})}
+function musTimpani(deck,midi,t,vol){
+ const ac=SND;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(musFreq(midi)*1.25,t);
+ o.frequency.exponentialRampToValueAtTime(musFreq(midi),t+.18);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+ o.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+.53)}
 function musGuitar(deck,midi,t,dur,vol){
  const ac=SND;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(musFreq(midi),t);
@@ -6264,15 +6420,23 @@ function musStep(deck){
  if(deck.scene!=='menu'&&deck.step%8===0){
   if(deck.resetIntro){deck.step=0;deck.resetIntro=false}
   deck.phase=deck.pendingPhase=musicPhase(deck)}
- const tr=MUS_TRACKS[deck.scene],spb=60/tr.bpm/2,step=deck.step%32,
-  bar=(step/8)|0,beat=step%8,t=deck.nextTime,root=tr.root;
+ const tr=deck.tr||MUS_TRACKS[deck.scene],spb=60/tr.bpm/2,step=deck.step%32,
+  bar=(step/8)|0,beat=step%8,root=tr.root;
+ let t=deck.nextTime;if(tr.swing&&beat%2)t+=spb*tr.swing;
  const chord=tr.chords[bar];
  const phase=deck.scene==='menu'?'menu':(deck.phase||'intro');
- if(beat===0)chord.forEach(iv=>musNote(deck,root+12+iv,t,spb*7.6,'triangle',
-  phase==='disadvantage'?.06:(tr.drive?.032:.045)));
+ if(beat===0){
+  if(tr.style==='orch'){musStrings(deck,chord,root,t,spb*7.6,.026);
+   if(phase==='final'||phase==='full')musChoir(deck,chord,root,t,spb*7.6,.05)}
+  else if(tr.style==='rock'&&(phase==='final'||phase==='full')){
+   musStrings(deck,chord,root,t,spb*7.6,.02);
+   musChoir(deck,chord,root,t,spb*7.6,.04)}
+  else if(tr.style==='lobby')musChoir(deck,chord,root,t,spb*7.6,.055);
+  else chord.forEach(iv=>musNote(deck,root+12+iv,t,spb*7.6,'triangle',
+   phase==='disadvantage'?.06:(tr.drive?.032:.045)))}
  const bass=tr.bass[step];
  if(phase==='intro'){
-  const ib=((deck.step%16)/8)|0; /* 2-bar build, loops while previewing */
+  const ib=S.musFull!==false?1:((deck.step%16)/8)|0; /* full mode: 1 punchy bar; follow mode: 2-bar build */
   if(beat===0||beat===4||(ib&&beat%2===0))
    musNote(deck,root-12+chord[0],t,spb*.95,'triangle',.17);
   if(beat===0||beat===4||(ib&&(beat===2||beat===6)))musKick(deck,t,ib?.52:.42);
@@ -6283,50 +6447,63 @@ function musStep(deck){
   if(beat===4)musBrass(deck,chord,root,t,spb*1.2,.05);
   if(ib&&beat===6)musBrass(deck,chord,root,t,spb*1.4,.062);
  }else if(tr.drive){
-  const dark=phase==='disadvantage',fin=phase==='final',adv=phase==='advantage';
+  const dark=phase==='disadvantage',fin=phase==='final',
+   adv=phase==='advantage'||phase==='full',hot=phase==='full'||fin;
   if(tr.lead[step]&&(!dark||beat%2===0)){
-   musNote(deck,root+(dark?12:24)+tr.lead[step],t,spb*.92,'square',dark?.035:.058);
-   if(fin)musNote(deck,root+36+tr.lead[step],t,spb*.8,'triangle',.026)}
+   if(tr.style==='jazz'||tr.style==='orch')
+    musPiano(deck,root+(dark?12:24)+tr.lead[step],t,dark?.05:.085);
+   else musNote(deck,root+(dark?12:24)+tr.lead[step],t,spb*.92,tr.leadType||'square',dark?.035:.052);
+   if(hot)musNote(deck,root+36+tr.lead[step],t,spb*.8,'triangle',fin?.024:.018)}
   if(bass||beat%2===0){ /* DS-era driving synth bass */
-   musNote(deck,root-12+(bass||chord[0]),t,spb*.82,'square',dark?.1:.13);
+   musNote(deck,root-12+(bass||chord[0]),t,spb*.82,tr.style==='orch'||tr.style==='jazz'?'triangle':'square',dark?.1:.13);
    musNote(deck,root-24+(bass||chord[0]),t,spb*.85,'sine',dark?.12:.16)}
   if(!dark){ /* square lead arpeggio, 16ths, chord tones */
    const arp=[0,1,2,1][beat%4];
-   musNote(deck,root+36+chord[arp%chord.length],t+spb/2,spb*.42,'square',fin?.034:.027)}
+   if(tr.style==='orch')musPiano(deck,root+36+chord[arp%chord.length],t+spb/2,.04);
+   else if(tr.style==='jazz')musNote(deck,root+36+chord[arp%chord.length],t+spb/2,spb*.42,'triangle',.032);
+   else musNote(deck,root+36+chord[arp%chord.length],t+spb/2,spb*.42,'square',(fin?.028:.022)*(tr.arp||1));
+   if(tr.style==='chip')musNote(deck,root+36+chord[(arp+1)%chord.length],t,spb*.42,'square',.02)}
   if(beat%2===0&&(!dark||beat===0||beat===4))musKick(deck,t,dark?.5:.62);
+  if((tr.style==='orch'&&(beat===0||beat===4))||(fin&&beat===0))
+   musTimpani(deck,root-12+chord[0],t,tr.style==='orch'?.34:.26);
   if(!dark&&(beat===3||beat===7))musKick(deck,t,.4); /* syncopation */
   if(fin&&beat===5)musKick(deck,t,.44);
-  if(beat===2||beat===6){musNoise(deck,t,.12,dark?.16:.38,1800);if(!dark){musNoise(deck,t+.012,.08,.22,2600);musNote(deck,55,t,.09,'triangle',.2)}} /* punchy sampled-style snare */
+  if(beat===2||beat===6){musNoise(deck,t,.12,dark?.14:.3,1800);if(!dark){musNoise(deck,t+.012,.08,.16,2600);musNote(deck,55,t,.09,'triangle',.2)}} /* punchy sampled-style snare */
   if(fin&&(beat===2||beat===6))musNoise(deck,t,.09,.3,2100); /* crowd claps */
-  if(!dark||beat%2===0){musNoise(deck,t,.04,beat%2?.08:.13,7000,'highpass');
-   if(!dark)musNoise(deck,t+spb/2,.03,fin?.1:.07,8200,'highpass')} /* double-time hats */
+  if(!dark||beat%2===0){musNoise(deck,t,.04,beat%2?.04:.065,6500,'highpass');
+   if(!dark)musNoise(deck,t+spb/2,.03,fin?.05:.035,7600,'highpass')} /* soft double-time hats */
   if(dark){if(beat===0){musGuitar(deck,root+chord[0],t,spb*1.8,.05*tr.drive);
     musBrass(deck,chord,root,t,spb*6,.026,12)} /* low dark brass */
    if(beat===4)musNoise(deck,t,.18,.16,420)} /* heartbeat tom */
   else{
-   if(beat===0||beat===2||beat===3||beat===5||beat===6||(fin&&beat===7))
-    musGuitar(deck,root+chord[0]+(beat===5?7:0),t,spb*.8,.115*tr.drive);
-   if(beat===0&&(fin||bar!==2))musBrass(deck,chord,root,t,spb*1.2,.068);
-   if((fin||adv)&&beat===4&&(fin||bar===3))musBrass(deck,chord,root,t,spb*1.1,.06);
+   if(tr.gtr&&(beat===0||beat===2||beat===3||beat===5||beat===6||(hot&&beat===7)))
+    musGuitar(deck,root+chord[0]+(beat===5?7:0),t,spb*.8,tr.gtr*tr.drive);
+   if(beat===0&&(hot||bar!==2))musBrass(deck,chord,root,t,spb*1.2,tr.brass||.068);
+   if((hot||adv)&&beat===4&&(hot||bar===3))musBrass(deck,chord,root,t,spb*1.1,(tr.brass||.068)*.9);
    if(adv)musNote(deck,root+36+chord[beat%chord.length],t,spb*.7,'triangle',.03);
    if(fin){if(beat===0||beat===4)musChant(deck,t,.05*tr.crowd); /* subtle */
     if(beat===2||beat===6)musNoise(deck,t+.02,.08,.18,1900); /* claps */
     if(beat===0)musNote(deck,root+36+chord[0],t,spb*3,'sawtooth',.03)}
   }
  }else{
-  if(tr.lead[step])musNote(deck,root+24+tr.lead[step],t,spb*.92,'sine',.07);
-  if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',.16);
+  if(tr.lead[step]){if(tr.style==='town')
+    musNote(deck,root+24+tr.lead[step],t,spb*.92,'square',.04);
+   else musPiano(deck,root+24+tr.lead[step],t,.09)}
+  if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,tr.style==='town'?'square':'triangle',tr.style==='town'?.07:.16);
+  if(tr.style==='town'&&beat%2===0)musNote(deck,root+36+chord[beat%chord.length],t+spb/2,spb*.4,'square',.02);
+  if(tr.style==='cafe'&&(beat===0||beat===4))musKick(deck,t,.18);
+  if(tr.style==='cafe'&&beat%2===0)musNoise(deck,t,.03,.028,7000,'highpass');
   if(beat===2||beat===6)musNoise(deck,t,.08,.07,1900); /* soft lobby claps */
  }
- if(deck.scene!=='menu'&&phase!=='intro'&&phase!=='final'&&musicTension()){
-  musNoise(deck,t+spb/2,.035,.09,8000,'highpass');
+ if(deck.scene!=='menu'&&phase!=='intro'&&phase!=='final'&&phase!=='full'&&musicTension()){
+  musNoise(deck,t+spb/2,.035,.045,7500,'highpass');
   if(beat%2===0)musNote(deck,root+36+chord[0],t,spb*.8,'sawtooth',.028);
   if(beat===4)musNoise(deck,t,.16,.2,500); /* tom */
  }
  if(deck.scene!=='menu'&&phase!=='intro'&&musicLowHP()&&(beat===0||beat===4)){
   /* low-HP beep homage (original pattern): two short square beeps */
-  musNote(deck,93,t,.09,'square',.035);
-  musNote(deck,93,t+spb/2,.09,'square',.035)}
+  musNote(deck,93,t,.09,'sine',.02);
+  musNote(deck,93,t+spb/2,.09,'sine',.02)}
  deck.step++;deck.nextTime+=spb}
 const MUS_HORIZON=.85; /* schedule ~0.85s ahead: a move's playback
    render/FX can block the main thread well past the old 0.14s
@@ -6338,11 +6515,15 @@ function musTick(){
  for(const deck of MUS_DECKS){
   if(deck.nextTime<SND.currentTime-.05)deck.nextTime=SND.currentTime+.03;
   while(deck.nextTime<horizon&&!deck.dead)musStep(deck)}}
-function musStartDeck(scene){
+function musStartDeck(scene,track,preview){
  const gain=SND.createGain();gain.gain.setValueAtTime(0,SND.currentTime);
  gain.gain.linearRampToValueAtTime(1,SND.currentTime+.8);
  gain.connect(MUS_BUS);
+ const kind=scene==='menu'?'menu':'battle';
+ const tr0=track||musChooseTrack(kind);
+ const tr=scene==='chaos'?{...tr0,bpm:tr0.bpm+12,drive:tr0.drive*1.15,crowd:tr0.crowd*1.15}:tr0;
  const deck={scene,gain,step:0,nextTime:SND.currentTime+.05,dead:false,
+  track:tr0,trackId:tr0.id,tr,preview:!!preview,
   phase:scene==='menu'?'menu':'intro',pendingPhase:scene==='menu'?'menu':'intro'};
  MUS_DECKS.push(deck);return deck}
 function musFadeOut(deck){
@@ -6351,35 +6532,64 @@ function musFadeOut(deck){
   if(g.cancelScheduledValues)g.cancelScheduledValues(t);
   g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.8)}catch(e){}}
 function musicStop(){
- cmusStopAll();
+ MUS_PREVIEW=null;cmusStopAll();
  MUS_DECKS.forEach(musFadeOut);MUS_DECKS=[];
  if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}}
 function musicSync(){
  MUS_WANT=musicScene();
  if(S.musOn===false||!MUS_UNLOCKED||MUS_HIDDEN){if(S.musOn===false)musicStop();return false}
- const cmusSlot=cmusSlotForScene(MUS_WANT);
- if(cmusHas(cmusSlot)){
-  /* custom track replaces the synth for this scene: fade decks out */
-  MUS_DECKS.filter(d=>!d.dead).forEach(musFadeOut);
-  MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
-  if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}
-  cmusApplyVol();return cmusPlay(cmusSlot)}
+ /* a real battle cancels any settings preview */
+ if(MUS_WANT!=='menu')MUS_PREVIEW=null;
+ const preview=MUS_WANT==='menu'?MUS_PREVIEW:null;
+ if(!preview){
+  const cmusSlot=cmusSlotForScene(MUS_WANT);
+  if(cmusHas(cmusSlot)){
+   /* custom track replaces the synth for this scene: fade decks out */
+   MUS_DECKS.filter(d=>!d.dead).forEach(musFadeOut);
+   MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
+   if(MUS_TIMER){clearInterval(MUS_TIMER);MUS_TIMER=0}
+   cmusApplyVol();return cmusPlay(cmusSlot)}}
  if(CMUS_CUR)cmusStopAll();
  if(!audioUnlock())return false;
  if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.29;
+ const wantScene=preview?(preview.kind==='menu'?'menu':'battle'):MUS_WANT;
+ const kind=wantScene==='menu'?'menu':'battle';
  let active=MUS_DECKS.find(d=>!d.dead);
- if(MUS_WANT!=='menu'){
+ let desired=null,forceNew=false;
+ if(preview){
+  desired=musTrackById(preview.kind,preview.id);
+  if(!active||active.scene!==wantScene||active.trackId!==desired.id||!active.preview)
+   forceNew=true;
+ }else if(MUS_WANT!=='menu'){
   const key=S.replay||S.b,started=musicStarted();
-  if(active&&active.scene===MUS_WANT&&
-   (key!==MUS_BATTLE_KEY||(started&&!MUS_BATTLE_STARTED)))
-   active.resetIntro=true; /* new battle: intro again, next bar line */
+  const newBattle=key!==MUS_BATTLE_KEY||(started&&!MUS_BATTLE_STARTED);
+  if(active&&active.scene!=='menu'&&!active.preview){
+   if(newBattle){
+    /* new battle: random (no repeat) / rotate / fixed pick */
+    desired=musChooseTrack('battle');
+    if(desired.id===active.trackId&&active.scene===MUS_WANT)
+     active.resetIntro=true; /* same song: short intro again */
+    else forceNew=true;
+   }else if(active.scene!==MUS_WANT){
+    desired=musTrackById('battle',active.trackId);forceNew=true;
+    /* battle<->chaos keeps the song, tempo/drive modifier only */
+   }else{
+    const pick=musPickClean(S.musPick,'battle');
+    if(pick!=='random'&&pick!=='rotate'&&active.trackId!==pick){
+     desired=musTrackById('battle',pick);forceNew=true}}}
   MUS_BATTLE_KEY=key;MUS_BATTLE_STARTED=started;
- }else{MUS_BATTLE_KEY=null;MUS_BATTLE_STARTED=false}
- if(!active||active.scene!==MUS_WANT){
+ }else{
+  MUS_BATTLE_KEY=null;MUS_BATTLE_STARTED=false;
+  if(active&&active.scene==='menu'&&!active.preview){
+   const pick=musPickClean(S.musMenuPick,'menu');
+   if(pick!=='random'&&pick!=='rotate'&&active.trackId!==pick){
+    desired=musTrackById('menu',pick);forceNew=true}}}
+ if(!active||active.scene!==wantScene||forceNew){
   MUS_DECKS.filter(d=>!d.dead).forEach(musFadeOut);
   MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
-  active=musStartDeck(MUS_WANT)}
- if(MUS_WANT!=='menu')active.pendingPhase=musicPhase(active);
+  active=musStartDeck(wantScene,desired,!!preview);
+  if(!preview)try{save()}catch(e){} /* persist last-played */}
+ if(wantScene!=='menu')active.pendingPhase=musicPhase(active);
  if(!MUS_TIMER&&typeof setInterval==='function')
   MUS_TIMER=setInterval(musTick,50);
  musTick();return true}
@@ -6648,6 +6858,10 @@ const A={
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
   speed(){S.speed=S.speed===2?1:2},
   sndtest(){musicUnlock();sfx('super')},
+  muspreview(v){const m=/^(battle|menu):([a-z]+)$/.exec(v||'');if(!m)return;
+   if(MUS_PREVIEW&&MUS_PREVIEW.kind===m[1]&&MUS_PREVIEW.id===m[2])MUS_PREVIEW=null;
+   else MUS_PREVIEW={kind:m[1],id:m[2]};
+   musicUnlock()},
   cmusremove(v){cmusRemove(v)},
   weaksuggest(v){if(!own(D.species,v))return;S.ov=null;S.tab='team';
    const empty=S.team.indexOf(null);if(empty>=0)S.cur=empty;
@@ -6796,7 +7010,11 @@ app.addEventListener('toggle',e=>{if(e.target.open){const lz=e.target.querySelec
  if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
-app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
+app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;
+if(c==='muspick'){S.musPick=musPickClean(e.target.value,'battle');save();musicSync();render();return}
+if(c==='musmenupick'){S.musMenuPick=musPickClean(e.target.value,'menu');save();musicSync();render();return}
+if(c==='musfull'){S.musFull=e.target.value!=='follow';save();musicSync();render();return}
+if(c==='cmusmenu'||c==='cmusbattle'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)cmusUpload(c==='cmusmenu'?'menu':'battle',f);return}if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='fsauto'){S.fsAuto=e.target.checked===true;save();render();return}if(c==='snd'){S.sndOn=e.target.checked===true;if(S.sndOn){musicUnlock();sfx('select')}save();render();return}if(c==='mus'){S.musOn=e.target.checked===true;if(S.musOn)musicUnlock();else musicStop();save();render();return}if(c==='musvol'){S.musVol=musVolClean(Number(e.target.value)/100);cmusApplyVol();musicUnlock();save();return}if(c==='sndvol'){S.sndVol=sndVolClean(Number(e.target.value)/100);sfxUnlock();save();return}if(c==='autoupd'){S.autoUpd=e.target.checked===true;save();render();if(S.autoUpd&&typeof updMaybe==='function')updMaybe();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.closest('label').nextElementSibling.innerHTML=listHTML();return}
  if(t.id==='itemq'){S.itemQ=t.value;const el=document.getElementById('itemlist');if(el)el.innerHTML=itemListHTML(S.team[S.cur]);return}
  if(t.id==='io'){S.io=t.value;return}
@@ -6831,7 +7049,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='c9ab971f5565';
+const CHAMP_BUILD='58902d1eedb5';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
