@@ -1547,7 +1547,9 @@ const ME=()=>S.me||'p1',THEM=()=>ME()==='p1'?'p2':'p1';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toID=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const badge=(t,short)=>TC[t]?`<span class="t" style="background:${TC[t][1]}"${short?` title="${esc(typeName(t))}"`:''}>${esc(typeName(t,short))}</span>`:'';
-const zh=(n,force)=>(force==='zh'?ENZH[toID(n)]:EN[toID(n)])||n;
+const zh=(n,force)=>{const id=toID(n),hit=(force==='zh'?ENZH[id]:EN[id]);if(hit)return hit;
+ if(D&&D.species){let best='';for(const k in D.species)if(id.startsWith(k)&&k.length>best.length)best=k;
+  if(best&&best!==id)return D.species[best].zh}return n};
 /* ---------- internationalisation (香港名 / 官方中文 / English / 日本語) ----------
    S.names carries the choice ('hk'|'off'|'en'|'ja') in the same saved field
    the Hong Kong toggle always used, so old saves load unchanged and the
@@ -2302,9 +2304,9 @@ const I18N={"全螢幕":["Fullscreen","フルスクリーン"],"退出全螢幕"
 "正常模式隊伍未齊 6 隻，整好先邀請得。":["Your normal-mode team does not have 6 Pokémon yet. Finish it before inviting.","通常モードのチームが6匹そろっていません。完成させてから招待してください。"],
 "混亂模式隊伍未合規，改好先邀請得。":["Your chaos-mode team is not legal yet. Fix it before inviting.","混沌モードのチームがまだルールに合っていません。直してから招待してください。"],
 "正常模式隊伍未合規，改好先邀請得。":["Your normal-mode team is not legal yet. Fix it before inviting.","通常モードのチームがまだルールに合っていません。直してから招待してください。"],
-"（草系唔受憤怒粉影響，照打{target}）":[" (Grass types ignore Rage Powder, so it still hits {target})","（くさタイプはふんじんの影響を受けないため、{target}に当たります）"]};
+"回復封鎖":["Heal Block","かいふくふうじ"],"困住":["trapped","つかまえた"],"吸收":["drain","きゅうしゅう"],"寄生種子":["Leech Seed","やどりぎのタネ"],"　原來{mon}係幻影，真身現形！":["　{mon} was an illusion — its true form is revealed!","　{mon}はイリュージョンだった！正体が現れた！"],"　{mon}整咗替身！":["　{mon} made a substitute!","　{mon}はみがわりを作った！"],"　{mon}嘅替身打破咗！":["　{mon}'s substitute broke!","　{mon}のみがわりが壊れた！"],"（草系唔受憤怒粉影響，照打{target}）":[" (Grass types ignore Rage Powder, so it still hits {target})","（くさタイプはふんじんの影響を受けないため、{target}に当たります）"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
-function TT(s,v,force){const l=force||uiLang();
+function TT(s,v,force){if(typeof s!=='string')return s==null?'':String(s);const l=force||uiLang();
  let r=l==='zh'?s:(I18N[s]&&I18N[s][l==='en'?0:1])||s;
  if(v)r=String(r).replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m);
  return r}
@@ -2688,12 +2690,15 @@ function gimUsedList(b,side){const s=b&&b[side];if(!s)return [];
  if(s.pokemon.some(p=>p.terastallized))out.push('tera');
  return out}
 const gimUsed=(b,side)=>gimUsedList(b,side)[0]||'';
-function gimAvail(b,side,act){if(!act)return [];
+function gimAvail(b,side,act,p){if(!act)return [];
+ /* Z while Dynamaxed just repeats the Max move and wastes the
+    system; stacking other systems on one Pokémon is intended. */
+ const dynZ=!!(p&&p.volatiles&&p.volatiles.dynamax);
  const used=gimUsedList(b,side);if(used.length>=GIM_MAX)return [];
  const out=[];if(act.canMegaEvo&&!used.includes('mega'))out.push('mega');
  if(act.canDynamax&&!used.includes('dynamax'))out.push('dynamax');
  if(act.canTerastallize&&!used.includes('tera'))out.push('tera');
- if(act.canZMove&&act.canZMove.some(Boolean)&&!used.includes('zmove'))out.push('zmove');
+ if(act.canZMove&&act.canZMove.some(Boolean)&&!used.includes('zmove')&&!dynZ)out.push('zmove');
  return out}
 const gimChoiceParts=c=>String(c||'').split(', ').map(x=>x.trim()).filter(Boolean);
 function gimChoiceKinds(choice){const out=[];
@@ -2711,6 +2716,10 @@ function gimChoiceOK(b,side,choice){if(typeof choice!=='string')return false;
  if(t){const n=b.gameType==='doubles'?4:3;
   return t[1].length===n&&new Set(t[1]).size===n}
  const kinds=gimChoiceKinds(choice),used=gimUsedList(b,side);
+ const parts=gimChoiceParts(choice);
+ for(let i=0;i<parts.length;i++){const mm=/^move \d+( [+-]?\d+)? (mega|dynamax|terastallize|zmove)$/.exec(parts[i]);
+  if(mm){const p=b[side]&&b[side].active[i];
+   if(mm[2]==='zmove'&&p&&p.volatiles&&p.volatiles.dynamax)return false}}
  return new Set(kinds).size===kinds.length&&
   kinds.every(k=>!used.includes(k))&&used.length+kinds.length<=GIM_MAX}
 /* what a base move becomes under Dynamax / a Z-Crystal, straight from the
@@ -2837,7 +2846,7 @@ const cleanSaved=(list,gim,max)=>(Array.isArray(list)?list.slice(0,max||500):[])
  .map(t=>({name:typeof t.name==='string'&&t.name?t.name.slice(0,200):String(t.name||TT('隊伍')),
   team:cleanTeam(t.team,gim)}));
 const TEAM_MAX=12,emptyTeam=()=>[null,null,null,null,null,null];
-const cleanSlots=(list,gim)=>(Array.isArray(list)?list.slice(0,500):[])
+const cleanSlots=(list,gim)=>(Array.isArray(list)?list.slice(0,TEAM_MAX):[])
  .filter(t=>t&&typeof t==='object')
  .map(t=>({name:typeof t.name==='string'?t.name.slice(0,200):'',team:cleanTeam(t.team,gim)}));
 const slotName=(x,i)=>(x&&x.name)||TT('隊伍 {n}',{n:i+1});
@@ -2948,7 +2957,7 @@ function statVal(sp,m,i){const n=D.natures[m.nat];if(i===0)return sp.s[0]+75+m.p
 function toSet(m,exportNick,gim){const s=D.species[m.sp];return{...(gim===true?{teraType:gimTeraOf(m),dynamaxLevel:10,...(gimGmaxOf(m)?{gigantamax:true}:{})}:{}),...(shinyOf(m)&&(exportNick||m.sp!=='floetteeternal')?{shiny:true}:{}),name:exportNick?(nickOf(m)||s.en):s.en,species:s.en,item:m.item?D.items[m.item].en:'',ability:D.abilities[m.ab].en,moves:m.moves.filter(Boolean).map(x=>D.moves[x].en),nature:D.natures[m.nat].en,evs:Object.fromEntries(STATS.map((k,i)=>[k,m.pts[i]])),ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50,gender:''}}
 function fromSet(x){let id=toID(x.species||x.name);let s=own(D.species,id);if(s&&s.mega){const st=Object.values(D.items).find(i=>i.mega&&Object.values(i.mega).includes(id));if(st)id=Object.keys(st.mega).find(k=>st.mega[k]===id)}
  if(!own(D.species,id))return null;const m=blank(id);m.shiny=x.shiny===true;if(S.gim&&own(TC,x.teraType))m.tera=x.teraType;if(S.gim&&x.gigantamax!==undefined)m.gmax=x.gigantamax===true&&gimCanGmax(id);const nick=cleanNick(x.name);
- if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||''),ito=own(D.items,it);if(ito&&(S.gim||!ito.z)&&(!ito.zUsers||ito.zUsers.includes(id)))m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(own(D.natures,n))m.nat=n;
+ if(nick&&toID(nick)!==toID(x.species||'')&&toID(nick)!==id&&nick!==D.species[id].en)m.nick=nick;const it=toID(x.item||''),ito=own(D.items,it);if(ito&&(S.gim||!ito.z)&&(!ito.mega||ito.mega[id])&&(!ito.zUsers||ito.zUsers.includes(id)))m.item=it;const a=toID(x.ability||'');if(D.species[id].a.includes(a))m.ab=a;const n=toID(x.nature||'');if(own(D.natures,n))m.nat=n;
  const mv=[...new Set((x.moves||[]).map(toID))].filter(v=>D.species[id].m.includes(v)).slice(0,4);m.moves=[0,1,2,3].map(i=>mv[i]||'');const ev=STATS.map(k=>Math.max(0,(x.evs&&+x.evs[k])||0)),old=ev.some(v=>v>32);m.pts=ev.map(v=>Math.min(32,old?Math.round(v/8):v));return m}
 function validate(team,gim){gim=gim===undefined?!!S.gim:!!gim;
  const f=PS.Dex.formats.get(gim?GIM_FMT[S.mode]:FMT[S.mode]);
@@ -3314,9 +3323,9 @@ const liveField=()=>({weather:S.b.field.weather||'',terrain:S.b.field.terrain||'
 const SIDE_CONDS=['lightscreen','reflect','auroraveil','tailwind','safeguard'];
 const HAZARDS=['stealthrock','spikes','toxicspikes','stickyweb'];
 const PSEUDO_CONDS=['trickroom','gravity','magicroom','wonderroom'];
-const MON_CONDS=['taunt','encore','disable','yawn','perishsong','throatchop','magnetrise','syrupbomb','uproar','substitute','leechseed','curse','saltcure','octolock','flashfire'];
+const MON_CONDS=['taunt','encore','disable','yawn','perishsong','throatchop','magnetrise','syrupbomb','uproar','substitute','leechseed','curse','saltcure','octolock','flashfire','healblock','torment','imprison'];
 const WEATHER_IDS={raindance:'RainDance',sunnyday:'SunnyDay',sandstorm:'Sandstorm',snowscape:'Snowscape',snow:'Snow'};
-const condName=id=>id==='flashfire'?TT('火焰強化'):id==='dynamax'?TT('極巨化'):WEATHER_IDS[id]?weatherName(WEATHER_IDS[id])||id:(D.moves[id]&&D.moves[id].zh)||id;
+const condName=id=>id==='healblock'?TT('回復封鎖'):id==='flashfire'?TT('火焰強化'):id==='dynamax'?TT('極巨化'):WEATHER_IDS[id]?weatherName(WEATHER_IDS[id])||id:(D.moves[id]&&D.moves[id].zh)||id;
 const condTimer=st=>st&&Number.isFinite(st.duration)&&st.duration>0?st.duration:null;
 function liveConditions(){const b=S.b,f=b.field,field=[];
  if(f.weather)field.push({id:f.weather,k:'weather',n:condTimer(f.weatherState)});
@@ -3505,7 +3514,7 @@ function gimSelFor(act,idx){if(!S.battleGim||!act)return '';
  const partner=(S.cmd.find(c=>c.gim)||{}).gim;
  if(partner&&S.gimSel===partner)return '';
  if(gimUsedList(S.b,ME()).length+(partner?1:0)>=GIM_MAX)return '';
- return gimAvail(S.b,ME(),act).includes(S.gimSel)?S.gimSel:''}
+ return gimAvail(S.b,ME(),act,u).includes(S.gimSel)?S.gimSel:''}
 function gimBarHTML(act,idx){if(!S.battleGim)return '';
  const used=gimUsedList(S.b,ME()),foe=gimUsedList(S.b,THEM()),
   partner=(S.cmd.find(c=>c.gim)||{}).gim,sel=gimSelFor(act,idx),
@@ -3515,7 +3524,7 @@ function gimBarHTML(act,idx){if(!S.battleGim)return '';
  const countChip=`<span class="gimfoe">${esc(TT('機制 {n}/2',{n:count}))}</span>`;
  if(used.length>=GIM_MAX)return`<div class="gimbar"><span class="gimlock">🔒 ${esc(TT('已用{x}，其他系統鎖咗（機制 2/2）',{x:names(used)}))}</span>${foeChip}</div>`;
  if(partner&&count>=GIM_MAX)return`<div class="gimbar"><span class="gimlock">🔒 ${esc(TT('今回合已揀{x}',{x:gimLabel(partner)}))} · ${esc(TT('機制 {n}/2',{n:count}))}</span>${foeChip}</div>`;
- const avail=gimAvail(S.b,ME(),act).filter(k=>k!==partner);
+ const avail=gimAvail(S.b,ME(),act,S.b[ME()].active[idx]).filter(k=>k!==partner);
  if(!avail.length&&!foe.length&&!used.length&&!partner)return '';
  const lab=k=>k==='mega'?TT('Mega 進化'):k==='tera'?TT('太晶化（{type}）',{type:typeName(act.canTerastallize)}):gimLabel(k,act);
  const ico=k=>`<span class="gimico" aria-hidden="true">${k==='tera'?'<b>◆</b>':({mega:'M',dynamax:'☁',zmove:'Z'})[k]||''}</span>`;
@@ -3751,7 +3760,7 @@ function aiChoice(me='p2'){
  let mega=false;
  return req.active.map((act,i)=>{const sp=req.side.pokemon[i];if(isFnt(sp)||sp.commanding)return'pass';const p=side.active[i];
   let top={v:-9,s:'default'};
-  act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:{p:50,t:'Normal',c:'P'};const needT=S.mode==='d'&&['normal','any','adjacentFoe'].includes(m.target);
+  act.moves.forEach((m,j)=>{if(m.disabled||(p.moveSlots[j]&&p.moveSlots[j].disabledSource==='Imprison'))return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:{p:50,t:'Normal',c:'P'};const needT=S.mode==='d'&&['normal','any','adjacentFoe'].includes(m.target);
    const cand=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted&&!isCmd(x.f));
    if(!damaging(m.id)){let base=.25+Math.random()*.25;if(SELF_SHIELDS.includes(m.id))base=.2+Math.random()*.2;
      if(['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance'].includes(m.id)&&b.turn<=2&&!(p.lastMove&&p.lastMove.id===m.id))base+=.3;
@@ -3765,8 +3774,8 @@ function aiChoice(me='p2'){
    if(m.id==='pollenpuff'){const al=aiAlly(side,i);
     if(al&&al.hp<al.maxhp*.75){const v=Math.min(.5,1-al.hp/al.maxhp)*.95+Math.random()*.05;
      if(v>top.v)top={v,s:`move ${j+1} -${2-i}`}}}
-   else{const v=cand.reduce((s,{f})=>s+score(p,d,f)*(cand.length>1?.75:1),0)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}`}}});
-  if(top.v<.15&&!act.trapped){const c=best();if(c!=='pass')return c}
+   else if(!needT&&S.mode!=='s'){const v=cand.reduce((s,{f})=>s+score(p,d,f)*(cand.length>1?.75:1),0)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}`}}});
+  if(top.v<.15&&!act.trapped&&!(p&&p.trapped)){const c=best();if(c!=='pass')return c}
   if(act.canMegaEvo&&!mega&&top.s.startsWith('move')){mega=true;top.s+=' mega'}
   return top.s}).join(', ');
 }
@@ -3775,9 +3784,9 @@ const SETUP=['tailwind','trickroom','swordsdance','nastyplot','dragondance','cal
 function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req=side.activeRequest,act=req.active[i],info=req.side.pokemon[i],p=side.active[i];
  if(isFnt(info)||info.commanding)return[{s:'pass',v:0}];
  const out=[],foes=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted&&!isCmd(x.f)),dbl=S.mode==='d';
- const avail=S.battleGim?gimAvail(b,me,act):(act.canMegaEvo?['mega']:[]),
+ const avail=S.battleGim?gimAvail(b,me,act,p):(act.canMegaEvo?['mega']:[]),
   dyn=!!(p&&p.volatiles.dynamax);
- act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:null;
+ act.moves.forEach((m,j)=>{if(m.disabled||(p.moveSlots[j]&&p.moveSlots[j].disabledSource==='Imprison'))return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:null;
   const emit=(desc,target,suffix,bonus,kind,trans)=>{if(!desc)return;const dmg=trans?desc.p>0:damaging(m.id);
    const needT=dbl&&['normal','any','adjacentFoe'].includes(target);
    const add=(t,v)=>out.push({s:`move ${j+1}${t}${suffix}`,v,gim:kind||'',mega:kind==='mega',prot:SELF_SHIELDS.includes(m.id)&&!kind});
@@ -3803,7 +3812,7 @@ function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req
   if(avail.includes('zmove')){const x=trn('zmove');
    if(x)emit(x.desc,x.target,' zmove',x.desc.p?.35:.05,'zmove',true)}});
  const here=matchup(p,foes.map(x=>x.f));
- if(!act.trapped)bench(req).forEach(x=>out.push({s:'switch '+(x.i+1),sw:x.i,v:.25+(matchup(side.pokemon[x.i],foes.map(y=>y.f))-here)*.25}));
+ if(!act.trapped&&!(p&&p.trapped))bench(req).forEach(x=>out.push({s:'switch '+(x.i+1),sw:x.i,v:.25+(matchup(side.pokemon[x.i],foes.map(y=>y.f))-here)*.25}));
  out.sort((a,c)=>c.v-a.v);return out.length?out:[{s:'default',v:0}]}
 function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest,
  budget=S.battleGim?Math.max(0,GIM_MAX-gimUsedList(S.b,me).length):1;
@@ -3869,7 +3878,9 @@ function logEvents(){
  const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');if(!m)return s||'';const n=battleMonName(m[1],m[2],zh(m[2]));return m[1]===THEM()?TT('對手嘅{name}',{name:n}):n};
  const mv=n=>D.moves[toID(n)]?.zh||(gimDex().moves.get(toID(n)).exists?gimMoveName(toID(n)):n), ab=n=>D.abilities[toID(n)]?.zh||n, it=n=>D.items[toID(n)]?.zh||n;
  const pseudo=v=>({confusion:TT('混亂'),recoil:TT('反傷'),recharge:TT('回復中'),struggle:struggleName()}[toID(v)]||'');
- const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move): /,'');return TT('（{x}）',{x:pseudo(v)||D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||statusName(v)||weatherName(v)||v})};
+ const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move|pokemon): /,'');
+  const extra={drain:TT('吸收'),trapped:TT('困住'),leechseed:TT('寄生種子')}[toID(v)];
+  return TT('（{x}）',{x:pseudo(v)||extra||D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||(gimDex().moves.get(toID(v)).exists?gimMoveName(toID(v)):'')||statusName(v)||weatherName(v)||zh(v)})};
  for(let i=0;i<L.length;i++){let l=L[i];if(l.startsWith('|split|')){l=l.endsWith(ME())?L[i+1]:L[i+2];i+=2}
   const a=l.split('|').slice(1),[c,x,y,z]=a,sfx=trackShield(sh,a);let t='',cls='',dup=false;const hp=v=>String(v||'').split(' ')[0];
   if(c==='turn'||c==='upkeep')powder=null;
@@ -3892,7 +3903,8 @@ function logEvents(){
    if(slot)activeSlot[slot]=id;
    t=TT('{side} {player}派出 {mon}！',{side:sideLabel(side),player:playerLabel(side),mon:battleMonFull(side,id,zh(y.split(',')[0]))+(battleShiny(side,id,y)?' ✦':'')})}break;
   case'replace':{const slot=(/^(p[12][a-d])/.exec(x||'')||[])[1];
-   if(slot)activeSlot[slot]=toID(String(y||'').split(',')[0])}break;
+   if(slot)activeSlot[slot]=toID(String(y||'').split(',')[0]);
+   t=TT('　原來{mon}係幻影，真身現形！',{mon:who(x)})}break;
   case'-damage':t=TT('　{mon}受傷，剩返 {n}%{from}',{mon:who(x),n:parseHealth(y).pct,from:from(a)});break;
   case'-sethp':t=TT('　{mon}嘅體力變成 {n}%{from}',{mon:who(x),n:parseHealth(y).pct,from:from(a)});break;
   case'-heal':t=a.includes('[silent]')?'':TT('　{mon}回復咗體力{from}',{mon:who(x),from:from(a)});break;
@@ -3929,15 +3941,15 @@ function logEvents(){
    else if(sfx&&sfx.kind==='guardblock'){t=TT('🛡 「{move}」擋住咗打向{mon}嘅招式！',{move:shieldZh(sfx.id),mon:who(x)});cls='shieldlog'}
    else if(sfx&&sfx.kind==='endure'){t=TT('🛡 {mon}靠「{move}」撐住咗！',{mon:who(x),move:shieldZh('endure')});cls='shieldlog'}
    else if(sfx&&sfx.kind==='break'){t=TT('💥 {mon}嘅防守俾「{move}」打破咗！',{mon:who(x),move:D.moves.feint?.zh||'Feint'});cls='shieldfaillog'}
-   else{const v=String(y).replace(/^(move|ability|item): /,'');t=TT('　{mon}：{x}發動',{mon:who(x),x:D.moves[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.items[toID(v)]?.zh||v})}break}
+   else{const v=String(y).replace(/^(move|ability|item): /,'');t=TT('　{mon}：{x}發動',{mon:who(x),x:toID(v)==='trapped'?TT('困住'):D.moves[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.items[toID(v)]?.zh||zh(v)})}break}
   case'-fieldstart':t=TT('場地效果開始：{x}',{x:mv(x.replace('move: ',''))});break;
   case'-fieldend':t=TT('場地效果完結：{x}',{x:mv(x.replace('move: ',''))});break;
   case'-sidestart':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=TT('{side} {player}嗰邊：{x}開始',{side:sideLabel(side),player:playerLabel(side),x:mv(y.replace('move: ',''))})}break;
   case'-sideend':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=TT('{side} {player}嗰邊：{x}完結',{side:sideLabel(side),player:playerLabel(side),x:mv(y.replace('move: ',''))})}break;
-  case'cant':t=TT('{mon}郁唔到（{x}）',{mon:who(x),x:statusName(y)||pseudo(y)||(y==='flinch'?TT('畏縮'):mv(y.replace(/^(move|ability): /,'')))});break;
+  case'cant':{const cv=String(y||'').replace(/^(move|ability): /,'');t=TT('{mon}郁唔到（{x}）',{mon:who(x),x:statusName(y)||pseudo(y)||(y==='flinch'?TT('畏縮'):D.abilities[toID(cv)]?.zh||mv(cv))})}break;
   case'-start':if(y==='Dynamax'){t=TT(z==='Gmax'?'{mon}超極巨化！':'{mon}極巨化！',{mon:who(x)});cls='gimlog'}
-   else t=y==='confusion'?TT('　{mon}混亂咗',{mon:who(x)}):y==='ability: Flash Fire'?TT('　{mon}吸收火焰，進入火焰強化狀態！',{mon:who(x)}):'';break;
-  case'-end':if(y==='Dynamax'){t=TT('{mon}嘅極巨化完結。',{mon:who(x)});cls='gimlog'}break;
+   else t=y==='confusion'?TT('　{mon}混亂咗',{mon:who(x)}):y==='ability: Flash Fire'?TT('　{mon}吸收火焰，進入火焰強化狀態！',{mon:who(x)}):toID(y)==='substitute'?TT('　{mon}整咗替身！',{mon:who(x)}):'';break;
+  case'-end':if(y==='Dynamax'){t=TT('{mon}嘅極巨化完結。',{mon:who(x)});cls='gimlog'}else if(toID(y)==='substitute')t=TT('　{mon}嘅替身打破咗！',{mon:who(x)});break;
   case'-terastallize':t=TT('{mon}太晶化成{type}屬性！',{mon:who(x),type:typeName(y)});cls='gimlog';break;
   case'-zpower':t=TT('{mon}嘅Z力量爆發！',{mon:who(x)});cls='gimlog';break;
   case'-zbroken':t=TT('　{mon}擋唔晒，照樣受傷！',{mon:who(x)});break;
@@ -3972,7 +3984,7 @@ function revealedAbilities(){const out={};
    out[m[1]]=toID(a[2].slice(9))}
  return out}
 function unit(p,side,i){if(!p)return null;side=side||p.side?.id||ME();const v=p.illusion||p,s=D.species[v.species.id]||D.species[toID(v.species.baseSpecies)],species=s?s.zh:v.species.name,nick=battleNick(side,v.species.id);
- return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,shield:engineShield(p)||undefined,
+ return{id:D.species[v.species.id]?v.species.id:toID(v.species.baseSpecies),side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:p.illusion&&!p.terastallized?(s?s.t.slice():[]):p.getTypes().slice(),hp:p.hp,max:p.maxhp,st:p.status,out:p.fainted,shield:engineShield(p)||undefined,
   shiny:p.illusion?shinyOf(battleMember(side,v.species.id)):!!(p.set&&p.set.shiny)||shinyOf(battleMember(side,p.set?toID(p.set.species):v.species.id)),
   boosts:{...p.boosts},bo:boostText(p.boosts),timers:monConds(p),cmd:!!(p.volatiles&&p.volatiles.commanding)&&!p.fainted,
   dyn:!!p.volatiles.dynamax,gmax:!!p.volatiles.dynamax&&!!p.gigantamax&&!!p.canGigantamax,
@@ -4003,8 +4015,12 @@ function applyEvent(view,a){const[c,who,x,y]=a,m=/^(p[12])([a-d])/.exec(who||'')
  if(!m)return shieldChanged;
  const side=m[1],i=m[2]==='a'?0:1,slot=side+i,u=view[side][i];
  const hp=(u,str)=>{const r=parseHealth(str);u.hp=r.hp;u.max=r.max;u.st=r.st;u.out=!!r.out};
- const form=(name,keep)=>{const id=toID(name.split(',')[0]),s=D.species[id],species=s?s.zh:name.split(',')[0],nick=keep===undefined?battleNick(side,id):keep;
-  return{id:s?id:'',side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:s?s.t:[],shiny:battleShiny(side,id,name)}};
+ const form=(name,keep)=>{let id=toID(name.split(',')[0]),s=D.species[id];
+  if(!s){let best='';for(const k in D.species)if(id.startsWith(k)&&k.length>best.length)best=k;
+   if(best){s=D.species[best];id=best}}
+  const species=s?s.zh:zh(name.split(',')[0]),nick=keep===undefined?battleNick(side,id):keep;
+  const ft={castformsunny:['Fire'],castformrainy:['Water'],castformsnowy:['Ice']}[toID(name.split(',')[0])];
+  return{id:s?id:'',side,n:nick||species,nick,spn:nick&&nick!==species?species:'',t:ft||(s?s.t:[]),shiny:battleShiny(side,id,name)}};
  if(c==='switch'||c==='drag'||c==='replace'){const ally=view[side][1-i];
   if(ally&&ally.cmd&&c!=='replace'){ally.cmd=false;if(!ally.out)view.cmdReturn=side+(1-i)}
   const n={...form(x),hp:1,max:1,st:'',out:false,bo:'',boosts:{},ab:'',cmd:false};
@@ -5596,7 +5612,7 @@ function frNetStart(){if(FR.started)return;FR.started=true;FR.session=mpId();
    home-screen launch genuinely fullscreen (black-translucent status
    bar, viewport-fit=cover, safe-area padding already in the CSS).
    Wake lock keeps the screen on during a battle where supported. */
-let fsWake=null,fsWakeWant=false,fsResizeT=null,fsInited=false;
+let fsWake=null,fsWakeWant=false,fsWakePending=false,fsResizeT=null,fsInited=false;
 const fsDocEl=()=>typeof document!=='undefined'?document.documentElement:null;
 const fsEl=()=>typeof document!=='undefined'?(document.fullscreenElement||document.webkitFullscreenElement||null):null;
 function fsStandalone(){try{
@@ -5636,13 +5652,13 @@ function fsToggle(){
   fsSync();return Promise.resolve(true)}catch(e){return Promise.resolve(fsFail())}}
 /* inside the battle-start tap only; silent where unsupported */
 function fsAuto(){if(!S.fsAuto||fsOn()||!fsSupported())return Promise.resolve(false);return fsToggle()}
-function wlSync(want){fsWakeWant=!!want;
+function wlSync(want){fsWakeWant=!!want;if(want&&fsWakePending)return;
  if(!want){if(fsWake){const w=fsWake;fsWake=null;try{const r=w.release&&w.release();if(r&&r.catch)r.catch(()=>{})}catch(e){}}return}
  if(fsWake||typeof navigator==='undefined'||!navigator.wakeLock||typeof navigator.wakeLock.request!=='function')return;
  if(typeof document!=='undefined'&&document.hidden)return;
- try{const r=navigator.wakeLock.request('screen');
-  if(r&&r.then)r.then(w=>{if(!fsWakeWant){try{w.release&&w.release()}catch(e){}return}
-   fsWake=w;if(w&&w.addEventListener)w.addEventListener('release',()=>{if(fsWake===w)fsWake=null})},()=>{})}catch(e){}}
+ try{fsWakePending=true;const r=navigator.wakeLock.request('screen');
+  if(r&&r.then)r.then(w=>{fsWakePending=false;if(!fsWakeWant){try{w.release&&w.release()}catch(e){}return}
+   fsWake=w;if(w&&w.addEventListener)w.addEventListener('release',()=>{if(fsWake===w)fsWake=null})},()=>{fsWakePending=false})}catch(e){fsWakePending=false}}
 function fsInit(){if(fsInited)return;fsInited=true;fsSync();
  try{if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('fullscreenchange',fsSync);
@@ -5700,7 +5716,7 @@ const A={
  delteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
   if(S.slots.length<=1)return;if(S.team.some(Boolean)){S.teamDel=S.slotIdx;return}A.delteamyes()},
  delteamno(){S.teamDel=null},
- delteamyes(){if(S.slots.length<=1)return;remember();const i=S.slotIdx;
+ delteamyes(){if(teamLocked()){S.teamDel=null;S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}if(S.slots.length<=1)return;remember();const i=S.slotIdx;
   S.slots.splice(i,1);S.slotIdx=Math.min(i,S.slots.length-1);S.team=S.slots[S.slotIdx].team;
   S.cur=0;S.teamDel=null;S.msg=TT('已刪除，撳「還原上一步」可以攞返。')},
  export(){if(!members().length){S.msg=TT('隊伍係空嘅，冇嘢好匯出。');return}S.io=PS.Teams.export(members().map(m=>toSet(m,true,!!S.gim)));S.msg=TT('隊伍文字喺最下面。');if(navigator.clipboard)navigator.clipboard.writeText(S.io).then(()=>{S.msg=TT('已複製隊伍文字。');render()},()=>{})},
@@ -5714,7 +5730,7 @@ const A={
   const fallback=()=>{S.msg=TT('自動複製唔到，請自己抄房間碼：{code}',{code});render()};
   if(navigator.clipboard&&navigator.clipboard.writeText)
    navigator.clipboard.writeText(code).then(()=>{S.msg=TT('已複製房間碼。');render()},fallback);
-  else fallback()},rematch(){mpRematch();fsAuto()},
+  else fallback()},rematch(){mpRematch();if(S.mp&&S.mp.rematchMine)fsAuto()},
  frcopy(){const code=frFmtCode(frOwnCode());
   /* select after the click handler's own re-render, or the selection dies */
   const fallback=()=>{S.msg=TT('已經選取朋友碼，請自己複製。');render();
@@ -5733,10 +5749,10 @@ const A={
  frremove(v){const code=frCleanCode(v),f=S.friends.find(x=>x.code===code);if(!f)return;
   S.friends=S.friends.filter(x=>x.code!==code);delete FR.lastSeen[code];
   save();frNetRefresh();S.msg=TT('已移除 {name}。',{name:frName(f)})},
- frinvite(v){frInviteFriend(v);fsAuto()},
- frdirect(v){frDirectInvite(v);fsAuto()},
+ frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
+ frdirect(v){frDirectInvite(v);if(S.mp)fsAuto()},
  btab(v){if(['cpu','room','friends'].includes(v)){S.battleTab=v;save();if(v==='friends'){frAnnounce(true);frQueryPresence()}}},
- fraccept(){frAcceptInvite();fsAuto()},
+ fraccept(){frAcceptInvite();if(S.mp)fsAuto()},
  frdecline(){FR.invite=null},
  fraddbattle(v){const x=frBattlePeers().find(y=>y.code===frCleanCode(v));if(!x)return;
   const r=frAdd(x.code,x.name);frMarkSeen(x.code,x.name);
@@ -5819,7 +5835,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='f91598d021e1';
+const CHAMP_BUILD='28774a94b5b3';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
@@ -5872,7 +5888,7 @@ function updMaybe(){
 function updShow(){return updMaybe()}
 function updCheck(){if(!CHAMP_BUILD||CHAMP_BUILD.indexOf('__')===0||typeof fetch!=='function')return Promise.resolve(false);
  return fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(r=>r&&r.ok?r.text():'')
-  .then(x=>{const v=String(x||'').trim().split(/\s+/).pop()||'';
+  .then(x=>{const v0=String(x||'').trim().split(/\s+/).pop()||'',v=/^[A-Za-z0-9]{4,32}$/.test(v0)?v0:'';
    if(v&&v!==CHAMP_BUILD){updRemote=v;updMaybe();return true}
    if(v&&v===CHAMP_BUILD){updRemote='';updClear();
     try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem('champUpdTried')}catch(e){}}
