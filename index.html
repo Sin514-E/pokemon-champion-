@@ -942,6 +942,9 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  html.lang-en .masthead h1,html.chaos .masthead h1{display:none}
  .masthead .langsel{flex:0 0 84px;min-height:40px;padding:3px 5px;font-size:13px}
  .masthead button.modebtn{min-height:40px;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:98px}
+ html.lang-en .masthead button.modebtn{max-width:122px;font-size:12.5px}
+ html.lang-en .gimnav{flex-basis:150px}
+ html.lang-en .main-tabs button{font-size:12.5px}
  .main-tabs{flex:1 1 200px;min-width:0;margin-top:0;gap:5px}
  .main-tabs button{min-height:42px;font-size:13.5px;padding:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
  .main-tabs .tab-battle{font-size:16px}
@@ -1101,7 +1104,7 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(167,139,250,.34),t
  .trconfirm{padding:2px 10px 10px}
  /* an open room: code / seats / status left, friend invites right */
  .lobbypage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"info invites" "cancel invites";gap:6px 16px;margin-top:6px;padding:10px 12px;align-items:start}
- .lobbyinfo{grid-area:info;min-width:0}
+ .lobbyinfo{grid-area:info;min-width:0;max-height:calc(100dvh - 172px);overflow:auto;scrollbar-width:thin}
  .lobbyinfo h2{font-size:16px;margin-bottom:3px}
  .lobbyinfo p{margin:4px 0}
  .lobbyinvites{grid-area:invites;max-height:calc(100dvh - 92px);overflow:auto;min-width:0}
@@ -1790,7 +1793,109 @@ const I18N={
 "同電腦打：揀難度同電腦用邊隊，即刻開波。":["Vs the computer: pick a difficulty and its team, then start.", "コンピュータと対戦：難易度と相手チームを選んで、すぐ開始。"],
 "朋友房：開房俾房號朋友，或者入朋友間房；2 對 1 都喺呢度。":["Friend room: host and share the room code, or join a friend's room; 2 vs 1 lives here too.", "友だち部屋：部屋を作ってコードを渡すか、友だちの部屋に入る。2対1もここ。"],
 "朋友：睇邊個在線，一撳邀請對打，唔使打房號。":["Friends: see who is online and invite them in one tap, no room code.", "友だち：オンラインの友だちをワンタップで対戦に招待。コード不要。"],
-"對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"]};
+"開咗房或者打緊嗰陣唔可以轉模式。":["You cannot switch format while a room is open or a battle is running.", "部屋を開いている間や対戦中は形式を変更できません。"],
+"混亂":["confusion", "こんらん"],
+"反傷":["recoil", "反動"],
+"回復中":["recharging", "反動中"],
+"打字搵埋其餘嘅":["Type to find the rest", "入力して残りを検索"],
+"對戰引擎載入唔完整":["The battle engine loaded incompletely", "対戦エンジンの読み込みが不完全です"],
+/* ready-team titles/sources/descriptions (32 teams x3) */
+"HollowedHollowed 雷丘雪妖女":["HollowedHollowed Raichu & Froslass", "HollowedHollowed ライチュウ＆ユキメノコ"],
+"Reg M-D Kickoff Cup，7勝0負":["Reg M-D Kickoff Cup, 7 wins, 0 losses", "Reg M-D Kickoff Cup、7勝0敗"],
+"雷超Y擊掌開路，雪妖女暴風雪加極光幕，圍巾雷吉鐸拉戈同轟擂金剛猩補爆發。":["Mega Raichu Y opens with Fake Out, Froslass fires Blizzard and sets Aurora Veil, and Choice Scarf Regidrago and Rillaboom add burst damage.", "メガライチュウYのねこだましで先手を取り、ユキメノコはふぶきとオーロラベール、こだわりスカーフのレジドラゴとゴリランダーが火力を補う。"],
+"Wolfey 席多藍恩隊":["Wolfey Heatran team", "Wolfey ヒードランチーム"],
+"Reg M-D Kickoff Cup，6勝1負":["Reg M-D Kickoff Cup, 6 wins, 1 loss", "Reg M-D Kickoff Cup、6勝1敗"],
+"九尾（阿羅拉）極光幕，席多藍恩同烈咬陸鯊Z二選一超進化，幽尾玄魚收尾。":["Alolan Ninetales sets Aurora Veil; Mega Evolve either Heatran or Garchomp Z; Basculegion cleans up.", "アローラキュウコンがオーロラベールを張り、ヒードランとガブリアスZのどちらかをメガシンカさせ、イダイトウで詰める。"],
+"LpZ 噴火龍巨金怪":["LpZ Charizard & Metagross", "LpZ リザードン＆メタグロス"],
+"Friday Fight Night 85，12勝0負":["Friday Fight Night 85, 12 wins, 0 losses", "Friday Fight Night 85、12勝0敗"],
+"風妖精順風，噴火龍Y晴天熱風；或者愛管侍掩護巨金怪。":["Whimsicott sets Tailwind and Mega Charizard Y fires Heat Wave in sun; or Indeedee covers Metagross.", "エルフーンのおいかぜからメガリザードンYが晴れでねっぷう。あるいはイエッサンがメタグロスを守る。"],
+"DeGrymz 空間隊":["DeGrymz Trick Room team", "DeGrymz トリックルームチーム"],
+"Friday Fight Night 85，9勝3負":["Friday Fight Night 85, 9 wins, 3 losses", "Friday Fight Night 85、9勝3敗"],
+"奇麒麟開空間，席多藍恩同西獅海壬慢慢轟，姆克鷹順風係後備節奏。":["Farigiraf sets Trick Room and Heatran and Primarina fire away slowly; Staraptor's Tailwind is the backup speed control.", "リキキリンがトリックルームを張り、ヒードランとアシレーヌがじっくり攻める。ムクホークのおいかぜは予備の速度操作。"],
+"範例 超級具甲武者雨天隊":["Sample: Mega Golisopod rain team", "サンプル：メガグソクムシャ雨チーム"],
+"Smogon 範例隊（Louis Fontvieille）":["Smogon sample team (Louis Fontvieille)", "Smogonサンプルチーム（Louis Fontvieille）"],
+"大嘴鷗開雨，幽尾玄魚（雌性）同鋁鋼橋龍輸出，具甲武者超進化企場。":["Pelipper sets rain, female Basculegion and Archaludon deal the damage, and Mega Golisopod holds the field.", "ペリッパーが雨を降らせ、イダイトウ（メス）とブリジュラスが攻め、メガグソクムシャが場に居座る。"],
+"範例 超級噴火駝空間隊":["Sample: Mega Camerupt Trick Room team", "サンプル：メガバクーダ トリックルームチーム"],
+"Smogon 範例隊":["Smogon sample team", "Smogonサンプルチーム"],
+"奇麒麟或者愛管侍開空間，噴火駝同布莉姆溫範圍轟，仆刀將軍收尾。":["Farigiraf or Indeedee sets Trick Room, Camerupt and Hatterene spread damage, and Kingambit cleans up.", "リキキリンかイエッサンがトリックルームを張り、バクーダとブリムオンが全体技で攻め、ドドゲザンが詰める。"],
+"範例 超級噴火龍Y順風隊":["Sample: Mega Charizard Y Tailwind team", "サンプル：メガリザードンY おいかぜチーム"],
+"Smogon 範例隊（Kyle Livinghouse）":["Smogon sample team (Kyle Livinghouse)", "Smogonサンプルチーム（Kyle Livinghouse）"],
+"風妖精先手順風，噴火龍Y同烈咬陸鯊快攻，雪妖女係另一種節奏。":["Whimsicott sets priority Tailwind, Mega Charizard Y and Garchomp attack fast, and Froslass offers a different pace.", "エルフーンが先制おいかぜ、メガリザードンYとガブリアスが速攻し、ユキメノコは別の展開。"],
+"AKImain 沙暴隊":["AKImain sand team", "AKImain 砂嵐チーム"],
+"2026-12-13 Sheep Cup#16（74人）冠軍，11-0":["2026-12-13 Sheep Cup #16 (74 players), champion, 11-0", "2026-12-13 Sheep Cup#16（74人）優勝、11-0"],
+"班吉拉開沙暴，龍頭地鼠即刻快攻壓場；唔啱打就轉姆克鷹順風，或者畀來悲粗茶掩護賽富豪強化。":["Tyranitar sets sand and Excadrill immediately pressures with fast attacks; in a bad matchup switch to Staraptor's Tailwind, or let Sinistcha cover Gholdengo while it sets up.", "バンギラスが砂嵐を起こし、ドリュウズがすぐに速攻で圧力をかける。相性が悪ければムクホークのおいかぜに切り替え、ヤバソチャでサーフゴーの積みを守る。"],
+"Twexxx 雨天隊":["Twexxx rain team", "Twexxx 雨チーム"],
+"2026-12-08 Beans VGC! #7 M-D（117人）冠軍，10-2":["2026-12-08 Beans VGC! #7 M-D (117 players), champion, 10-2", "2026-12-08 Beans VGC! #7 M-D（117人）優勝、10-2"],
+"大嘴鷗開雨，幽尾玄魚游得快又打得痛，鋁鋼橋龍喺雨入面即出電光束；雷超仲可以自己補雨。":["Pelipper sets rain; Basculegion is fast and hits hard, Archaludon fires an instant Electro Shot in the rain, and Raichu can reset the rain itself.", "ペリッパーが雨を降らせ、イダイトウは速くて火力が高く、ブリジュラスは雨で即エレクトロビーム。ライチュウ自身もあまごいで雨を張り直せる。"],
+"AdityaKS 超能力場快攻":["AdityaKS Psychic Terrain offence", "AdityaKS サイコフィールド攻め"],
+"2026-12-12 Maddo's Cup #14 Reg M-D（282人）冠軍，13-1":["2026-12-12 Maddo's Cup #14 Reg M-D (282 players), champion, 13-1", "2026-12-12 Maddo's Cup #14 Reg M-D（282人）優勝、13-1"],
+"愛管侍開超能力場兼睇我嘛，護住沙奈朵同雷吉鐸拉戈範圍輸出；烈箭鷹順風係另一條快攻線。":["Indeedee sets Psychic Terrain and uses Follow Me, protecting Gardevoir and Regidrago's spread damage; Talonflame's Tailwind is another fast line.", "イエッサンがサイコフィールドとこのゆびとまれで、サーナイトとレジドラゴの全体攻撃を守る。ファイアローのおいかぜはもう一つの速攻ルート。"],
+"drinsanity211 四神柱空間":["drinsanity211 four-Regi Trick Room", "drinsanity211 レジ4体トリックルーム"],
+"2026-12-11 Talon's FIGHT CLUB #113 Reg M-D（111人）冠軍，10-1":["2026-12-11 Talon's FIGHT CLUB #113 Reg M-D (111 players), champion, 10-1", "2026-12-11 Talon's FIGHT CLUB #113 Reg M-D（111人）優勝、10-1"],
+"差不多娃娃開空間兼回血，四隻神柱慢慢磨；雷吉斯奇魯鐵壁加撲擊越打越硬，熾焰咆哮虎負責干擾。":["Audino sets Trick Room and heals while the four Regis grind slowly; Registeel's Iron Defense + Body Press makes it bulkier as it attacks, and Incineroar disrupts.", "タブンネがトリックルームと回復を担い、4体のレジ系がじっくり削る。レジスチルはてっぺき＋ボディプレスで攻めながら硬くなり、ガオガエンが妨害する。"],
+"Magic_rana 雷吉洛克平衡":["Magic_rana Regirock balance", "Magic_rana レジロックバランス"],
+"2026-12-02 Alpensee Tour (Reg M-D) #86（116人）冠軍，10-2":["2026-12-02 Alpensee Tour (Reg M-D) #86 (116 players), champion, 10-2", "2026-12-02 Alpensee Tour (Reg M-D) #86（116人）優勝、10-2"],
+"轟擂金剛猩開青草場觸發種子，雷吉洛克鐵壁撲擊做牆；花葉蒂冥想收尾，雷超同幽尾玄魚補爆發。":["Rillaboom's Grassy Terrain triggers the seed and Regirock walls with Iron Defense + Body Press; Floette cleans up late with Calm Mind, and Raichu and Basculegion add burst damage.", "ゴリランダーのグラスフィールドでタネを発動させ、レジロックがてっぺき＋ボディプレスの壁になる。フラエッテがめいそうで終盤を詰め、ライチュウとイダイトウが火力を補う。"],
+"aerxdri 花葉蒂雙柱":["aerxdri Floette + two Regis", "aerxdri フラエッテ＋レジ2体"],
+"2026-12-12 METAVGC ARENA #7 Reg M-D（107人）冠軍，10-1":["2026-12-12 METAVGC ARENA #7 Reg M-D (107 players), champion, 10-1", "2026-12-12 METAVGC ARENA #7 Reg M-D（107人）優勝、10-1"],
+"姆克鷹開順風、雷吉艾勒奇電網減速，之後席多藍恩、花葉蒂同雷吉鐸拉戈輪住範圍轟。":["Staraptor sets Tailwind and Regieleki slows foes with Electroweb, then Heatran, Floette and Regidrago take turns dealing spread damage.", "ムクホークのおいかぜとレジエレキのエレキネットで速度を握り、ヒードラン、フラエッテ、レジドラゴが交代で全体攻撃する。"],
+"Leon000 晴天順風":["Leon000 sun + Tailwind", "Leon000 晴れ＋おいかぜ"],
+"2026-12-11 CROWN FIGHT Bo3 TOUR #94 Reg M-D（66人）冠軍，9-1":["2026-12-11 CROWN FIGHT Bo3 TOUR #94 Reg M-D (66 players), champion, 9-1", "2026-12-11 CROWN FIGHT Bo3 TOUR #94 Reg M-D（66人）優勝、9-1"],
+"風妖精惡作劇之心先手順風，超級噴火龍Y晴天熱風壓場；烈咬陸鯊同花葉蒂跟住收頭。":["Prankster Whimsicott sets priority Tailwind and Mega Charizard Y pressures with sun-boosted Heat Wave; Garchomp and Floette finish things off.", "いたずらごころエルフーンの先制おいかぜから、メガリザードンYが晴れねっぷうで圧力をかけ、ガブリアスとフラエッテが仕留める。"],
+"Gabeeel 雪天極光幕":["Gabeeel snow Aurora Veil", "Gabeeel 雪オーロラベール"],
+"2026-12-05 METAVGC ARENA #6 Reg M-D（114人）冠軍，9-2":["2026-12-05 METAVGC ARENA #6 Reg M-D (114 players), champion, 9-2", "2026-12-05 METAVGC ARENA #6 Reg M-D（114人）優勝、9-2"],
+"雪妖女超進化開雪同極光幕，席多藍恩企得穩慢慢輸出；圍巾幽尾玄魚同姆克鷹負責搶速度。":["Mega Froslass sets snow and Aurora Veil while Heatran stays in and deals steady damage; Choice Scarf Basculegion and Staraptor contest speed.", "メガユキメノコが雪とオーロラベールを張り、ヒードランが居座って着実に攻める。こだわりスカーフイダイトウとムクホークが速度を争う。"],
+"lorcylovesyou 暴蠑螈平衡":["lorcylovesyou Salamence balance", "lorcylovesyou ボーマンダバランス"],
+"2026-12-04 Covert Cloak Champions #1（151人）冠軍，12-0":["2026-12-04 Covert Cloak Champions #1 (151 players), champion, 12-0", "2026-12-04 Covert Cloak Champions #1（151人）優勝、12-0"],
+"暴蠑螈順風加高音帶節奏，席多藍恩替身熔岩風暴困人；西獅海壬冥想後期收尾，雷超補爆發。":["Salamence sets the pace with Tailwind and Hyper Voice, Heatran traps with Substitute + Magma Storm; Primarina cleans up late with Calm Mind and Raichu adds burst damage.", "ボーマンダがおいかぜとハイパーボイスで展開し、ヒードランはみがわり＋マグマストームで捕まえる。アシレーヌがめいそうで終盤を詰め、ライチュウが火力を補う。"],
+"雷超Y＋烈咬陸鯊Z順風":["Mega Raichu Y + Mega Garchomp Z Tailwind", "メガライチュウY＋メガガブリアスZ おいかぜ"],
+"Reg M-C｜2026年9月26–27日 Frankfurt Regional 第1名 Eric Rios":["Reg M-C | Frankfurt Regional, 26–27 Sep 2026, 1st place, Eric Rios", "Reg M-C｜2026年9月26〜27日 Frankfurt Regional 第1位 Eric Rios"],
+"火神蟲開順風同引火力，雷超Y、烈咬陸鯊Z同賽富豪輪流做主攻。":["Volcarona sets Tailwind and draws attacks; Mega Raichu Y, Mega Garchomp Z and Gholdengo take turns as the main attacker.", "ウルガモスがおいかぜと攻撃引きつけを担い、メガライチュウY、メガガブリアスZ、サーフゴーが交代で主攻になる。"],
+"煤炭龜戲法空間":["Torkoal Trick Room", "コータス トリックルーム"],
+"Reg M-C｜2026年9月26–27日 Frankfurt Regional 第2名 Sebastian Liu Li":["Reg M-C | Frankfurt Regional, 26–27 Sep 2026, 2nd place, Sebastian Liu Li", "Reg M-C｜2026年9月26〜27日 Frankfurt Regional 第2位 Sebastian Liu Li"],
+"奇麒麟開空間，煤炭龜晴天噴火，仙子伊貝同烈咬陸鯊Z補範圍火力。":["Farigiraf sets Trick Room, Torkoal fires Eruption in sun, and Sylveon and Mega Garchomp Z add spread firepower.", "リキキリンがトリックルームを張り、コータスが晴れでふんか。ニンフィアとメガガブリアスZが全体火力を補う。"],
+"精神場地路卡利奧Z":["Psychic Terrain Mega Lucario Z", "サイコフィールド メガルカリオZ"],
+"Reg M-C｜2026年10月9日 CROWN FIGHT Bo3 TOUR #89 第1名 CCManny":["Reg M-C | CROWN FIGHT Bo3 TOUR #89, 9 Oct 2026, 1st place, CCManny", "Reg M-C｜2026年10月9日 CROWN FIGHT Bo3 TOUR #89 第1位 CCManny"],
+"愛管侍開精神場地同跟我來，沙奈朵、紅蓮鎧騎廣域戰力，路卡利奧Z補刀。":["Indeedee sets Psychic Terrain and uses Follow Me, Gardevoir and Armarouge fire Expanding Force, and Mega Lucario Z picks off targets.", "イエッサンがサイコフィールドとこのゆびとまれ、サーナイトとグレンアルマがワイドフォース、メガルカリオZが仕留める。"],
+"噴火龍Y奇異花晴天":["Mega Charizard Y Venusaur sun", "メガリザードンY フシギバナ晴れ"],
+"Reg M-C｜2026年10月9–11日 Louisville Regional 第1名 Joseph Ugarte":["Reg M-C | Louisville Regional, 9–11 Oct 2026, 1st place, Joseph Ugarte", "Reg M-C｜2026年10月9〜11日 Louisville Regional 第1位 Joseph Ugarte"],
+"噴火龍Y開晴，奇異花葉綠素加速催眠；奇麒麟仲可以轉戲法空間打慢攻。":["Mega Charizard Y sets sun and Venusaur speeds up with Chlorophyll to use Hypnosis; Farigiraf can also switch to a slow Trick Room offence.", "メガリザードンYが晴れにし、フシギバナがようりょくそで加速してさいみんじゅつ。リキキリンはトリックルームの遅攻にも切り替えられる。"],
+"花葉蒂暴蠑螈平衡":["Floette Salamence balance", "フラエッテ ボーマンダバランス"],
+"Reg M-C｜2026年10月9–11日 Louisville Regional 第5名 Ryan Loseto":["Reg M-C | Louisville Regional, 9–11 Oct 2026, 5th place, Ryan Loseto", "Reg M-C｜2026年10月9〜11日 Louisville Regional 第5位 Ryan Loseto"],
+"雙擊掌掩護花葉蒂冥想，暴蠑螈威嚇加順風，幽尾玄魚收尾。":["Double Fake Out covers Floette's Calm Mind, Salamence provides Intimidate and Tailwind, and Basculegion cleans up.", "2体のねこだましでフラエッテのめいそうを守り、ボーマンダがいかくとおいかぜ、イダイトウが詰める。"],
+"雷超X雨天具甲武者":["Mega Raichu X rain Golisopod", "メガライチュウX 雨グソクムシャ"],
+"Reg M-C｜2026年10月17–18日 Nice Regional 第1名 Louis Fontvieille":["Reg M-C | Nice Regional, 17–18 Oct 2026, 1st place, Louis Fontvieille", "Reg M-C｜2026年10月17〜18日 Nice Regional 第1位 Louis Fontvieille"],
+"大嘴鷗開雨，雌性幽尾玄魚同鋁鋼橋龍食雨天紅利，雷超X同具甲武者二選一超進化。":["Pelipper sets rain, female Basculegion and Archaludon benefit from the rain, and you Mega Evolve either Raichu X or Golisopod.", "ペリッパーが雨を降らせ、イダイトウ（メス）とブリジュラスが雨の恩恵を受け、ライチュウXとグソクムシャのどちらかをメガシンカさせる。"],
+"雪妖女極光幕雙天氣":["Froslass Aurora Veil dual weather", "ユキメノコ オーロラベール二天候"],
+"Reg M-C｜2026年10月24–25日 Puebla Regional 第1名 Kyle Livinghouse":["Reg M-C | Puebla Regional, 24–25 Oct 2026, 1st place, Kyle Livinghouse", "Reg M-C｜2026年10月24〜25日 Puebla Regional 第1位 Kyle Livinghouse"],
+"風妖精順風之後按對手揀噴火龍Y晴天定雪妖女暴風雪加極光幕。":["After Whimsicott's Tailwind, pick Mega Charizard Y's sun or Froslass's Blizzard + Aurora Veil depending on the opponent.", "エルフーンのおいかぜ後、相手に合わせてメガリザードンYの晴れかユキメノコのふぶき＋オーロラベールを選ぶ。"],
+"班吉拉姆克鷹沙暴":["Tyranitar Staraptor sand", "バンギラス ムクホーク砂嵐"],
+"Reg M-C｜2026年10月31日–11月1日 Gdańsk Regional 第1名 Javier Varela":["Reg M-C | Gdańsk Regional, 31 Oct–1 Nov 2026, 1st place, Javier Varela", "Reg M-C｜2026年10月31日〜11月1日 Gdańsk Regional 第1位 Javier Varela"],
+"班吉拉開沙畀龍頭地鼠加速，唔啱打就轉姆克鷹順風，來悲粗茶引火力。":["Tyranitar's sand speeds up Excadrill; in a bad matchup switch to Staraptor's Tailwind, and Sinistcha draws attacks.", "バンギラスの砂でドリュウズを加速させ、相性が悪ければムクホークのおいかぜに切り替え、ヤバソチャが攻撃を引きつける。"],
+"耿鬼巨沼怪雨天滅歌":["Gengar Swampert rain Perish Song", "ゲンガー ラグラージ雨ほろびのうた"],
+"Reg M-C｜2026年11月20–22日 Latin America International（São Paulo）第1名 Masahiro Taoka":["Reg M-C | Latin America International (São Paulo), 20–22 Nov 2026, 1st place, Masahiro Taoka", "Reg M-C｜2026年11月20〜22日 Latin America International（São Paulo）第1位 Masahiro Taoka"],
+"牛蛙君開雨推巨沼怪，另一條路係超級耿鬼踩影滅亡之歌。":["Politoed's rain pushes Swampert; the other route is Mega Gengar's Shadow Tag + Perish Song.", "ニョロトノの雨でラグラージを押し、もう一つのルートはメガゲンガーのかげふみ＋ほろびのうた。"],
+"サックー 路卡利奧Z＋烈咬陸鯊Z":["サックー Mega Lucario Z + Mega Garchomp Z", "サックー メガルカリオZ＋メガガブリアスZ"],
+"Reg M-C｜單打天梯 Season M-7 最終第1名 サックー（TN Claire），2026年11月4日公開構築文":["Reg M-C | Singles ladder Season M-7 final No. 1, サックー (TN Claire), team report published 4 Nov 2026", "Reg M-C｜シングルラダー Season M-7 最終1位 サックー（TN Claire）、2026年11月4日公開構築記事"],
+"耐久路卡利奧Z企場用鐵蹄光線壓人，轟擂金剛猩同鋁鋼橋龍拆輪換；通常揀路卡利奧＋轟擂金剛猩＋鋁鋼橋龍。":["Bulky Mega Lucario Z stays in and pressures with Steel Beam, while Rillaboom and Archaludon break rotations; usually bring Lucario + Rillaboom + Archaludon.", "耐久型メガルカリオZが居座っててっていこうせんで圧力をかけ、ゴリランダーとブリジュラスがサイクルを崩す。通常はルカリオ＋ゴリランダー＋ブリジュラスを選出。"],
+"モーガン 河馬獸路卡利奧":["モーガン Hippowdon Lucario", "モーガン カバルドン ルカリオ"],
+"Reg M-C｜單打天梯 Season M-7 最終第8名 モーガン（レート2487），2026年11月5日公開構築文":["Reg M-C | Singles ladder Season M-7 final No. 8, モーガン (rating 2487), team report published 5 Nov 2026", "Reg M-C｜シングルラダー Season M-7 最終8位 モーガン（レート2487）、2026年11月5日公開構築記事"],
+"河馬獸哈欠拖節奏，路卡利奧Z或者耐久烈咬陸鯊Z收頭；通常揀路卡利奧＋河馬獸＋魔幻假面喵／幽尾玄魚。":["Hippowdon's Yawn slows the pace and Mega Lucario Z or bulky Mega Garchomp Z finishes; usually bring Lucario + Hippowdon + Meowscarada/Basculegion.", "カバルドンのあくびで展開を遅らせ、メガルカリオZか耐久型メガガブリアスZで仕留める。通常はルカリオ＋カバルドン＋マスカーニャ／イダイトウ。"],
+"momo 暴蠑螈對面隊":["momo Salamence face-to-face team", "momo ボーマンダ対面構築"],
+"Reg M-C｜單打天梯 Season M-7 最終第63名 momo（TN badboy proud，レート2365.798），2026年11月7日公開構築文":["Reg M-C | Singles ladder Season M-7 final No. 63, momo (TN badboy proud, rating 2365.798), team report published 7 Nov 2026", "Reg M-C｜シングルラダー Season M-7 最終63位 momo（TN badboy proud、レート2365.798）、2026年11月7日公開構築記事"],
+"力量寶石魔幻假面喵同圍巾烈咬陸鯊專捉對手預判，仙子伊貝哈欠幫暴蠑螈龍舞；通常揀魔幻假面喵＋烈咬陸鯊＋暴蠑螈，遇雨隊轉耿鬼。":["Power Gem Meowscarada and Choice Scarf Garchomp punish the opponent's predictions, and Sylveon's Yawn helps Salamence set up Dragon Dance; usually bring Meowscarada + Garchomp + Salamence, switching to Gengar against rain teams.", "パワージェムのマスカーニャとこだわりスカーフガブリアスが相手の読みを咎め、ニンフィアのあくびがボーマンダのりゅうのまいを助ける。通常はマスカーニャ＋ガブリアス＋ボーマンダ、雨構築にはゲンガーに替える。"],
+"トレジャー 破殼龜足巨鎧":["トレジャー Shell Smash Barbaracle", "トレジャー からをやぶるガメノデス"],
+"Reg M-C｜單打天梯 Season M-7 最終第73名 TNトレジャー，2026年11月4日 yakkun 公開構築（附租借碼）":["Reg M-C | Singles ladder Season M-7 final No. 73, TNトレジャー, team published on yakkun 4 Nov 2026 (with rental code)", "Reg M-C｜シングルラダー Season M-7 最終73位 TNトレジャー、2026年11月4日 yakkun公開構築（レンタルコード付き）"],
+"巨鍛匠撒隱形岩，墓揚犬哈欠加臨別禮物開路，龜足巨鎧破殼全推；通常就係揀呢三隻，唔啱打轉路卡利奧Z或啟暴龍。":["Tinkaton sets Stealth Rock, Houndstone opens the way with Yawn + Memento, and Barbaracle sweeps with Shell Smash; usually bring those three, switching to Mega Lucario Z or Dragonite in a bad matchup.", "デカヌチャンがステルスロック、ハカドッグがあくび＋すてゼリフで道を開け、ガメノデスがからをやぶるで全抜きする。通常はその3匹、相性が悪ければメガルカリオZかカイリューに替える。"],
+"Kyonkyon 鋼鎧鴉大食花":["Kyonkyon Corviknight Victreebel", "Kyonkyon アーマーガア ウツボット"],
+"Reg M-C｜單打天梯 Season M-8 最終第614名 Kyonkyonぽけ（Rate 2152；Monthly Challenge 第455名），2026年12月2日公開構築文":["Reg M-C | Singles ladder Season M-8 final No. 614, Kyonkyonぽけ (Rate 2152; Monthly Challenge No. 455), team report published 2 Dec 2026", "Reg M-C｜シングルラダー Season M-8 最終614位 Kyonkyonぽけ（Rate 2152；Monthly Challenge 第455位）、2026年12月2日公開構築記事"],
+"鋼鎧鴉接物理手，大食花逼對手一換一，氣勢披帶戟脊龍搶傷害；通常揀鋼鎧鴉＋大食花＋戟脊龍，鋁鋼橋龍難處理就轉雷超Y。":["Corviknight takes on physical attackers, Victreebel forces a one-for-one trade, and Focus Sash Baxcalibur grabs damage; usually bring Corviknight + Victreebel + Baxcalibur, switching to Mega Raichu Y if Archaludon is hard to handle.", "アーマーガアが物理アタッカーを受け、ウツボットが1対1交換を強要し、きあいのタスキセグレイブがダメージを取る。通常はアーマーガア＋ウツボット＋セグレイブ、ブリジュラスが重ければメガライチュウYに替える。"],
+"劍炎武者 具甲武者席多藍恩":["Sword-and-Flame Golisopod Heatran", "剣炎武者 グソクムシャ＆ヒードラン"],
+"Reg M-D｜單打 バトネス杯（BattleNest 盃）四強隊，2026年12月9日 BattleNest 公開（網上分享，原文冇列玩家名）":["Reg M-D | Singles BattleNest Cup top-4 team, published by BattleNest 9 Dec 2026 (shared online; the original lists no player name)", "Reg M-D｜シングル バトネス杯ベスト4構築、2026年12月9日 BattleNest公開（ネット共有、原文にプレイヤー名なし）"],
+"頭帶大劍鬼（洗翠）開局斬人，席多藍恩撒岩，具甲武者輪換壓場；通常就係揀呢三隻。":["Choice Band Hisuian Samurott leads and cuts foes down, Heatran sets Stealth Rock, and Golisopod pivots while applying pressure; usually bring those three.", "こだわりハチマキのダイケンキ（ヒスイ）が先発で斬り込み、ヒードランがステルスロック、グソクムシャがサイクルで圧力をかける。通常はその3匹。"],
+"M-9 大師 具甲武者拉帝歐斯":["M-9 Master Golisopod Latios", "M-9 マスター グソクムシャ＆ラティオス"],
+"Reg M-D｜單打 Season M-9 大師級到達隊，2026年12月4日 BattleNest 網上分享（原文冇列玩家名同名次）":["Reg M-D | Singles Season M-9 Master-rank team, BattleNest online share, 4 Dec 2026 (the original lists no player name or placing)", "Reg M-D｜シングル Season M-9 マスターランク到達構築、2026年12月4日 BattleNestネット共有（原文にプレイヤー名・順位なし）"],
+"具甲武者開局壓場，烈咬陸鯊撒隱形岩，眼鏡拉帝歐斯後排清場；通常揀具甲武者＋烈咬陸鯊＋拉帝歐斯。":["Golisopod leads and applies pressure, Garchomp sets Stealth Rock, and Choice Specs Latios cleans up from the back; usually bring Golisopod + Garchomp + Latios.", "グソクムシャが先発で圧力をかけ、ガブリアスがステルスロック、こだわりメガネラティオスが後発で詰める。通常はグソクムシャ＋ガブリアス＋ラティオス。"]};
 const uiLang=()=>S.names==='en'?'en':S.names==='ja'?'ja':'zh';
 function TT(s,v,force){const l=force||uiLang();
  let r=l==='zh'?s:(I18N[s]&&I18N[s][l==='en'?0:1])||s;
@@ -1828,7 +1933,7 @@ const WEATHER_EN={RainDance:'Rain',SunnyDay:'Harsh sunlight',Sandstorm:'Sandstor
  WEATHER_JA={RainDance:'あめ',SunnyDay:'ひざしがつよい',Sandstorm:'すなあらし',Snowscape:'ゆき',Snow:'ゆき'};
 const weatherName=k=>(uiLang()==='en'?WEATHER_EN:uiLang()==='ja'?WEATHER_JA:WEATHER)[k]||'';
 /* Struggle is not in data.json; a proper name, so JA_NAMES or English only */
-const struggleName=()=>uiLang()==='zh'?'掙扎':uiLang()==='ja'?(JA_NAMES.moves.struggle||'Struggle'):'Struggle';
+const struggleName=()=>uiLang()==='zh'?'掙扎':uiLang()==='ja'?'わるあがき':'Struggle';
 const condText=s=>String(s||'').replace(/\s+(brn|par|slp|frz|psn|tox|fnt)$/,(m,c)=>' '+(c==='fnt'?TT('倒下'):statusName(c)));
 /* First visit only: follow the phone/browser language (Xavier: 邊條友
    識改個 language). Walk navigator.languages in order for the first
@@ -1918,8 +2023,8 @@ function prepareNames(){
    everywhere, so .zh now simply holds the current display name: Hong Kong
    or official Chinese exactly as before, data .en for English, and
    JA_NAMES (falling back to English) for Japanese. IDs, .en, exports, the
-   engine and the multiplayer wire never change. PRO team titles are proper
-   names, so English/Japanese keep the original title. */
+   engine and the multiplayer wire never change. PRO team titles/sources/descriptions
+   are translated through I18N like other UI text (TT at render). */
 function applyNames(){const l=S.names;
  for(const g of['species','moves','items','abilities'])for(const[id,v]of Object.entries(D[g]))
   v.zh=l==='hk'?v.zhHK:l==='off'?v.zhOff:l==='en'?v.en:(JA_NAMES[g]&&JA_NAMES[g][id])||v.en;
@@ -2027,7 +2132,7 @@ function itemListHTML(m){if(!m)return'';
    return`<button type="button" data-a="setitem" data-v="${k}" class="${k===m.item?'on':''}" aria-pressed="${k===m.item}">${itemIcon(k,'item-big')}<span class="itemnm">${esc(v.zh)}</span>${v.mega?`<span class="itemkind k-mega">${TT('Mega石')}</span>`:v.z?`<span class="itemkind k-z">${TT('Z純晶')}</span>`:''}</button>`}).join('')
   :none?'':`<div class="itemnone">${TT('搵唔到道具。')}</div>`)}
 function itemPickerHTML(m){const v=D.items[m.item];
- return`<div class="f itemfield"><span>${TT('道具')}</span><details class="itempick" id="itempick"><summary aria-label="${esc(TT('道具'))}">${v?itemIcon(m.item,'item-big'):'<span class="itemicon item-big" aria-hidden="true"></span>'}<span class="itemnm">${esc(v?v.zh:TT('唔帶道具'))}</span><span aria-hidden="true">▾</span></summary><div class="itempanel"><input id="itemq" value="${esc(S.itemQ||'')}" autocomplete="off" placeholder="${esc(TT('搵道具（中文、英文或者日文）'))}" aria-label="${esc(TT('搵道具（中文、英文或者日文）'))}"><div class="itemlist" id="itemlist">${itemListHTML(m)}</div></div></details></div>`}
+ return`<div class="f itemfield"><span>${TT('道具')}</span><details class="itempick" id="itempick"><summary aria-label="${esc(TT('道具'))}">${v?itemIcon(m.item,'item-big'):'<span class="itemicon item-big" aria-hidden="true"></span>'}<span class="itemnm">${esc(v?v.zh:TT('唔帶道具'))}</span><span aria-hidden="true">▾</span></summary><div class="itempanel"><input id="itemq" value="${esc(S.itemQ||'')}" autocomplete="off" placeholder="${esc(TT('搵道具（中文、英文或者日文）'))}" aria-label="${esc(TT('搵道具（中文、英文或者日文）'))}"><div class="itemlist" id="itemlist" data-lazy="item"></div></div></details></div>`}
 /* ---------- all-systems mode (全系統模式) ----------
    A separate, clearly labelled mode; the normal Regulation formats, team
    legality and battle paths are untouched. Xavier's rule: each side may
@@ -2391,7 +2496,7 @@ function load(){let raw=null;try{raw=localStorage.getItem('champ1')}catch(e){}
  if(j.gimPage!==1)save(); /* stamp once: the copy check above never runs again */
  }catch(e){}}
 let UNDO=[];
-function remember(){syncTeamSlot();UNDO.push(JSON.stringify({team:S.team,slots:S.slots,slotIdx:S.slotIdx,cur:S.cur}));if(UNDO.length>20)UNDO.shift()}
+function remember(){syncTeamSlot();UNDO.push(JSON.stringify({team:S.team,slots:S.slots,slotIdx:S.slotIdx,cur:S.cur,mode:S.mode}));if(UNDO.length>20)UNDO.shift()}
 
 /* ---------- team model ---------- */
 function blank(id){const s=D.species[id];return{sp:id,nick:'',shiny:false,item:'',ab:s.a[0],nat:'serious',moves:['','','',''],pts:[0,0,0,0,0,0]}}
@@ -2477,19 +2582,19 @@ function oppTeam(){const o=S.foe||'rand';if(o==='rand')return{t:randomTeam(),n:'
    singles ladder/community teams, plus the original 7. Published team
    sheets usually omit stat points, so `est` teams have points filled in
    by role and say so; sets themselves are as published. */
-function proView(){const f=S.pf||'all',list=PRO.map((t,i)=>[t,i]).filter(([t])=>f==='all'||(t.mode||'d')===f);
- const btn=(k,n)=>`<button data-a="pf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`;
- return`<div class="card prosection" style="margin-top:10px"><h2>${esc(TT('現成隊：比賽隊同熱門隊（{n} 隊）',{n:PRO.length}))}</h2>
+let PRO_CACHE={};
+function proView(){const f=S.pf||'all',ck=f+'|'+S.names;if(PRO_CACHE.k===ck)return PRO_CACHE.v;const list=PRO.map((t,i)=>[t,i]).filter(([t])=>f==='all'||(t.mode||'d')===f);
+ const btn=(k,n)=>`<button data-a="pf" data-v="${k}" aria-pressed="${f===k}" class="${f===k?'on':''}">${n}</button>`;
+ const out=`<div class="card prosection" style="margin-top:10px"><h2>${esc(TT('現成隊：比賽隊同熱門隊（{n} 隊）',{n:PRO.length}))}</h2>
  <div class="row profilters">${btn('all',TT('全部'))}${btn('d',TT('雙打'))}${btn('s',TT('單打'))}<span class="sp"></span><button data-a="prand">${TT('🎲 隨機俾一隊')}</button></div>
- <div class="prolist">${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="prohead"><b class="proname" title="${esc(t.name)}">${esc(t.name)}</b><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
+ <div class="prolist">${list.map(([t,i])=>{const ms=proTeam(i);return`<div class="procard"><div class="prohead"><b class="proname" title="${esc(TT(t.name))}">${esc(TT(t.name))}</b><span class="tag">${TT((t.mode||'d')==='d'?'雙打':'單打')}</span><button class="go" data-a="pro" data-v="${i}">${TT('載入')}</button></div>
   <div class="mons">${ms.map(m=>`<span class="promon" title="${esc(D.species[formID(m)].zh)}${m.item?' · '+esc(D.items[m.item].zh):''}">${sprite(formID(m),'spr-pro',shinyOf(m))}${itemIcon(m.item)}</span>`).join('')}</div>
-  <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(t.src)}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(t.desc)}`:''}</div></details></div>`}).join('')}</div></div>`}
-
+  <details class="proinfo"><summary aria-label="${esc(TT('隊伍資料'))}" title="${esc(TT('隊伍資料'))}">ℹ</summary><div class="dim">${esc([t.style&&TT(t.style),t.diff&&TT(t.diff),TT(t.est?'點數補齊':'點數照原文')].filter(Boolean).join(' · '))}<br>${esc(TT(t.src))}${t.url?` <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${TT('來源')}</a>`:''}${t.desc?`<br>${esc(TT(t.desc))}`:''}</div></details></div>`}).join('')}</div></div>`;PRO_CACHE={k:ck,v:out};return out}
 /* ---------- views ---------- */
 function render(){statsRecord();
  const head=`<div class="topbar"><div class="row masthead"><h1>${TT('Champions 組隊室')}</h1><span class="regpill">${S.gim?TT('全系統'):'REG M-D'}</span><span class="sp"></span><select id="langsel" data-c="lang" class="modebtn langsel" aria-label="${esc(TT('語言'))}" title="${esc(TT('語言'))}">${[['hk','香港名'],['off','官方中文'],['en','English'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${S.names===k?'selected':''}>${n}</option>`).join('')}</select>
- <button data-a="mode" data-v="s" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
- <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
+ <button data-a="mode" data-v="s" aria-pressed="${S.mode==='s'}" class="modebtn ${S.mode==='s'?'on':''}">${TT('單打 3揀')}</button><button data-a="mode" data-v="d" aria-pressed="${S.mode==='d'}" class="modebtn ${S.mode==='d'?'on':''}">${TT('雙打 4揀')}</button></div>
+ <div class="main-tabs">${[['team','組隊'],['chk','弱點分析'],['battle','對戰']].map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-pressed="${S.tab===k}" class="tab-${k} ${S.tab===k?'on':''}">${TT(n)}</button>`).join('')}</div>
  ${gimNavHTML()}</div>
  ${S.gim?`<p class="gimshort">${TT('混亂隊伍同正常模式分開儲；每邊每場只揀一種：Mega／極巨／太晶／Z')}</p>`:''}
  ${(()=>{const n=[S.loadErr?TT('之前儲低嘅資料損壞咗，已經另外留低一份，今次由空白開始。'):'',S.saveErr?TT('儲唔到資料：瀏覽器儲存可能滿咗或者俾人封鎖。請去朋友頁製作轉移碼做備份。'):'',S.msg].filter(Boolean).join('\n');return n?`<p role="status" class="card msgcard" style="white-space:pre-line;margin-top:10px">${esc(n)}</p>`:''})()}`;
@@ -2509,7 +2614,7 @@ function teamTabsHTML(){syncTeamSlot();const cur=S.slots[S.slotIdx];
  :`<div class="teamslottools"><input id="tname" value="${esc(cur.name)}" placeholder="${esc(slotName(cur,S.slotIdx))}" aria-label="${esc(TT('隊名'))}" maxlength="60"><button data-a="renameteam">${TT('改名')}</button><button data-a="dupteam">${TT('複製呢隊')}</button>${S.slots.length>1?`<button data-a="delteam">${TT('刪除呢隊')}</button>`:''}</div>`}
  <p class="dim" style="margin:5px 0 0">${TT('正常同混亂模式嘅隊伍係分開儲嘅，轉模式唔會冚咗另一邊。')}</p></div>`}
 function teamView(){
- const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(badge).join('')}${m.item?`<br><span class="dim itemline">${itemIcon(m.item)}<span>${esc(D.items[m.item].zh)}</span></span>`:''}</span></button>`}).join('');
+ const slots=S.team.map((m,i)=>{if(!m)return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}"><span class="emptyplus">＋</span><span class="dim">${esc(TT('{n} 號位（空）',{n:i+1}))}</span></button>`;const s=megaOf(m)||D.species[m.sp];return`<button class="slot ${i===S.cur?'on':''}" data-a="slot" data-v="${i}">${sprite(formID(m),'spr-slot',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),s.zh)}${s.t.map(t=>badge(t)).join('')}${m.item?`<br><span class="dim itemline">${itemIcon(m.item)}<span>${esc(D.items[m.item].zh)}</span></span>`:''}</span></button>`}).join('');
  return teamTabsHTML()+`<div class="buildshell"><div class="buildtop"><div class="slots">${slots}</div><div class="buildside">${readiness()}
  <div class="row buildactions" style="margin-top:10px"><button data-a="fill">${TT('隨機填滿空位')}</button><button data-a="rand">${TT('成隊隨機')}</button><button data-a="clear">${TT('清空')}</button><span class="sp"></span><button data-a="undoteam" ${UNDO.length?'':'disabled'}>${TT('↩ 還原上一步')}</button></div></div></div>
  <div class="card editorcard" style="margin-top:10px">${editor()}</div></div>
@@ -2520,13 +2625,13 @@ function teamView(){
 }
 function editor(){
  const m=S.team[S.cur];
- const search=`<label class="f">${TT('搵小精靈（中文、英文、日文、編號或者屬性，可打幾個詞）')}<input id="q" value="${esc(S.q)}" autocomplete="off" placeholder="${esc(TT('例如：比卡超、烈咬陸鯊、garchomp、445、龍 地面'))}"></label><div class="list" id="list">${listHTML()}</div>`;
- if(!m)return`<h2>${esc(TT('{n} 號位',{n:S.cur+1}))}</h2>${search}`;
+ const search=lazy=>`<label class="f">${TT('搵小精靈（中文、英文、日文、編號或者屬性，可打幾個詞）')}<input id="q" value="${esc(S.q)}" autocomplete="off" placeholder="${esc(TT('例如：比卡超、烈咬陸鯊、garchomp、445、龍 地面'))}"></label><div class="list" id="list"${lazy?' data-lazy="species"':''}>${lazy?'':listHTML()}</div>`;
+ if(!m)return`<h2>${esc(TT('{n} 號位',{n:S.cur+1}))}</h2>${search(false)}`;
  const base=D.species[m.sp],mg=megaOf(m),s=mg||base,total=m.pts.reduce((a,b)=>a+b,0);
  const moves=base.m.slice().sort((a,b)=>D.moves[a].t.localeCompare(D.moves[b].t)||D.moves[b].p-D.moves[a].p);
  const cat=k=>{const v=D.moves[k],c=moveCat(k);return`${v.zh}｜${typeName(v.t)}・${c==='Status'?TT('變化'):TT(c==='Physical'?'物理':'特殊')+' '+(v.p||TT('威力可變'))}${v.acc&&v.acc<100?'・'+TT('命中 {n}',{n:v.acc}):''}`};
  const nl=k=>{const n=D.natures[k];const z=natureName(k);return n.p?`${z}${uiLang()==='en'?' (':'（'}+${statName(STATS.indexOf(n.p))} −${statName(STATS.indexOf(n.m))}${uiLang()==='en'?')':'）'}`:TT('{name}（無加減）',{name:z})};
- return`<div class="row edhead">${sprite(formID(m),'spr-big',shinyOf(m))}<h2 style="margin:0;min-width:0">${esc(monName(m,s.zh))} <span class="dim">${nickOf(m)&&nickOf(m)!==s.zh?esc(s.zh)+' · ':''}${uiLang()==='en'?'':esc(s.en)}</span></h2>${s.t.map(badge).join('')}<span class="sp"></span><button data-a="remove">${TT('移除')}</button></div>
+ return`<div class="row edhead">${sprite(formID(m),'spr-big',shinyOf(m))}<h2 style="margin:0;min-width:0">${esc(monName(m,s.zh))} <span class="dim">${nickOf(m)&&nickOf(m)!==s.zh?esc(s.zh)+' · ':''}${uiLang()==='en'?'':esc(s.en)}</span></h2>${s.t.map(t=>badge(t)).join('')}<span class="sp"></span><button data-a="remove">${TT('移除')}</button></div>
  ${mg?`<p class="dim edmega">${esc(TT('帶咗進化石，對戰時可以 Mega 進化。下面顯示 Mega 後嘅能力，特性：{ability}',{ability:D.abilities[mg.a[0]].zh}))}</p>`:''}
  <div class="edmeta"><p class="ednick"><label class="f namefield">${TT('暱稱（最多 12 個字，唔填就用原本名）')}<input id="nick" data-c="nick" value="${esc(nickOf(m))}" maxlength="24" autocomplete="off" placeholder="${esc(base.zh)}"></label></p>
  <p class="row edshiny"><label class="shinytoggle"><input type="checkbox" id="shiny" data-c="shiny" ${shinyOf(m)?'checked':''}><span>${TT('✦ 異色（只係外觀）')}</span></label>${m.sp==='floetteeternal'&&shinyOf(m)?`<span class="dim">${esc(TT('{name} 喺原作攞唔到異色，呢度只係模擬器外觀。',{name:base.zh}))}</span>`:''}</p>
@@ -2541,7 +2646,7 @@ function editor(){
  ${setsHTML(m,mg)}
  <div class="edstats"><h2 style="margin-top:14px">${TT('能力點數')} <span class="${total>66?'bad':'dim'}" id="tot">${esc(TT('{n}/66（每項最多 32）',{n:total}))}</span></h2>
  <div class="statgrid">${STATS.map((k,i)=>{const nat=D.natures[m.nat],ar=nat.p===k?'up':nat.m===k?'down':'';return`<div class="stat"><span class="statnm${ar?' nat'+ar:''}">${esc(statName(i))}${ar?`<i class="natarrow" aria-hidden="true">${ar==='up'?'▲':'▼'}</i>`:''}</span><span class="dim">${s.s[i]}</span><input type="range" min="0" max="32" value="${m.pts[i]}" id="p${i}" data-s="${i}" aria-label="${esc(TT('{stat}點數',{stat:statName(i)}))}"><input type="number" min="0" max="32" step="1" value="${m.pts[i]}" id="pv${i}" data-n="${i}" aria-label="${esc(TT('{stat}點數數字',{stat:statName(i)}))}"><b class="finalstat" id="sv${i}">${statVal(s,m,i)}</b></div>`}).join('')}</div></div>
- <details class="edspecies" style="margin-top:12px"><summary>${TT('換另一隻小精靈')}</summary>${search}</details>`;
+ <details class="edspecies" style="margin-top:12px"><summary>${TT('換另一隻小精靈')}</summary>${search(true)}</details>`;
 }
 function setsHTML(m,mg){const id=mg?D.items[m.item].mega[m.sp]:m.sp,sets=(D.sets&&D.sets[id])||(D.sets&&D.sets[m.sp]);
  if(!sets||!sets.length)return'';
@@ -2559,13 +2664,14 @@ function listHTML(){
    sp.t.some(ty=>typeNamesAll(ty).some(x=>x.includes(t)||t.includes(x)||kanaFold(x).includes(f))||ty.toLowerCase().startsWith(t))};
  const r=Object.entries(D.species).filter(([k,sp])=>!sp.mega&&tokens.every(t=>hit(k,sp,t))).sort((a,b)=>a[1].num-b[1].num);
  if(!r.length)return`<p class="dim" style="padding:8px">${TT('搵唔到，試下打少啲字。')}</p>`;
- return`<p class="dim" style="padding:4px 8px;margin:0">${esc(TT('{n} 隻',{n:r.length}))}</p>`+r.map(([k,sp])=>`<button data-a="pick" data-v="${k}">${sprite(k,'spr-list')}<span>${sp.t.map(badge).join('')}${esc(sp.zh)} <span class="dim">#${sp.num}${uiLang()==='en'?'':' '+esc(sp.en)}</span></span></button>`).join('');
+ const shown=tokens.length?r:r.slice(0,120);
+ return`<p class="dim" style="padding:4px 8px;margin:0">${esc(TT('{n} 隻',{n:r.length}))}${shown.length<r.length?' · '+esc(TT('打字搵埋其餘嘅')):''}</p>`+shown.map(([k,sp])=>`<button data-a="pick" data-v="${k}">${sprite(k,'spr-list')}<span>${sp.t.map(t=>badge(t)).join('')}${esc(sp.zh)} <span class="dim">#${sp.num}${uiLang()==='en'?'':' '+esc(sp.en)}</span></span></button>`).join('');
 }
 function eff(atk,types){let x=1;for(const t of types){if(!D.chart[t])continue;const v=D.chart[t][atk];x*=v===1?2:v===2?.5:v===3?0:1}return x}
 /* which attack types work against these types */
 function matchHTML(types,short){const g={4:[],2:[],.5:[],.25:[],0:[]};for(const t of Object.keys(TC)){const x=eff(t,types);if(x!==1)g[x].push(t)}
  const rows=(short?[[4,'無比絕佳'],[2,'絕佳'],[0,'沒有效果']]:[[4,'效果無比絕佳'],[2,'效果絕佳'],[.5,'效果不好'],[.25,'效果相當不好'],[0,'沒有效果']]).map(([x,n])=>[x,TT(n)]);
- return`<div class="match">${rows.filter(([x])=>g[x].length).map(([x,n])=>`<div><span class="${x>1?'bad':'good'}">${n}</span> ${g[x].map(badge).join('')}</div>`).join('')}</div>`}
+ return`<div class="match">${rows.filter(([x])=>g[x].length).map(([x,n])=>`<div><span class="${x>1?'bad':'good'}">${n}</span> ${g[x].map(t=>badge(t)).join('')}</div>`).join('')}</div>`}
 const effText=x=>TT(x===0?'沒有效果':x>=4?'效果無比絕佳':x>1?'效果絕佳':x===1?'有效果':x>.25?'效果不好':'效果相當不好');
 /* a move's type and power as they would be right now (weather, terrain, abilities), asked of the engine */
 const WSET={drought:'sunnyday',drizzle:'raindance',sandstream:'sandstorm',snowwarning:'snowscape'};
@@ -2828,7 +2934,7 @@ function battleSetupView(){
  if(tab==='friends')return`<div class="setuppage">${top}${tabs}${frView()}</div>`;
  return`<div class="setuppage">${top}${tabs}`+`<div class="card setuppanel" data-bpanel="cpu">
   <p><label class="f">${TT('難度')}<select id="level" data-c="level">${opts(['hard','easy'],S.level||'hard',k=>TT(k==='hard'?'強（會諗下一步）':'普通'))}</select></label></p>
-  <p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):PRO[+k].name)}</select></label></p>
+  <p><label class="f">${TT('電腦用邊隊')}<select id="foe" data-c="foe">${opts(['rand','pro',...PRO.map((t,i)=>i).filter(i=>(PRO[i].mode||'d')===S.mode).map(String)],S.foe||'rand',k=>k==='rand'?TT('隨機隊'):k==='pro'?TT('現成隊（隨機抽一套）'):TT(PRO[+k].name))}</select></label></p>
   <button class="go biggo" data-a="start" ${ms.length<6?'disabled':''}>${TT('開始對戰')}</button>
   ${ms.length<6?`<p class="dim">${TT('要有齊 6 隻先開得波。')}</p>`:''}</div></div>`;
 }
@@ -2842,8 +2948,8 @@ function battleView(){
  const n=S.mode==='d'?2:1;
  if(req&&req.teamPreview){
   if(S.mp&&S.mp.waiting)return`<div class="card waitcard" style="margin-top:12px"><h2>${esc(TT('等 {name} 揀出戰小精靈…',{name:playerLabel(THEM())}))}</h2><p class="dim">${TT('你揀咗嘅唔會俾佢睇到，兩邊揀齊先一齊開波。')}</p><button data-a="quit">${TT('離開房間')}</button></div>`;
-  return`<div class="card pick" style="margin-top:12px">${gimBannerHTML()}<h2>${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:need(),m:S.pick.length}))}</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(TT('{name}（按出場次序撳）',{name:playerLabel(ME())}))}</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick',shinyOf(m))}${itemIcon(m.item,'item-small')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span></button>`}).join('')}</div>
-  <div class="side-${THEM()}"><div class="dim sidehead">${sideBadge(THEM())}<span class="nmline">${S.mp?esc(playerLabel(THEM())):esc(TT('電腦：{name}',{name:TT(S.oppName)}))}</span></div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}</span><span>${sp.t.map(badge).join('')}</span></div>`}).join('')}</div></div>
+  return`<div class="card pick" style="margin-top:12px">${gimBannerHTML()}<h2>${esc(TT('揀 {n} 隻出戰（{m}/{n}）',{n:need(),m:S.pick.length}))}</h2><div class="versus"><div class="side-${ME()}"><div class="dim sidehead">${sideBadge(ME())}<span class="nmline">${esc(TT('{name}（按出場次序撳）',{name:playerLabel(ME())}))}</span></div>${S.mine.map((m,i)=>{const k=S.pick.indexOf(i),sp=D.species[m.sp];return`<button data-a="bring" data-v="${i}" class="${k>=0?'on':''}">${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(m.sp,'spr-pick',shinyOf(m))}${itemIcon(m.item,'item-small')}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}${k>=0&&k<(S.mode==='d'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}</span><span>${sp.t.map(t=>badge(t)).join('')}</span></button>`}).join('')}</div>
+  <div class="side-${THEM()}"><div class="dim sidehead">${sideBadge(THEM())}<span class="nmline">${S.mp?esc(playerLabel(THEM())):esc(TT('電腦：{name}',{name:TT(S.oppName)}))}</span></div>${S.opp.map(m=>{const sp=D.species[m.sp];return`<div class="them">${sprite(m.sp,'spr-pick',shinyOf(m))}<span class="namewrap">${nameHTML(nickOf(m),sp.zh)}</span><span>${sp.t.map(t=>badge(t)).join('')}</span></div>`}).join('')}</div></div>
   <div class="bar" style="margin-top:10px"><button data-a="quit">${TT('返去')}</button><button class="go" style="flex:1" data-a="preview" ${S.pick.length!==need()?'disabled':''}>${esc(TT('出戰 {m}/{n}',{m:S.pick.length,n:need()}))}</button></div></div>`;
  }
  const P=S.play,view=P?P.view:snapshot(),fld=view.field||liveField();
@@ -2942,11 +3048,38 @@ function push(c){S.panel='';S.cmd.push(c);S.pending=null;S.mega=false;S.gimSel='
  S.think=true;setTimeout(()=>{run();render()},60);
 }
 /* computer opponent */
-function score(att,d,def){if(d.id)d={...d,...moveNow(d.id,att,def)};if(!d.p)return 0;let x=eff(d.t,def.getTypes());const ab=def.ability;
+/* Expected hit count for multi-hit moves (2-5 hits average 3.1;
+   Skill Link always 5, Loaded Dice about 4.5; Population Bomb and
+   Triple Axel fold their per-hit accuracy in, since score() also
+   multiplies the listed accuracy once). */
+const AI_MULTI={bulletseed:3.1,pinmissile:3.1,rockblast:3.1,iciclespear:3.1,scaleshot:3.1,bonerush:3.1,watershuriken:3.1,populationbomb:6.5,tripleaxel:5.8,dragondarts:2,twinbeam:2,doublehit:2,dualwingbeat:2};
+function aiHits(id,att){let n=AI_MULTI[id]||1;
+ if(n===3.1){if(att.ability==='skilllink')n=5;else if(att.item==='loadeddice')n=4.5}
+ if(id==='beatup'&&att.side)n=Math.max(1,att.side.pokemon.filter(x=>x&&!x.fainted).length);
+ return n}
+/* Rough damage estimate for ranking only. Variable-power moves get
+   their real current power from moveNow(); fixed-damage, counter and
+   OHKO moves (basePower 0 in the data) get an expected-damage value
+   instead of being treated as status moves. */
+function score(att,d,def){const id=d.id;if(id)d={...d,...moveNow(id,att,def)};
+ let x=eff(d.t,def.getTypes());const ab=def.ability;
  if((d.t==='Ground'&&ab==='levitate')||(d.t==='Fire'&&ab==='flashfire')||(d.t==='Water'&&['waterabsorb','stormdrain','dryskin'].includes(ab))||(d.t==='Electric'&&['voltabsorb','lightningrod','motordrive'].includes(ab))||(d.t==='Grass'&&ab==='sapsipper')||(d.t==='Ground'&&ab==='eartheater'))x=0;
+ if(!x)return 0;
+ const acc=(d.acc||100)/100;
+ if(id==='seismictoss'||id==='nightshade')return Math.min(50/def.hp,1.15)*acc;
+ if(id==='superfang')return .5*acc;
+ if(id==='endeavor')return Math.max(0,(def.hp-att.hp))/def.hp*acc;
+ if(id==='finalgambit')return Math.min(att.hp/def.hp,1)*acc-.55;
+ if(['fissure','guillotine','horndrill','sheercold'].includes(id))return .3;
+ if(['counter','mirrorcoat','metalburst','comeuppance'].includes(id))return .42;
+ if(!d.p)return 0;
+ let pw=d.p;
+ if(id==='facade'&&att.status)pw*=2;
+ if(id==='knockoff'&&def.item)pw*=1.5;
+ if(id==='venoshock'&&['psn','tox'].includes(def.status))pw*=2;
  const a=att.getStat(d.c==='P'?'atk':'spa',false,true),df=def.getStat(d.c==='P'?'def':'spd',false,true);
- const dmg=(22*d.p*a/df/50+2)*x*(att.getTypes().includes(d.t)?1.5:1)*((d.acc||100)/100);
- return Math.min(dmg/def.hp,1.15)+(d.pri&&dmg>=def.hp?.3:0)}
+ const dmg=(22*pw*aiHits(id,att)*a/df/50+2)*x*(att.getTypes().includes(d.t)?1.5:1)*acc;
+ return Math.min(dmg/def.hp,1.15)+(d.pri>0&&dmg>=def.hp?.3:0)}
 function matchup(p,foes){let v=0;for(const f of foes){v+=Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]?score(p,{...D.moves[m.id],id:m.id},f):0));v-=Math.max(...f.getTypes().map(t=>eff(t,p.getTypes())))*.4}return v}
 /* Obvious-mistake checks shared by the easy AI and the strong AI's option
    list (vs-computer only; no protocol or rules change). A condition that
@@ -2976,6 +3109,16 @@ function statusUseless(id,me,i,target){const b=S.b,side=b[me],
  if(!dbl&&['helpinghand','followme','ragepowder','wideguard','quickguard'].includes(id))return true;
  if(AI_ALLY.includes(id)&&!ally)return true;
  if(id==='healpulse'&&ally&&ally.hp>=ally.maxhp)return true;
+ if(['lightscreen','reflect'].includes(id)&&side.sideConditions.auroraveil)return true;
+ if(target&&target.side!==side){const tt=target.getTypes(),ta=target.ability;
+  if(id==='thunderwave'&&(tt.includes('Ground')||tt.includes('Electric')||ta==='limber'))return true;
+  if(['toxic','poisonpowder'].includes(id)&&(tt.includes('Steel')||tt.includes('Poison')||ta==='immunity'))return true;
+  if(id==='willowisp'&&(tt.includes('Fire')||ta==='waterveil'||ta==='waterbubble'))return true;
+  if(['spore','sleeppowder','stunspore'].includes(id)&&tt.includes('Grass'))return true}
+ const self=side.active[i];
+ if(self){if(id==='fling'&&!self.item)return true;
+  if(id==='spitup'&&!(self.volatiles&&self.volatiles.stockpile))return true;
+  if(['recover','roost','softboiled','milkdrink','slackoff','healorder','shoreup'].includes(id)&&self.hp>=self.maxhp)return true}
  if(id==='helpinghand'&&!ally)return true;
  return false}
 function aiStatusScore(id,me,i,v,target){
@@ -3013,7 +3156,7 @@ function aiChoice(me='p2'){
   let top={v:-9,s:'default'};
   act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:{p:50,t:'Normal',c:'P'};const needT=S.mode==='d'&&['normal','any','adjacentFoe'].includes(m.target);
    const cand=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted);
-   if(!d.p){let base=.25+Math.random()*.25;if(SELF_SHIELDS.includes(m.id))base=.2+Math.random()*.2;
+   if(!damaging(m.id)){let base=.25+Math.random()*.25;if(SELF_SHIELDS.includes(m.id))base=.2+Math.random()*.2;
      if(['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance'].includes(m.id)&&b.turn<=2&&!(p.lastMove&&p.lastMove.id===m.id))base+=.3;
      /* every legal target, best one wins (never just the first foe) */
      for(const {t,f} of aiStatusTargets(m.id,me,i,m.target,cand)){
@@ -3022,26 +3165,30 @@ function aiChoice(me='p2'){
       if(v>top.v)top={v,s:`move ${j+1}${t}`}}
      return}
    if(needT||(S.mode==='s'))cand.forEach(({f,k})=>{const v=score(p,d,f)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}${needT?' '+(k+1):''}`}});
+   if(m.id==='pollenpuff'){const al=aiAlly(side,i);
+    if(al&&al.hp<al.maxhp*.75){const v=Math.min(.5,1-al.hp/al.maxhp)*.95+Math.random()*.05;
+     if(v>top.v)top={v,s:`move ${j+1} -${2-i}`}}}
    else{const v=cand.reduce((s,{f})=>s+score(p,d,f)*(cand.length>1?.75:1),0)+Math.random()*.08;if(v>top.v)top={v,s:`move ${j+1}`}}});
   if(top.v<.15&&!act.trapped){const c=best();if(c!=='pass')return c}
   if(act.canMegaEvo&&!mega&&top.s.startsWith('move')){mega=true;top.s+=' mega'}
   return top.s}).join(', ');
 }
 /* strong level: try likely turns on copies of the battle and keep the best one */
-const SETUP=['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance','auroraveil','followme','ragepowder','helpinghand','fakeout','spore','thunderwave','willowisp','icywind','snarl','encore'];
+const SETUP=['tailwind','trickroom','swordsdance','nastyplot','dragondance','calmmind','quiverdance','auroraveil','lightscreen','reflect','followme','ragepowder','helpinghand','fakeout','spore','thunderwave','willowisp','icywind','snarl','encore'];
 function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req=side.activeRequest,act=req.active[i],info=req.side.pokemon[i],p=side.active[i];
  if(isFnt(info)||info.commanding)return[{s:'pass',v:0}];
  const out=[],foes=foe.active.map((f,k)=>({f,k})).filter(x=>x.f&&!x.f.fainted),dbl=S.mode==='d';
  const avail=S.battleGim?gimAvail(b,me,act):(act.canMegaEvo?['mega']:[]),
   dyn=!!(p&&p.volatiles.dynamax);
  act.moves.forEach((m,j)=>{if(m.disabled)return;const d=D.moves[m.id]?{...D.moves[m.id],id:m.id}:null;
-  const emit=(desc,target,suffix,bonus,kind,trans)=>{if(!desc)return;
+  const emit=(desc,target,suffix,bonus,kind,trans)=>{if(!desc)return;const dmg=trans?desc.p>0:damaging(m.id);
    const needT=dbl&&['normal','any','adjacentFoe'].includes(target);
-   const add=(t,v)=>out.push({s:`move ${j+1}${t}${suffix}`,v,gim:kind||'',mega:kind==='mega'});
-   if(desc.p){if(needT||!dbl)foes.forEach(({f,k})=>{const x=score(p,desc,f);add(needT?' '+(k+1):'',x+(x>=1?.5:0)+bonus)});
+   const add=(t,v)=>out.push({s:`move ${j+1}${t}${suffix}`,v,gim:kind||'',mega:kind==='mega',prot:SELF_SHIELDS.includes(m.id)&&!kind});
+   if(dmg){if(needT||!dbl)foes.forEach(({f,k})=>{const x=score(p,desc,f);add(needT?' '+(k+1):'',x+(x>=1?.5:0)+bonus)});
     else add('',foes.reduce((x,{f})=>x+score(p,desc,f)*.75,0)+bonus)}
    else if(trans){let t='';if(dbl&&target==='adjacentAlly')t=' -'+(2-i);
-    const v=SELF_SHIELDS.includes(m.id)?.45:.3;
+    let v=SELF_SHIELDS.includes(m.id)?.45:.3;
+    const v0=aiStatusScore(m.id,me,i,v,null);if(v0==null)return;v=v0;
     if(needT&&foes.length)foes.forEach(({k})=>add(' '+(k+1),v+bonus));else add(t,v+bonus)}
    else{let base=.3;if(SELF_SHIELDS.includes(m.id))base=.45;else if(SETUP.includes(m.id))base=.5;
     for(const {t,f} of aiStatusTargets(m.id,me,i,target,foes)){
@@ -3050,7 +3197,9 @@ function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req
    return x&&!x.disabled?{desc:{p:x.p,t:x.t,c:(d&&d.c)||'S',acc:100},target:x.target}:null};
   if(dyn){const x=trn('dynamax');if(x)emit(x.desc,x.target,'',0,'',true);return}
   emit(d||{p:0,t:'Normal'},m.target,'',0,'');
-  if(avail.includes('mega'))emit(d||{p:0,t:'Normal'},m.target,' mega',S.battleGim?.3:.05,'mega');
+  if(m.id==='pollenpuff'&&dbl){const al=aiAlly(side,i);
+   if(al&&al.hp<al.maxhp*.75)out.push({s:`move ${j+1} -${2-i}`,v:Math.min(.5,1-al.hp/al.maxhp)*.95,gim:'',mega:false})}
+  if(avail.includes('mega'))emit(d||{p:0,t:'Normal'},m.target,' mega',S.battleGim?(damaging(m.id)?.3:.05):.05,'mega');
   if(avail.includes('tera'))emit(d||{p:0,t:'Normal'},m.target,' terastallize',d&&d.p?.22:.05,'tera');
   if(avail.includes('dynamax')){const x=trn('dynamax');
    if(x)emit(x.desc,x.target,' dynamax',x.desc.p?.38:-.1,'dynamax',true)}
@@ -3062,7 +3211,7 @@ function slotOptions(me,i){const b=S.b,side=b[me],foe=b[me==='p2'?'p1':'p2'],req
 function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest;let list=[{s:[],v:0,used:new Set(),mega:false,gim:''}];
  req.active.forEach((_,i)=>{const all=slotOptions(me,i),top=all.slice(0,perSlot);
   /* always consider protecting and switching once */
-  for(const extra of [all.find(o=>o.sw!==undefined),all.find(o=>o.v===.45)])if(extra&&!top.includes(extra))top.push(extra);
+  for(const extra of [all.find(o=>o.sw!==undefined),all.find(o=>o.prot)])if(extra&&!top.includes(extra))top.push(extra);
   const next=[];for(const c of list)for(const o of top){if(o.sw!==undefined&&c.used.has(o.sw))continue;if(o.mega&&c.mega)continue;if(o.gim&&c.gim)continue;
    const used=new Set(c.used);if(o.sw!==undefined)used.add(o.sw);next.push({s:[...c.s,o.s],v:c.v+o.v,used,mega:c.mega||!!o.mega,gim:c.gim||o.gim||''})}
   list=next});
@@ -3070,7 +3219,7 @@ function jointOptions(me,perSlot,limit){const req=S.b[me].activeRequest;let list
 function worth(b,me){const you=me==='p2'?'p1':'p2';if(b.ended)return b.winner===b[me].name?50:b.winner===b[you].name?-50:0;
  const val=id=>{const side=b[id];let v=0;for(const p of side.pokemon){if(p.fainted||p.hp<=0)continue;v+=.8+p.hp/p.maxhp+(S.battleGim?((p.volatiles.dynamax?.55:0)+(p.terastallized?.2:0)+(p.species.isMega&&!p.transformed?.3:0)):0);v-=({slp:.35,frz:.35,par:.2,brn:.2,psn:.1,tox:.15})[p.status]||0}
   for(const p of side.active)if(p&&!p.fainted)for(const k of['atk','def','spa','spd','spe'])v+=p.boosts[k]*.07;
-  const c=side.sideConditions;if(c.tailwind)v+=.25;if(c.auroraveil)v+=.25;if(c.reflect||c.lightscreen)v+=.15;return v};
+  const c=side.sideConditions;if(c.tailwind)v+=.25;v+=Math.max(c.auroraveil?.22:0,(c.reflect?.12:0)+(c.lightscreen?.12:0));return v};
  /* who is in a better position to hit next turn */
  const press=(a,c)=>{let v=0;const t=b[c].active.filter(f=>f&&!f.fainted);for(const p of b[a].active){if(!p||p.fainted||!t.length)continue;
    v+=Math.max(0,...p.moveSlots.map(m=>D.moves[m.id]&&m.pp>0?Math.min(1,Math.max(...t.map(f=>score(p,{...D.moves[m.id],id:m.id},f)))):0))}return v};
@@ -3111,7 +3260,8 @@ function logEvents(){
  const out=[],L=S.b.log,sh=shieldTracker();
  const who=s=>{const m=/^(p\d)[a-d]?: (.*)$/.exec(s||'');if(!m)return s||'';const n=battleMonName(m[1],m[2],zh(m[2]));return m[1]===THEM()?TT('對手嘅{name}',{name:n}):n};
  const mv=n=>D.moves[toID(n)]?.zh||(gimDex().moves.get(toID(n)).exists?gimMoveName(toID(n)):n), ab=n=>D.abilities[toID(n)]?.zh||n, it=n=>D.items[toID(n)]?.zh||n;
- const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move): /,'');return TT('（{x}）',{x:D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||statusName(v)||weatherName(v)||v})};
+ const pseudo=v=>({confusion:TT('混亂'),recoil:TT('反傷'),recharge:TT('回復中'),struggle:struggleName()}[toID(v)]||'');
+ const from=a=>{const f=a.find(x=>String(x).startsWith('[from]'));if(!f)return'';const v=f.slice(7).replace(/^(item|ability|move): /,'');return TT('（{x}）',{x:pseudo(v)||D.items[toID(v)]?.zh||D.abilities[toID(v)]?.zh||D.moves[toID(v)]?.zh||statusName(v)||weatherName(v)||v})};
  for(let i=0;i<L.length;i++){let l=L[i];if(l.startsWith('|split|')){l=l.endsWith(ME())?L[i+1]:L[i+2];i+=2}
   const a=l.split('|').slice(1),[c,x,y,z]=a,sfx=trackShield(sh,a);let t='',cls='';const hp=v=>String(v||'').split(' ')[0];
   switch(c){
@@ -3159,7 +3309,7 @@ function logEvents(){
   case'-fieldend':t=TT('場地效果完結：{x}',{x:mv(x.replace('move: ',''))});break;
   case'-sidestart':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=TT('{side} {player}嗰邊：{x}開始',{side:sideLabel(side),player:playerLabel(side),x:mv(y.replace('move: ',''))})}break;
   case'-sideend':{const side=/^(p[12])/.exec(x)?.[1]||ME();t=TT('{side} {player}嗰邊：{x}完結',{side:sideLabel(side),player:playerLabel(side),x:mv(y.replace('move: ',''))})}break;
-  case'cant':t=TT('{mon}郁唔到（{x}）',{mon:who(x),x:statusName(y)||(y==='flinch'?TT('畏縮'):mv(y.replace(/^(move|ability): /,'')))});break;
+  case'cant':t=TT('{mon}郁唔到（{x}）',{mon:who(x),x:statusName(y)||pseudo(y)||(y==='flinch'?TT('畏縮'):mv(y.replace(/^(move|ability): /,'')))});break;
   case'-start':if(y==='Dynamax'){t=TT(z==='Gmax'?'{mon}超極巨化！':'{mon}極巨化！',{mon:who(x)});cls='gimlog'}
    else t=y==='confusion'?TT('　{mon}混亂咗',{mon:who(x)}):'';break;
   case'-end':if(y==='Dynamax'){t=TT('{mon}嘅極巨化完結。',{mon:who(x)});cls='gimlog'}break;
@@ -3880,7 +4030,7 @@ function mp2PreviewView(){const m=S.mp;
   return`<div class="side-${s==='r'?'p2':'p1'}"><div class="dim sidehead">${sideBadge(s==='r'?'p2':'p1')}<span class="nmline">${esc(mp2SeatLabel(s))} · ${esc(mp2SeatName(s))}${own?' ('+TT('你')+')':''}</span></div>
   ${m.seats[s].team.map((x,i)=>{const sp=D.species[x.sp],k=own?S.pick.indexOf(i):-1,
      mk=mate?(m.matePicks||[]).indexOf(i):-1;
-    const inner=`${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(x.sp,'spr-pick',shinyOf(x))}${own?itemIcon(x.item,'item-small'):''}<span class="namewrap">${nameHTML(nickOf(x),sp.zh)}${k>=0&&k<(s==='r'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}${mk>=0?`<span class="leadtag">${TT('隊友已揀')} ${mk+1}</span>`:''}</span><span>${sp.t.map(badge).join('')}</span>`;
+    const inner=`${k>=0?`<span class="order">${k+1}</span>`:''}${sprite(x.sp,'spr-pick',shinyOf(x))}${own?itemIcon(x.item,'item-small'):''}<span class="namewrap">${nameHTML(nickOf(x),sp.zh)}${k>=0&&k<(s==='r'?2:1)?`<span class="leadtag">${TT('先發')}</span>`:''}${mk>=0?`<span class="leadtag">${TT('隊友已揀')} ${mk+1}</span>`:''}</span><span>${sp.t.map(t=>badge(t,true)).join('')}</span>`;
     return own&&mine&&!submitted?`<button data-a="pick2" data-v="${i}" class="${k>=0?'on':''}">${inner}</button>`
      :`<div class="them">${inner}</div>`}).join('')}</div>`};
  return`<div class="card pick pick2" style="margin-top:12px"><h2>${TT('2 對 1 雙打：揀出戰')}</h2><div class="picknotes">
@@ -3970,8 +4120,8 @@ function mp2StartBattle(picks){const m=S.mp;
  m.phase='battle';m.seq=0;m.cycle2=null;m.waiting=false;S.mode='d';S.battleGim=false;S.gimSel='';
  S.me=m.seat==='r'?'p2':'p1';
  const b=new PS.Battle({formatid:FMT.d,seed:m.seed});
- b.setPlayer('p1',{name:'藍方',team:PS.Teams.pack(blue.map(toSet))});
- b.setPlayer('p2',{name:'紅方',team:PS.Teams.pack(red.map(toSet))});
+ b.setPlayer('p1',{name:'藍方',team:PS.Teams.pack(blue.map(m=>toSet(m)))});
+ b.setPlayer('p2',{name:'紅方',team:PS.Teams.pack(red.map(m=>toSet(m)))});
  S.b=b;S.mine=ME()==='p1'?blue:red;S.opp=ME()==='p1'?red:blue;
  S.battleTeams={p1:blue,p2:red};
  S.battleNames={p1:mp2SeatName('a')+' + '+mp2SeatName('b'),p2:mp2SeatName('r')};
@@ -4613,7 +4763,7 @@ function frNetStart(){if(FR.started)return;FR.started=true;FR.session=mpId();
 const A={
  pro(i){const t=PRO[+i];if(!t)return;if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
   if(S.team.some(Boolean)&&S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
-  remember();const where=placeTeam(t.name,proTeam(+i));S.mode=t.mode||'d';S.cur=0;
+  remember();const where=placeTeam(TT(t.name),proTeam(+i));S.mode=t.mode||'d';S.cur=0;
   S.msg=where==='new'?TT('已將「{name}」放入新隊伍，之前嗰隊冇郁。撳上面「對戰」就打得。',{name:t.name})
    :TT('已載入「{name}」（{mode}）。撳上面「對戰」就打得，唔啱可以撳「還原上一步」。',{name:t.name,mode:TT(S.mode==='d'?'雙打':'單打')})},
  pf(v){S.pf=['all','d','s'].includes(v)?v:'all'},
@@ -4622,7 +4772,7 @@ const A={
  panel(v){S.panel=v},
  moninfo(v){const m=/^(p[12]):([01])$/.exec(v||'');S.monInfo=m?{side:m[1],i:+m[2]}:null},
  monclose(){S.monInfo=null},
- mode(v){if(S.mode!==v){S.mode=v;S.b=null}},
+ mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.tab='team';S.msg=''},tab(v){S.tab=v;S.msg=''},
  slot(v){S.cur=+v;S.q='';S.itemQ=''},pick(v){if(editLocked())return;remember();S.team[S.cur]=blank(v);S.q=''},remove(){if(editLocked())return;if(S.team[S.cur])remember();S.team[S.cur]=null},
  undoteam(){if(editLocked())return;const j=UNDO.pop();if(!j)return;Object.assign(S,JSON.parse(j));S.msg=TT('已還原上一步。')},
@@ -4644,7 +4794,7 @@ const A={
  newteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
   if(S.slots.length>=TEAM_MAX){S.msg=TT('最多 {n} 隊，刪一隊先再加。',{n:TEAM_MAX});return}
   remember();addTeamSlot('',emptyTeam());S.msg=TT('已開新隊伍，之前嗰隊自動儲好咗。')},
- renameteam(){const el=document.getElementById('tname');syncTeamSlot();
+ renameteam(){if(editLocked())return;const el=document.getElementById('tname');syncTeamSlot();
   S.slots[S.slotIdx].name=String(el&&el.value||'').trim().slice(0,60);
   S.msg=TT('改咗名做「{name}」。',{name:slotName(S.slots[S.slotIdx],S.slotIdx)})},
  dupteam(){if(teamLocked()){S.msg=TT('開咗房或者打緊，唔可以轉隊伍。');return}
@@ -4729,7 +4879,9 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)re
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.monInfo){S.monInfo=null;render();return}
  const el=e.target.closest&&e.target.closest('[data-a="moninfo"]');
  if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A.moninfo(el.dataset.v);render()}});
-app.addEventListener('toggle',e=>{if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
+app.addEventListener('toggle',e=>{if(e.target.open){const lz=e.target.querySelector&&e.target.querySelector('[data-lazy]');
+  if(lz&&!lz.innerHTML)lz.innerHTML=lz.dataset.lazy==='item'?itemListHTML(S.team[S.cur]):listHTML()}
+ if(e.target.id==='adv')S.adv=e.target.open;if(e.target.id==='frcodebox')S.frCodeOpen=e.target.open;if(e.target.id==='transferbox')S.trOpen=e.target.open;if(e.target.id==='commonsets')S.setsOpen=e.target.open},true);
 function setPoints(i,raw){const m=S.team[S.cur];if(!m)return 0;const others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);
  const cap=Math.min(32,Math.max(m.pts[i],66-others));const v=Math.max(0,Math.min(cap,Math.floor(Number(raw))||0));m.pts[i]=v;return v}
 app.addEventListener('change',e=>{if(e.target.id==='roomkind'){S.roomKind=e.target.value;render();return}if(e.target.id==='hostseat'){S.hostSeat=e.target.value;return}if(e.target.id==='playername'){S.playerName=cleanPlayerName(e.target.value);save();render();return}if(e.target.dataset.n!==undefined){if(editLocked()){render();return}setPoints(+e.target.dataset.n,e.target.value);save();render();return}const c=e.target.dataset.c;if(!c)return;if(c==='lang'){A.names(e.target.value);S.msg='';save();render();return}if(c==='addfoe'){const v=e.target.value;S.foes=S.foes||[];if(v&&!S.foes.includes(v)&&S.foes.length<6)S.foes.push(v);save();render();return}if(c==='level'){S.level=e.target.value;save();return}if(c==='foe'){S.foe=e.target.value;save();return}if(editLocked()){render();return}const m=S.team[S.cur];if(!m)return;if(c==='shiny')m.shiny=e.target.checked===true;else if(c==='gmax')m.gmax=e.target.checked===true;else if(c==='nick')m.nick=cleanNick(e.target.value);else if(c==='mv')m.moves[+e.target.dataset.v]=e.target.value;else m[c]=e.target.value;save();render()});
@@ -4741,6 +4893,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
  if(t.id==='friendcodein'){S.frInput=t.value;return}
  if(t.id==='transferin'){S.trInput=t.value;return}
  if(t.id==='playername'){S.playerName=t.value;save();return}
+ if(t.id==='tname'){syncTeamSlot();S.slots[S.slotIdx].name=t.value.slice(0,60);save();return}
  if(t.id==='nick'){if(editLocked()){render();return}const m=S.team[S.cur];if(m){m.nick=t.value;save()}return}
  if(t.dataset.s===undefined)return;if(editLocked()){render();return}const i=+t.dataset.s,m=S.team[S.cur];const v=setPoints(i,t.value),others=m.pts.reduce((a,b,k)=>k===i?a:a+b,0);t.value=v;
  const s=megaOf(m)||D.species[m.sp];document.getElementById('pv'+i).value=v;document.getElementById('sv'+i).textContent=statVal(s,m,i);document.getElementById('tot').textContent=TT('{n}/66（每項最多 32）',{n:others+v});save()});
