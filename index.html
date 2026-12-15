@@ -2464,7 +2464,8 @@ button{transition:transform .08s,filter .12s,box-shadow .12s}button:hover{filter
 .gmname{font-size:23px;font-weight:950}.gmstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.gmstat{background:rgba(7,13,38,.68);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 10px;font-weight:850}
 .gmxp{height:12px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden;margin-top:10px;position:relative}.gmxp i{display:block;height:100%;background:linear-gradient(90deg,#b7e62e,#38bdf8,#ec4899);transition:width .5s}
 .gmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}.gmcard{padding:13px}.gmmission,.gmshopitem,.gmach{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:rgba(7,13,38,.45)}
-.gmmission .grow,.gmshopitem .grow,.gmach .grow{flex:1;min-width:0}.gmbar{height:8px;background:#0b153c;border-radius:99px;overflow:hidden;margin-top:5px}.gmbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#b7e62e)}
+.gmmission .grow,.gmshopitem .grow,.gmach .grow{flex:1;min-width:0}
+.gmclaimall{display:block;width:100%;margin:0 0 10px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#b7e62e,#65a30d);color:#102006;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(183,230,46,.35)}.gmclaimall:active{transform:scale(.98)}.gmbar{height:8px;background:#0b153c;border-radius:99px;overflow:hidden;margin-top:5px}.gmbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#b7e62e)}
 .gmswatch{width:52px;height:52px;border-radius:14px;flex:none;border:2px solid rgba(255,255,255,.55)}
 .gmach.locked{opacity:.48;filter:grayscale(.7)}.gmtoast{border-color:var(--gold2)!important;background:linear-gradient(180deg,#713f12,#422006)!important}
 .scene.gm-bg-sunset{background:linear-gradient(180deg,#431407,#9a3412 45%,#312e81)} .scene.gm-bg-neon{background:linear-gradient(180deg,#020617,#164e63 50%,#581c87)} .scene.gm-bg-aurora{background:linear-gradient(180deg,#022c22,#0f766e 45%,#312e81)} .scene.gm-bg-star{background:radial-gradient(circle at 20% 20%,#fff 0 2px,transparent 3px),linear-gradient(180deg,#111827,#312e81 60%,#0b1747);background-size:90px 70px,100% 100%}
@@ -4857,6 +4858,22 @@ function gmClaim(v){const[kind,id]=String(v||'').split(':');const g=gmOf();
  per.claimed.push(id);g.totals.claims++;rkOf().vp+=d[5];g.xp+=d[6];
  S.msg=gmT('任務完成！','Mission complete! ','ミッション達成！')+' +'+d[5]+' VP · +'+d[6]+' XP';
  gmCheckAch();S.game=g;save();return true}
+function gmClaimableList(){const g=gmOf(),out=[];
+ for(const [kind,defs] of [['daily',GM_DAILY],['weekly',GM_WEEKLY]]){const per=g[kind];
+  for(const d of defs)if((per.prog[d[0]]||0)>=d[4]&&!per.claimed.includes(d[0]))out.push({kind,d})}
+ return out}
+function gmClaimAll(){const g=gmOf(),list=gmClaimableList();if(!list.length)return null;
+ let vp=0,xp=0;
+ for(const {kind,d} of list){const per=g[kind];
+  if(per.claimed.includes(d[0])||(per.prog[d[0]]||0)<d[4])continue;
+  per.claimed.push(d[0]);g.totals.claims++;vp+=d[5];xp+=d[6]}
+ if(!vp&&!xp)return null;
+ rkOf().vp+=vp;g.xp+=xp;
+ S.msg=gmT('一鍵領取完成！領咗 {n} 個任務獎勵','Claimed {n} mission rewards!','ミッション報酬 {n} 件を受け取りました！').replace('{n}',list.length)+' +'+vp+' VP · +'+xp+' XP';
+ gmCheckAch();S.game=g;save();return{n:list.length,vp,xp}}
+function gmClaimAllHTML(){const list=gmClaimableList();if(!list.length)return'';
+ const vp=list.reduce((a,x)=>a+x.d[5],0),xp=list.reduce((a,x)=>a+x.d[6],0);
+ return`<button class="gmclaimall" data-a="gmclaimall">🎁 ${gmT('一鍵領取','Claim all','まとめて受け取る')}（${list.length}）· +${vp} VP · +${xp} XP</button>`}
 function gmBuy(id){const g=gmOf(),it=GM_SHOP.find(x=>x[0]===id);if(!it)return false;
  if(g.owned.includes(id))return gmEquip(id);
  const R=rkOf();if(R.vp<it[6]){S.msg=gmT('VP 唔夠，打排位或者做任務賺 VP 啦。','Not enough VP. Earn VP from ranked battles and missions.','VPが足りません。ランク戦やミッションで稼ぎましょう。');return false}
@@ -5126,10 +5143,7 @@ function gmShopHTML(){const g=gmOf(),R=rkOf();
   <div class="grow"><b>${esc(gmT(it[3],it[4],it[5]))}</b><div class="dim">${it[6]} VP</div></div>
   <button data-a="${owned?'gmequip':'gmbuy'}" data-v="${it[0]}" ${equipped||(!owned&&R.vp<it[6])?'disabled':''}>${equipped?gmT('用緊','Equipped','装備中'):owned?gmT('裝備','Equip','装備'):gmT('購買','Buy','購入')}</button></div>`}).join('')}`).join('')}</section>`}
 
-function gmClaimable(){const g=gmOf();let n=0;
- for(const [defs,per] of [[GM_DAILY,g.daily],[GM_WEEKLY,g.weekly]])
-  for(const d of defs)if((per.prog[d[0]]||0)>=d[4]&&!per.claimed.includes(d[0]))n++;
- return n}
+function gmClaimable(){return gmClaimableList().length}
 function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
  /* Home dock: missions/badges/shop switch + settings. On home the
     category tabs are hidden and the big menu navigates, so every
@@ -5196,7 +5210,7 @@ function gmHomeHTML(){const p=homePanelOf();
   +battlePanelHTML(bt)}
  else if(p==='team')body=teamView();
  else if(p==='records')body=recordsView();
- else if(p==='missions')body=`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`;
+ else if(p==='missions')body=gmClaimAllHTML()+`<div class="gmgrid">${gmMissionHTML('daily',GM_DAILY,'📅 '+gmT('每日任務','Daily missions','デイリーミッション'))}${gmMissionHTML('weekly',GM_WEEKLY,'🗓️ '+gmT('每週任務','Weekly missions','ウィークリーミッション'))}</div>`;
  else if(p==='ach')body=gmAchHTML();
  else if(p==='shop')body=gmShopHTML();
  else if(p==='settings')body=`<section class="card homesetsum"><h2>⚙️ ${gmT('設定','Settings','設定')}</h2><p class="dim">${esc(ownName()||gmT('訓練家','Trainer','トレーナー'))} · ${TT('語言')} ${esc({hk:'香港名',off:'官方中文',en:'English',ja:'日本語'}[S.names]||S.names)} · ${gmT('音樂','Music','音楽')} ${S.musOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')} · ${gmT('音效','SFX','効果音')} ${S.sndOn===false?gmT('關','Off','オフ'):gmT('開','On','オン')}</p></section>`+settingsView();
@@ -9213,7 +9227,7 @@ const A={
  monclose(){S.monInfo=null},
  mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','replay'].includes(v)){S.recTab=v;if(homeCtx())openHomePanel('records');else S.tab='records'}},
- gmclaim(v){gmClaim(v)},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},
+ gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
  avpick(v){if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save()},
  avbg(v){const d=AV_BGS[v];if(!d)return;
@@ -9439,7 +9453,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='52351e3ed782';
+const CHAMP_BUILD='cfbc51025488';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
