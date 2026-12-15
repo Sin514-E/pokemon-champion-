@@ -5355,7 +5355,7 @@ function avListHTML(){const q=String(S.avQ||'').trim().toLowerCase();
  return`<p class="dim" style="padding:4px 8px;margin:0">${r.length} ${gmT('隻','Pokémon','匹')}${shown.length<r.length?' · '+gmT('打字搵埋其餘嘅','type to search the rest','入力して残りを検索'):''}</p>`
   +`<div class="avgrid">${shown.map(([k,sp])=>`<button data-a="avpick" data-v="${k}" class="${k===cur&&!S.avCustom?'on':''}" aria-pressed="${k===cur&&!S.avCustom}">${sprite(k,'spr-list',avOf().shiny)}<span>${esc(sp.zh)} <span class="dim">#${sp.num}</span></span></button>`).join('')}</div>`}
 function avModalHTML(){if(!S.avOpen)return'';const a=avOf(),g=gmOf(),R=rkOf();
- const swatch=(kind,defs,cur)=>`<div class="avswatches">${Object.entries(defs).filter(([id])=>!(kind==='frame'&&id==='admin'&&!g.adminFrame)).map(([id,d])=>{
+ const swatch=(kind,defs,cur)=>`<div class="avswatches">${Object.entries(defs).filter(([id])=>!(kind==='frame'&&((id==='admin'&&!g.adminFrame)||(id==='friend'&&!g.friendFrame)))).map(([id,d])=>{
   const item=d[3]?GM_SHOP.find(i=>i[0]===d[3]):null;
   const codeLocked=kind==='frame'&&((id==='friend'&&!g.friendFrame)||(id==='admin'&&!g.adminFrame));
   const locked=(item&&!g.owned.includes(item[0]))||codeLocked;
@@ -9998,7 +9998,7 @@ const A={
   avOf().bg=v;gmOf().cos.avbg=d[3]?v:'';S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avframe(v){const d=AV_FRAMES[v];if(!d)return;
   if(v==='admin'&&!gmOf().adminFrame){S.msg=gmT('🔑 喺下面入解鎖碼啦。','🔑 Enter an unlock code below.','🔑 下に解除コードを入力してください。');return}
-  if(v==='friend'&&!gmOf().friendFrame){S.msg=gmT('⭐ FRIEND 專屬框未解鎖，喺下面入碼啦。','⭐ The FRIEND frame is locked. Enter the code below.','⭐ FRIENDフレームは未解除です。下にコードを入力してください。');return}
+  if(v==='friend'&&!gmOf().friendFrame){S.msg=gmT('🔑 喺下面入解鎖碼啦。','🔑 Enter an unlock code below.','🔑 下に解除コードを入力してください。');return}
   if(d[3]&&!gmOf().owned.includes(d[3])){if(!gmBuy(d[3]))return}
   avOf().frame=v;gmOf().cos.avframe=d[3]?v:'';S.msg='';save();frAnnounce(true);lbPublish(true)},
  avunlock(){const el=document.getElementById('avcode');
@@ -10263,7 +10263,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='f044369ad446';
+const CHAMP_BUILD='045893e2c382';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
