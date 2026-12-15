@@ -84,7 +84,9 @@ button.on,button.go{background:var(--accent);color:var(--on);border-color:var(--
 .teamtab.on{border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(56,189,248,.3)}
 .teamtab b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .teamtab .minis{display:flex;height:24px;align-items:center}
-.spr-teamtab{width:24px;height:24px;object-fit:contain;margin-right:-5px}
+.spr-teamtab{width:24px;height:24px;object-fit:contain}
+.teamtab .sprwrap{margin-right:-5px}
+.teamtab .sprwrap.is-mega{z-index:1}
 .teamtab.newteam{align-self:stretch;font-weight:900;color:var(--cyan)}
 .teamslottools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .teamslottools input{flex:1 1 130px;min-width:0}
@@ -415,23 +417,26 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
    team-chip minis the default 19px shiny disc + full MEGA pill covered
    the whole Pokemon). Badges stay inside the sprite box (left/right 0)
    and shrink with the image; the tiniest minis show a gold M instead of
-   the MEGA word. Battle stage (.stage-mon) and editor head keep the big
+   the MEGA word. Mega badge sits bottom-right (Xavier 2026-12-15),
+   shiny star top-left; ready cards keep Mega top-right because the
+   item icon owns bottom-right. Battle stage (.stage-mon) keeps the big
    badges. Absolute-positioned only: no layout height changes. */
-.teamtab .shinybadge{left:0;width:9px;height:9px;font-size:6px;box-shadow:0 0 3px rgba(255,216,77,.9)}
-.teamtab .megabadge{right:0;padding:0 3px;font-size:0;line-height:10px;letter-spacing:0;box-shadow:0 0 3px rgba(245,179,1,.8)}
+.teamtab .shinybadge{left:0;top:0;width:9px;height:9px;font-size:6px;box-shadow:0 0 3px rgba(255,216,77,.9)}
+.teamtab .megabadge{top:auto;left:auto;right:0;bottom:0;padding:0 3px;font-size:0;line-height:10px;letter-spacing:0;box-shadow:0 0 3px rgba(245,179,1,.8)}
 .teamtab .megabadge::after{content:"M";font-size:7px}
-.promon .shinybadge{left:0;width:13px;height:13px;font-size:8px;box-shadow:0 0 4px rgba(255,216,77,.9)}
+.promon .shinybadge{left:0;top:0;width:13px;height:13px;font-size:8px;box-shadow:0 0 4px rgba(255,216,77,.9)}
 .promon .megabadge{top:0;bottom:auto;left:auto;right:0;font-size:6.5px;line-height:11px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
 .list .shinybadge{left:0;width:13px;height:13px;font-size:8px;box-shadow:0 0 4px rgba(255,216,77,.9)}
-.list .megabadge{right:0;font-size:7px;line-height:11px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
+.list .megabadge{top:auto;left:auto;right:0;bottom:0;font-size:7px;line-height:11px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
 .resultmon .shinybadge{left:0;width:14px;height:14px;font-size:9px;box-shadow:0 0 4px rgba(255,216,77,.9)}
-.resultmon .megabadge{right:0;font-size:7.5px;line-height:12px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
+.resultmon .megabadge{top:auto;left:auto;right:0;bottom:0;font-size:7.5px;line-height:12px;padding:0 3px;box-shadow:0 0 4px rgba(245,179,1,.8)}
 .pad .shinybadge,.pick .shinybadge{left:0;width:15px;height:15px;font-size:9px;box-shadow:0 0 5px rgba(255,216,77,.9)}
-.pad .megabadge,.pick .megabadge{right:0;font-size:8px;line-height:13px;padding:0 4px;box-shadow:0 0 5px rgba(245,179,1,.8)}
+.pad .megabadge,.pick .megabadge{top:auto;left:auto;right:0;bottom:0;font-size:8px;line-height:13px;padding:0 4px;box-shadow:0 0 5px rgba(245,179,1,.8)}
 .slot .shinybadge{left:0;width:16px;height:16px;font-size:10px}
-.slot .megabadge{right:0;font-size:8.5px;line-height:14px;padding:0 4px}
+.slot .megabadge{top:auto;left:auto;right:0;bottom:0;font-size:8.5px;line-height:14px;padding:0 4px}
 .moninfo .shinybadge{left:0;width:16px;height:16px;font-size:10px}
-.moninfo .megabadge{right:0}
+.moninfo .megabadge{top:auto;left:auto;right:0;bottom:0}
+.edhead .megabadge{top:auto;left:auto;right:0;bottom:0}
 .shinytoggle{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:4px 12px 4px 8px;border:1px solid #40539c;border-radius:99px;cursor:pointer;font-weight:850}
 .shinytoggle input{width:22px;height:22px;accent-color:var(--gold);flex:none}
 .shinytoggle:has(input:checked){outline:2px solid var(--gold);background:rgba(245,179,1,.16)}
@@ -728,7 +733,7 @@ html.chaos .masthead{background:linear-gradient(115deg,#581c87,#9f1239 58%,#312e
 .promon .sprwrap{width:100%;height:100%}
 .spr-pro{width:100%;height:100%}
 .promon .itemicon{--is:24px;position:absolute;right:-1px;bottom:-1px;z-index:3}
-.promon .megabadge{top:0;bottom:auto;left:0;right:auto;font-size:7px;line-height:12px;padding:0 3px}
+.promon .megabadge{top:0;bottom:auto;left:auto;right:0;font-size:6.5px;line-height:11px;padding:0 3px}
 @media(max-width:560px){.promon .itemicon{--is:22px}}
 .savedmon{display:inline-flex;gap:4px;align-items:center;margin-right:7px;white-space:nowrap}
 /* persistent mechanic state: Tera crystal crown, Dynamax clouds */
