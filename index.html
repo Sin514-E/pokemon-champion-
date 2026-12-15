@@ -1528,10 +1528,36 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
 .rpitem .rpmeta{flex:1 1 220px;min-width:0}.rpitem button{min-height:40px;border-radius:99px;padding:6px 14px}
 .rpres{font-weight:950}.rpres.win{color:var(--good)}.rpres.lose{color:var(--bad)}
 .rpimport textarea{width:100%;min-height:64px}.rpshare textarea{width:100%;min-height:76px}
-.replaywrap{display:grid;gap:8px}.rpcontrols{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.rpcontrols button{min-height:44px;border-radius:99px;padding:7px 15px;font-weight:900}
+/* Replay layout (Xavier): no moves to choose, so the battle log takes
+   the whole move-panel area and the controls shrink to two compact
+   rows -- everything inside the 100dvh arena, nothing below the fold
+   in portrait or landscape. Log auto-scrolls in render(). */
+.replaywrap{grid-template-rows:var(--top-h) minmax(0,1fr) auto minmax(118px,26dvh) 6px auto;
+ grid-template-areas:"top" "scene" "conds" "log" "prog" "pad";gap:5px}
+.replaywrap .log{height:auto;min-height:0;font-size:13px;line-height:1.45}
+.replaywrap .rpshare{grid-area:log;z-index:4;overflow:auto;background:rgba(7,13,38,.97);
+ border:1px solid #34447e;border-radius:11px;padding:8px 10px}
+.rpcontrols{grid-area:pad;display:flex;flex-wrap:wrap;gap:5px;align-items:stretch}
+.rpcontrols button{flex:1 1 22%;min-height:38px;border-radius:99px;padding:4px 6px;
+ font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpcontrols .go{background:linear-gradient(180deg,var(--lime2,#d9f99d),var(--lime,#b7e62e));color:var(--limeink,#1c2a05)}
-.rpprog{height:8px;border-radius:99px;background:rgba(127,140,190,.28);overflow:hidden}.rpprog i{display:block;height:100%;background:var(--lime,#b7e62e);transition:width .2s}
+.rpprog{grid-area:prog;height:6px;border-radius:99px;background:rgba(127,140,190,.28);overflow:hidden}.rpprog i{display:block;height:100%;background:var(--lime,#b7e62e);transition:width .2s}
+@media (orientation:landscape) and (max-height:560px){
+ /* log fills the command column beside the field, controls under it */
+ .replaywrap{grid-template-columns:minmax(0,1fr) clamp(262px,34%,316px);
+  grid-template-rows:var(--top-h) minmax(0,1fr) auto 6px auto;
+  grid-template-areas:"top top" "scene log" "conds log" "prog prog" "pad pad";gap:4px}
+ .replaywrap .log{font-size:12.5px;line-height:1.4}
+ .rpcontrols{flex-wrap:nowrap}
+ .rpcontrols button{flex:1 1 0;min-height:34px;font-size:12.5px;padding:3px 4px}
+}
+@media (min-width:900px) and (min-height:561px){
+ .replaywrap{grid-template-columns:minmax(0,1fr) 384px;
+  grid-template-rows:var(--top-h) minmax(0,1fr) auto 6px auto;
+  grid-template-areas:"top top" "scene log" "conds log" "prog prog" "pad pad"}
+ .rpcontrols{flex-wrap:nowrap}
+ .rpcontrols button{min-height:40px}
+}
 .weakgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;margin:8px 0}
 .weakcell{border:1px solid var(--line);border-radius:12px;padding:7px 9px;display:grid;gap:3px}
 .weakcell.worst{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
@@ -1543,7 +1569,7 @@ button:not(:disabled):active{transform:translateY(2px);filter:brightness(1.08)}
 .sugg .spr-sugg{width:56px;height:56px;object-fit:contain}
 .ovweak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .sndvol{display:inline-flex;gap:7px;align-items:center;font-weight:850}.sndvol input[type=range]{width:110px;accent-color:var(--lime,#b7e62e)}
-@media(max-width:560px){.weakgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sugggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rpcontrols button{padding:7px 11px}}
+@media(max-width:560px){.weakgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sugggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
 
@@ -5748,7 +5774,24 @@ function fsInit(){if(fsInited)return;fsInited=true;fsSync();
    events as the visual FX, in live battles and replays alike. */
 const sndVolClean=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.5};
 const musVolClean=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.35};
-let SND=null,SND_GAIN=null,MUS_GAIN=null,MUS_BUS=null;
+let SND=null,SND_GAIN=null,MUS_GAIN=null,MUS_BUS=null,SND_NOISE=null,SND_NOISE_RATE=0;
+const SND_FILT={};
+/* One shared 1s white-noise buffer for every noise voice (SFX, crowd,
+   drums, hats, claps): allocating a fresh buffer per hit was a main-
+   thread hitch on phones, worst exactly when a move's FX render. */
+function noiseBuffer(){
+ const ac=SND;if(!ac||!ac.createBuffer)return null;
+ if(!SND_NOISE||SND_NOISE_RATE!==ac.sampleRate){
+  const len=Math.max(1,Math.floor(ac.sampleRate)),buf=ac.createBuffer(1,len,ac.sampleRate),
+   d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  SND_NOISE=buf;SND_NOISE_RATE=ac.sampleRate}
+ return SND_NOISE}
+function sfxFilter(freq,q){
+ const ac=SND;if(!ac||!ac.createBiquadFilter)return null;
+ const k=freq+'/'+q;let f=SND_FILT[k];
+ if(!f){f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+  f.connect(SND_GAIN);SND_FILT[k]=f}
+ return f}
 /* one shared context for SFX + music; created/resumed only in a tap */
 function audioUnlock(){
  try{
@@ -5772,14 +5815,33 @@ function sfxTone(f0,f1,dur,type,vol,delay){
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
  o.connect(g);g.connect(SND_GAIN);o.start(t);o.stop(t+dur+.03)}
 function sfxNoise(dur,vol,delay,freq){
- const ac=SND;if(!ac||!ac.createBuffer)return;const t=ac.currentTime+(delay||0);
- const len=Math.max(1,Math.floor(ac.sampleRate*dur)),buf=ac.createBuffer(1,len,ac.sampleRate),
-  d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const ac=SND,buf=noiseBuffer();if(!ac||!buf)return;const t=ac.currentTime+(delay||0);
  const src=ac.createBufferSource();src.buffer=buf;
- const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||1200;f.Q.value=.8;
  const g=ac.createGain();g.gain.setValueAtTime(vol||.4,t);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(f);f.connect(g);g.connect(SND_GAIN);src.start(t)}
+ const f=sfxFilter(freq||1200,.8);
+ src.connect(g);g.connect(f||SND_GAIN);
+ src.start(t,Math.random()*.5);if(src.stop)src.stop(t+dur+.03)}
+/* crowd reactions: formant-ish voices + noise swell + claps, all
+   synthesized here (no samples). Cheer rises, gasp falls. */
+function sfxCrowdNoise(dur,vol,delay,freq,attack){
+ const ac=SND,buf=noiseBuffer();if(!ac||!buf)return;const t=ac.currentTime+(delay||0);
+ const src=ac.createBufferSource();src.buffer=buf;
+ const g=ac.createGain();g.gain.setValueAtTime(.001,t);
+ g.gain.linearRampToValueAtTime(vol,t+(attack||.12));
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ const f=sfxFilter(freq||1400,.55);
+ src.connect(g);g.connect(f||SND_GAIN);
+ src.start(t,Math.random()*.4);if(src.stop)src.stop(t+dur+.03)}
+function sfxCrowdVoice(f0,f1,dur,vol,delay,formant){
+ const ac=SND;if(!ac)return;const t=ac.currentTime+(delay||0);
+ const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';
+ o.frequency.setValueAtTime(f0,t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(60,f1),t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.05);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ const f=sfxFilter(formant||800,5);
+ o.connect(g);g.connect(f||SND_GAIN);o.start(t);o.stop(t+dur+.03)}
 const SFX={
  select(){sfxTone(660,880,.07,'triangle',.22)},
  hit(){sfxNoise(.13,.55,0,900);sfxTone(160,70,.14,'sine',.6)},
@@ -5799,7 +5861,13 @@ const SFX={
  gmax(){sfxTone(55,110,.8,'sine',.85);sfxNoise(.7,.4,0,240);sfxTone(196,392,.5,'triangle',.25,.15)},
  tera(){[880,1175,1568,2093].forEach((f,i)=>sfxTone(f,f,.3,'sine',.2,i*.08))},
  zpower(){sfxTone(196,784,.45,'sawtooth',.22);sfxNoise(.45,.3,.05,1600)},
- victory(){[523,659,784,1047].forEach((f,i)=>sfxTone(f,f,.3,'triangle',.36,i*.14))},
+ cheer(){sfxCrowdNoise(1.05,.5,0,1500,.16);sfxCrowdNoise(.8,.32,.12,2100,.2);
+  [0,.07,.15,.24,.36,.5].forEach((d,i)=>sfxCrowdVoice(300+i*28,520+i*42,.55,.09,d,760+i*90));
+  [.1,.28,.46,.64].forEach(d=>sfxNoise(.07,.34,d,1900))},
+ gasp(){sfxCrowdNoise(.55,.42,0,950,.05);sfxCrowdNoise(.9,.2,.18,650,.25);
+  [0,.05,.11,.18].forEach((d,i)=>sfxCrowdVoice(430-i*24,240-i*14,.42,.1,d,680+i*70))},
+ victory(){SFX.cheer();
+  [523,659,784,1047].forEach((f,i)=>sfxTone(f,f,.3,'triangle',.36,i*.14))},
  defeat(){[392,330,262,196].forEach((f,i)=>sfxTone(f,f,.34,'triangle',.3,i*.16))}};
 function sfx(name){if(S.sndOn===false||!SFX[name])return false;
  if(!SND&&!audioUnlock())return false;
@@ -5810,7 +5878,8 @@ function sfxEvent(a,fx){
  if(fx&&fx.kind==='residual')return sfx('weak');
  if(c==='-miss')return sfx('miss');
  if(c==='-immune')return sfx('immune');
- if(c==='faint')return sfx('faint');
+ if(c==='faint'){const side=/^(p[12])/.exec(a[1]||'');
+  sfx('faint');return sfx(side&&side[1]===ME()?'gasp':'cheer')}
  if(c==='-heal'&&fx)return sfx('heal');
  if(c==='-boost')return sfx('boost');
  if(c==='-unboost')return sfx('unboost');
@@ -5826,7 +5895,8 @@ function sfxEvent(a,fx){
    Sword/Shield-inspired *vibe* only (crowd claps/chant, driving drums,
    guitar-ish saw riff, brass stabs) -- every melody/rhythm here is
    original, no game notes. Lookahead scheduler (25ms timer, 0.14s
-   horizon) so loops are seamless; scene changes crossfade between
+   horizon, see MUS_HORIZON) so loops are seamless and a move's
+   render cannot starve the scheduler; scene changes crossfade between
    decks; SFX duck the music bus; hidden tab pauses. */
 const MUS_TRACKS={
  menu:{bpm:92,root:48,chords:[[0,4,7,11],[9,0,4,7],[5,9,0,4],[7,11,2,5]],
@@ -5838,7 +5908,13 @@ const MUS_TRACKS={
  chaos:{bpm:152,root:50,chords:[[0,3,7],[10,2,5],[8,0,3],[7,11,2]],
   lead:[12,15,0,12,18,0,15,12, 22,0,19,15,0,12,0,10, 20,0,17,12,0,15,18,0, 19,0,23,0,19,15,12,0],
   bass:[0,0,0,12,0,0,6,0, 10,0,10,0,22,0,10,0, 8,0,8,0,20,0,8,0, 7,0,7,0,19,0,14,12],crowd:1.25,drive:1.25}};
-let MUS_DECKS=[],MUS_TIMER=0,MUS_WANT='menu',MUS_UNLOCKED=false,MUS_HIDDEN=false;
+let MUS_DECKS=[],MUS_TIMER=0,MUS_WANT='menu',MUS_UNLOCKED=false,MUS_HIDDEN=false,
+ MUS_BATTLE_KEY=null,MUS_BATTLE_STARTED=false;
+/* Phase structure (generic stadium-battle shape, original notes):
+   intro (2-bar build) -> main <-> advantage / disadvantage layers ->
+   final (either side down to its last Pokemon, or Dynamax active).
+   Phase changes are bar-quantized in musStep: a KO mid-bar only
+   takes musical effect on the next bar line, never mid-phrase. */
 const musFreq=m=>440*Math.pow(2,(m-69)/12);
 function musicScene(){
  if(S.replay)return S.replay.data&&S.replay.data.gim?'chaos':'battle';
@@ -5854,6 +5930,48 @@ function musicTension(){
    return (ps.length>1&&alive.length===1)||(b[sd].active||[])
     .some(p=>p&&!p.fainted&&(p.volatiles&&p.volatiles.dynamax||p.hp/p.maxhp<=.25))});
  }catch(e){return false}}
+function musFaintedNet(events){
+ const out={p1:new Set(),p2:new Set()};
+ for(const a of events||[]){const m=/^(p[12])[a-d]?:\s*(.*)$/.exec(a&&a[1]||'');
+  if(!m)continue;const id=m[2];
+  if(a[0]==='faint')out[m[1]].add(id);
+  else if(a[0]==='switch'||a[0]==='drag'||a[0]==='-heal')out[m[1]].delete(id)}
+ return{p1:out.p1.size,p2:out.p2.size}}
+function musicCounts(){
+ try{
+  const brought=S.mode==='d'?4:3;
+  if(S.replay){const R=S.replay,f=musFaintedNet((R.ev||[]).slice(0,R.i).map(e=>e.a));
+   return{p1:Math.max(0,brought-f.p1),p2:Math.max(0,brought-f.p2)}}
+  if(S.play&&S.b&&S.b.log){const f=musFaintedNet(logEvents().slice(0,S.play.i).map(e=>e.a));
+   return{p1:Math.max(0,brought-f.p1),p2:Math.max(0,brought-f.p2)}}
+  const b=S.b;if(!b)return{p1:brought,p2:brought};
+  const left=sd=>{const side=b[sd]||{};
+   if(typeof side.pokemonLeft==='number')return side.pokemonLeft;
+   const ps=side.pokemon||[];
+   return ps.length?ps.filter(x=>x&&!x.fainted&&x.hp>0).length:brought};
+  return{p1:left('p1'),p2:left('p2')};
+ }catch(e){return{p1:4,p2:4}}}
+function musicDynamax(){
+ try{
+  const view=S.replay?S.replay.view:S.play?S.play.view:null;
+  if(view)return['p1','p2'].some(sd=>(view[sd]||[]).some(u=>u&&!u.out&&u.dyn));
+  const b=S.b;if(!b||b.ended)return false;
+  return['p1','p2'].some(sd=>((b[sd]||{}).active||[])
+   .some(x=>x&&!x.fainted&&x.volatiles&&x.volatiles.dynamax));
+ }catch(e){return false}}
+function musicStarted(){
+ if(S.replay)return true;
+ const b=S.b;if(!b)return false;
+ return b.turn===undefined||b.turn>=1||!!S.play}
+/* desired phase right now (deck applies it on the next bar line) */
+function musicPhase(deck){
+ if(!deck||deck.scene==='menu')return'menu';
+ if(!musicStarted()||deck.step<16)return'intro';
+ const c=musicCounts(),mine=c[ME()],theirs=c[THEM()];
+ if(musicDynamax()||mine<=1||theirs<=1)return'final';
+ if(mine>theirs)return'advantage';
+ if(mine<theirs)return'disadvantage';
+ return'main'}
 function musNote(deck,midi,t,dur,type,vol,detune){
  const ac=SND;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
  o.type=type||'triangle';o.frequency.setValueAtTime(musFreq(midi),t);
@@ -5864,28 +5982,30 @@ function musNote(deck,midi,t,dur,type,vol,detune){
 function musGuitar(deck,midi,t,dur,vol){
  const ac=SND;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(musFreq(midi),t);
- let head=o;
- if(ac.createWaveShaper){const ws=ac.createWaveShaper();
-  if(!deck._curve){const c=new Float32Array(64);
-   for(let i=0;i<64;i++){const x=i/31.5-1;c[i]=Math.tanh(2.4*x)}deck._curve=c}
-  ws.curve=deck._curve;o.connect(ws);head=ws}
- if(ac.createBiquadFilter){const f=ac.createBiquadFilter();
-  f.type='lowpass';f.frequency.value=2600;f.Q.value=.7;head.connect(f);head=f}
+ if(!deck._gtr){let head=deck.gain;
+  if(ac.createBiquadFilter){const f=ac.createBiquadFilter();
+   f.type='lowpass';f.frequency.value=2600;f.Q.value=.7;f.connect(head);head=f}
+  if(ac.createWaveShaper){const ws=ac.createWaveShaper();
+   const c=new Float32Array(64);
+   for(let i=0;i<64;i++){const x=i/31.5-1;c[i]=Math.tanh(2.4*x)}
+   ws.curve=c;ws.connect(head);head=ws}
+  deck._gtr=head}
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- head.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+dur+.03)}
+ o.connect(g);g.connect(deck._gtr);o.start(t);o.stop(t+dur+.03)}
 function musNoise(deck,t,dur,vol,freq,type){
- const ac=SND;if(!ac||!ac.createBuffer)return;
- const len=Math.max(1,Math.floor(ac.sampleRate*dur)),
-  buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
- const src=ac.createBufferSource();src.buffer=buf;let head=src;
- if(ac.createBiquadFilter){const f=ac.createBiquadFilter();
-  f.type=type||'bandpass';f.frequency.value=freq||1500;f.Q.value=.9;
-  src.connect(f);head=f}
+ const ac=SND,buf=noiseBuffer();if(!ac||!buf)return;
+ const src=ac.createBufferSource();src.buffer=buf;
  const g=ac.createGain();g.gain.setValueAtTime(vol,t);
  g.gain.exponentialRampToValueAtTime(.001,t+dur);
- head.connect(g);g.connect(deck.gain);src.start(t)}
+ let dest=deck.gain;
+ if(ac.createBiquadFilter){deck._nf=deck._nf||{};
+  const k=(type||'bandpass')+'/'+(freq||1500);let f=deck._nf[k];
+  if(!f){f=ac.createBiquadFilter();f.type=type||'bandpass';
+   f.frequency.value=freq||1500;f.Q.value=.9;f.connect(deck.gain);deck._nf[k]=f}
+  dest=f}
+ src.connect(g);g.connect(dest);
+ src.start(t,Math.random()*.5);if(src.stop)src.stop(t+dur+.03)}
 /* crowd chant: formant-ish vocal burst ("hey!") + clap noise */
 function musChant(deck,t,vol){
  const ac=SND;if(!ac)return;
@@ -5893,61 +6013,106 @@ function musChant(deck,t,vol){
   const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';
   o.frequency.setValueAtTime(i?196:185,t);
   o.frequency.exponentialRampToValueAtTime(i?175:165,t+.16);
-  let head=o;
-  if(ac.createBiquadFilter){const f=ac.createBiquadFilter();
-   f.type='bandpass';f.frequency.value=ff;f.Q.value=6;o.connect(f);head=f}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*(i?.5:.8),t+.03);
   g.gain.exponentialRampToValueAtTime(.001,t+.2);
-  head.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+.23)});
+  let dest=deck.gain;
+  if(ac.createBiquadFilter){deck._cf=deck._cf||[];let f=deck._cf[i];
+   if(!f){f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=ff;
+    f.Q.value=6;f.connect(deck.gain);deck._cf[i]=f}
+   dest=f}
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+.23)});
  musNoise(deck,t,.09,vol*.9,1800);musNoise(deck,t+.035,.07,vol*.6,2200)}
+function musKick(deck,t,vol){
+ const ac=SND,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(150,t);
+ o.frequency.exponentialRampToValueAtTime(45,t+.12);
+ g.gain.setValueAtTime(vol||.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);
+ o.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+.16)}
+function musBrass(deck,chord,root,t,dur,vol,oct){
+ chord.forEach(iv=>{musNote(deck,root+(oct||24)+iv,t,dur,'sawtooth',vol,-6);
+  musNote(deck,root+(oct||24)+iv,t,dur,'sawtooth',vol,6)})}
 function musStep(deck){
+ /* Bar-quantized phase change: desired phase is only sampled and
+    applied on a bar line, so layers never switch mid-phrase. A new
+    battle / replay restart / preview->battle start replays the
+    intro from the next bar line too. */
+ if(deck.scene!=='menu'&&deck.step%8===0){
+  if(deck.resetIntro){deck.step=0;deck.resetIntro=false}
+  deck.phase=deck.pendingPhase=musicPhase(deck)}
  const tr=MUS_TRACKS[deck.scene],spb=60/tr.bpm/2,step=deck.step%32,
   bar=(step/8)|0,beat=step%8,t=deck.nextTime,root=tr.root;
  const chord=tr.chords[bar];
- if(beat===0)chord.forEach(iv=>musNote(deck,root+12+iv,t,spb*7.6,'triangle',.045));
- if(tr.lead[step])musNote(deck,root+24+tr.lead[step],t,spb*.92,
-  deck.scene==='menu'?'sine':'square',deck.scene==='menu'?.07:.05);
+ const phase=deck.scene==='menu'?'menu':(deck.phase||'intro');
+ if(beat===0)chord.forEach(iv=>musNote(deck,root+12+iv,t,spb*7.6,'triangle',
+  phase==='disadvantage'?.06:.045));
  const bass=tr.bass[step];
- if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',.16);
- if(tr.drive){
-  if(beat%2===0){/* kick */
-   const ac=SND,o=ac.createOscillator(),g=ac.createGain();
-   o.type='sine';o.frequency.setValueAtTime(150,t);
-   o.frequency.exponentialRampToValueAtTime(45,t+.12);
-   g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);
-   o.connect(g);g.connect(deck.gain);o.start(t);o.stop(t+.16)}
-  if(beat===2||beat===6)musNoise(deck,t,.13,.32,1700); /* snare+clap */
-  musNoise(deck,t,.04,beat%2?.07:.11,7000,'highpass'); /* hats */
-  if(beat===0||beat===3||beat===6)
-   musGuitar(deck,root+chord[0],t,spb*.95,.09*tr.drive);
-  if(beat===0&&(bar===1||bar===3)) /* brass stab */
-   chord.forEach(iv=>{musNote(deck,root+24+iv,t,spb*1.4,'sawtooth',.055,-6);
-    musNote(deck,root+24+iv,t,spb*1.4,'sawtooth',.055,6)});
-  if(beat===4&&(bar%2===0))musChant(deck,t,.11*tr.crowd);
-  if(beat===6&&bar===3)musChant(deck,t,.13*tr.crowd);
+ if(phase==='intro'){
+  const ib=((deck.step%16)/8)|0; /* 2-bar build, loops while previewing */
+  if(beat===0||beat===4||(ib&&beat%2===0))
+   musNote(deck,root-12+chord[0],t,spb*.95,'triangle',.17);
+  if(beat===0||beat===4||(ib&&(beat===2||beat===6)))musKick(deck,t,ib?.52:.42);
+  if(ib){musNoise(deck,t,.04,beat%2?.05:.09,7000,'highpass');
+   if(beat>=4)musNoise(deck,t,.12,.12+(beat-4)*.07,520); /* tom build */
+   if(beat===6||beat===7)musNoise(deck,t,.1,.2,1700);
+   if(beat===6)musBrass(deck,chord,root,t,spb*1.6,.05)}
+  if(beat===4)musChant(deck,t,.1*tr.crowd);
+  if(ib&&beat===6)musChant(deck,t,.13*tr.crowd);
+ }else if(tr.drive){
+  const dark=phase==='disadvantage',fin=phase==='final',adv=phase==='advantage';
+  if(tr.lead[step]&&(!dark||beat%2===0)){
+   musNote(deck,root+(dark?12:24)+tr.lead[step],t,spb*.92,'square',dark?.035:.05);
+   if(fin)musNote(deck,root+36+tr.lead[step],t,spb*.8,'triangle',.026)}
+  if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',dark?.18:.16);
+  if(beat%2===0&&(!dark||beat===0||beat===4))musKick(deck,t);
+  if(fin&&beat===7)musKick(deck,t,.36);
+  if(beat===2||beat===6)musNoise(deck,t,.13,dark?.17:.32,1700); /* snare+clap */
+  if(fin&&(beat===2||beat===6))musNoise(deck,t,.08,.2,2100); /* crowd claps */
+  if(!dark||beat%2===0)musNoise(deck,t,.04,beat%2?.07:.11,7000,'highpass');
+  if(dark){if(beat===0){musGuitar(deck,root+chord[0],t,spb*1.8,.05*tr.drive);
+    musBrass(deck,chord,root,t,spb*6,.026,12)} /* low dark brass */
+   if(beat===4)musNoise(deck,t,.18,.16,420)} /* heartbeat tom */
+  else{
+   if(beat===0||beat===3||beat===6||(fin&&beat===2))
+    musGuitar(deck,root+chord[0],t,spb*.95,.09*tr.drive);
+   if(beat===0&&(fin||bar===1||bar===3))musBrass(deck,chord,root,t,spb*1.4,.055);
+   if(fin&&beat===4&&(bar===1||bar===3))musBrass(deck,chord,root,t,spb*1.2,.048);
+   if(adv){ /* bright sparkle arp + extra chant */
+    musNote(deck,root+36+chord[beat%chord.length],t,spb*.7,'triangle',.03);
+    if(beat===0)musChant(deck,t,.09*tr.crowd)}
+   if(fin){if(beat%2===0)musChant(deck,t,(beat===4?.13:.1)*tr.crowd);
+    if(beat===0)musNote(deck,root+36+chord[0],t,spb*3,'sawtooth',.024)}
+   else if(beat===4&&(bar%2===0))musChant(deck,t,.11*tr.crowd);
+   if(!fin&&beat===6&&bar===3)musChant(deck,t,.13*tr.crowd);
+  }
  }else{
+  if(tr.lead[step])musNote(deck,root+24+tr.lead[step],t,spb*.92,'sine',.07);
+  if(bass||beat%2===0)musNote(deck,root-12+(bass||chord[0]),t,spb*.9,'triangle',.16);
   if(beat===2||beat===6)musNoise(deck,t,.08,.07,1900); /* soft lobby claps */
   if(beat===0&&bar===2)musChant(deck,t,.035);
  }
- if(deck.scene!=='menu'&&musicTension()){
+ if(deck.scene!=='menu'&&phase!=='intro'&&phase!=='final'&&musicTension()){
   musNoise(deck,t+spb/2,.035,.09,8000,'highpass');
   if(beat%2===0)musNote(deck,root+36+chord[0],t,spb*.8,'sawtooth',.028);
   if(beat===0)musChant(deck,t,.09);
   if(beat===4)musNoise(deck,t,.16,.2,500); /* tom */
  }
  deck.step++;deck.nextTime+=spb}
+const MUS_HORIZON=.85; /* schedule ~0.85s ahead: a move's playback
+   render/FX can block the main thread well past the old 0.14s
+   horizon, which was the audible stutter on using a move */
 function musTick(){
  if(!SND||MUS_HIDDEN)return;
- const horizon=SND.currentTime+.14;
+ const horizon=SND.currentTime+MUS_HORIZON;
  MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
  for(const deck of MUS_DECKS){
-  if(deck.nextTime<SND.currentTime-.25)deck.nextTime=SND.currentTime+.03;
+  if(deck.nextTime<SND.currentTime-.05)deck.nextTime=SND.currentTime+.03;
   while(deck.nextTime<horizon&&!deck.dead)musStep(deck)}}
 function musStartDeck(scene){
  const gain=SND.createGain();gain.gain.setValueAtTime(0,SND.currentTime);
  gain.gain.linearRampToValueAtTime(1,SND.currentTime+.8);
  gain.connect(MUS_BUS);
- const deck={scene,gain,step:0,nextTime:SND.currentTime+.05,dead:false};
+ const deck={scene,gain,step:0,nextTime:SND.currentTime+.05,dead:false,
+  phase:scene==='menu'?'menu':'intro',pendingPhase:scene==='menu'?'menu':'intro'};
  MUS_DECKS.push(deck);return deck}
 function musFadeOut(deck){
  if(deck.dead)return;deck.dead=true;
@@ -5962,20 +6127,29 @@ function musicSync(){
  if(S.musOn===false||!MUS_UNLOCKED||MUS_HIDDEN){if(S.musOn===false)musicStop();return false}
  if(!audioUnlock())return false;
  if(MUS_GAIN)MUS_GAIN.gain.value=musVolClean(S.musVol)*.32;
- const active=MUS_DECKS.find(d=>!d.dead);
+ let active=MUS_DECKS.find(d=>!d.dead);
+ if(MUS_WANT!=='menu'){
+  const key=S.replay||S.b,started=musicStarted();
+  if(active&&active.scene===MUS_WANT&&
+   (key!==MUS_BATTLE_KEY||(started&&!MUS_BATTLE_STARTED)))
+   active.resetIntro=true; /* new battle: intro again, next bar line */
+  MUS_BATTLE_KEY=key;MUS_BATTLE_STARTED=started;
+ }else{MUS_BATTLE_KEY=null;MUS_BATTLE_STARTED=false}
  if(!active||active.scene!==MUS_WANT){
   MUS_DECKS.filter(d=>!d.dead).forEach(musFadeOut);
   MUS_DECKS=MUS_DECKS.filter(d=>!d.dead);
-  musStartDeck(MUS_WANT)}
+  active=musStartDeck(MUS_WANT)}
+ if(MUS_WANT!=='menu')active.pendingPhase=musicPhase(active);
  if(!MUS_TIMER&&typeof setInterval==='function')
-  MUS_TIMER=setInterval(musTick,25);
+  MUS_TIMER=setInterval(musTick,50);
  musTick();return true}
 function musicDuck(level){
  if(!SND||!MUS_BUS||S.musOn===false)return;
  try{const t=SND.currentTime,g=MUS_BUS.gain;
-  if(g.cancelScheduledValues)g.cancelScheduledValues(t);
-  g.setValueAtTime(Math.min(g.value||1,level),t);
-  g.linearRampToValueAtTime(1,t+.38)}catch(e){}}
+  if(g.setTargetAtTime){ /* smooth exponential duck + release, no zipper */
+   g.setTargetAtTime(level,t,.03);g.setTargetAtTime(1,t+.2,.14)}
+  else{g.setValueAtTime(Math.min(g.value||1,level),t);
+   g.linearRampToValueAtTime(1,t+.38)}}catch(e){}}
 function musicUnlock(){MUS_UNLOCKED=true;audioUnlock();return musicSync()}
 function musicVisibility(){
  MUS_HIDDEN=typeof document!=='undefined'&&!!document.hidden;
@@ -6142,7 +6316,7 @@ function rpView(){
  const head=side=>`<span class="playerhead side-${side}">${sideBadge(side)}<span class="playername">${esc(playerLabel(side))}</span></span>`;
  const pct=R.ev.length?Math.round(R.i/R.ev.length*100):100;
  return`<div class="arena replaywrap${d.gim?' gim':''}">
- <div class="bar top battlehead">${head(THEM())}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:view.turn||1}))}</span><span class="dim">${TT('對戰重播')}</span></span>${head(ME())}${fsBtnHTML('fsbtn-battle')}</div>
+ <div class="bar top battlehead">${head(THEM())}<span class="turnstack"><span class="turnno">${esc(TT('第 {n} 回合',{n:view.turn||1}))}</span><span class="dim">${TT('對戰重播')} · ${R.done?TT('重播完咗'):esc(TT('共 {n} 回合',{n:d.turns}))} · ${esc(rpKindText(d))}</span></span>${head(ME())}${fsBtnHTML('fsbtn-battle')}</div>
  <div class="scene">${fieldFx}${row(THEM(),true)}${row(ME(),false)}</div>
  <div class="condbar">${condChipsHTML(view)}</div>
  <div class="log" aria-live="polite">${logHTML(R.i)}</div>
@@ -6155,7 +6329,6 @@ function rpView(){
   <button data-a="replayrestart">${TT('由頭播')}</button>
   <button data-a="replayshare" data-v="${esc(d.id)}">${TT('分享')}</button>
   <button data-a="replayexit">${TT('離開重播')}</button>
-  <span class="dim">${R.done?TT('重播完咗'):esc(TT('共 {n} 回合',{n:d.turns}))} · ${esc(rpKindText(d))}</span>
  </div>${S.rpShare&&S.rpShare.id===d.id?rpShareHTML():''}${monInfoHTML(view)}</div>`}
 async function rpImport(raw,open){
  const r=await rpParseCode(raw);
@@ -6414,7 +6587,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='1ac247a68feb';
+const CHAMP_BUILD='939816d7e060';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
