@@ -2493,6 +2493,17 @@ html[data-gm-theme=sakura] body{background:linear-gradient(180deg,#500f2e,#9d174
 html[data-gm-plate=sky] .hud{border-color:#7dd3fc;box-shadow:0 0 14px rgba(56,189,248,.5)}html[data-gm-plate=violet] .hud{border-color:#c4b5fd;box-shadow:0 0 14px rgba(167,139,250,.55)}html[data-gm-plate=crimson] .hud{border-color:#fda4af;box-shadow:0 0 14px rgba(244,63,94,.55)}html[data-gm-plate=mint] .hud{border-color:#5eead4;box-shadow:0 0 14px rgba(45,212,191,.5)}html[data-gm-plate=champion] .hud{border-color:#ffd84d;box-shadow:0 0 0 2px #111827,0 0 18px rgba(255,216,77,.65)}
 .resultconfetti.gm-victory-petals i{border-radius:80% 0 80% 0;background:#f9a8d4!important}.resultconfetti.gm-victory-bubbles i{border-radius:50%;background:rgba(165,243,252,.75)!important;box-shadow:inset 0 0 4px #fff}.resultconfetti.gm-victory-lightning i{width:4px;height:20px;background:#fde047!important;box-shadow:0 0 10px #facc15}.resultconfetti.gm-victory-crown i{background:#ffd84d!important;box-shadow:0 0 10px rgba(255,216,77,.9)}
 .gmtitle{display:inline-block;margin-top:3px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:950;color:#fff;background:linear-gradient(100deg,#334155,#64748b);border:1px solid rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.specmedal{display:inline-grid;place-items:center;vertical-align:-7px;flex:none;line-height:0}
+.specmedal svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.specmedal.sm svg{width:20px;height:20px}.specmedal.md svg{width:34px;height:34px}.specmedal.lg svg{width:48px;height:48px}
+.specmedallegend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.specmedallegend figure{margin:0;text-align:center;font-size:12px;min-width:56px}
+.specmedallegend figcaption{margin-top:2px;font-weight:800}
+.specmedallegend small{display:block;opacity:.75;font-weight:600}
+.gmtoastmedals{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pfach span.specchip{display:inline-flex;align-items:center;gap:5px}
+.specequip{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+.gmtitle-speclegend{background:linear-gradient(100deg,#111827,#6d28d9 45%,#b45309);border-color:#ffd84d;color:#ffe58a}
 .gmtitle-rising{background:linear-gradient(100deg,#166534,#22c55e)}.gmtitle-tactician{background:linear-gradient(100deg,#1e3a8a,#3b82f6)}.gmtitle-streak{background:linear-gradient(100deg,#7f1d1d,#ea580c)}.gmtitle-specialist{background:linear-gradient(100deg,#854d0e,#eab308)}.gmtitle-legend{background:linear-gradient(100deg,#4c1d95,#9333ea)}.gmtitle-champion{background:linear-gradient(100deg,#111827,#713f12 60%,#b45309);border-color:#ffd84d;color:#ffe58a}
 .pfbanner{padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.35);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .pfbanner-sakura{background:linear-gradient(100deg,#831843,#ec4899,#f9a8d4)}.pfbanner-ocean{background:linear-gradient(100deg,#172554,#0891b2,#67e8f9)}.pfbanner-volcano{background:linear-gradient(100deg,#1c0a0a,#dc2626,#f59e0b)}.pfbanner-galaxy{background:linear-gradient(100deg,#111827,#7c3aed,#db2777)}.pfbanner-champion{background:linear-gradient(100deg,#030712,#713f12 60%,#b45309);border-color:#ffd84d}
@@ -5113,6 +5124,45 @@ const GM_ACH=[
 const GM_SPEC_TIERS=[[10,'熟手','Adept','熟練',500,100],[25,'專精','Specialist','専門',1000,200],
  [50,'專精大師','Specialty master','専門マスター',2000,400],[100,'傳說專精','Legendary specialist','伝説の専門',5000,1000]];
 const GM_SPEC_WIN=[50,'常勝專精','Winning specialist','常勝専門',3000,600];
+const gmSpecTierName=t=>t===5?gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3]):
+ (GM_SPEC_TIERS[t-1]?gmT(GM_SPEC_TIERS[t-1][1],GM_SPEC_TIERS[t-1][2],GM_SPEC_TIERS[t-1][3]):'');
+/* Original inline-SVG specialty medals, one design per tier:
+   1 bronze star, 2 silver shield, 3 gold crown,
+   4 prismatic winged diamond (legendary), 5 crimson trophy (50 wins).
+   Static shapes only, no official assets, no animation. */
+const GM_SPEC_MEDALS=[null,
+ {main:'#c47b3a',light:'#f0b27a',dark:'#7c4a1e',rib:'#2563eb',rib2:'#1e3a8a',
+  icon:'<polygon points="24,19 26.2,25.2 32.8,25.4 27.6,29.4 29.4,35.8 24,32.2 18.6,35.8 20.4,29.4 15.2,25.4 21.8,25.2" fill="#fff7ed" stroke="#7c4a1e" stroke-width="1.4" stroke-linejoin="round"/>'},
+ {main:'#b8c4d4',light:'#f8fafc',dark:'#64748b',rib:'#0d9488',rib2:'#134e4a',
+  icon:'<path d="M24 18 L33 21.5 V28.5 C33 34 29 37.5 24 39.5 C19 37.5 15 34 15 28.5 V21.5 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/><polygon points="24,22.5 25.4,26.4 29.5,26.6 26.3,29 27.4,33 24,30.8 20.6,33 21.7,29 18.5,26.6 22.6,26.4" fill="#0d9488"/>'},
+ {main:'#f2b01e',light:'#fde68a',dark:'#92400e',rib:'#7c3aed',rib2:'#4c1d95',
+  icon:'<path d="M15.5 34.5 L13.5 22.5 L20 28 L24 19.5 L28 28 L34.5 22.5 L32.5 34.5 Z" fill="#fffbeb" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/><rect x="15.5" y="34.5" width="17" height="3.4" rx="1.4" fill="#92400e"/><circle cx="24" cy="29.5" r="2.3" fill="#dc2626"/>'},
+ {main:'#8b5cf6',light:'#f0abfc',dark:'#312e81',rib:'#db2777',rib2:'#1d4ed8',
+  icon:'<path d="M13 27 C7 25 4.5 20.5 5 15.5 C9 18 12.5 18.5 15 18 C13.8 21 13.4 24 13 27 Z" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3" stroke-linejoin="round"/><path d="M35 27 C41 25 43.5 20.5 43 15.5 C39 18 35.5 18.5 33 18 C34.2 21 34.6 24 35 27 Z" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.3" stroke-linejoin="round"/><polygon points="24,16.5 32.5,25.5 24,40.5 15.5,25.5" fill="#fdf4ff" stroke="#6d28d9" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 25.5 H32.5 M24 16.5 L20 25.5 L24 40.5 L28 25.5 Z" fill="none" stroke="#c026d3" stroke-width="1.2"/><polygon points="11,8 12,11 15,12 12,13 11,16 10,13 7,12 10,11" fill="#fde047"/><polygon points="37,6 37.8,8.6 40.5,9.4 37.8,10.2 37,12.8 36.2,10.2 33.5,9.4 36.2,8.6" fill="#fde047"/>'},
+ {main:'#dc2626',light:'#fca5a5',dark:'#7f1d1d',rib:'#111827',rib2:'#b45309',
+  icon:'<path d="M17 19 H31 V25 C31 30 28 33 24 33 C20 33 17 30 17 25 Z" fill="#fff7ed" stroke="#7f1d1d" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 21 C13.5 21 12.5 26.5 17.5 28 M31 21 C34.5 21 35.5 26.5 30.5 28" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/><rect x="22.6" y="33" width="2.8" height="3.6" fill="#7f1d1d"/><rect x="18.5" y="36.6" width="11" height="3" rx="1.2" fill="#fbbf24" stroke="#92400e"/><polygon points="24,21.5 25.1,24.6 28.4,24.8 25.8,26.8 26.7,30 24,28.2 21.3,30 22.2,26.8 19.6,24.8 22.9,24.6" fill="#dc2626"/>'}];
+function gmSpecMedalHTML(tier,size){const m=GM_SPEC_MEDALS[tier];if(!m)return'';
+ const name=gmSpecTierName(tier);
+ return `<span class="specmedal ${size||'md'}" role="img" aria-label="${esc(name)}" title="${esc(name)}"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="15,1 21.5,1 24,17 18.5,13.5 13,17.5" fill="${m.rib}"/><polygon points="33,1 26.5,1 24,17 29.5,13.5 35,17.5" fill="${m.rib2}"/><circle cx="24" cy="29" r="15.5" fill="${m.main}" stroke="${m.dark}" stroke-width="2"/><circle cx="24" cy="29" r="12" fill="${m.light}" opacity=".55"/><circle cx="24" cy="29" r="12" fill="none" stroke="${m.dark}" stroke-width="1" stroke-dasharray="2.5 2.5"/>${m.icon}</svg></span>`}
+/* Legendary specialty title: value 'spec:<species>', unlocked at
+   100 battles with that species, equippable like a shop title. */
+const gmSpecTitleSp=v=>{const m=/^spec:([a-z0-9]+)$/.exec(String(v||''));
+ return m&&typeof D!=='undefined'&&D&&D.species&&D.species[m[1]]?m[1]:''};
+const gmSpecTitleName=sp=>{const d=(D&&D.species[sp])||{};
+ return gmT((d.zh||sp)+'傳說專精',(d.en||sp)+' Legendary Specialist',
+  ((typeof JA_NAMES!=='undefined'&&JA_NAMES.species[sp])||d.en||sp)+'伝説の専門')};
+const gmSpecLegendTitles=g=>Object.entries(g.specUse).filter(([,u])=>u[0]>=100)
+ .sort((a,b)=>b[1][0]-a[1][0]).map(([sp])=>sp);
+function gmEquipSpecTitle(sp){const g=gmOf();
+ if(!D.species[sp]||!(g.specUse[sp]&&g.specUse[sp][0]>=100))return false;
+ const v='spec:'+sp,off=g.cos.title===v;
+ g.cos.title=off?'':v;
+ S.msg=off?gmT('除下咗稱號。','Title removed.','称号を外しました。')
+  :gmT('裝備咗稱號：','Title equipped: ','称号を装備：')+gmSpecTitleName(sp);
+ S.game=g;save();try{frAnnounce(true);lbPublish(true)}catch(e){}return true}
+function gmToastHTML(){if(!S.gmToast)return'';
+ const medals=(S.gmToastMedals||[]).map(t=>gmSpecMedalHTML(t,'lg')).join('');
+ return `<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${medals?`<span class="gmtoastmedals">${medals}</span>`:''}${esc(S.gmToast)}</p>`}
 const gmSpName=sp=>{const d=D.species[sp]||{};return uiLang()==='en'?d.en||sp:uiLang()==='ja'?(JA_NAMES.species[sp]||d.en||sp):d.zh||sp};
 function gmSpecSeed(g){if(g.specSeeded)return false;g.specSeeded=true;
  if(Object.keys(g.specUse).length)return false;
@@ -5132,13 +5182,14 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   return{key:typeof q.key==='string'?q.key:'',prog,
    claimed:[...new Set(Array.isArray(q.claimed)?q.claimed:[])].filter(k=>defs.some(d=>d[0]===k))}};
  const owned=[...new Set(Array.isArray(o.owned)?o.owned:[])].filter(id=>GM_SHOP.some(i=>i[0]===id));
+ const specUse=(()=>{const out={},src=o.specUse&&typeof o.specUse==='object'&&!Array.isArray(o.specUse)?o.specUse:{};
+   for(const[sp,v]of Object.entries(src)){if((typeof D!=='undefined'&&D&&D.species&&!D.species[sp])||!Array.isArray(v))continue;
+    const n=num(v[0],999999),w=Math.min(n,num(v[1],999999));if(n)out[sp]=[n,w]}return out})();
  const cos=o.cos&&typeof o.cos==='object'?o.cos:{};
  const pick=(type,fallback)=>{const it=GM_SHOP.find(i=>i[1]===type&&i[2]===cos[type]&&owned.includes(i[0]));return it?it[2]:fallback};
  return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
   ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
-  specUse:(()=>{const out={},src=o.specUse&&typeof o.specUse==='object'&&!Array.isArray(o.specUse)?o.specUse:{};
-   for(const[sp,v]of Object.entries(src)){if((typeof D!=='undefined'&&D&&D.species&&!D.species[sp])||!Array.isArray(v))continue;
-    const n=num(v[0],999999),w=Math.min(n,num(v[1],999999));if(n)out[sp]=[n,w]}return out})(),
+  specUse,
   specAch:[...new Set(Array.isArray(o.specAch)?o.specAch:[])].filter(id=>{
    const m=/^([a-z0-9]+):([1-5])$/.exec(String(id));return m&&(typeof D==='undefined'||!D||!D.species||!!D.species[m[1]])}),
   specSeeded:o.specSeeded===true,
@@ -5147,7 +5198,8 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
     const avPick=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v&&owned.includes(i[0]))?v:'';
     return{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default'),
      avbg:avPick('avbg',av.bg),avframe:avPick('avframe',av.frame),
-     title:pick('title',''),banner:pick('banner',''),vs:pick('vs',''),specfx:pick('specfx','')}})(),
+     title:(()=>{const sp=gmSpecTitleSp(cos.title);
+       return sp&&specUse[sp]&&specUse[sp][0]>=100?'spec:'+sp:pick('title','')})(),banner:pick('banner',''),vs:pick('vs',''),specfx:pick('specfx','')}})(),
   totals:{play:num(o.totals&&o.totals.play,999999),win:num(o.totals&&o.totals.win,999999),mega:num(o.totals&&o.totals.mega,999999),claims:num(o.totals&&o.totals.claims,999999),streak:num(o.totals&&o.totals.streak,9999),bestStreak:num(o.totals&&o.totals.bestStreak,9999),doubles:num(o.totals&&o.totals.doubles,999999),ranked:num(o.totals&&o.totals.ranked,999999),chaos:num(o.totals&&o.totals.chaos,999999)}}}
 const GM_CLEANED=new WeakSet();
 function gmOf(){if(!S.game||!GM_CLEANED.has(S.game)){S.game=gmClean(S.game);GM_CLEANED.add(S.game)}const g=S.game,dk=gmDayKey(),wk=gmWeekKey();
@@ -5173,20 +5225,22 @@ function gmAchProg(id,g){const st=typeof statsOf==='function'?statsOf():{cpu:{w:
   level10:[gmLevel(g.xp),10],level20:[gmLevel(g.xp),20],level30:[gmLevel(g.xp),30],
   spec25:[specMax,25],spec100:[specMax,100],spec5:[spec25,5]}[id]||null}
 function gmAchMet(id,g){const p=gmAchProg(id,g);return!!p&&p[0]>=p[1]}
-function gmCheckAch(){const g=gmOf(),newOnes=[],lines=[];gmSpecSeed(g);
+function gmCheckAch(){const g=gmOf(),newOnes=[],lines=[],medals=[];gmSpecSeed(g);
  for(const a of GM_ACH)if(!g.ach.includes(a[0])&&gmAchMet(a[0],g)){
   g.ach.push(a[0]);newOnes.push(a);try{rkOf().vp+=a[5]}catch(e){}g.xp+=100;
   lines.push(gmT('成就解鎖：','Achievement unlocked: ','実績解除：')+gmT(a[2],a[3],a[4])+' +'+a[5]+' VP')}
  for(const[sp,u]of Object.entries(g.specUse)){
   GM_SPEC_TIERS.forEach((t,i)=>{const id=sp+':'+(i+1);
-   if(u[0]>=t[0]&&!g.specAch.includes(id)){g.specAch.push(id);
+   if(u[0]>=t[0]&&!g.specAch.includes(id)){g.specAch.push(id);medals.push(i+1);
     try{rkOf().vp+=t[4]}catch(e){}g.xp+=t[5];
-    lines.push(gmT('專精解鎖：','Specialty unlocked: ','専門解除：')+gmSpName(sp)+' '+gmT(t[1],t[2],t[3])+' +'+t[4]+' VP')}});
+    lines.push(gmT('專精解鎖：','Specialty unlocked: ','専門解除：')+gmSpName(sp)+' '+gmT(t[1],t[2],t[3])+' +'+t[4]+' VP');
+    if(i===3)lines.push(gmT('解鎖稱號：','Title unlocked: ','称号解除：')+gmSpecTitleName(sp)+
+     gmT('（去商店「稱號」或者 Profile 裝備）',' (equip it under Shop → Titles or your profile)','（ショップ「称号」かプロフィールで装備）'))}});
   const wid=sp+':5';
-  if(u[1]>=GM_SPEC_WIN[0]&&!g.specAch.includes(wid)){g.specAch.push(wid);
+  if(u[1]>=GM_SPEC_WIN[0]&&!g.specAch.includes(wid)){g.specAch.push(wid);medals.push(5);
    try{rkOf().vp+=GM_SPEC_WIN[4]}catch(e){}g.xp+=GM_SPEC_WIN[5];
    lines.push(gmT('專精解鎖：','Specialty unlocked: ','専門解除：')+gmSpName(sp)+' '+gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3])+' +'+GM_SPEC_WIN[4]+' VP')}}
- if(lines.length)S.gmToast=lines.join('\n');
+ if(lines.length){S.gmToast=lines.join('\n');S.gmToastMedals=medals}
  return newOnes}
 function gmRecord(result){const g=gmOf(),log=(S.b&&S.b.log)||[],me=ME();
  const mega=log.some(l=>new RegExp('^\\|-mega\\|'+me+'[a-d]?:').test(l))?1:0;
@@ -5261,10 +5315,14 @@ const gmSceneClass=()=>{const bg=gmOf().cos.bg;return bg==='stadium'?'':'gm-bg-'
 const gmVictoryClass=()=>{const v=gmOf().cos.victory;return v==='default'?'':'gm-victory-'+v};
 const gmVsClass=()=>{const v=gmOf().cos.vs;return v?' gm-vs-'+v:''};
 const gmBannerClass=v=>v?' pfbanner pfbanner-'+v:'';
-function gmCosName(type,value){const it=GM_SHOP.find(i=>i[1]===type&&i[2]===value);
+function gmCosName(type,value){if(type==='title'){const sp=gmSpecTitleSp(value);
+  if(sp)return gmSpecTitleName(sp)}
+ const it=GM_SHOP.find(i=>i[1]===type&&i[2]===value);
  return it?gmT(it[3],it[4],it[5]).replace(/稱號$| title$|称号$/,''):''}
-function gmTitleHTML(value){const n=gmCosName('title',value===undefined?gmOf().cos.title:value);
- return n?`<span class="gmtitle gmtitle-${esc(value===undefined?gmOf().cos.title:value)}">${esc(n)}</span>`:''}
+function gmTitleHTML(value){const v=value===undefined?gmOf().cos.title:value,n=gmCosName('title',v);
+ if(!n)return'';
+ const sp=gmSpecTitleSp(v);
+ return `<span class="gmtitle gmtitle-${sp?'speclegend':esc(v)}">${sp?gmSpecMedalHTML(4,'sm')+' ':''}${esc(n)}</span>`}
 
 /* ---------- trainer avatar ---------- */
 function avCleanOwn(x,owned,friendFrame,adminFrame){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
@@ -5566,7 +5624,7 @@ function gmHubHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp);
  <div class="gmxp" role="img" aria-label="XP ${lp.cur}/${lp.need}"><i style="width:${lp.pct}%"></i></div>
  <div class="dim" style="color:#dbeafe">XP ${lp.cur}/${lp.need}</div></div>
 </div></section>
- ${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
+ ${gmToastHTML()}`}
 function gmMissionHTML(kind,defs,title){const g=gmOf(),per=g[kind];
  return`<section class="card gmcard"><h2>${title}</h2>${defs.map(d=>{
   const cur=Math.min(per.prog[d[0]]||0,d[4]),done=cur>=d[4],claimed=per.claimed.includes(d[0]);
@@ -5576,10 +5634,11 @@ function gmMissionHTML(kind,defs,title){const g=gmOf(),per=g[kind];
   <button data-a="gmclaim" data-v="${kind}:${d[0]}" ${done&&!claimed?'':'disabled'}>${claimed?gmT('已領','Claimed','受取済'):gmT('領獎','Claim','受け取る')}</button></div>`}).join('')}</section>`}
 function gmSpecHTML(g){const top=gmSpecTop(g,12);
  return`<h3>⭐ ${gmT('Pokémon 專精','Pokémon specialties','ポケモン専門')}</h3>
- <p class="dim">${gmT('同一隻小精靈出戰 10／25／50／100 場，逐級解鎖熟手、專精、專精大師、傳說專精；同一隻贏夠 50 場再有常勝專精。','Use one Pokémon for 10/25/50/100 battles to unlock Adept, Specialist, Specialty master and Legendary specialist; 50 wins with one Pokémon earns Winning specialist.','同じポケモンで10／25／50／100戦すると熟練・専門・専門マスター・伝説の専門が解除され、50勝で常勝専門になります。')}</p>
+ <p class="dim">${gmT('同一隻小精靈出戰 10／25／50／100 場，逐級解鎖熟手、專精、專精大師、傳說專精獎章；同一隻贏夠 50 場再有常勝專精獎章。打夠 100 場仲會解鎖「{小精靈}傳說專精」稱號，可以裝備。','Use one Pokémon for 10/25/50/100 battles to unlock the Adept, Specialist, Specialty master and Legendary specialist medals; 50 wins with one Pokémon earns the Winning specialist medal. At 100 battles you also unlock an equippable “{Pokémon} Legendary Specialist” title.','同じポケモンで10／25／50／100戦すると熟練・専門・専門マスター・伝説の専門メダルが解除され、50勝で常勝専門メダルになります。100戦で「{ポケモン}伝説の専門」称号も解除され、装備できます。')}</p>
+ <div class="specmedallegend">${[1,2,3,4,5].map(t=>`<figure>${gmSpecMedalHTML(t,'lg')}<figcaption>${esc(gmSpecTierName(t))}<small>${t===5?gmT('贏 50 場','50 wins','50勝'):gmT('出戰 {n} 場','{n} battles','{n}戦').replace('{n}',GM_SPEC_TIERS[t-1][0])}</small></figcaption></figure>`).join('')}</div>
  ${top.length?top.map(([sp,u])=>{const tier=gmSpecTierOf(u[0]),next=GM_SPEC_TIERS[tier],
    badge=tier?gmT(GM_SPEC_TIERS[tier-1][1],GM_SPEC_TIERS[tier-1][2],GM_SPEC_TIERS[tier-1][3]):'';
-  return`<div class="gmach"><span>${sprite(sp,'spr-list')}</span><div class="grow"><b>${esc(gmSpName(sp))}</b>${badge?` <span class="pfach"><span>⭐ ${esc(badge)}</span></span>`:''}${u[1]>=GM_SPEC_WIN[0]?` <span class="pfach"><span>🏆 ${esc(gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3]))}</span></span>`:''}
+  return`<div class="gmach"><span>${sprite(sp,'spr-list')}</span><div class="grow"><b>${esc(gmSpName(sp))}</b>${badge?` <span class="pfach"><span class="specchip">${gmSpecMedalHTML(tier,'sm')}${esc(badge)}</span></span>`:''}${u[1]>=GM_SPEC_WIN[0]?` <span class="pfach"><span class="specchip">${gmSpecMedalHTML(5,'sm')}${esc(gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3]))}</span></span>`:''}${u[0]>=100?` <button class="specequip" data-a="gmspectitle" data-v="${sp}">${g.cos.title==='spec:'+sp?gmT('用緊稱號 · 除下','Title equipped · Remove','称号装備中・外す'):gmT('裝備「{t}」稱號','Equip “{t}” title','「{t}」称号を装備').replace('{t}',gmSpecTitleName(sp))}</button>`:''}
   <div class="dim">${esc(gmT('出戰 {n} 場 · 贏 {w} 場','{n} battles · {w} wins','{n}戦 · {w}勝').replace('{n}',u[0]).replace('{w}',u[1]))}${next?' · '+esc(gmT('下一級 {t}：{n}/{target}','Next {t}: {n}/{target}','次 {t}：{n}/{target}').replace('{t}',gmT(next[1],next[2],next[3])).replace('{n}',u[0]).replace('{target}',next[0])):''}</div>
   ${next?`<div class="gmbar"><i style="width:${Math.min(100,Math.round(u[0]*100/next[0]))}%"></i></div>`:''}</div></div>`}).join('')
  :`<p class="dim">${gmT('未有紀錄，打一場就會開始計。','No record yet — play a battle to start counting.','まだ記録がありません。対戦すると数え始めます。')}</p>`}`}
@@ -5598,7 +5657,13 @@ function gmShopHTML(){const g=gmOf(),R=rkOf();
   const owned=g.owned.includes(it[0]),equipped=g.cos[type]===it[2];
   return`<div class="gmshopitem"><span class="gmswatch" style="background:${it[7]}" aria-hidden="true"></span>
   <div class="grow"><b>${esc(gmT(it[3],it[4],it[5]))}</b><div class="dim">${it[6]} VP</div></div>
-  <button data-a="${owned?'gmequip':'gmbuy'}" data-v="${it[0]}" ${(equipped&&!['title','banner','vs','specfx'].includes(type))||(!owned&&R.vp<it[6])?'disabled':''}>${equipped?(['title','banner','vs','specfx'].includes(type)?gmT('用緊 · 除下','Equipped · Remove','装備中・外す'):gmT('用緊','Equipped','装備中')):owned?gmT('裝備','Equip','装備'):gmT('購買','Buy','購入')}</button></div>`}).join('')}`).join('')}</section>`}
+  <button data-a="${owned?'gmequip':'gmbuy'}" data-v="${it[0]}" ${(equipped&&!['title','banner','vs','specfx'].includes(type))||(!owned&&R.vp<it[6])?'disabled':''}>${equipped?(['title','banner','vs','specfx'].includes(type)?gmT('用緊 · 除下','Equipped · Remove','装備中・外す'):gmT('用緊','Equipped','装備中')):owned?gmT('裝備','Equip','装備'):gmT('購買','Buy','購入')}</button></div>`}).join('')}${type==='title'?gmSpecTitleShopHTML(g):''}`).join('')}</section>`}
+function gmSpecTitleShopHTML(g){const list=gmSpecLegendTitles(g);
+ if(!list.length)return `<p class="dim">${gmSpecMedalHTML(4,'sm')} ${gmT('同一隻小精靈打夠 100 場，會解鎖「{小精靈}傳說專精」稱號，喺呢度裝備。','Use one Pokémon for 100 battles to unlock its “{Pokémon} Legendary Specialist” title to equip here.','同じポケモンで100戦すると「{ポケモン}伝説の専門」称号が解除され、ここで装備できます。')}</p>`;
+ return list.map(sp=>{const equipped=g.cos.title==='spec:'+sp;
+  return `<div class="gmshopitem"><span>${gmSpecMedalHTML(4,'lg')}</span>
+  <div class="grow"><b>${esc(gmSpecTitleName(sp))}</b><div class="dim">${esc(gmT('已解鎖 · 出戰 {n} 場','Unlocked · {n} battles','解除済 · {n}戦').replace('{n}',g.specUse[sp][0]))}</div></div>
+  <button data-a="gmspectitle" data-v="${sp}">${equipped?gmT('用緊 · 除下','Equipped · Remove','装備中・外す'):gmT('裝備','Equip','装備')}</button></div>`}).join('')}
 
 function gmClaimable(){return gmClaimableList().length}
 function gmMenuHTML(){const claim=gmClaimable(),t=['missions','ach','shop'].includes(S.gmTab)?S.gmTab:'missions';
@@ -5659,7 +5724,7 @@ function gmLobbyHTML(compact,panel){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp)
    <div class="gmshowgrid">${show.map(mon).join('')}</div>
   </div>`:''}
  ${compact?gmHomeNavHTML():gmMenuHTML()}
- </section>${S.gmToast?`<p class="card msgcard gmtoast" role="status" style="white-space:pre-line;margin-top:10px">${esc(S.gmToast)}</p>`:''}`}
+ </section>${gmToastHTML()}`}
 /* ---------- profiles: own + friend (Xavier) ---------- */
 const pfDate=t=>t?new Date(t).toLocaleDateString(
  uiLang()==='en'?'en-GB':uiLang()==='ja'?'ja-JP':'zh-HK',
@@ -5716,7 +5781,7 @@ function pfOwnHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),st=statsOf();
   <div class="pfcell"><b>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</b>
    ${ach.length?`<span class="pfach">${ach.slice(0,6).map(a=>`<span>${a[1]} ${esc(gmT(a[2],a[3],a[4]))}</span>`).join('')}</span>`:`<span class="dim">${gmT('未解鎖成就','None unlocked yet','まだありません')}</span>`}</div>
   ${mu?`<div class="pfcell"><b>📊 ${gmT('常用小精靈','Most-used Pokémon','よく使うポケモン')}</b>${sprite(mu.sp,'spr-teamtab')} ${esc(D.species[mu.sp].zh)} · ${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',mu.n))}</div>`:''}
-  ${(()=>{gmSpecSeed(g);const top=gmSpecTop(g,3);return top.length?`<div class="pfcell"><b>⭐ ${gmT('專精','Specialties','専門')}</b><span class="pfach">${top.map(([sp,u])=>{const t=gmSpecTierOf(u[0]);return`<span>${esc(gmSpName(sp))} ${u[0]}${gmT('場',' battles','戦')}${t?' · '+esc(gmT(GM_SPEC_TIERS[t-1][1],GM_SPEC_TIERS[t-1][2],GM_SPEC_TIERS[t-1][3])):''}</span>`}).join('')}</span></div>`:''})()}
+  ${(()=>{gmSpecSeed(g);const top=gmSpecTop(g,3);return top.length?`<div class="pfcell"><b>⭐ ${gmT('專精','Specialties','専門')}</b><span class="pfach">${top.map(([sp,u])=>{const t=gmSpecTierOf(u[0]);return`<span class="specchip">${t?gmSpecMedalHTML(t,'sm'):''}${esc(gmSpName(sp))} ${u[0]}${gmT('場',' battles','戦')}${t?' · '+esc(gmSpecTierName(t)):''}${u[1]>=GM_SPEC_WIN[0]?gmSpecMedalHTML(5,'sm'):''}</span>${u[0]>=100?`<button class="specequip" data-a="gmspectitle" data-v="${sp}">${g.cos.title==='spec:'+sp?gmT('用緊稱號 · 除下','Title equipped · Remove','称号装備中・外す'):gmT('裝備傳說稱號','Equip legendary title','伝説称号を装備')}</button>`:''}`}).join('')}</span></div>`:''})()}
  </div>
  <div class="pfcols"><div><h3>⭐ ${gmT('我最常用嘅隊','My favourite teams','よく使うチーム')}</h3>${pfTeamRows(st.own,true)}</div>
  <div><h3>🎒 ${gmT('而家用緊嘅隊','Current team','現在のチーム')}</h3>
@@ -8616,7 +8681,8 @@ function pfClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{},out={
  const spec=cleanSpec(o.spec||o.sp);
  if(spec.sp||spec.type)out.spec=spec;
  const cosIn=o.cos&&typeof o.cos==='object'?o.cos:{};
- const cosVal=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v)?v:'';
+ const cosVal=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v)?v:
+  (type==='title'&&gmSpecTitleSp(v)?v:'');
  const cos={title:cosVal('title',cosIn.title||cosIn.ti),banner:cosVal('banner',cosIn.banner||cosIn.bn),
   specfx:cosVal('specfx',cosIn.specfx||cosIn.sf)};
  if(cos.title||cos.banner||cos.specfx)out.cos=cos;
@@ -10248,7 +10314,7 @@ const A={
  monclose(){S.monInfo=null},
  mode(v){if(teamLocked()){S.msg=TT('開咗房或者打緊嗰陣唔可以轉模式。');return}if(S.mode!==v){S.mode=v;S.b=null}},
  gim(v){if(S.mp||S.b){S.msg=TT('開咗房或者打緊，唔可以轉模式。');return}const hc=homeCtx();setGim(v===undefined?!S.gim:v==='1'||v===1||v===true);S.teamTab='build';if(hc)openHomePanel('team');else S.tab='team';S.msg=''},homepanel(v){openHomePanel(v);if(v==='board')lbOpen();if(v==='battle'&&S.homeBattleTab==='friends'){frAnnounce(true);frQueryPresence()}},tab(v){if(homeCtx()&&['battle','team','records','settings','chk'].includes(v)){if(v==='chk'){S.teamTab='weak';openHomePanel('team')}else openHomePanel(v)}else if(v==='chk'){S.tab='team';S.teamTab='weak'}else S.tab=v;S.msg=''},teamtab(v){if(['build','pro','weak','io'].includes(v)){S.teamTab=v;S.ov=null;if(homeCtx())openHomePanel('team');else S.tab='team'}},rectab(v){if(['stats','rank','board','replay'].includes(v)){S.recTab=v;if(v==='board'&&homeCtx()){openHomePanel('board');lbOpen()}else if(homeCtx())openHomePanel('records');else{S.tab='records';S.lbOpen=v==='board';if(v==='board')lbOpen()}}},
- gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},gmshoptype(v){S.gmShopType=v},
+ gmclaim(v){gmClaim(v)},gmclaimall(){gmClaimAll()},gmbuy(v){gmBuy(v)},gmequip(v){gmEquip(v)},gmspectitle(v){gmEquipSpecTitle(v)},gmshoptype(v){S.gmShopType=v},
  avopen(){S.avOpen=true},avclose(){S.avOpen=false},
  avpick(v){if(v===AV_PRESET&&!gmOf().kaorukoAv)return;if(v!==AV_PRESET&&!own(D.species,v))return;avOf().sp=v;S.avCustom=false;save();frAnnounce(true);lbPublish(true)},
  avbg(v){const d=AV_BGS[v];if(!d)return;
@@ -10525,7 +10591,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='7f3c65e83bf7';
+const CHAMP_BUILD='9764ec9ee618';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
