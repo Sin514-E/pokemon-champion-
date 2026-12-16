@@ -777,9 +777,9 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .setuppanel{margin-top:10px}.setuppanel p{margin:8px 0}
 .setuppanel .biggo{width:100%;min-height:50px;font-weight:900}
 .frrow{flex-wrap:wrap}.frrow .frname{flex:1 1 80px}.frrow button{min-height:42px}
-.frcodebox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.frcodebox .row{display:flex;flex-direction:column;gap:8px;align-items:stretch}.frcodebox .row input{display:block;width:100%;box-sizing:border-box}.frcodebox .row button{width:100%;min-height:44px}.frcodebox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .frcodebox summary{cursor:pointer;font-weight:850;min-height:36px}
-.fraddrow{display:flex;gap:8px;align-items:end;margin-top:10px}.fraddrow label{flex:1;min-width:0}.fraddrow button{flex:none;min-height:42px}
+.fraddrow{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:10px}.fraddrow label{display:block;width:100%;min-width:0}.fraddrow input{display:block;width:100%;box-sizing:border-box;margin-top:4px}.fraddrow button{width:100%;min-height:48px}
 /* one compact record line in the battle top card; transfer stays collapsed
    inside the friends tab so the setup page does not get long again */
 .recordline{flex:1 1 100%;display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;min-width:0;font-variant-numeric:tabular-nums}
@@ -1868,9 +1868,9 @@ html.lang-en .slot .t,html.lang-ja .slot .t{font-size:10.5px;padding:0 5px}
 .setuppanel{margin-top:10px}.setuppanel p{margin:8px 0}
 .setuppanel .biggo{width:100%;min-height:50px;font-weight:900}
 .frrow{flex-wrap:wrap}.frrow .frname{flex:1 1 80px}.frrow button{min-height:42px}
-.frcodebox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.frcodebox .row{display:flex;flex-direction:column;gap:8px;align-items:stretch}.frcodebox .row input{display:block;width:100%;box-sizing:border-box}.frcodebox .row button{width:100%;min-height:44px}.frcodebox{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .frcodebox summary{cursor:pointer;font-weight:850;min-height:36px}
-.fraddrow{display:flex;gap:8px;align-items:end;margin-top:10px}.fraddrow label{flex:1;min-width:0}.fraddrow button{flex:none;min-height:42px}
+.fraddrow{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:10px}.fraddrow label{display:block;width:100%;min-width:0}.fraddrow input{display:block;width:100%;box-sizing:border-box;margin-top:4px}.fraddrow button{width:100%;min-height:48px}
 /* one compact record line in the battle top card; transfer stays collapsed
    inside the friends tab so the setup page does not get long again */
 .recordline{flex:1 1 100%;display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;min-width:0;font-variant-numeric:tabular-nums}
@@ -8651,6 +8651,7 @@ function mpOnData(d,from){const m=S.mp;if(!m||!d||typeof d!=='object'||Array.isA
    applyForfeit(THEM(),{left:true});return}
   mpLost(TT(m.phase==='lobby'?'對方離開咗。':'朋友離開咗房間。'));return}
  if(d.type==='error'){if(m.phase==='lobby')mpLost(typeof d.msg==='string'?mpPeerError(d.msg.slice(0,300)):TT('入唔到房。［E-ROOM］'));return}
+ if(d.type==='frwant'||d.type==='frgive'){frWantData(d);return}
  if(d.type==='accept'){if(m.role!=='guest'||m.phase!=='lobby'||m.helloSent)return;
   if(d.kh&&typeof d.kh==='object'&&[25,50].some(v=>v===Math.floor(Number(d.kh.p1))||v===Math.floor(Number(d.kh.p2)))){mpLost(TT('小朋友模式已經冇咗啦。請叫房主更新到最新版，唔好用讓賽，再開房打。［E-KIDS］'));return}
   m.helloSent=true;m.stageAt=Date.now();mpStatus(m,'第 3/3 步：房主確認咗，交換緊隊伍…');
@@ -9359,8 +9360,38 @@ function frBattlePeers(){const m=S.mp;if(!m)return[];
  const out=[],seen=new Set();
  for(const x of raw)if(x&&x.code&&!seen.has(x.code)){seen.add(x.code);out.push(x)}
  return out}
+/* Random ranked add-friend: two-step opt-in. Tapping sends only an
+   intent signal (no friend code); the code is sent only once BOTH
+   sides have tapped, so one-sided interest reveals nothing. */
+function frWantFriend(){const m=S.mp;
+ if(!m||!m.randomRanked||!S.b||!S.b.ended||m.frAdded)return;
+ m.frWantMine=true;
+ mpSend({type:'frwant',v:MP_VERSION,game:m.game});
+ if(m.frWantTheirs)mpSend({type:'frgive',v:MP_VERSION,game:m.game,
+  friendCode:frOwnCode(),name:cleanPlayerName(ownName()),av:avWire(),pf:pfWire()});
+ render()}
+function frWantData(d){const m=S.mp;
+ if(!m||!m.randomRanked||d.game!==m.game||!S.b||!S.b.ended)return true;
+ if(d.type==='frwant'){m.frWantTheirs=true;
+  if(m.frWantMine&&!m.frGave){m.frGave=true;
+   mpSend({type:'frgive',v:MP_VERSION,game:m.game,
+    friendCode:frOwnCode(),name:cleanPlayerName(ownName()),av:avWire(),pf:pfWire()})}
+  render();return true}
+ if(d.type==='frgive'){
+  if(!m.frWantMine)return true; /* never accept a code we did not ask for */
+  const r=frAdd(d.friendCode,d.name,d.av,d.pf);
+  if(r==='ok'||r==='have'){m.frAdded=true;
+   m.peerFriend=frPeer(d.friendCode,d.name,d.av,d.pf)}
+  else if(r==='full')S.msg=TT('朋友名單最多 {n} 人，移除一位先再加。',{n:FR_MAX});
+  render();return true}
+ return false}
 function frAfterBattleHTML(){
- if(S.mp&&S.mp.randomRanked)return`<div class="frafter"><p class="dim">${gmT('隨機排位唔會交換朋友碼。','Random ranked does not exchange friend codes.','ランダムランクではフレンドコードを交換しません。')}</p></div>`;
+ if(S.mp&&S.mp.randomRanked){const m=S.mp;
+  if(m.frAdded)return`<div class="frafter"><p class="frafterhead">✓ ${esc(gmT('已加 {name} 做朋友','Added {name} as a friend','{name}をフレンド追加しました').replace('{name}',frName(m.peerFriend||{})))}</p></div>`;
+  if(m.frWantMine&&m.frWantTheirs)return`<div class="frafter"><p class="frafterhead">👥 ${gmT('雙方都同意，交換緊朋友碼…','Both agreed — exchanging friend codes…','双方同意済み。フレンドコードを交換中…')}</p></div>`;
+  if(m.frWantMine)return`<div class="frafter"><div class="row"><button disabled>👥 ${gmT('已話想加朋友，等對方同意…（未交換朋友碼）','Request sent — waiting for them to agree (no code shared yet)','リクエスト送信済み。相手の同意待ち（コード未共有）')}</button></div></div>`;
+  if(m.frWantTheirs)return`<div class="frafter"><p class="frafterhead">👥 ${gmT('對方想加你做朋友','They want to add you as a friend','相手がフレンド追加を希望しています')}</p><div class="row"><button class="go" data-a="frwant">👥 ＋ ${gmT('同意，加佢做朋友','Agree — add them','同意して追加')}</button></div><p class="dim">${gmT('撳咗先會交換朋友碼；唔撳就乜都唔會俾佢知。','Your friend code is shared only if you tap; otherwise nothing is revealed.','タップした場合のみフレンドコードが共有されます。')}</p></div>`;
+  return`<div class="frafter"><p class="frafterhead">👥 ${gmT('打得開心？加對方做朋友','Good battle? Add them as a friend','いい対戦でしたか？フレンド追加')}</p><div class="row"><button class="go" data-a="frwant">👥 ＋ ${gmT('想加佢做朋友','I want to add them','フレンド追加したい')}</button></div><p class="dim">${gmT('雙方都撳先會交換朋友碼，單方面撳唔會洩漏。','Friend codes are exchanged only if both tap; one-sided interest reveals nothing.','双方がタップした場合のみコードが交換されます。')}</p></div>`}
  /* Shown above the result buttons so it is visible without scrolling,
     and kept after a disconnect: peerFriend/seats still hold the code,
     name and avatar exchanged at hello/start. Already-friends get a
@@ -11048,6 +11079,7 @@ const A={
  frinvite(v){frInviteFriend(v);if(S.mp)fsAuto()},
  frinvitespec(v){frInviteFriend(v,true);if(S.mp)fsAuto()},
  frspec(){frSpectateInvite();if(S.mp)fsAuto()},
+ frwant(){frWantFriend()},
  specjoin(){mpSpectate();if(S.mp)fsAuto()},
  specexit(){specExit()},
  homefriends(){openHomePanel('battle');S.homeBattleTab='friends';S.lastBattleTab='friends';frAnnounce(true);frQueryPresence()},
@@ -11158,7 +11190,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='e1601ecf19b7';
+const CHAMP_BUILD='cc00f207c15a';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
