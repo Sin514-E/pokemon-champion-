@@ -5087,7 +5087,40 @@ const GM_SHOP=[
  ['specfx-flame','specfx','flame','專精火焰特效','Specialty flame effect','得意ほのおエフェクト',1600,'radial-gradient(circle,#fef08a,#f97316,#7f1d1d)'],
  ['specfx-crystal','specfx','crystal','專精水晶特效','Specialty crystal effect','得意クリスタルエフェクト',2000,'radial-gradient(circle,#ecfeff,#818cf8,#581c87)']];
 const GM_ACH=[
- ['firstwin','🏅','第一場勝利','First win','初勝利',300],['win10','🔥','累積贏 10 場','Win 10 battles total','通算10勝',800],['battle50','⚔️','累積打 50 場','Play 50 battles total','通算50戦',1000],['streak3','🌟','3 連勝','3-win streak','3連勝',600],['great','🔵','升上超級球級','Reach Great Ball tier','スーパーボール級到達',800],['master','🟣','升上大師球級','Reach Master Ball tier','マスターボール級到達',2000],['champion','👑','升上冠軍級','Reach Champion tier','チャンピオン級到達',5000],['collector','🛍️','買第一件外觀','Buy your first cosmetic','最初の着せ替えを購入',500],['missions10','📜','完成 10 個任務','Claim 10 missions','ミッション10個達成',1000],['level10','🎓','訓練家等級 10','Trainer level 10','トレーナーレベル10',1500]];
+ ['firstwin','🏅','第一場勝利','First win','初勝利',300],['win10','🔥','累積贏 10 場','Win 10 battles total','通算10勝',800],
+ ['win25','🔥','累積贏 25 場','Win 25 battles total','通算25勝',1500],['win50','💥','累積贏 50 場','Win 50 battles total','通算50勝',2500],
+ ['win100','🏆','累積贏 100 場','Win 100 battles total','通算100勝',5000],
+ ['battle50','⚔️','累積打 50 場','Play 50 battles total','通算50戦',1000],['battle100','⚔️','累積打 100 場','Play 100 battles total','通算100戦',2000],
+ ['battle250','🛡️','累積打 250 場','Play 250 battles total','通算250戦',4000],
+ ['streak3','🌟','3 連勝','3-win streak','3連勝',600],['streak5','⭐','5 連勝','5-win streak','5連勝',1500],['streak10','🌠','10 連勝','10-win streak','10連勝',4000],
+ ['great','🔵','升上超級球級','Reach Great Ball tier','スーパーボール級到達',800],['ultra','🟡','升上高級球級','Reach Ultra Ball tier','ハイパーボール級到達',1200],
+ ['master','🟣','升上大師球級','Reach Master Ball tier','マスターボール級到達',2000],['champion','👑','升上冠軍級','Reach Champion tier','チャンピオン級到達',5000],
+ ['pvpwin5','🤝','贏真人 5 場','Beat real players 5 times','対人戦5勝',1500],['pvpwin25','🥊','贏真人 25 場','Beat real players 25 times','対人戦25勝',3500],
+ ['doubles25','👥','打 25 場雙打','Play 25 doubles battles','ダブル25戦',1500],['ranked10','📈','打 10 場排位','Play 10 ranked battles','ランク戦10戦',1500],
+ ['chaos10','🌀','打 10 場混亂模式','Play 10 chaos battles','混沌モード10戦',2000],
+ ['mega10','✨','Mega 進化 10 次','Mega Evolve 10 times','メガシンカ10回',1200],['mega50','💎','Mega 進化 50 次','Mega Evolve 50 times','メガシンカ50回',3000],
+ ['collector','🛍️','買第一件外觀','Buy your first cosmetic','最初の着せ替えを購入',500],['collector5','🎨','擁有 5 件外觀','Own 5 cosmetics','着せ替え5個所持',1500],
+ ['collector10','👗','擁有 10 件外觀','Own 10 cosmetics','着せ替え10個所持',3000],
+ ['missions10','📜','完成 10 個任務','Claim 10 missions','ミッション10個達成',1000],['missions25','📜','完成 25 個任務','Claim 25 missions','ミッション25個達成',2000],
+ ['missions50','🏵️','完成 50 個任務','Claim 50 missions','ミッション50個達成',4000],
+ ['level10','🎓','訓練家等級 10','Trainer level 10','トレーナーレベル10',1500],['level20','🎓','訓練家等級 20','Trainer level 20','トレーナーレベル20',3000],
+ ['level30','🧑‍🏫','訓練家等級 30','Trainer level 30','トレーナーレベル30',6000],
+ ['spec25','⭐','第一隻專精（同一隻用 25 場）','First specialty (use one Pokémon 25 times)','初めての専門（同じポケモン25戦）',2000],
+ ['spec100','🌟','傳說專精（同一隻用 100 場）','Legendary specialty (use one Pokémon 100 times)','伝説の専門（同じポケモン100戦）',6000],
+ ['spec5','🎖️','五隻專精（5 隻各用 25 場）','Five specialties (5 Pokémon used 25 times each)','専門5匹（5匹各25戦）',5000]];
+/* Pokemon specialty: per-species battles/wins with your picked lineup.
+   Tiers at 10/25/50/100 battles, plus 50 wins with one species. */
+const GM_SPEC_TIERS=[[10,'熟手','Adept','熟練',500,100],[25,'專精','Specialist','専門',1000,200],
+ [50,'專精大師','Specialty master','専門マスター',2000,400],[100,'傳說專精','Legendary specialist','伝説の専門',5000,1000]];
+const GM_SPEC_WIN=[50,'常勝專精','Winning specialist','常勝専門',3000,600];
+const gmSpName=sp=>{const d=D.species[sp]||{};return uiLang()==='en'?d.en||sp:uiLang()==='ja'?(JA_NAMES.species[sp]||d.en||sp):d.zh||sp};
+function gmSpecSeed(g){if(g.specSeeded)return false;g.specSeeded=true;
+ if(Object.keys(g.specUse).length)return false;
+ try{const st=statsOf();ownTeamSeed(st);
+  for(const e of st.own||[])for(const sp of e.sp){const u=g.specUse[sp]=g.specUse[sp]||[0,0];u[0]+=e.n;u[1]+=e.w}}catch(e){}
+ return true}
+const gmSpecTop=(g,n)=>Object.entries(g.specUse).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]).slice(0,n||12);
+const gmSpecTierOf=n=>GM_SPEC_TIERS.reduce((t,x,i)=>n>=x[0]?i+1:t,0);
 const gmT=(zh,en,ja)=>uiLang()==='en'?en:uiLang()==='ja'?ja:zh;
 const gmDayKey=(d=new Date())=>rkDayKey(d);
 function gmWeekKey(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return rkDayKey(x)}
@@ -5103,13 +5136,19 @@ function gmClean(x){const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  const pick=(type,fallback)=>{const it=GM_SHOP.find(i=>i[1]===type&&i[2]===cos[type]&&owned.includes(i[0]));return it?it[2]:fallback};
  return{xp:num(o.xp,99999999),daily:period(o.daily,GM_DAILY),weekly:period(o.weekly,GM_WEEKLY),
   ach:[...new Set(Array.isArray(o.ach)?o.ach:[])].filter(id=>GM_ACH.some(a=>a[0]===id)),
+  specUse:(()=>{const out={},src=o.specUse&&typeof o.specUse==='object'&&!Array.isArray(o.specUse)?o.specUse:{};
+   for(const[sp,v]of Object.entries(src)){if((typeof D!=='undefined'&&D&&D.species&&!D.species[sp])||!Array.isArray(v))continue;
+    const n=num(v[0],999999),w=Math.min(n,num(v[1],999999));if(n)out[sp]=[n,w]}return out})(),
+  specAch:[...new Set(Array.isArray(o.specAch)?o.specAch:[])].filter(id=>{
+   const m=/^([a-z0-9]+):([1-5])$/.exec(String(id));return m&&(typeof D==='undefined'||!D||!D.species||!!D.species[m[1]])}),
+  specSeeded:o.specSeeded===true,
   status:cleanStatus(o.status),spec:cleanSpec(o.spec),
   owned,globalOpt:o.globalOpt===true,adminFrame:o.adminFrame===true,friendFrame:o.friendFrame===true,kaorukoAv:o.kaorukoAv===true,opening:['full','short','off'].includes(o.opening)?o.opening:'full',avatar:avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true),cos:(()=>{const av=avCleanOwn(o.avatar,owned,o.friendFrame===true,o.adminFrame===true);
     const avPick=(type,v)=>GM_SHOP.some(i=>i[1]===type&&i[2]===v&&owned.includes(i[0]))?v:'';
     return{theme:pick('theme','stadium'),bg:pick('bg','stadium'),plate:pick('plate','default'),victory:pick('victory','default'),
      avbg:avPick('avbg',av.bg),avframe:avPick('avframe',av.frame),
      title:pick('title',''),banner:pick('banner',''),vs:pick('vs',''),specfx:pick('specfx','')}})(),
-  totals:{play:num(o.totals&&o.totals.play,999999),win:num(o.totals&&o.totals.win,999999),mega:num(o.totals&&o.totals.mega,999999),claims:num(o.totals&&o.totals.claims,999999),streak:num(o.totals&&o.totals.streak,9999),bestStreak:num(o.totals&&o.totals.bestStreak,9999)}}}
+  totals:{play:num(o.totals&&o.totals.play,999999),win:num(o.totals&&o.totals.win,999999),mega:num(o.totals&&o.totals.mega,999999),claims:num(o.totals&&o.totals.claims,999999),streak:num(o.totals&&o.totals.streak,9999),bestStreak:num(o.totals&&o.totals.bestStreak,9999),doubles:num(o.totals&&o.totals.doubles,999999),ranked:num(o.totals&&o.totals.ranked,999999),chaos:num(o.totals&&o.totals.chaos,999999)}}}
 const GM_CLEANED=new WeakSet();
 function gmOf(){if(!S.game||!GM_CLEANED.has(S.game)){S.game=gmClean(S.game);GM_CLEANED.add(S.game)}const g=S.game,dk=gmDayKey(),wk=gmWeekKey();
  if(g.daily.key!==dk)g.daily=gmBlankPeriod(dk,GM_DAILY);
@@ -5117,22 +5156,48 @@ function gmOf(){if(!S.game||!GM_CLEANED.has(S.game)){S.game=gmClean(S.game);GM_C
 const gmLevel=xp=>Math.floor(Math.sqrt(Math.max(0,xp)/100))+1;
 const gmLevelProg=xp=>{const lv=gmLevel(xp),cur=(lv-1)*(lv-1)*100,next=lv*lv*100;return{lv,cur:xp-cur,need:next-cur,pct:Math.round((xp-cur)*100/(next-cur))}};
 function gmBestRankStep(){try{const R=rkOf();return Math.max(R.cpu.s.step,R.cpu.d.step,R.pvp.s.step,R.pvp.d.step)}catch(e){return -1}}
-function gmAchMet(id,g){const st=typeof statsOf==='function'?statsOf():{cpu:{w:0,l:0,d:0},pvp:{w:0,l:0,d:0}};
- const wins=Math.max(st.cpu.w+st.pvp.w,g.totals.win),battles=Math.max(wins+st.cpu.l+st.cpu.d+st.pvp.l+st.pvp.d,g.totals.play),step=gmBestRankStep();
- return{firstwin:wins>=1,win10:wins>=10,battle50:battles>=50,streak3:g.totals.bestStreak>=3,
-  great:step>=4,master:step>=12,champion:step>=16,collector:g.owned.length>=1,
-  missions10:g.totals.claims>=10,level10:gmLevel(g.xp)>=10}[id]}
-function gmCheckAch(){const g=gmOf(),newOnes=[];
+function gmAchProg(id,g){const st=typeof statsOf==='function'?statsOf():{cpu:{w:0,l:0,d:0},pvp:{w:0,l:0,d:0}};
+ const wins=Math.max(st.cpu.w+st.pvp.w,g.totals.win),
+  battles=Math.max(wins+st.cpu.l+st.cpu.d+st.pvp.l+st.pvp.d,g.totals.play),step=gmBestRankStep(),
+  specMax=Object.values(g.specUse).reduce((m,v)=>Math.max(m,v[0]),0),
+  spec25=Object.values(g.specUse).filter(v=>v[0]>=25).length;
+ return{firstwin:[wins,1],win10:[wins,10],win25:[wins,25],win50:[wins,50],win100:[wins,100],
+  battle50:[battles,50],battle100:[battles,100],battle250:[battles,250],
+  streak3:[g.totals.bestStreak,3],streak5:[g.totals.bestStreak,5],streak10:[g.totals.bestStreak,10],
+  great:[step+1,5],ultra:[step+1,9],master:[step+1,13],champion:[step+1,17],
+  pvpwin5:[st.pvp.w,5],pvpwin25:[st.pvp.w,25],doubles25:[g.totals.doubles,25],
+  ranked10:[g.totals.ranked,10],chaos10:[g.totals.chaos,10],
+  mega10:[g.totals.mega,10],mega50:[g.totals.mega,50],
+  collector:[g.owned.length,1],collector5:[g.owned.length,5],collector10:[g.owned.length,10],
+  missions10:[g.totals.claims,10],missions25:[g.totals.claims,25],missions50:[g.totals.claims,50],
+  level10:[gmLevel(g.xp),10],level20:[gmLevel(g.xp),20],level30:[gmLevel(g.xp),30],
+  spec25:[specMax,25],spec100:[specMax,100],spec5:[spec25,5]}[id]||null}
+function gmAchMet(id,g){const p=gmAchProg(id,g);return!!p&&p[0]>=p[1]}
+function gmCheckAch(){const g=gmOf(),newOnes=[],lines=[];gmSpecSeed(g);
  for(const a of GM_ACH)if(!g.ach.includes(a[0])&&gmAchMet(a[0],g)){
-  g.ach.push(a[0]);newOnes.push(a);try{rkOf().vp+=a[5]}catch(e){}g.xp+=100}
- if(newOnes.length)S.gmToast=newOnes.map(a=>gmT('成就解鎖：','Achievement unlocked: ','実績解除：')+gmT(a[2],a[3],a[4])+' +'+a[5]+' VP').join('\n');
+  g.ach.push(a[0]);newOnes.push(a);try{rkOf().vp+=a[5]}catch(e){}g.xp+=100;
+  lines.push(gmT('成就解鎖：','Achievement unlocked: ','実績解除：')+gmT(a[2],a[3],a[4])+' +'+a[5]+' VP')}
+ for(const[sp,u]of Object.entries(g.specUse)){
+  GM_SPEC_TIERS.forEach((t,i)=>{const id=sp+':'+(i+1);
+   if(u[0]>=t[0]&&!g.specAch.includes(id)){g.specAch.push(id);
+    try{rkOf().vp+=t[4]}catch(e){}g.xp+=t[5];
+    lines.push(gmT('專精解鎖：','Specialty unlocked: ','専門解除：')+gmSpName(sp)+' '+gmT(t[1],t[2],t[3])+' +'+t[4]+' VP')}});
+  const wid=sp+':5';
+  if(u[1]>=GM_SPEC_WIN[0]&&!g.specAch.includes(wid)){g.specAch.push(wid);
+   try{rkOf().vp+=GM_SPEC_WIN[4]}catch(e){}g.xp+=GM_SPEC_WIN[5];
+   lines.push(gmT('專精解鎖：','Specialty unlocked: ','専門解除：')+gmSpName(sp)+' '+gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3])+' +'+GM_SPEC_WIN[4]+' VP')}}
+ if(lines.length)S.gmToast=lines.join('\n');
  return newOnes}
 function gmRecord(result){const g=gmOf(),log=(S.b&&S.b.log)||[],me=ME();
  const mega=log.some(l=>new RegExp('^\\|-mega\\|'+me+'[a-d]?:').test(l))?1:0;
  const inc={play:1,win:result==='w'?1:0,doubles:S.mode==='d'?1:0,mega,ranked:S.rankCtx?1:0};
  for(const per of[g.daily,g.weekly])for(const k in inc)per.prog[k]=(per.prog[k]||0)+inc[k];
  g.totals.play++;if(result==='w'){g.totals.win++;g.totals.streak++;g.totals.bestStreak=Math.max(g.totals.bestStreak,g.totals.streak)}else if(result==='l')g.totals.streak=0;
- g.totals.mega+=mega;g.xp+=30+(result==='w'?70:result==='d'?30:10)+(S.rankCtx?30:0);
+ g.totals.mega+=mega;g.totals.doubles+=inc.doubles;g.totals.ranked+=inc.ranked;
+ if(S.battleGim)g.totals.chaos++;
+ gmSpecSeed(g);
+ if(!(S.mp&&S.mp.kind==='2v1'))try{for(const sp of lineupOf(me)){
+  const u=g.specUse[sp]=g.specUse[sp]||[0,0];u[0]++;if(result==='w')u[1]++}}catch(e){}g.xp+=30+(result==='w'?70:result==='d'?30:10)+(S.rankCtx?30:0);
  gmCheckAch();S.game=g;return g}
 function gmClaim(v){const[kind,id]=String(v||'').split(':');const g=gmOf();
  const defs=kind==='daily'?GM_DAILY:kind==='weekly'?GM_WEEKLY:null;if(!defs)return false;
@@ -5509,9 +5574,19 @@ function gmMissionHTML(kind,defs,title){const g=gmOf(),per=g[kind];
   <div class="dim">${cur}/${d[4]} · +${d[5]} VP · +${d[6]} XP</div>
   <div class="gmbar"><i style="width:${Math.round(cur*100/d[4])}%"></i></div></div>
   <button data-a="gmclaim" data-v="${kind}:${d[0]}" ${done&&!claimed?'':'disabled'}>${claimed?gmT('已領','Claimed','受取済'):gmT('領獎','Claim','受け取る')}</button></div>`}).join('')}</section>`}
-function gmAchHTML(){const g=gmOf();return`<section class="card gmcard"><h2>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</h2>
- ${GM_ACH.map(a=>{const got=g.ach.includes(a[0]);
- return`<div class="gmach ${got?'':'locked'}"><span style="font-size:26px">${a[1]}</span><div class="grow"><b>${esc(gmT(a[2],a[3],a[4]))}</b><div class="dim">${got?gmT('已解鎖','Unlocked','解除済'):gmT('未解鎖','Locked','未解除')} · +${a[5]} VP</div></div></div>`}).join('')}</section>`}
+function gmSpecHTML(g){const top=gmSpecTop(g,12);
+ return`<h3>⭐ ${gmT('Pokémon 專精','Pokémon specialties','ポケモン専門')}</h3>
+ <p class="dim">${gmT('同一隻小精靈出戰 10／25／50／100 場，逐級解鎖熟手、專精、專精大師、傳說專精；同一隻贏夠 50 場再有常勝專精。','Use one Pokémon for 10/25/50/100 battles to unlock Adept, Specialist, Specialty master and Legendary specialist; 50 wins with one Pokémon earns Winning specialist.','同じポケモンで10／25／50／100戦すると熟練・専門・専門マスター・伝説の専門が解除され、50勝で常勝専門になります。')}</p>
+ ${top.length?top.map(([sp,u])=>{const tier=gmSpecTierOf(u[0]),next=GM_SPEC_TIERS[tier],
+   badge=tier?gmT(GM_SPEC_TIERS[tier-1][1],GM_SPEC_TIERS[tier-1][2],GM_SPEC_TIERS[tier-1][3]):'';
+  return`<div class="gmach"><span>${sprite(sp,'spr-list')}</span><div class="grow"><b>${esc(gmSpName(sp))}</b>${badge?` <span class="pfach"><span>⭐ ${esc(badge)}</span></span>`:''}${u[1]>=GM_SPEC_WIN[0]?` <span class="pfach"><span>🏆 ${esc(gmT(GM_SPEC_WIN[1],GM_SPEC_WIN[2],GM_SPEC_WIN[3]))}</span></span>`:''}
+  <div class="dim">${esc(gmT('出戰 {n} 場 · 贏 {w} 場','{n} battles · {w} wins','{n}戦 · {w}勝').replace('{n}',u[0]).replace('{w}',u[1]))}${next?' · '+esc(gmT('下一級 {t}：{n}/{target}','Next {t}: {n}/{target}','次 {t}：{n}/{target}').replace('{t}',gmT(next[1],next[2],next[3])).replace('{n}',u[0]).replace('{target}',next[0])):''}</div>
+  ${next?`<div class="gmbar"><i style="width:${Math.min(100,Math.round(u[0]*100/next[0]))}%"></i></div>`:''}</div></div>`}).join('')
+ :`<p class="dim">${gmT('未有紀錄，打一場就會開始計。','No record yet — play a battle to start counting.','まだ記録がありません。対戦すると数え始めます。')}</p>`}`}
+function gmAchHTML(){const g=gmOf();gmCheckAch();return`<section class="card gmcard"><h2>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</h2>
+ ${GM_ACH.map(a=>{const got=g.ach.includes(a[0]),p=gmAchProg(a[0],g);
+ return`<div class="gmach ${got?'':'locked'}"><span style="font-size:26px">${a[1]}</span><div class="grow"><b>${esc(gmT(a[2],a[3],a[4]))}</b><div class="dim">${got?gmT('已解鎖','Unlocked','解除済'):gmT('未解鎖','Locked','未解除')}${p?' · '+Math.min(p[0],p[1])+'/'+p[1]:''} · +${a[5]} VP</div>${p&&!got?`<div class="gmbar"><i style="width:${Math.min(100,Math.round(p[0]*100/p[1]))}%"></i></div>`:''}</div></div>`}).join('')}
+ ${gmSpecHTML(g)}</section>`}
 function gmShopHTML(){const g=gmOf(),R=rkOf();
  const types=[['theme',gmT('競技場主題','Arena themes','アリーナテーマ')],['bg',gmT('戰場背景','Battle backgrounds','バトル背景')],['plate',gmT('名牌顏色','Nameplate colours','ネームプレート')],['victory',gmT('勝利特效','Victory effects','勝利エフェクト')],['avbg',gmT('頭像背景','Avatar backgrounds','アイコン背景')],['avframe',gmT('頭像框','Avatar frames','アイコンフレーム')],['title',gmT('稱號','Titles','称号')],['banner',gmT('Profile Banner','Profile banners','プロフィールバナー')],['vs',gmT('VS 樣式','VS styles','VSスタイル')],['specfx',gmT('專精特效','Specialty effects','得意エフェクト')]];
  const filter=types.some(([t])=>t===S.gmShopType)?S.gmShopType:'all';
@@ -5641,6 +5716,7 @@ function pfOwnHTML(){const g=gmOf(),R=rkOf(),lp=gmLevelProg(g.xp),st=statsOf();
   <div class="pfcell"><b>🏅 ${gmT('成就','Achievements','実績')} ${g.ach.length}/${GM_ACH.length}</b>
    ${ach.length?`<span class="pfach">${ach.slice(0,6).map(a=>`<span>${a[1]} ${esc(gmT(a[2],a[3],a[4]))}</span>`).join('')}</span>`:`<span class="dim">${gmT('未解鎖成就','None unlocked yet','まだありません')}</span>`}</div>
   ${mu?`<div class="pfcell"><b>📊 ${gmT('常用小精靈','Most-used Pokémon','よく使うポケモン')}</b>${sprite(mu.sp,'spr-teamtab')} ${esc(D.species[mu.sp].zh)} · ${esc(gmT('用過 {n} 次','Used {n}×','{n}回使用').replace('{n}',mu.n))}</div>`:''}
+  ${(()=>{gmSpecSeed(g);const top=gmSpecTop(g,3);return top.length?`<div class="pfcell"><b>⭐ ${gmT('專精','Specialties','専門')}</b><span class="pfach">${top.map(([sp,u])=>{const t=gmSpecTierOf(u[0]);return`<span>${esc(gmSpName(sp))} ${u[0]}${gmT('場',' battles','戦')}${t?' · '+esc(gmT(GM_SPEC_TIERS[t-1][1],GM_SPEC_TIERS[t-1][2],GM_SPEC_TIERS[t-1][3])):''}</span>`}).join('')}</span></div>`:''})()}
  </div>
  <div class="pfcols"><div><h3>⭐ ${gmT('我最常用嘅隊','My favourite teams','よく使うチーム')}</h3>${pfTeamRows(st.own,true)}</div>
  <div><h3>🎒 ${gmT('而家用緊嘅隊','Current team','現在のチーム')}</h3>
@@ -10449,7 +10525,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;t.c
    falls back to the old tap-to-update bar. Turning 自動更新 off in
    battle settings also gives that bar. Local and single-file builds
    keep the placeholder and never check. */
-const CHAMP_BUILD='ab7f1c518711';
+const CHAMP_BUILD='7f3c65e83bf7';
 let updRemote='',updEl=null,updKind='',updGoing=false,updRetryT=null;
 const updAuto=()=>typeof S==='undefined'||!S||S.autoUpd!==false;
 function updBusy(){
